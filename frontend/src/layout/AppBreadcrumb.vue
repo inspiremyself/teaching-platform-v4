@@ -43,8 +43,8 @@ const items = computed(() =>
   width: 100%;
   max-width: 1380px;
   margin: 0 auto;
-  height: 34px;
-  font-size: var(--font-size-base);
+  height: 42px;
+  font-size: var(--font-size-lg);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
   color: var(--primary-color, #0f766e);

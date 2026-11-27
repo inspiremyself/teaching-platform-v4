@@ -98,7 +98,7 @@ onMounted(fetchDetail);
 
 <style scoped>
 .lab-report-view {
-  min-height: calc(100vh - 34px);
+  min-height: calc(100vh - 42px);
   background: #f0f4f8;
   padding: 24px 20px 40px;
 }

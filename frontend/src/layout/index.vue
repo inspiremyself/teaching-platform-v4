@@ -225,7 +225,7 @@ const logout = async () => {
   font-variation-settings: 'FILL' 1;
 }
 .brand-text {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
   font-weight: 700;
   font-family: 'IBM Plex Sans', 'Plus Jakarta Sans', sans-serif;
   letter-spacing: -0.025em;
@@ -350,6 +350,7 @@ const logout = async () => {
     background-color: #f8fafc;
     border-right: 1px solid #e2e8f0;
     padding: 1.25rem 0;
+    overflow-y: auto;
     z-index: 40;
   }
 
@@ -380,7 +381,7 @@ const logout = async () => {
   font-size: var(--font-size-md);
 }
 .org-name {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-lg);
   font-weight: 800;
   color: #0f172a;
   line-height: 1.2;
@@ -406,9 +407,10 @@ const logout = async () => {
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
+  min-height: 3.75rem;
   color: #475569;
   text-decoration: none;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-xl);
   font-weight: 500;
   border-radius: 0.5rem;
   transition: all 0.2s;
@@ -419,7 +421,7 @@ const logout = async () => {
 }
 .nav-item .material-symbols-outlined {
   color: #94a3b8;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
   transition: color 0.2s;
 }
 
