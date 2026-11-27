@@ -22,6 +22,8 @@ export const useAuthStore = defineStore('auth', () => {
     setToken(res.token);
     user.value = res.user;
     permissions.value = res.permissions;
+    // 登录响应不含学校名等档案字段，补拉一次 /auth/me，避免壳层学校信息回退为平台名。
+    await fetchUserInfo().catch(() => undefined);
   };
 
   const fetchUserInfo = async () => {

@@ -127,7 +127,6 @@
   /* 层级 / 动效 */
   --z-sidebar: 40;
   --z-mobile-nav: 45;
-  --z-topbar: 50;
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --ease-standard: ease;

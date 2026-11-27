@@ -1,71 +1,15 @@
 <template>
   <div class="app-layout" :class="themeClass">
-    <!-- TopAppBar -->
-    <header class="top-navbar">
-      <div class="top-navbar-left">
-        <div class="brand-logo">
-          <span class="material-symbols-outlined brand-icon">school</span>
-          <span class="brand-text">{{ brandText }}</span>
-        </div>
-      </div>
-
-      <div class="top-navbar-right">
-        <button
-          type="button"
-          class="user-profile"
-          :aria-label="`打开${user?.displayName || '当前用户'}的个人设置`"
-          @click="goProfile"
-        >
-          <div class="avatar">{{ user?.displayName?.charAt(0) || '?' }}</div>
-          <div class="user-profile__meta">
-            <strong>{{ user?.displayName || '未登录用户' }}</strong>
-            <span>{{ spaceLabel }}</span>
-          </div>
-          <span class="material-symbols-outlined user-profile__arrow">chevron_right</span>
-        </button>
-        <el-button type="danger" text @click="logout" class="logout-btn">
-          <span class="material-symbols-outlined app-icon--sm app-icon--leading">logout</span>退出
-        </el-button>
-      </div>
-    </header>
-
     <div class="layout-body">
       <!-- SideNavBar -->
       <aside class="sidebar">
-        <div class="sidebar-org" v-if="isSchoolAdmin">
-          <div class="org-icon">
-            <span class="material-symbols-outlined">account_balance</span>
+        <div class="sidebar-brand">
+          <div class="sidebar-brand__icon">
+            <span class="material-symbols-outlined">school</span>
           </div>
-          <div>
-            <div class="org-name">{{ user?.schoolName || '学校管理' }}</div>
-            <div class="org-term">学校管理空间</div>
-          </div>
-        </div>
-
-        <div class="sidebar-org" v-else-if="isPlatformAdmin">
-          <div class="org-icon">
-            <span class="material-symbols-outlined">account_balance</span>
-          </div>
-          <div>
-            <div class="org-name">{{ user?.schoolName || '教学一体化平台' }}</div>
-            <div class="org-term">{{ roleView.orgTerm }}</div>
-          </div>
-        </div>
-
-        <div class="sidebar-org" v-else-if="isTeacher">
-          <div class="org-icon">
-            <span class="material-symbols-outlined">account_balance</span>
-          </div>
-          <div>
-            <div class="org-name">{{ user?.schoolName || '教学一体化平台' }}</div>
-            <div class="org-term">当前教学周期</div>
-          </div>
-        </div>
-        
-        <div class="sidebar-org" v-else>
-          <div>
-            <div class="org-name">{{ user?.schoolName || '教学一体化平台' }}</div>
-            <div class="org-term">学生学习空间</div>
+          <div class="sidebar-brand__meta">
+            <div class="sidebar-brand__title">{{ brandText }}</div>
+            <div class="sidebar-brand__meta-line">{{ schoolName }} · {{ orgTerm }}</div>
           </div>
         </div>
 
@@ -84,13 +28,19 @@
         <div class="sidebar-footer">
           <router-link
             :to="PROFILE_NAV_ITEM.to"
-            class="nav-item"
-            active-class="nav-active"
+            class="sidebar-account"
             aria-label="进入个人设置页面"
           >
-            <span class="material-symbols-outlined">{{ PROFILE_NAV_ITEM.icon }}</span>
-            <span>{{ PROFILE_NAV_ITEM.label }}</span>
+            <div class="avatar">{{ user?.displayName?.charAt(0) || '?' }}</div>
+            <div class="sidebar-account__meta">
+              <strong>{{ user?.displayName || '未登录用户' }}</strong>
+              <span>{{ spaceLabel }} · {{ PROFILE_NAV_ITEM.label }}</span>
+            </div>
+            <span class="material-symbols-outlined sidebar-account__arrow">chevron_right</span>
           </router-link>
+          <el-button type="danger" text class="sidebar-logout" @click="logout">
+            <span class="material-symbols-outlined app-icon--sm app-icon--leading">logout</span>退出登录
+          </el-button>
         </div>
       </aside>
 
@@ -114,6 +64,10 @@
         <span class="material-symbols-outlined">{{ item.icon }}</span>
         <span>{{ item.label }}</span>
       </router-link>
+      <button type="button" class="mobile-nav__item mobile-nav__item--button" @click="logout">
+        <span class="material-symbols-outlined">logout</span>
+        <span>退出</span>
+      </button>
     </nav>
   </div>
 </template>
@@ -134,18 +88,13 @@ const { user } = storeToRefs(authStore);
 
 const roleView = computed(() => resolveRoleView(user.value?.role));
 const currentRole = computed(() => roleView.value.currentRole);
-const isTeacher = computed(() => currentRole.value === 'TEACHER');
-const isSchoolAdmin = computed(() => currentRole.value === 'SCHOOL_ADMIN');
-const isPlatformAdmin = computed(() => currentRole.value === 'PLATFORM_ADMIN');
 const brandText = computed(() => roleView.value.brandText);
+const orgTerm = computed(() => roleView.value.orgTerm);
+const schoolName = computed(() => user.value?.schoolName || '教学一体化平台');
 const spaceLabel = computed(() => roleView.value.spaceLabel);
 const sidebarNavLabel = computed(() => roleView.value.sidebarNavLabel);
 const themeClass = computed(() => roleView.value.themeClass);
 const mobileNavItems = computed(() => MOBILE_NAV[currentRole.value]);
-
-const goProfile = () => {
-  router.push('/profile');
-};
 
 const logout = async () => {
   try {
@@ -192,121 +141,6 @@ const logout = async () => {
   --primary-border: var(--color-brand-student-border);
 }
 
-/* Top Navbar */
-.top-navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.5rem;
-  height: 4rem;
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background-color: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-}
-
-.top-navbar-left {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-}
-
-.brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--primary-color);
-}
-.brand-icon {
-  font-size: var(--font-size-2xl);
-  font-variation-settings: 'FILL' 1;
-}
-.brand-text {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  font-family: 'IBM Plex Sans', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: -0.025em;
-}
-
-.top-navbar-right {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.user-profile {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.375rem 0.625rem 0.375rem 0.375rem;
-  border: 1px solid #dbe4f0;
-  border-radius: 999px;
-  background: rgba(248, 250, 252, 0.92);
-  color: #0f172a;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.user-profile:hover {
-  border-color: var(--primary-border);
-  background: #ffffff;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-  transform: translateY(-1px);
-}
-
-.user-profile:focus-visible {
-  outline: 2px solid var(--primary-border);
-  outline-offset: 2px;
-}
-
-.user-profile__meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.user-profile__meta strong {
-  max-width: 11rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--font-size-base);
-  font-weight: 700;
-}
-
-.user-profile__meta span {
-  color: #64748b;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
-.user-profile__arrow {
-  color: #94a3b8;
-  font-size: var(--font-size-base);
-}
-
-.avatar {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 9999px;
-  background-color: var(--primary-light);
-  color: var(--primary-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  border: 1px solid var(--primary-border);
-}
-
-.logout-btn {
-  margin-left: 0.5rem;
-}
-
 /* Body Layout */
 .layout-body {
   display: flex;
@@ -317,25 +151,9 @@ const logout = async () => {
 .sidebar {
   display: none;
 }
-@media (min-width: 1024px) {
-  .sidebar {
-    display: flex;
-    flex-direction: column;
-    width: 16rem;
-    position: fixed;
-    top: 4rem; /* below header */
-    bottom: 0;
-    left: 0;
-    background-color: #f8fafc;
-    border-right: 1px solid #e2e8f0;
-    padding: 1.5rem 0;
-    z-index: 40;
-  }
-}
-
 @media (min-width: 900px) {
   .layout-body:has(.workbench-page--locked) {
-    height: calc(100vh - 4rem);
+    height: 100vh;
     min-height: 0;
   }
 
@@ -344,7 +162,7 @@ const logout = async () => {
     flex-direction: column;
     width: 15rem;
     position: fixed;
-    top: 4rem;
+    top: 0;
     bottom: 0;
     left: 0;
     background-color: #f8fafc;
@@ -360,38 +178,53 @@ const logout = async () => {
   }
 }
 
-.sidebar-org {
+.sidebar-brand {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0 1.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
-.org-icon {
-  width: 2rem;
-  height: 2rem;
-  background-color: var(--primary-color);
-  border-radius: 0.25rem;
+
+.sidebar-brand__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  border-radius: var(--radius-md);
+  background-color: var(--primary-color);
+  color: var(--color-text-inverse);
 }
-.org-icon .material-symbols-outlined {
-  font-size: var(--font-size-md);
-}
-.org-name {
+
+.sidebar-brand__icon .material-symbols-outlined {
   font-size: var(--font-size-lg);
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.2;
 }
-.org-term {
+
+.sidebar-brand__meta {
+  min-width: 0;
+}
+
+.sidebar-brand__title {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-brand__meta-line {
   font-size: var(--font-size-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #64748b;
   font-weight: 700;
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-caption);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sidebar-nav {
@@ -438,9 +271,83 @@ const logout = async () => {
 
 .sidebar-footer {
   margin-top: auto;
-  padding: 0 0.75rem;
-  border-top: 1px solid #e2e8f0;
-  padding-top: 1rem;
+  padding: 1rem 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.sidebar-account:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.sidebar-account:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.sidebar-account__meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sidebar-account__meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.sidebar-account__meta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.sidebar-account__arrow {
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-placeholder);
+}
+
+.sidebar-logout {
+  width: 100%;
+}
+
+.avatar {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background-color: var(--primary-light);
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  border: 1px solid var(--primary-border);
 }
 
 /* Main Content */
@@ -449,12 +356,6 @@ const logout = async () => {
   padding: 1.5rem 1.75rem 2rem;
   padding-bottom: 6.5rem;
   min-height: 0;
-}
-@media (min-width: 1024px) {
-  .main-content {
-    margin-left: 16rem;
-    padding: 1.75rem 2rem 2.25rem;
-  }
 }
 
 .main-content__shell {
@@ -472,7 +373,7 @@ const logout = async () => {
   .main-content:has(.workbench-page--locked) {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 4rem);
+    height: 100vh;
     min-height: 0;
     box-sizing: border-box;
     padding-bottom: 2rem;
@@ -495,30 +396,6 @@ const logout = async () => {
     min-height: 0;
     height: auto;
     overflow: hidden;
-  }
-}
-
-@media (max-width: 640px) {
-  .top-navbar {
-    padding: 0 1rem;
-  }
-
-  .brand-text {
-    font-size: var(--font-size-base);
-  }
-
-  .user-profile {
-    min-width: auto;
-    padding-right: 0.45rem;
-  }
-
-  .user-profile__meta,
-  .user-profile__arrow {
-    display: none;
-  }
-
-  .top-navbar-right {
-    gap: 0.5rem;
   }
 }
 
@@ -556,6 +433,14 @@ const logout = async () => {
 .mobile-nav__item--active {
   background: var(--primary-light);
   color: var(--primary-color);
+}
+
+.mobile-nav__item--button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 @media (min-width: 900px) {

@@ -70,5 +70,6 @@ export const MOBILE_NAV: Record<AppRole, NavItem[]> = {
   PLATFORM_ADMIN: [
     { to: '/admin/schools', label: '学校管理', icon: 'domain' },
     { to: '/admin/platform-content', label: '平台内容', icon: 'menu_book' },
+    { to: '/profile', label: '我的', icon: 'person' },
   ],
 };
