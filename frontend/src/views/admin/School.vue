@@ -74,14 +74,14 @@ onMounted(fetchSchool);
 <style scoped>
 .school-card {
   max-width: 520px;
-  padding: 24px;
+  padding: var(--space-6);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .school-form :deep(.el-input__wrapper) {
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 </style>

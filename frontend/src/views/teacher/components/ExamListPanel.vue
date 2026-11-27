@@ -4,7 +4,7 @@
     description="围绕发布、进行、收卷和批改入口维护考试闭环。"
   >
     <template #actions>
-      <ActionButton label="刷新列表" tone="ghost" size="roomy" :disabled="loading" @click="fetchExams" />
+      <ActionButton label="刷新" tone="ghost" size="roomy" :disabled="loading" @click="fetchExams" />
       <ActionButton label="新建考试" tone="primary" size="roomy" @click="openCreateDialog" />
     </template>
     <template #meta>

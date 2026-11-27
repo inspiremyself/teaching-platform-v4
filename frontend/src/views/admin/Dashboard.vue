@@ -7,7 +7,7 @@
           <p>{{ schoolName }} — 本校组织数据摘要</p>
         </div>
         <div class="workbench-header__actions">
-          <el-button type="primary" :loading="loading" @click="loadSummary">刷新数据</el-button>
+          <el-button type="primary" :loading="loading" @click="loadSummary">刷新</el-button>
         </div>
       </div>
 
@@ -129,7 +129,7 @@ onMounted(loadSummary);
 .summary-card {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 14px;
+  gap: var(--space-4);
   align-items: start;
   padding: var(--space-5);
   border: 1px solid var(--color-border);
@@ -144,7 +144,7 @@ onMounted(loadSummary);
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--primary-light);
   color: var(--primary-color);
   font-size: var(--font-size-2xl);
@@ -160,14 +160,14 @@ onMounted(loadSummary);
 
 .summary-card__value {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   color: var(--color-text-primary);
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
 }
 
 .summary-card p {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }

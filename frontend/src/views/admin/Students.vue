@@ -470,8 +470,8 @@ onMounted(async () => {
 .reset-confirm-name {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-top: 6px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .reset-confirm-name strong {
@@ -485,28 +485,28 @@ onMounted(async () => {
 }
 
 .import-section {
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 
 .import-section__title {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-primary);
   font-size: var(--font-size-base);
   font-weight: 700;
 }
 
 .import-text-form {
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 
 .import-file-panel {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px dashed var(--color-border-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
 }
 
@@ -519,7 +519,7 @@ onMounted(async () => {
 .import-file-panel__meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -540,21 +540,21 @@ onMounted(async () => {
 .import-file-panel__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .import-file-panel__tips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: 8px;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
 }
 
 .import-result {
-  margin-top: 16px;
-  padding: 12px;
-  border-radius: 12px;
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }

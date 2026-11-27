@@ -372,15 +372,16 @@ onMounted(refresh);
 .teacher-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .teacher-tag {
   display: inline-flex;
   flex-direction: column;
+  /* 双行标签内紧邻间距，非布局间距 */
   gap: 1px;
-  padding: 4px 8px;
-  border-radius: 8px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
   background: var(--primary-light);
   color: var(--primary-color);
   font-size: var(--font-size-xs);
@@ -397,12 +398,12 @@ onMounted(refresh);
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .teachers-section {
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 
@@ -410,7 +411,7 @@ onMounted(refresh);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-3);
 }
 
 @media (max-width: 768px) {

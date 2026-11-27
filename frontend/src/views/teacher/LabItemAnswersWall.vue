@@ -9,7 +9,7 @@
             <template v-if="wall"> · 第{{ wall.stepNo }}题</template>
           </p>
         </div>
-        <el-button plain :loading="loading" @click="fetchWall">刷新</el-button>
+        <el-button type="primary" :loading="loading" @click="fetchWall">刷新</el-button>
       </div>
       <p v-if="wall?.content" class="answers-wall-prompt">{{ wall.content }}</p>
     </section>
@@ -84,18 +84,18 @@ onMounted(() => {
 .answers-wall-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .answers-wall-header__top {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
 
 .answers-wall-header h1 {
-  margin: 0 0 8px;}
+  margin: 0 0 var(--space-2); }
 
 .answers-wall-header p {
   margin: 0;
@@ -104,9 +104,9 @@ onMounted(() => {
 
 .answers-wall-prompt {
   margin: 0;
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   background: var(--color-bg-app);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   color: #334155;
   line-height: var(--line-height-body);
 }
@@ -114,27 +114,27 @@ onMounted(() => {
 .answers-wall-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .answers-wall-card {
-  padding: 18px 20px;
+  padding: var(--space-5) var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 
 .answers-wall-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .answers-wall-card__header strong {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .answers-wall-card__header span {
@@ -145,7 +145,7 @@ onMounted(() => {
 .answers-wall-card__meta {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   align-items: flex-end;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
@@ -158,7 +158,7 @@ onMounted(() => {
 }
 
 .answers-wall-comment {
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
 }

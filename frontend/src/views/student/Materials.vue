@@ -118,7 +118,7 @@
               <strong>{{ fileExtensionLabel(row.fileName) }}</strong>
               <small>可直接下载到本地学习</small>
             </div>
-            <el-button type="primary" round @click="download(row.id, row.fileName)">
+            <el-button type="primary" @click="download(row.id, row.fileName)">
               <span class="material-symbols-outlined">download</span>
               下载资料
             </el-button>

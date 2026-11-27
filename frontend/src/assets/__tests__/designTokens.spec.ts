@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * 设计体系门禁（PRD FR-20 / FR-22 / 技术方案 §5.1）
  *
- * 14 条断言把「token 唯一来源、骨架类去重、断点收敛、图标统一、尺寸阶梯、排版归一、组件唯一化」变成可执行约束。
+ * 16 条断言把「token 唯一来源、骨架类去重、断点收敛、图标统一、尺寸阶梯、排版归一、组件唯一化、按钮语义与间距收敛」变成可执行约束。
  * 历史遗留量记录在 designTokenBaseline.json，只允许下降；新增违规会直接让 npm test 失败。
  */
 
@@ -433,5 +433,72 @@ describe('设计体系门禁', () => {
       );
       expect(matched, `${selectors.join(', ')} ${property}`).toBe(true);
     }
+  });
+
+  it('#16 按钮文案与间距圆角规格唯一：刷新/筛选重置/下载圆角 + 清单内 token 化', () => {
+    const problems: string[] = [];
+    const forbiddenRefreshLabels = [
+      '刷新分析',
+      '刷新数据',
+      '刷新面板',
+      '刷新考试列表',
+      '刷新工作台',
+      '刷新成绩',
+      '刷新结果',
+      '刷新列表',
+      '刷新分布',
+    ];
+    const buttonFiles = [
+      ...viewsFiles,
+      ...walk(join(SRC, 'components')).filter(file => file.endsWith('.vue')),
+    ].filter(file => !file.includes(`${sep}__tests__${sep}`));
+
+    for (const file of buttonFiles) {
+      const source = read(file);
+      const fragments = [
+        ...matchAll(source, /<el-button\b[^>]*>[\s\S]*?<\/el-button>/g).map(hit => hit[0]),
+        ...matchAll(source, /<ActionButton\b[^>]*\/?>/g).map(hit => hit[0]),
+      ];
+      for (const fragment of fragments) {
+        if (forbiddenRefreshLabels.some(label => fragment.includes(label))) {
+          problems.push(`${file.replace(SRC, '')}: 刷新文案未收敛`);
+        }
+        if (fragment.includes('重置筛选')) {
+          problems.push(`${file.replace(SRC, '')}: 筛选重置文案未收敛`);
+        }
+        if (/^<el-button[^>]*\bround\b[^>]*>[\s\S]*?下载/.test(fragment)) {
+          problems.push(`${file.replace(SRC, '')}: 下载按钮不应使用 round`);
+        }
+      }
+    }
+
+    const spacingFiles = [
+      'views/admin/Dashboard.vue',
+      'views/admin/School.vue',
+      'views/admin/Classes.vue',
+      'views/admin/Students.vue',
+      'views/admin/Schools.vue',
+      'views/teacher/StudentLabSubmissions.vue',
+      'views/teacher/LabItemAnswersWall.vue',
+      'views/teacher/LabBlankRegradeBatch.vue',
+      'views/teacher/LabSubmissionOverview.vue',
+      'views/student/Dashboard.vue',
+    ].map(relative => join(SRC, relative));
+    const spacingPattern =
+      /\b((padding|margin)(-(top|right|bottom|left|inline|block))?|gap|border-radius):\s*[^;]*\b(\d+)px/g;
+    for (const file of spacingFiles) {
+      const source = read(file);
+      const singleHairlineException =
+        file.endsWith('Classes.vue') && matchAll(source, /gap:\s*1px;/g).length === 1;
+      for (const match of matchAll(source, spacingPattern)) {
+        const declaration = match[0];
+        const isException = singleHairlineException && declaration === 'gap: 1px';
+        if (!isException) {
+          problems.push(`${file.replace(SRC, '')}: 间距/圆角仍有 px 字面量 ${declaration}`);
+        }
+      }
+    }
+
+    expect(problems).toEqual([]);
   });
 });

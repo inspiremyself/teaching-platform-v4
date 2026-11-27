@@ -10,7 +10,7 @@
           <el-button plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
           <el-button plain :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
           <el-button plain @click="goBatchRegrade">批量重判总览</el-button>
-          <el-button plain @click="refreshCurrentDistribution" :disabled="!selectedExperimentItemId">刷新分布</el-button>
+          <el-button type="primary" @click="refreshCurrentDistribution" :disabled="!selectedExperimentItemId">刷新</el-button>
           <el-button type="primary" :loading="saving" :disabled="!selectedExperimentItemId" @click="saveAcceptedAnswers">保存可接受答案</el-button>
         </div>
       </div>
@@ -131,7 +131,7 @@
 
           <div v-if="answerDistributionState && !answerDistributionState.answerDistribution.length && !loadingDistribution" class="blank-regrade-empty blank-regrade-empty--table">
             <strong>当前题项还没有可展示的答案分布</strong>
-            <p>可点击“刷新分布”重新获取统计，或在学生有新作答后再回来执行重判。</p>
+            <p>可点击“刷新”重新获取统计，或在学生有新作答后再回来执行重判。</p>
           </div>
         </section>
       </section>

@@ -7,7 +7,7 @@
           <p>将可参加、进行中和已出结果的考试按任务节奏收拢到同一页面。</p>
         </div>
         <div class="workbench-header__actions">
-          <el-button type="primary" @click="loadExams" :loading="loading">刷新考试列表</el-button>
+          <el-button type="primary" @click="loadExams" :loading="loading">刷新</el-button>
         </div>
       </div>
 

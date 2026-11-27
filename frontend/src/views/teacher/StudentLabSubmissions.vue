@@ -6,7 +6,7 @@
           <h1>{{ pageTitle }}</h1>
           <p>查看该学生在可见实验中的提交记录，点击进入报告详情。</p>
         </div>
-        <el-button plain :loading="loading" @click="fetchData">刷新</el-button>
+        <el-button type="primary" :loading="loading" @click="fetchData">刷新</el-button>
       </div>
     </section>
 
@@ -100,18 +100,18 @@ onMounted(() => {
 .student-submissions-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .student-submissions-header__top {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
 
 .student-submissions-header h1 {
-  margin: 0 0 8px;}
+  margin: 0 0 var(--space-2); }
 
 .student-submissions-header p {
   margin: 0;
@@ -121,22 +121,22 @@ onMounted(() => {
 .student-submissions-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .submission-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: center;
-  padding: 16px 20px;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 
 .submission-row h3 {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
 }
 
 .submission-row p {
@@ -148,7 +148,7 @@ onMounted(() => {
 .submission-row__meta {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   align-items: flex-start;

@@ -7,7 +7,7 @@
           <p>优先看待完成任务、最近反馈和常用入口。</p>
         </div>
         <div class="workbench-header__actions">
-          <el-button type="primary" @click="loadDashboard" :loading="loading">刷新面板</el-button>
+          <el-button type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
         </div>
       </div>
 
@@ -219,7 +219,7 @@ onMounted(loadDashboard);
 .student-dashboard {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .student-dashboard h1 {
@@ -228,7 +228,7 @@ onMounted(loadDashboard);
 }
 
 .student-dashboard p {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   color: #414753;
   font-size: var(--font-size-base);
 }
@@ -236,19 +236,19 @@ onMounted(loadDashboard);
 .student-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.92fr);
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .student-main-column,
 .student-side-column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .student-card {
   border: 1px solid rgba(193, 198, 214, 0.45);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
 }
 
@@ -259,7 +259,7 @@ onMounted(loadDashboard);
 }
 
 .card-head-row p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: #727785;
   font-size: var(--font-size-sm);
 }
@@ -275,7 +275,7 @@ onMounted(loadDashboard);
 .quick-link-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .student-task-card,
@@ -284,10 +284,10 @@ onMounted(loadDashboard);
   text-align: left;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
   width: 100%;
-  padding: 14px;
-  border-radius: 16px;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
   background: #f9f9ff;
   cursor: pointer;
 }
@@ -295,7 +295,7 @@ onMounted(loadDashboard);
 .student-task-card__icon {
   width: 48px;
   height: 48px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -326,15 +326,15 @@ onMounted(loadDashboard);
 
 .feedback-item {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
 }
 
 .feedback-item__dot {
   width: 12px;
   height: 12px;
-  border-radius: 999px;
-  margin-top: 6px;
+  border-radius: var(--radius-pill);
+  margin-top: var(--space-2);
   background: #005bbf;
 }
 

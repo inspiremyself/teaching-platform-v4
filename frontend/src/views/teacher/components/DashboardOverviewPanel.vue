@@ -7,7 +7,7 @@
           <p>{{ workbenchHeadline }}</p>
         </div>
         <div class="workbench-header__actions">
-          <el-button type="primary" @click="loadDashboard" :loading="loading">刷新工作台</el-button>
+          <el-button type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
         </div>
       </div>
 

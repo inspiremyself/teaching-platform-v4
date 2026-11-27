@@ -8,7 +8,7 @@
         </div>
         <div class="workbench-header__actions question-console__hero-actions">
           <el-button class="question-console__ghost-button" @click="openPickerDialog">挑选题目配置</el-button>
-          <el-button class="question-console__ghost-button" @click="resetFilters">重置筛选</el-button>
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
           <el-button class="question-console__ghost-button" @click="importVisible = true">批量导入</el-button>
           <el-button type="primary" class="question-console__primary-button" @click="openCreateDialog">
             新增题目

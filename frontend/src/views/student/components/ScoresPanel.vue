@@ -9,7 +9,7 @@
           </div>
         </div>
         <div class="workbench-header__actions scores-hero__actions">
-          <el-button type="primary" @click="loadScores" :loading="loading">刷新成绩</el-button>
+          <el-button type="primary" @click="loadScores" :loading="loading">刷新</el-button>
         </div>
       </div>
 

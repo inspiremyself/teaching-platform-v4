@@ -227,19 +227,19 @@ initialize();
 .blank-batch-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .blank-batch-header,
 .blank-batch-panel {
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
 }
 
 .blank-batch-header {
-  padding: 16px 18px 14px;
+  padding: var(--space-4) var(--space-5) var(--space-4);
   background: linear-gradient(180deg, rgba(236, 254, 255, 0.82), rgba(255, 255, 255, 0.98));
 }
 
@@ -252,9 +252,9 @@ initialize();
 .blank-batch-header__top {
   display: flex;
   justify-content: space-between;
-  gap: 14px;
+  gap: var(--space-4);
   align-items: flex-start;
-  margin-top: 10px;
+  margin-top: var(--space-3);
 }
 
 .blank-batch-header h1 {
@@ -273,7 +273,7 @@ initialize();
 .blank-batch-row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .blank-batch-actions,
@@ -282,27 +282,27 @@ initialize();
 }
 
 .blank-batch-meta {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .blank-batch-chip,
 .blank-batch-answer-chip {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
 
 .blank-batch-chip {
   min-height: 28px;
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   background: var(--color-bg-app);
   color: var(--color-text-secondary);
 }
 
 .blank-batch-chip strong {
-  margin-right: 4px;
+  margin-right: var(--space-1);
   color: var(--color-text-primary);
 }
 
@@ -312,7 +312,7 @@ initialize();
 }
 
 .blank-batch-panel {
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .blank-batch-table {
@@ -322,7 +322,7 @@ initialize();
 .blank-batch-question-link {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
   width: 100%;
   padding: 0;
   text-align: left;
@@ -347,7 +347,7 @@ initialize();
 
 .blank-batch-answer-chip {
   min-height: 24px;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   background: var(--color-success-soft);
   color: #166534;
 }

@@ -156,19 +156,19 @@ onMounted(() => {
 .overview-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .overview-header {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .overview-back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   border: none;
   background: transparent;
   color: var(--color-text-secondary);
@@ -179,18 +179,18 @@ onMounted(() => {
 .overview-header__top {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
 
 .overview-eyebrow {
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .overview-header h1 {
-  margin: 0 0 8px;}
+  margin: 0 0 var(--space-2); }
 
 .overview-header p {
   margin: 0;
@@ -200,8 +200,8 @@ onMounted(() => {
 .overview-matrix-shell {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 16px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
 }
 
 .overview-matrix-wrap {
@@ -217,7 +217,7 @@ onMounted(() => {
 .overview-matrix th,
 .overview-matrix td {
   border: 1px solid var(--color-border);
-  padding: 12px;
+  padding: var(--space-3);
   vertical-align: middle;
 }
 
@@ -241,7 +241,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--space-1);
   border: none;
   background: transparent;
   cursor: pointer;
@@ -262,7 +262,7 @@ onMounted(() => {
 .overview-cell {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -276,8 +276,8 @@ onMounted(() => {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   background: var(--color-bg-subtle);
-  border-radius: 999px;
-  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
 }
 
 .overview-matrix__status {
@@ -297,7 +297,7 @@ onMounted(() => {
 .overview-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
   align-items: center;
 }
 

@@ -8,7 +8,7 @@
         <span class="workbench-meta__item workbench-meta__item--accent">{{ activeStudentLabel }}</span>
       </div>
       <ActionButton :label="scoreReleased ? '重新发布成绩' : '发布成绩'" tone="warning" :disabled="releasing" @click="releaseScores" />
-      <ActionButton label="刷新结果" tone="primary" :disabled="loading" @click="refreshResults" />
+      <ActionButton label="刷新" tone="primary" :disabled="loading" @click="refreshResults" />
     </template>
 
     <template #queue>

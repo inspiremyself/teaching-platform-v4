@@ -6,7 +6,9 @@
           <h1>学校管理</h1>
           <p>开通学校并创建首位校管；停用后该校账号将无法登录。</p>
         </div>
-        <el-button type="primary" @click="openCreate">开通学校</el-button>
+        <div class="workbench-header__actions">
+          <el-button type="primary" @click="openCreate">开通学校</el-button>
+        </div>
       </div>
     </section>
 
