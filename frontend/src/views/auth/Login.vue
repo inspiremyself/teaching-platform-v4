@@ -1,13 +1,5 @@
 <template>
   <div class="login-page">
-    <header class="login-header">
-      <div class="login-header__brand">教学一体化平台</div>
-      <div class="login-header__actions">
-        <el-button text @click="showPlaceholder('帮助中心功能暂未开放')">帮助中心</el-button>
-        <el-button type="primary" round class="login-cta" @click="showPlaceholder('机构账号登录功能暂未开放')">机构账号登录</el-button>
-      </div>
-    </header>
-
     <div class="login-left">
       <div class="hero-panel">
         <p class="hero-eyebrow">教学与学习一体化平台</p>
@@ -35,6 +27,10 @@
 
     <div class="login-right">
       <div class="login-card">
+        <div class="login-card-brand">
+          <span class="material-symbols-outlined">school</span>
+          <span>教学一体化平台</span>
+        </div>
         <div class="login-card-header">
           <h2>欢迎登录</h2>
           <p>请使用机构账号登录，并选择当前身份进入对应工作台。</p>
@@ -75,10 +71,20 @@
           </el-form-item>
 
           <div class="demo-accounts">
-            <button type="button" class="demo-chip" @click="fillDemo('TEACHER')">教师演示账号</button>
-            <button type="button" class="demo-chip" @click="fillDemo('STUDENT')">学生演示账号</button>
-            <button type="button" class="demo-chip" @click="fillDemo('SCHOOL_ADMIN')">校管演示账号</button>
-            <button type="button" class="demo-chip" @click="fillDemo('PLATFORM_ADMIN')">平台超管演示账号</button>
+            <p class="demo-accounts__title">演示账号 · 一键填充</p>
+            <div class="demo-accounts__grid">
+              <button
+                v-for="item in DEMO_ACCOUNTS"
+                :key="item.role"
+                type="button"
+                class="demo-account"
+                :class="{ 'demo-account--active': form.role === item.role }"
+                :aria-pressed="form.role === item.role"
+                @click="fillDemo(item.role)"
+              >
+                <span class="demo-account__role">{{ item.label }}</span>
+              </button>
+            </div>
           </div>
 
           <el-form-item>
@@ -93,6 +99,8 @@
     <footer class="login-footer">
       <span>© 2026 教学一体化平台</span>
       <div>
+        <a href="javascript:void(0)" @click.prevent="showPlaceholder('帮助中心功能暂未开放')">帮助中心</a>
+        <a href="javascript:void(0)" @click.prevent="showPlaceholder('机构账号登录功能暂未开放')">机构账号登录</a>
         <a href="javascript:void(0)" @click.prevent="showPlaceholder('隐私政策内容整理中')">隐私政策</a>
         <a href="javascript:void(0)" @click.prevent="showPlaceholder('服务条款内容整理中')">服务条款</a>
       </div>
@@ -125,10 +133,20 @@ const schoolCodeVisible = ref(false);
 const loading = ref(false);
 const errorMessage = ref('');
 
+/** 演示账号清单：角色名与账号值分离，供快捷填充按钮与填充逻辑共用 */
+const DEMO_ACCOUNTS = [
+  { role: 'TEACHER', label: '教师', account: 't9001' },
+  { role: 'STUDENT', label: '学生', account: '20260001' },
+  { role: 'SCHOOL_ADMIN', label: '校管', account: 'admin9001' },
+  { role: 'PLATFORM_ADMIN', label: '平台超管', account: 'platform9001' }
+] as const;
+
+type DemoRole = (typeof DEMO_ACCOUNTS)[number]['role'];
+
 const form = reactive({
   username: '',
   password: '',
-  role: 'TEACHER' as 'TEACHER' | 'STUDENT' | 'SCHOOL_ADMIN' | 'PLATFORM_ADMIN',
+  role: 'TEACHER' as DemoRole,
   schoolCode: ''
 });
 
@@ -211,17 +229,9 @@ const showPlaceholder = (message: string) => {
   ElMessage.info(message);
 };
 
-const fillDemo = (role: 'TEACHER' | 'STUDENT' | 'SCHOOL_ADMIN' | 'PLATFORM_ADMIN') => {
+const fillDemo = (role: DemoRole) => {
   form.role = role;
-  if (role === 'TEACHER') {
-    form.username = 't9001';
-  } else if (role === 'STUDENT') {
-    form.username = '20260001';
-  } else if (role === 'SCHOOL_ADMIN') {
-    form.username = 'admin9001';
-  } else if (role === 'PLATFORM_ADMIN') {
-    form.username = 'platform9001';
-  }
+  form.username = DEMO_ACCOUNTS.find(item => item.role === role)?.account ?? '';
   form.password = '123456';
 };
 
@@ -246,59 +256,18 @@ onMounted(async () => {
 <style scoped>
 .login-page {
   min-height: 100vh;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 576px;
+  grid-template-rows: minmax(0, 1fr) auto;
   background: var(--color-surface-muted);
 }
 
-.login-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 32px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.75);
-  z-index: 2;
-}
-
-.login-header__brand {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-brand-teacher);
-}
-
-.login-header__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.login-cta {
-  --el-button-bg-color: var(--color-brand-teacher);
-  --el-button-border-color: var(--color-brand-teacher);
-  --el-button-hover-bg-color: var(--color-brand-teacher-border);
-  --el-button-hover-border-color: var(--color-brand-teacher-border);
-  --el-button-active-bg-color: var(--color-brand-teacher-border);
-  --el-button-active-border-color: var(--color-brand-teacher-border);
-  --el-button-text-color: var(--color-text-inverse);
-  --el-button-hover-text-color: var(--color-text-inverse);
-  --el-border-radius-round: var(--radius-pill);
-}
-
 .login-left {
-  flex: 1;
-  min-height: 100vh;
+  padding: 56px 48px 80px;
   background: radial-gradient(circle at top left, rgba(20, 184, 166, 0.28), transparent 35%), linear-gradient(135deg, var(--color-text-primary) 0%, var(--color-brand-teacher) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 120px 48px 80px;
 }
 
 .hero-panel {
@@ -354,7 +323,8 @@ onMounted(async () => {
 }
 
 .feature-card h3 {
-  margin: 0 0 6px;}
+  margin: 0 0 6px;
+}
 
 .feature-card p {
   margin: 0;
@@ -364,29 +334,45 @@ onMounted(async () => {
 }
 
 .login-right {
-  width: 480px;
-  min-width: 480px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 120px 48px 80px;
-  background: var(--color-surface);
+  padding: 56px 48px 80px;
+  background: var(--color-surface-muted);
 }
 
 .login-card {
   width: 100%;
+  box-sizing: border-box;
   background: var(--color-surface);
   border-radius: var(--radius-xl);
   padding: 40px;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
-  border: 1px solid var(--color-border);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
+}
+
+.login-card-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  color: var(--color-brand-teacher);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.login-card-brand .material-symbols-outlined {
+  font-size: var(--font-size-xl);
 }
 
 .login-card-header {
   margin-bottom: 28px;
 }
 
-.login-card-header h2 {color: var(--color-text-primary);
+.login-card-header h2 {
+  color: var(--color-text-primary);
   margin: 0 0 6px;
 }
 
@@ -423,20 +409,61 @@ onMounted(async () => {
 }
 
 .demo-accounts {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: var(--space-5);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
 }
 
-.demo-chip {
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-surface-muted);
+.demo-accounts__title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.demo-accounts__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.demo-account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-text-primary);
-  border-radius: var(--radius-pill);
-  padding: 8px 12px;
-  font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.demo-account:hover {
+  border-color: var(--color-border-strong);
+}
+
+.demo-account:focus-visible {
+  outline: 2px solid var(--color-brand-teacher);
+  outline-offset: 2px;
+}
+
+.demo-account--active,
+.demo-account--active:hover {
+  border-color: var(--color-brand-teacher-border);
+  background: var(--color-brand-teacher-soft);
+  color: var(--color-brand-teacher);
+}
+
+.demo-account__role {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .login-btn {
@@ -456,11 +483,12 @@ onMounted(async () => {
 
 .login-footer {
   width: 100%;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0 32px 24px;
-  margin-top: -24px;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -476,28 +504,24 @@ onMounted(async () => {
 }
 
 @media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .login-left {
     display: none;
   }
 
   .login-right {
     width: 100%;
-    min-width: unset;
-    padding: 120px 20px 40px;
-  }
-
-  .login-header {
-    padding: 0 16px;
+    min-width: 0;
+    padding: 40px 20px 24px;
   }
 
   .login-footer {
     padding: 0 16px 16px;
     flex-direction: column;
     gap: 8px;
-  }
-
-  .demo-accounts {
-    flex-wrap: wrap;
   }
 }
 </style>
