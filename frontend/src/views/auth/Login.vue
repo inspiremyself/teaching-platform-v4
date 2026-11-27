@@ -33,63 +33,99 @@
         </div>
         <div class="login-card-header">
           <h2>欢迎登录</h2>
-          <p>请使用机构账号登录，并选择当前身份进入对应工作台。</p>
+          <p>{{ headerDescription }}</p>
+        </div>
+
+        <div class="login-mode" role="group" aria-label="登录方式">
+          <button
+            type="button"
+            class="login-mode__item"
+            :class="{ 'login-mode__item--active': loginMode === 'account' }"
+            :aria-pressed="loginMode === 'account'"
+            @click="switchMode('account')"
+          >账号登录</button>
+          <button
+            type="button"
+            class="login-mode__item"
+            :class="{ 'login-mode__item--active': loginMode === 'demo' }"
+            :aria-pressed="loginMode === 'demo'"
+            @click="switchMode('demo')"
+          >演示账号</button>
         </div>
 
         <el-alert v-if="errorMessage" type="error" :closable="false" :title="errorMessage" class="login-alert" />
 
         <el-form :model="form" :rules="rules" ref="formRef" label-position="top" size="large" @submit.prevent>
-          <el-form-item label="机构账号或用户名" prop="username">
-            <el-input v-model="form.username" placeholder="请输入用户名，例如 t9001 / 20260001" prefix-icon="User" />
-          </el-form-item>
+          <template v-if="loginMode === 'account'">
+            <el-form-item label="机构账号或用户名" prop="username">
+              <el-input v-model="form.username" placeholder="请输入用户名，例如 t9001 / 20260001" prefix-icon="User" />
+            </el-form-item>
 
-          <el-form-item label="密码" prop="password">
-            <el-input v-model="form.password" type="password" placeholder="请输入密码" prefix-icon="Lock" show-password @keyup.enter="handleLogin" />
-          </el-form-item>
+            <el-form-item label="密码" prop="password">
+              <el-input v-model="form.password" type="password" placeholder="请输入密码" prefix-icon="Lock" show-password @keyup.enter="handleLogin" />
+            </el-form-item>
 
-          <el-form-item label="当前身份" prop="role">
-            <el-radio-group v-model="form.role" class="role-group">
-              <el-radio-button value="TEACHER">教师</el-radio-button>
-              <el-radio-button value="STUDENT">学生</el-radio-button>
-              <el-radio-button value="SCHOOL_ADMIN">学校管理员</el-radio-button>
-              <el-radio-button value="PLATFORM_ADMIN">平台超管</el-radio-button>
-            </el-radio-group>
-          </el-form-item>
+            <el-form-item label="当前身份" prop="role" class="role-item">
+              <template #label>
+                <span class="role-label">
+                  <span>当前身份</span>
+                  <button type="button" class="school-code-toggle" @click.stop="toggleSchoolCode">
+                    {{ schoolCodeVisible ? '收起学校编码' : '跨校同名账号？填写学校编码' }}
+                  </button>
+                </span>
+              </template>
+              <el-radio-group v-model="form.role" class="role-group">
+                <el-radio-button value="TEACHER">教师</el-radio-button>
+                <el-radio-button value="STUDENT">学生</el-radio-button>
+                <el-radio-button value="SCHOOL_ADMIN">学校管理员</el-radio-button>
+                <el-radio-button value="PLATFORM_ADMIN">平台超管</el-radio-button>
+              </el-radio-group>
+            </el-form-item>
 
-          <div class="school-code-entry">
-            <el-button text class="school-code-toggle" @click="schoolCodeVisible = true">跨校同名账号？填写学校编码</el-button>
-          </div>
+            <el-form-item v-if="schoolCodeVisible" label="学校编码">
+              <el-input
+                ref="schoolCodeInputRef"
+                v-model="form.schoolCode"
+                placeholder="请输入学校编码"
+                prefix-icon="School"
+                @keyup.enter="handleLogin"
+              />
+            </el-form-item>
 
-          <el-form-item v-if="schoolCodeVisible" label="学校编码">
-            <el-input
-              ref="schoolCodeInputRef"
-              v-model="form.schoolCode"
-              placeholder="请输入学校编码"
-              prefix-icon="School"
-              @keyup.enter="handleLogin"
-            />
-          </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="handleLogin" :loading="loading" class="login-btn">登录系统</el-button>
+            </el-form-item>
+          </template>
 
-          <div class="demo-accounts">
-            <p class="demo-accounts__title">演示账号 · 一键填充</p>
-            <div class="demo-accounts__grid">
+          <template v-else>
+            <div class="demo-list">
               <button
                 v-for="item in DEMO_ACCOUNTS"
                 :key="item.role"
                 type="button"
                 class="demo-account"
-                :class="{ 'demo-account--active': form.role === item.role }"
-                :aria-pressed="form.role === item.role"
+                :class="{ 'demo-account--active': demoPickedRole === item.role }"
+                :aria-pressed="demoPickedRole === item.role"
                 @click="fillDemo(item.role)"
               >
-                <span class="demo-account__role">{{ item.label }}</span>
+                <span class="demo-account__main">
+                  <span class="demo-account__role">{{ item.label }}</span>
+                  <span class="demo-account__meta">{{ item.account }} · 密码 {{ item.password }}</span>
+                </span>
+                <span class="demo-account__action">{{ demoPickedRole === item.role ? '已填入' : '填入' }}</span>
               </button>
             </div>
-          </div>
 
-          <el-form-item>
-            <el-button type="primary" @click="handleLogin" :loading="loading" class="login-btn">登录系统</el-button>
-          </el-form-item>
+            <el-form-item>
+              <el-button
+                type="primary"
+                @click="handleLogin"
+                :loading="loading"
+                :disabled="!demoPickedRole"
+                class="login-btn"
+              >登录系统</el-button>
+            </el-form-item>
+          </template>
         </el-form>
 
         <div class="login-footer-tip">如需修改密码或重置账号，请联系系统管理员。</div>
@@ -109,7 +145,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import type { FormInstance, InputInstance } from 'element-plus';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -133,15 +169,29 @@ const schoolCodeVisible = ref(false);
 const loading = ref(false);
 const errorMessage = ref('');
 
-/** 演示账号清单：角色名与账号值分离，供快捷填充按钮与填充逻辑共用 */
+/** 登录方式：账号登录（真实账号）/ 演示账号，两模式互斥展示 */
+type LoginMode = 'account' | 'demo';
+
+/** 演示账号清单：角色名与账号值分离，供演示行渲染与填充逻辑共用 */
 const DEMO_ACCOUNTS = [
-  { role: 'TEACHER', label: '教师', account: 't9001' },
-  { role: 'STUDENT', label: '学生', account: '20260001' },
-  { role: 'SCHOOL_ADMIN', label: '校管', account: 'admin9001' },
-  { role: 'PLATFORM_ADMIN', label: '平台超管', account: 'platform9001' }
+  { role: 'TEACHER', label: '教师', account: 't9001', password: '123456' },
+  { role: 'STUDENT', label: '学生', account: '20260001', password: '123456' },
+  { role: 'SCHOOL_ADMIN', label: '校管', account: 'admin9001', password: '123456' },
+  { role: 'PLATFORM_ADMIN', label: '平台超管', account: 'platform9001', password: '123456' }
 ] as const;
 
 type DemoRole = (typeof DEMO_ACCOUNTS)[number]['role'];
+
+const loginMode = ref<LoginMode>('account');
+/** 演示模式当前已填入的角色；仅用于演示行高亮与登录按钮可用性 */
+const demoPickedRole = ref<DemoRole | null>(null);
+
+/** 副标题随登录方式切换，明确两种入口的差异 */
+const headerDescription = computed(() =>
+  loginMode.value === 'account'
+    ? '请使用机构账号登录，并选择当前身份进入对应工作台。'
+    : '选择一个内置演示账号并填入，再点击登录系统体验对应角色工作台。'
+);
 
 const form = reactive({
   username: '',
@@ -162,7 +212,8 @@ const performLogin = async (forceLogin = false) => {
     password: form.password,
     role: form.role,
     forceLogin,
-    schoolCode: form.schoolCode.trim() || undefined
+    // 学校编码仅属于账号登录模式；演示模式不发送，避免隐藏值干扰演示登录
+    schoolCode: loginMode.value === 'account' ? form.schoolCode.trim() || undefined : undefined
   });
 };
 
@@ -194,6 +245,7 @@ const handleLogin = async () => {
       router.push(authStore.homePath);
     } catch (error) {
       if (error instanceof ApiError && error.code === 40903) {
+        loginMode.value = 'account';
         schoolCodeVisible.value = true;
         errorMessage.value = LOGIN_ERROR_MAP[40903];
         await nextTick();
@@ -229,10 +281,43 @@ const showPlaceholder = (message: string) => {
   ElMessage.info(message);
 };
 
+/** 切换登录方式：只改变可见区块，不清空任一模式的已输入值 */
+const switchMode = (mode: LoginMode) => {
+  if (loginMode.value === mode) {
+    return;
+  }
+  loginMode.value = mode;
+  errorMessage.value = '';
+  if (mode === 'demo') {
+    // 演示模式不需要学校编码入口，收起但保留账号模式已填值
+    schoolCodeVisible.value = false;
+  } else {
+    demoPickedRole.value = null;
+    // 已填写学校编码时回到账号模式自动展开，避免隐藏值被静默提交
+    schoolCodeVisible.value = form.schoolCode.trim() !== '';
+  }
+};
+
+/** 展开 / 收起学校编码输入；收起时清空，避免隐藏值参与登录 */
+const toggleSchoolCode = () => {
+  schoolCodeVisible.value = !schoolCodeVisible.value;
+  if (!schoolCodeVisible.value) {
+    form.schoolCode = '';
+  }
+};
+
+/** 填入演示账号：同步角色、账号、密码，并提示已填入内容 */
 const fillDemo = (role: DemoRole) => {
+  const demo = DEMO_ACCOUNTS.find(item => item.role === role);
+  if (!demo) {
+    return;
+  }
+  demoPickedRole.value = role;
   form.role = role;
-  form.username = DEMO_ACCOUNTS.find(item => item.role === role)?.account ?? '';
-  form.password = '123456';
+  form.username = demo.account;
+  form.password = demo.password;
+  errorMessage.value = '';
+  ElMessage.success(`已填入${demo.label}演示账号 ${demo.account}`);
 };
 
 onMounted(async () => {
@@ -368,7 +453,7 @@ onMounted(async () => {
 }
 
 .login-card-header {
-  margin-bottom: 28px;
+  margin-bottom: var(--space-5);
 }
 
 .login-card-header h2 {
@@ -380,6 +465,47 @@ onMounted(async () => {
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
   margin: 0;
+}
+
+/* 登录方式分段：与表单字段区分，强调「模式切换」 */
+.login-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  margin-bottom: var(--space-5);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+}
+
+.login-mode__item {
+  min-height: var(--control-height-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+.login-mode__item:hover {
+  color: var(--color-text-primary);
+}
+
+.login-mode__item:focus-visible {
+  outline: 2px solid var(--color-brand-teacher);
+  outline-offset: 2px;
+}
+
+.login-mode__item--active,
+.login-mode__item--active:hover {
+  background: var(--color-surface);
+  color: var(--color-brand-teacher);
+  box-shadow: var(--shadow-sm);
 }
 
 .login-alert {
@@ -398,42 +524,55 @@ onMounted(async () => {
   width: 100%;
 }
 
-.school-code-entry {
+/* 身份标签行：左侧「当前身份」，右侧学校编码入口 */
+.role-item {
+  width: 100%;
+}
+
+.role-item :deep(.el-form-item__label) {
+  width: 100%;
+}
+
+.role-label {
   display: flex;
-  justify-content: flex-end;
-  margin: -8px 0 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  flex-wrap: wrap;
 }
 
 .school-code-toggle {
-  font-size: var(--font-size-sm);
-}
-
-.demo-accounts {
-  margin-bottom: var(--space-5);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-}
-
-.demo-accounts__title {
-  margin: 0 0 var(--space-2);
-  color: var(--color-text-muted);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-teacher);
+  font-family: inherit;
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
 }
 
-.demo-accounts__grid {
+.school-code-toggle:hover {
+  color: var(--color-brand-teacher-border);
+}
+
+.school-code-toggle:focus-visible {
+  outline: 2px solid var(--color-brand-teacher);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.demo-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+  margin-bottom: var(--space-5);
 }
 
 .demo-account {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  min-height: 44px;
+  justify-content: space-between;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -442,7 +581,7 @@ onMounted(async () => {
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 
 .demo-account:hover {
@@ -461,9 +600,36 @@ onMounted(async () => {
   color: var(--color-brand-teacher);
 }
 
+.demo-account__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .demo-account__role {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+}
+
+.demo-account__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.demo-account--active .demo-account__meta {
+  color: var(--color-brand-teacher);
+}
+
+.demo-account__action {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.demo-account--active .demo-account__action {
+  color: var(--color-brand-teacher);
 }
 
 .login-btn {
