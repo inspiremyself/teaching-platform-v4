@@ -8,7 +8,7 @@
       <span>本场未设置统一截止时间，按个人限时收卷；如教师需要统一截止时间，需新建考试。</span>
     </div>
 
-    <section v-if="state === 'A' && detail" class="intro-layout">
+    <section v-if="state === 'A' && detail">
       <article class="intro-card intro-card--hero">
         <div class="intro-card__topline">
           <div>
@@ -43,18 +43,16 @@
             <strong>{{ notStarted ? '待开始' : `${questions.length} 题` }}</strong>
           </div>
         </div>
-      </article>
 
-      <aside class="intro-side">
-        <article class="side-card side-card--mini">
-          <div class="side-card__title">作答须知</div>
+        <div class="intro-rules">
+          <div class="intro-rules__title">作答须知</div>
           <ul class="bullet-list">
             <li>开始后连续计时 {{ detail.durationMinutes }} 分钟；若考试窗口先结束，则按窗口结束时间收卷。</li>
             <li>交卷后不可修改答案。</li>
             <li>主观题结果可能稍后更新。</li>
           </ul>
-        </article>
-      </aside>
+        </div>
+      </article>
     </section>
 
     <section v-else-if="state === 'B'" class="taking-layout">
@@ -62,15 +60,13 @@
         <div>
           <div class="taking-header__eyebrow">进行中</div>
           <h1>{{ detail?.title }}</h1>
-            <p>{{ answeredCount }} / {{ questions.length }} 题已作答。</p>
         </div>
         <div class="timer-shell" :class="{ 'timer-shell--urgent': isTimerUrgent }">
           <span class="material-symbols-outlined">timer</span>
           <div class="timer-shell__body">
             <strong>{{ formatTime(remainingSeconds) }}</strong>
             <small>{{ deadlineText }}</small>
-            <small>{{ limitText }}</small>
-            <small>到点自动交卷</small>
+            <small>{{ limitText }} · 到点自动交卷</small>
           </div>
         </div>
       </header>
@@ -85,14 +81,6 @@
 
       <div class="taking-grid">
         <main class="question-column">
-          <div class="exam-banner">
-            <div>
-              <strong>当前作答状态：进行中</strong>
-              <p>优先处理未作答题。</p>
-            </div>
-            <div class="exam-banner__warn">未作答 {{ unansweredCount }} 题</div>
-          </div>
-
           <article v-if="currentQuestion" class="question-card">
             <div class="question-card__header">
               <div>
@@ -222,17 +210,11 @@
               <span><i class="dot dot--done"></i>已作答</span>
               <span><i class="dot dot--current"></i>当前题</span>
             </div>
-          </section>
-
-          <section class="submit-card">
-            <h3>交卷控制</h3>
-            <div class="submit-card__stats">
+            <div class="map-stats">
               <div><span>总题数</span><strong>{{ questions.length }}</strong></div>
               <div><span>未作答</span><strong>{{ unansweredCount }}</strong></div>
               <div><span>已作答</span><strong>{{ answeredCount }}</strong></div>
             </div>
-            <p>提交后立即锁定。</p>
-            <button class="primary-action" type="button" :disabled="submitting || deadlineReached" @click="confirmSubmit">提交本次考试</button>
           </section>
         </aside>
       </div>
@@ -412,7 +394,6 @@ function resultMapItemClass(question: { questionId: number }): string {
   gap: 12px;
 }
 
-.intro-layout,
 .taking-grid,
 .result-grid {
   display: grid;
@@ -423,10 +404,8 @@ function resultMapItemClass(question: { questionId: number }): string {
 .intro-card,
 .side-card,
 .taking-header,
-.exam-banner,
 .question-card,
 .map-card,
-.submit-card,
 .result-summary-card,
 .result-question-card {
   border-radius: 12px;
@@ -438,10 +417,8 @@ function resultMapItemClass(question: { questionId: number }): string {
 .intro-card,
 .side-card,
 .taking-header,
-.exam-banner,
 .question-card,
 .map-card,
-.submit-card,
 .result-question-card {
   padding: 12px;
 }
@@ -481,7 +458,6 @@ function resultMapItemClass(question: { questionId: number }): string {
 .intro-card p,
 .taking-header p,
 .result-header p,
-.submit-card p,
 .side-card p {
   margin: 4px 0 0;
   color: #414753;
@@ -583,6 +559,16 @@ function resultMapItemClass(question: { questionId: number }): string {
   align-items: center;
 }
 
+.question-card__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: var(--space-3);
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
 .primary-action,
 .secondary-action {
   border: none;
@@ -611,7 +597,6 @@ function resultMapItemClass(question: { questionId: number }): string {
   color: #334155;
 }
 
-.intro-side,
 .map-column,
 .result-side {
   display: flex;
@@ -624,8 +609,7 @@ function resultMapItemClass(question: { questionId: number }): string {
 }
 
 .side-card__title,
-.map-card h3,
-.submit-card h3 {
+.map-card h3 {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   color: #191c22;
@@ -737,27 +721,6 @@ function resultMapItemClass(question: { questionId: number }): string {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.exam-banner {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-  background: linear-gradient(135deg, var(--color-brand-student-soft), #ecfeff);
-}
-
-.exam-banner strong {
-  color: var(--color-text-primary);
-}
-
-.exam-banner__warn {
-  border-radius: 999px;
-  padding: 6px 10px;
-  background: var(--color-warning-soft);
-  color: var(--color-warning-strong);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
 }
 
 /* 截止后自动交卷失败的常驻提示条 */
@@ -945,23 +908,42 @@ function resultMapItemClass(question: { questionId: number }): string {
   background: var(--color-border-strong);
 }
 
-.submit-card__stats {
-  margin-top: 8px;
+.map-stats {
+  margin-top: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.map-stats div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-app);
 }
 
-.submit-card__stats div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--color-border);
+.map-stats span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
-.submit-card__stats div:last-child {
-  border-bottom: none;
+.map-stats strong {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+}
+
+.intro-rules {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.intro-rules__title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
 }
 
 .result-alert {
@@ -1141,7 +1123,6 @@ function resultMapItemClass(question: { questionId: number }): string {
 }
 
 @media (max-width: 1024px) {
-  .intro-layout,
   .taking-grid,
   .result-grid,
   .intro-metrics,
@@ -1159,7 +1140,6 @@ function resultMapItemClass(question: { questionId: number }): string {
   .intro-card__topline,
   .page-hero,
   .taking-header,
-  .exam-banner,
   .question-card__header,
   .question-card__footer,
   .question-card__footer-actions,

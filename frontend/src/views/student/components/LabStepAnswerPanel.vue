@@ -4,7 +4,7 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h2>{{ detail?.title || '实验作答' }}</h2>
-          <p>{{ detail?.description || '按题目顺序作答。' }}</p>
+          <p>{{ readonly ? '查看作答内容与教师反馈。' : '按题目顺序作答。' }}</p>
           <div v-if="detail" class="workbench-meta">
             <span class="header-meta-chip">{{ submissionLabel(detail.submissionStatus) }}</span>
             <span class="header-meta-chip">{{ experimentTypeLabel(detail.experimentType) }}</span>
@@ -13,9 +13,6 @@
             </span>
             <span class="header-meta-chip">开始：{{ detail.startAt ? formatDateTime(detail.startAt) : '不限' }}</span>
             <span class="header-meta-chip">截止：{{ detail.dueAt ? formatDateTime(detail.dueAt) : '不限' }}</span>
-            <span class="header-meta-chip">{{ currentIndex + 1 }}/{{ labItems.length }}</span>
-            <span class="header-meta-chip">{{ detail.summaryRequired ? '实验小结必填' : '实验小结选填' }}</span>
-            <span class="header-meta-chip">{{ readonly ? '只读' : '可编辑' }}</span>
             <AppStatusTag v-if="isNotStarted" size="small" v-bind="resolveStatusOf('labTimeGate', 'NOT_STARTED')" />
             <AppStatusTag v-else-if="isOverdue" size="small" v-bind="resolveStatusOf('labTimeGate', 'OVERDUE')" />
           </div>
@@ -90,34 +87,16 @@
 
       <section class="steps-layout">
         <aside class="steps-sidebar">
-          <article class="sidebar-card status-card">
-            <div class="status-card__header">
-              <div>
-                <span class="status-card__eyebrow">当前状态</span>
-                <strong>{{ submissionLabel(detail.submissionStatus) }}</strong>
-              </div>
-              <AppStatusTag v-bind="resolveStatusOf('labEditMode', readonly ? 'READONLY' : 'EDITABLE')" />
+          <article class="sidebar-card workflow-card">
+            <div class="workflow-card__header">
+              <h3>题项导航</h3>
             </div>
-            <div class="status-card__meta">
-              <span>{{ labItems.length }} 个题项</span>
-              <span>{{ detail.summaryRequired ? '实验小结必填' : '实验小结选填' }}</span>
-            </div>
-            <div class="progress-panel">
+            <div class="progress-panel workflow-progress">
               <div class="progress-panel__header">
                 <span>已保存进度</span>
                 <span>{{ progressPercent }}%</span>
               </div>
               <div class="progress-track"><span class="progress-fill" :style="{ width: `${progressPercent}%` }"></span></div><!-- 动态值：按分步作答进度计算宽度 -->
-              <p>{{ progressText }}</p>
-            </div>
-          </article>
-
-          <article class="sidebar-card workflow-card">
-            <div class="workflow-card__header">
-              <div>
-                <h3>题项导航</h3>
-                <p>切换题目或提交前，请先保存当前内容。</p>
-              </div>
             </div>
             <div class="workflow-list">
               <button
@@ -150,24 +129,16 @@
 
         <div class="steps-main">
           <div class="steps-main__scroll">
-            <section v-if="currentItem" class="question-focus-strip">
-              <div class="question-focus-strip__main">
-                <span class="question-focus-strip__eyebrow">当前题目</span>
-                <strong>第 {{ currentItem.stepNo }} 题 · {{ currentItem.title }}</strong>
-                <small>{{ questionTypeLabel(currentItem.questionType) }} · {{ currentItem.stepScore }} 分</small>
-              </div>
-              <div class="question-focus-strip__status">
-                <span class="focus-state-pill" :class="focusStateClass">{{ currentSaveStateLabel }}</span>
-              </div>
-            </section>
-
             <section v-if="currentItem" class="question-card">
               <header class="question-card__header">
                 <div>
                   <div class="question-card__eyebrow">第 {{ currentItem.stepNo }} 题 / {{ questionTypeLabel(currentItem.questionType) }}</div>
                   <h3>{{ currentItem.title }}</h3>
                 </div>
-                <div class="question-card__score">{{ currentItem.stepScore }} 分</div>
+                <div class="question-card__header-side">
+                  <span class="focus-state-pill" :class="focusStateClass">{{ currentSaveStateLabel }}</span>
+                  <div class="question-card__score">{{ currentItem.stepScore }} 分</div>
+                </div>
               </header>
 
               <div class="question-card__body" @paste="onAnswerPaste">
@@ -274,7 +245,6 @@
             <section class="summary-card">
               <div class="summary-card__header">
                 <div>
-                  <div class="summary-card__eyebrow">实验小结</div>
                   <h3>实验小结</h3>
                 </div>
                 <AppStatusTag v-bind="resolveStatusOf('labSummaryRequirement', detail.summaryRequired ? 'REQUIRED' : 'OPTIONAL')" />
@@ -321,7 +291,7 @@ import { StudentLabStepsKey } from '@/composables/useStudentLabSteps';
 import { formatDateTime } from '@/utils/format';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
-const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, loading, saving, submitting, detail, currentIndex, summaryDraft, isNotStarted, isOverdue, labId, labItems, currentItem, currentDraft, currentQuestionType, currentItemCodeLanguage, readonly, canSubmit, submitHint, progressPercent, progressText, currentSaveStateLabel, focusStateClass, footerStatusText, updateCurrentDraft, onAnswerPaste, syncImagesAfterRemove, selectItem, hasSavedAnswer, isItemDirty, answerStateLabel, saveCurrent, goPrev, goNext, submitAll, submissionLabel, questionTypeLabel, answerHint, itemFeedback, showLabScore, planTotalScore, showLabFeedback, hasGuidanceFile, experimentTypeLabel, downloadGuidance, hasLabIntro, infoExpanded, toggleInfoExpanded } = inject(StudentLabStepsKey)!;
+const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, loading, saving, submitting, detail, currentIndex, summaryDraft, isNotStarted, isOverdue, labId, labItems, currentItem, currentDraft, currentQuestionType, currentItemCodeLanguage, readonly, canSubmit, submitHint, progressPercent, currentSaveStateLabel, focusStateClass, footerStatusText, updateCurrentDraft, onAnswerPaste, syncImagesAfterRemove, selectItem, hasSavedAnswer, isItemDirty, answerStateLabel, saveCurrent, goPrev, goNext, submitAll, submissionLabel, questionTypeLabel, answerHint, itemFeedback, showLabScore, planTotalScore, showLabFeedback, hasGuidanceFile, experimentTypeLabel, downloadGuidance, hasLabIntro, infoExpanded, toggleInfoExpanded } = inject(StudentLabStepsKey)!;
 </script>
 
 <style scoped>
@@ -439,10 +409,8 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .lab-info-comment {
   border-left: 3px solid var(--color-brand-student-border);
 }
-.status-card__eyebrow,
 .workflow-item__eyebrow,
-.question-card__eyebrow,
-.summary-card__eyebrow {
+.question-card__eyebrow {
   font-size: var(--font-size-sm);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
@@ -450,10 +418,9 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 }
 .steps-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 880px);
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: 18px;
   align-items: stretch;
-  justify-content: center;
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -479,7 +446,6 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 }
 .sidebar-card,
 .lab-info-card,
-.question-focus-strip,
 .question-card,
 .summary-card,
 .sticky-footer {
@@ -492,40 +458,22 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .summary-card {
   padding: 16px;
 }
-.status-card__header,
 .summary-card__header {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   align-items: flex-start;
 }
-.status-card__eyebrow,
 .workflow-item__eyebrow,
-.question-card__eyebrow,
-.summary-card__eyebrow {
+.question-card__eyebrow {
   color: var(--color-action-primary);
 }
-.status-card strong,
 .workflow-item strong,
 .question-card__score {
   color: var(--color-text-primary);
 }
-.status-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-.status-card__meta span {
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--color-bg-app);
-}
 .progress-panel {
-  margin-top: 14px;
+  margin-top: 0;
 }
 .progress-panel__header {
   display: flex;
@@ -548,9 +496,9 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   border-radius: inherit;
   background: linear-gradient(90deg, var(--color-action-primary), #60a5fa);
 }
-.progress-panel p {
-  margin: 8px 0 0;
-  font-size: var(--font-size-sm);
+.workflow-progress {
+  margin-top: var(--space-3);
+  flex-shrink: 0;
 }
 .workflow-list {
   display: flex;
@@ -632,40 +580,6 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   padding-right: 4px;
   overscroll-behavior: contain;
 }
-.question-focus-strip {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
-  padding: 12px 16px;
-  background: linear-gradient(180deg, rgba(239, 246, 255, 0.95), rgba(255, 255, 255, 1));
-}
-.question-focus-strip__main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.question-focus-strip__eyebrow {
-  color: var(--color-action-primary);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
-}
-.question-focus-strip__main strong {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-lg);
-}
-.question-focus-strip__main small,
-.question-focus-strip__status {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-.question-focus-strip__status {
-  display: flex;
-  align-items: center;
-}
 .focus-state-pill {
   display: inline-flex;
   align-items: center;
@@ -705,7 +619,14 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   align-items: flex-start;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--color-border-soft);
-}.question-card__score {
+}
+.question-card__header-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+.question-card__score {
   padding: 6px 10px;
   border-radius: 12px;
   background: var(--color-brand-student-soft);
@@ -824,7 +745,6 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 
   .steps-layout {
     grid-template-columns: 1fr;
-    justify-content: stretch;
     overflow: visible;
   }
 

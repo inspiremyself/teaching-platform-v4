@@ -4,29 +4,18 @@
 
     <template v-else-if="detail">
       <section class="detail-hero">
-        <div class="detail-hero__main">
-          <div class="detail-hero__topline">
-            <div class="detail-hero__actions">
-              <el-button
-                round
-                :disabled="readonly || (detail?.submissionStatus !== SUBMISSION_STATUS.SAVED && !lastSavedDraft)"
-                @click="restoreSavedDraft"
-              >
-                重置为已保存内容
-              </el-button>
-              <el-button type="primary" round :loading="submitting" :disabled="readonly" @click="submitForm">提交作业</el-button>
-            </div>
-          </div>
-
-          <div class="detail-hero__body">
-            <div class="detail-hero__title-block">
-              <h1>{{ detail.title }}</h1>
-            </div>
+        <div class="detail-hero__body">
+          <div class="detail-hero__title-block">
+            <h1>{{ detail.title }}</h1>
 
             <div class="detail-hero__chips">
               <span class="detail-chip">
                 <span class="material-symbols-outlined">school</span>
                 {{ detail.className || '-' }}
+              </span>
+              <span class="detail-chip">
+                <span class="material-symbols-outlined">play_circle</span>
+                开始：{{ formatDateTime(detail.startAt) }}
               </span>
               <span class="detail-chip">
                 <span class="material-symbols-outlined">event</span>
@@ -42,18 +31,28 @@
               </span>
             </div>
           </div>
+
+          <div class="detail-hero__actions">
+            <el-button
+              round
+              :disabled="readonly || (detail?.submissionStatus !== SUBMISSION_STATUS.SAVED && !lastSavedDraft)"
+              @click="restoreSavedDraft"
+            >
+              重置为已保存内容
+            </el-button>
+            <el-button type="primary" round :loading="submitting" :disabled="readonly" @click="submitForm">提交作业</el-button>
+          </div>
         </div>
       </section>
 
       <section class="detail-workspace">
         <div v-if="hasQuestionItems" class="detail-nav-column">
           <article class="detail-card detail-card--nav">
-            <div class="detail-card__header detail-card__header--stacked">
+            <div class="detail-card__header">
               <div>
                 <span class="detail-card__eyebrow">题目导航</span>
                 <h2>作业题目导航</h2>
               </div>
-              <p class="detail-card__muted">切换题目并查看当前完成状态。</p>
             </div>
 
             <div class="progress-panel">
@@ -64,7 +63,6 @@
               <div class="progress-track">
                 <span class="progress-fill" :style="{ width: `${homeworkProgressPercent}%` }"></span><!-- 动态值：按作业作答进度计算宽度 -->
               </div>
-              <p>{{ answeredQuestionCount }}/{{ detail.questions?.length || 0 }} 题已填写</p>
             </div>
 
             <div class="homework-question-wheel">
@@ -250,27 +248,6 @@
         </div>
 
         <aside class="detail-side-column">
-          <article class="detail-card detail-card--meta">
-            <div class="detail-meta-grid">
-              <div class="detail-meta-item">
-                <span>开始时间</span>
-                <strong>{{ formatDateTime(detail.startAt) }}</strong>
-              </div>
-              <div class="detail-meta-item">
-                <span>截止时间</span>
-                <strong>{{ formatDateTime(detail.dueAt) }}</strong>
-              </div>
-              <div class="detail-meta-item">
-                <span>提交状态</span>
-                <strong>{{ submissionStatusLabel(detail.submissionStatus) }}</strong>
-              </div>
-              <div v-if="showHomeworkResult" class="detail-meta-item detail-meta-item--accent">
-                <span>总分</span>
-                <strong>{{ detail.totalScore ?? '-' }}<template v-if="typeof detail.totalScore === 'number' && planTotalScore > 0"> / 计划满分 {{ planTotalScore }}</template></strong>
-              </div>
-            </div>
-          </article>
-
           <article class="detail-card detail-card--dark">
             <span class="detail-card__eyebrow detail-card__eyebrow--light">剩余时间</span>
             <h2>{{ countdownLabel }}</h2>
@@ -280,8 +257,8 @@
           <article class="detail-card">
             <div class="detail-card__header">
               <div>
-                <span class="detail-card__eyebrow">附件信息</span>
-                <h2>附件信息</h2>
+                <span class="detail-card__eyebrow">提交附件</span>
+                <h2>提交附件</h2>
               </div>
             </div>
 
@@ -292,30 +269,6 @@
               />
 
             <p class="detail-card__muted">需要附件时再补充说明。</p>
-          </article>
-
-          <article class="detail-card">
-            <div class="detail-card__header">
-              <div>
-                <span class="detail-card__eyebrow">提交清单</span>
-                <h2>提交清单</h2>
-              </div>
-            </div>
-
-            <ul class="check-list">
-                <li :class="{ 'check-list__item--done': hasQuestionItems ? answeredQuestionCount > 0 : !!(form.answerText || '').trim() }">
-                  <span class="material-symbols-outlined">check_circle</span>
-                  {{ hasQuestionItems ? `已填写 ${answeredQuestionCount}/${detail.questions?.length || 0} 题` : '已填写文本作答' }}
-                </li>
-              <li :class="{ 'check-list__item--done': !detail.attachmentPath || !!form.attachmentPath?.trim() }">
-                <span class="material-symbols-outlined">check_circle</span>
-                已确认附件信息
-              </li>
-              <li :class="{ 'check-list__item--done': detail.submissionStatus === SUBMISSION_STATUS.SUBMITTED || detail.submissionStatus === SUBMISSION_STATUS.GRADED }">
-                <span class="material-symbols-outlined">check_circle</span>
-                已进入正式提交状态
-              </li>
-            </ul>
           </article>
 
           <article class="detail-card" v-if="showHomeworkResult">
@@ -346,7 +299,7 @@ import { inject } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { HomeworkDetailKey } from '@/composables/useHomeworkDetail';
 import { formatDateTime } from '@/utils/format';
-const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, loading, submitting, detail, currentQuestionIndex, form, autoSaveStatus, lastSavedDraft, isOverdue, isNotStarted, readonly, hasQuestionItems, currentQuestion, currentQuestionDraft, currentQuestionType, currentQuestionOptions, textHomeworkDraft, answeredQuestionCount, homeworkProgressPercent, showHomeworkResult, planTotalScore, countdownLabel, submitForm, restoreSavedDraft, submissionStatusLabel, isQuestionAnswered, updateCurrentQuestionDraft, updateTextHomeworkDraft, showQuestionFeedback, answerHint, questionTypeLabel } = inject(HomeworkDetailKey)!;
+const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, loading, submitting, detail, currentQuestionIndex, form, autoSaveStatus, lastSavedDraft, isOverdue, isNotStarted, readonly, hasQuestionItems, currentQuestion, currentQuestionDraft, currentQuestionType, currentQuestionOptions, textHomeworkDraft, homeworkProgressPercent, showHomeworkResult, planTotalScore, countdownLabel, submitForm, restoreSavedDraft, submissionStatusLabel, isQuestionAnswered, updateCurrentQuestionDraft, updateTextHomeworkDraft, showQuestionFeedback, answerHint, questionTypeLabel } = inject(HomeworkDetailKey)!;
 </script>
 
 <style scoped>
@@ -365,19 +318,6 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
 }
 
-.detail-hero__main {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.detail-hero__topline {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  align-items: center;
-}
-
 .detail-hero__actions {
   display: flex;
   gap: 6px;
@@ -391,12 +331,17 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
 .detail-hero__body {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  align-items: center;
+  gap: var(--space-3);
+  align-items: flex-start;
+  flex-wrap: wrap;
 }
 
 .detail-hero__title-block {
   min-width: 0;
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .detail-hero h1 {
@@ -416,7 +361,7 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 .detail-chip {
@@ -476,46 +421,9 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.04);
 }
 
-.detail-card--meta {
-  padding: 10px;
-}
-
 .detail-card--nav {
   position: sticky;
   top: 12px;
-}
-
-.detail-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.detail-meta-item {
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--color-bg-app);
-  border: 1px solid var(--color-border);
-}
-
-.detail-meta-item span {
-  display: block;
-  color: var(--color-text-placeholder);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
-}
-
-.detail-meta-item strong {
-  display: block;
-  margin-top: 4px;
-  color: #191c22;
-  font-size: var(--font-size-sm);
-}
-
-.detail-meta-item--accent {
-  background: var(--color-brand-student-soft);
 }
 
 .detail-card--dark {
@@ -533,11 +441,6 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   justify-content: space-between;
   gap: 12px;
   align-items: flex-start;
-}
-
-.detail-card__header--stacked {
-  flex-direction: column;
-  align-items: stretch;
 }
 
 .detail-card__header h2,
@@ -736,33 +639,6 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   white-space: pre-wrap;
 }
 
-.check-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.check-list li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--color-bg-app);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.check-list__item--done {
-  color: #15803d !important;
-  background: #f0fdf4 !important;
-  border-color: #bbf7d0 !important;
-}
-
 .feedback-stack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -836,12 +712,6 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   background: linear-gradient(135deg, var(--color-brand-student-border), #38bdf8);
 }
 
-.progress-panel p {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
 .result-question-card {
   padding: 10px;
   border-radius: 12px;
@@ -898,11 +768,9 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   }
 
   .detail-hero__body,
-  .detail-hero__topline,
   .detail-hero__actions,
   .detail-card__header,
-  .feedback-stack,
-  .detail-meta-grid {
+  .feedback-stack {
     display: flex;
     flex-direction: column;
     align-items: stretch;

@@ -345,10 +345,8 @@ h1, h2, h3, h4, h5, h6 {
   line-height: var(--line-height-body);
 }
 
-.progress-panel p,
 .feedback-card p,
 .sticky-footer__status,
-.workflow-card__header p,
 .answer-card__hint,
 .summary-card__desc,
 .code-callout p,
@@ -367,7 +365,6 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 900px) {
   .catalog-card__header,
-  .question-focus-strip,
   .question-card__header,
   .summary-card__header,
   .answer-card__header,
@@ -393,10 +390,6 @@ h1, h2, h3, h4, h5, h6 {
     grid-column: 2;
     justify-self: start;
     margin-top: 2px;
-  }
-
-  .question-focus-strip__status {
-    align-items: flex-start;
   }
 
   .grading-form {

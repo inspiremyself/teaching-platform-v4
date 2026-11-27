@@ -106,12 +106,7 @@ const progressPercent = computed(() => {
   if (detail.value?.submissionStatus === SUBMISSION_STATUS.SUBMITTED) return 92;
   return Math.round((answeredCount.value / total) * 100);
 });
-const progressText = computed(() => {
-  if (detail.value?.submissionStatus === SUBMISSION_STATUS.GRADED) return '实验已完成批改，可逐题查看教师反馈。';
-  if (detail.value?.submissionStatus === SUBMISSION_STATUS.SUBMITTED) return '实验已提交，当前内容仅支持查看。';
-  if (dirtyItemCount.value > 0) return `还有 ${dirtyItemCount.value} 道题未保存。`;
-  return `已保存 ${answeredCount.value}/${labItems.value.length} 个题项。`;
-});
+
 // 是否已产生总分（批改后才回填 totalScore），用于页头与题项得分展示
 const showLabScore = computed(() => typeof detail.value?.totalScore === 'number');
 /** 计划满分 = Σ 题项分值；为 0（全 0 分实验）时只显示得分，避免出现 `/ 0` */
@@ -618,7 +613,7 @@ onBeforeUnmount(() => {
   behaviorCollector.stop();
 });
 
-  return { SUBMISSION_STATUS, computed, onBeforeUnmount, onMounted, reactive, ref, watch, useRoute, useRouter, onBeforeRouteLeave, ElMessage, ElMessageBox, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, getStudentLabDetail, saveStudentLabAnswer, submitStudentLab, hydrateDraftFromStep, buildAnswerPayloadJson, buildCompatibilityAnswerText, isDraftAnswered, normalizeStudentAnswerQuestionType, useLabAnswerDrafts, behaviorCollector, route, router, loading, saving, submitting, detail, currentIndex, summaryDraft, itemAutosaveStates, autosaveTimer, saveQueue, clockTimer, nowMs, isNotStarted, isOverdue, labId, currentItemQueryId, labItems, currentItem, currentDraft, currentQuestionType, currentCodeEditorLanguage, currentItemCodeLanguage, readonly, canSubmit, submitHint, answeredCount, dirtyItemCount, progressPercent, progressText, currentSaveStateLabel, saveStateClass, focusStateClass, footerStatusText, updateCurrentDraft, onAnswerPaste, syncImagesAfterRemove, fetchData, syncDraftState, clearAutosaveTimer, queueSave, updateItemQuery, syncCurrentItemWithQuery, selectItem, draftAnswerOf, savedDraftOf, savedAnswerOf, hasSavedAnswer, isItemDirty, answerStateLabel, persistItem, persistCurrentItem, scheduleAutosave, saveCurrent, goPrev, goNext, persistDirtyItems, submitAll, submissionLabel, normalizedQuestionType, questionTypeLabel, answerHint, isChoiceWithoutOptions, itemFeedback, handleBeforeUnload, ensureDraft, getDraft, patchDraft, buildSavePayload, hydrateAllDrafts, showLabScore, planTotalScore, showLabFeedback, hasGuidanceFile, experimentTypeLabel, downloadGuidance, hasLabIntro, infoExpanded, toggleInfoExpanded };
+  return { SUBMISSION_STATUS, computed, onBeforeUnmount, onMounted, reactive, ref, watch, useRoute, useRouter, onBeforeRouteLeave, ElMessage, ElMessageBox, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, getStudentLabDetail, saveStudentLabAnswer, submitStudentLab, hydrateDraftFromStep, buildAnswerPayloadJson, buildCompatibilityAnswerText, isDraftAnswered, normalizeStudentAnswerQuestionType, useLabAnswerDrafts, behaviorCollector, route, router, loading, saving, submitting, detail, currentIndex, summaryDraft, itemAutosaveStates, autosaveTimer, saveQueue, clockTimer, nowMs, isNotStarted, isOverdue, labId, currentItemQueryId, labItems, currentItem, currentDraft, currentQuestionType, currentCodeEditorLanguage, currentItemCodeLanguage, readonly, canSubmit, submitHint, answeredCount, dirtyItemCount, progressPercent, currentSaveStateLabel, saveStateClass, focusStateClass, footerStatusText, updateCurrentDraft, onAnswerPaste, syncImagesAfterRemove, fetchData, syncDraftState, clearAutosaveTimer, queueSave, updateItemQuery, syncCurrentItemWithQuery, selectItem, draftAnswerOf, savedDraftOf, savedAnswerOf, hasSavedAnswer, isItemDirty, answerStateLabel, persistItem, persistCurrentItem, scheduleAutosave, saveCurrent, goPrev, goNext, persistDirtyItems, submitAll, submissionLabel, normalizedQuestionType, questionTypeLabel, answerHint, isChoiceWithoutOptions, itemFeedback, handleBeforeUnload, ensureDraft, getDraft, patchDraft, buildSavePayload, hydrateAllDrafts, showLabScore, planTotalScore, showLabFeedback, hasGuidanceFile, experimentTypeLabel, downloadGuidance, hasLabIntro, infoExpanded, toggleInfoExpanded };
 }
 
 export type StudentLabStepsState = ReturnType<typeof useStudentLabSteps>;
