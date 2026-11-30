@@ -121,6 +121,7 @@ public class ExamConfigService {
                 map.put("questionCount", questionCount);
                 result.add(map);
             }
+            result.sort(Comparator.comparingLong((Map<String, Object> item) -> ((Number) item.get("id")).longValue()).reversed());
             return result;
         } else {
             // Student: show published exams, and also retain exams that already have a submission/result
@@ -165,6 +166,7 @@ public class ExamConfigService {
                     result.add(map);
                 }
             }
+            result.sort(Comparator.comparingLong((Map<String, Object> item) -> ((Number) item.get("id")).longValue()).reversed());
             return result;
         }
     }

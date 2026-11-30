@@ -3760,6 +3760,37 @@ class LabServiceTests {
         return id;
     }
 
+    /**
+     * 实验主键由 {@code @PrePersist} 随机生成，id 大小与创建先后无关，列表必须按创建时间倒序。
+     *
+     * <p>构造前提：让「创建更晚」的实验持有更小的 id，使 id 倒序与创建时间倒序得出相反结果；
+     * 断言 createdAt 优先、id 只在同一时刻兜底。</p>
+     */
+    @Test
+    void labListsSortByCreatedAtInsteadOfRandomPrimaryKey() {
+        Long classId = seedClass(teacherUser().id());
+        Long newerLabWithSmallerId = seedLab(classId, ActivityStatus.PUBLISHED, teacherUser().id());
+        Long olderLabWithLargerId = seedLab(classId, ActivityStatus.PUBLISHED, teacherUser().id());
+        jdbcTemplate.update("UPDATE t_experiment SET created_at = TIMESTAMP '2026-11-02 00:00:00' WHERE experiment_id = ?",
+                newerLabWithSmallerId);
+        jdbcTemplate.update("UPDATE t_experiment SET created_at = TIMESTAMP '2026-11-01 00:00:00' WHERE experiment_id = ?",
+                olderLabWithLargerId);
+
+        List<Long> teacherIds = labService.listTeacherLabs(teacherUser()).stream()
+                .map(item -> ((Number) item.get("id")).longValue())
+                .toList();
+        assertThat(teacherIds).contains(newerLabWithSmallerId, olderLabWithLargerId);
+        assertThat(teacherIds.indexOf(newerLabWithSmallerId)).isLessThan(teacherIds.indexOf(olderLabWithLargerId));
+
+        seedStudentAccount(studentUser());
+        seedMembership(classId, studentUser().id());
+        List<Long> studentIds = labService.listStudentLabs(studentUser()).stream()
+                .map(item -> ((Number) item.get("id")).longValue())
+                .toList();
+        assertThat(studentIds).contains(newerLabWithSmallerId, olderLabWithLargerId);
+        assertThat(studentIds.indexOf(newerLabWithSmallerId)).isLessThan(studentIds.indexOf(olderLabWithLargerId));
+    }
+
     private void seedMembership(Long classId, Long studentId) {
         long id = Math.abs(System.nanoTime());
         jdbcTemplate.update(

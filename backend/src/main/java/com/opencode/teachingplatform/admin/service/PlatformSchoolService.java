@@ -50,7 +50,7 @@ public class PlatformSchoolService {
 
     @Transactional(readOnly = true)
     public List<PlatformSchoolItem> listSchools() {
-        return schoolRepository.findAll(Sort.by(Sort.Direction.ASC, "id")).stream()
+        return schoolRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
                 .map(school -> toItem(school, firstAdminUsername(school.getId())))
                 .toList();
     }

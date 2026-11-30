@@ -109,6 +109,15 @@ public class LabConfigService {
     private static final String LAB_DEADLINE_PASSED_MESSAGE = "实验已截止，不能保存/提交";
     private static final String LAB_TIME_ORDER_MESSAGE = "开始时间必须早于结束时间";
     private static final String LAB_DEADLINE_MODE_WITHOUT_DUE_MESSAGE = "截止后可见模式必须设置结束时间";
+    /**
+     * 实验列表「最新在前」排序。
+     *
+     * <p>实验主键由 {@code @PrePersist} 随机生成（见 {@link Lab#ensureId()}），id 大小与创建先后无关，
+     * 因此不能直接按 id 倒序；这里按创建时间倒序，id 仅在同一时刻并列时兜底，保证顺序稳定可确定。</p>
+     */
+    private static final Comparator<Lab> LATEST_CREATED_FIRST =
+            Comparator.comparing(Lab::getCreatedAt, Comparator.nullsLast(Comparator.<OffsetDateTime>reverseOrder()))
+                    .thenComparing(Lab::getId, Comparator.reverseOrder());
 
     private final LabServiceSupport support;
 
@@ -162,7 +171,10 @@ public class LabConfigService {
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listTeacherLabs(CurrentUser currentUser) {
         support.requireTeacher(currentUser);
-        return labRepository.findBySchoolIdAndCreatedByOrderByIdDesc(currentUser.schoolId(), currentUser.id()).stream().map(this::toTeacherLabView).toList();
+        return labRepository.findBySchoolIdAndCreatedByOrderByIdDesc(currentUser.schoolId(), currentUser.id()).stream()
+                .sorted(LATEST_CREATED_FIRST)
+                .map(this::toTeacherLabView)
+                .toList();
     }
 
 
@@ -393,6 +405,7 @@ public class LabConfigService {
             return List.of();
         }
         return labRepository.findBySchoolIdAndClassIdInAndStatusOrderByIdDesc(currentUser.schoolId(), classIds, ActivityStatus.PUBLISHED).stream()
+                .sorted(LATEST_CREATED_FIRST)
                 .map(lab -> toStudentLabView(lab, currentUser.id()))
                 .toList();
     }

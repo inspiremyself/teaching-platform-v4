@@ -4,7 +4,6 @@ import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.clazz.entity.ClassRoom;
 import com.opencode.teachingplatform.clazz.entity.ClassTeacher;
 import com.opencode.teachingplatform.clazz.repository.ClassTeacherRepository;
-import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.school.entity.SchoolSubject;
 import com.opencode.teachingplatform.school.repository.SchoolSubjectRepository;
@@ -37,11 +36,10 @@ public class ClassService {
     }
 
     @Transactional(readOnly = true)
-    public PagedResult<Map<String, Object>> listTeacherClasses(CurrentUser currentUser) {
-        List<Map<String, Object>> items = classAccessService.listAssignedClasses(currentUser).stream()
+    public List<Map<String, Object>> listTeacherClasses(CurrentUser currentUser) {
+        return classAccessService.listAssignedClasses(currentUser).stream()
                 .map(room -> toView(room, classAccessService.findAssignment(currentUser, room.getId())))
                 .toList();
-        return new PagedResult<>(items, 1, 10, items.size());
     }
 
     @Transactional(readOnly = true)

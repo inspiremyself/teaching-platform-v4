@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -69,7 +70,10 @@ public class AdminClassService {
         List<ClassRoom> rooms = teacherUserId == null
                 ? classRoomRepository.findBySchoolId(schoolId)
                 : classRoomRepository.findBySchoolIdAndTeacherUserId(schoolId, teacherUserId);
-        return rooms.stream().map(this::toView).toList();
+        return rooms.stream()
+                .sorted(Comparator.comparing(ClassRoom::getId).reversed())
+                .map(this::toView)
+                .toList();
     }
 
     @Transactional(readOnly = true)

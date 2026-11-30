@@ -22,6 +22,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -156,20 +157,23 @@ class PlatformSchoolServiceTests {
     }
 
     @Test
-    void listSchoolsUsesAscendingIdOrderAndSmallestAdminId() {
+    void listSchoolsUsesDescendingIdOrderAndSmallestAdminId() {
         School first = school(1L, "DEMO-SCHOOL");
         School second = school(9L, "SCH-9");
-        when(schoolRepository.findAll(any(org.springframework.data.domain.Sort.class)))
-                .thenReturn(List.of(first, second));
+        ArgumentCaptor<Sort> sortCaptor = ArgumentCaptor.forClass(Sort.class);
+        when(schoolRepository.findAll(sortCaptor.capture()))
+                .thenReturn(List.of(second, first));
         when(sysUserRepository.findBySchoolIdAndRole(9L, UserRole.SCHOOL_ADMIN))
                 .thenReturn(List.of(admin(20L, "later"), admin(10L, "first")));
         when(sysUserRepository.findBySchoolIdAndRole(1L, UserRole.SCHOOL_ADMIN)).thenReturn(List.of());
 
         List<PlatformSchoolItem> items = platformSchoolService.listSchools();
 
-        assertThat(items).extracting(PlatformSchoolItem::id).containsExactly(1L, 9L);
-        assertThat(items.get(0).adminUsername()).isEmpty();
-        assertThat(items.get(1).adminUsername()).isEqualTo("first");
+        assertThat(items).extracting(PlatformSchoolItem::id).containsExactly(9L, 1L);
+        assertThat(items.get(0).adminUsername()).isEqualTo("first");
+        assertThat(items.get(1).adminUsername()).isEmpty();
+        assertThat(sortCaptor.getValue().getOrderFor("id")).isNotNull();
+        assertThat(sortCaptor.getValue().getOrderFor("id").getDirection()).isEqualTo(Sort.Direction.DESC);
     }
 
     private School school(Long id, String code) {

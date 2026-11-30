@@ -23,7 +23,7 @@ public class AdminAuditLogController {
     @GetMapping
     public ApiResponse<?> list(
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int pageSize,
+            @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(required = false) String action,
             @RequestParam(required = false) String resourceType,
             @RequestParam(required = false) Long userId,

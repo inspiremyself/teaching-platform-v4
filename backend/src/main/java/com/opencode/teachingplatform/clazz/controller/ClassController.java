@@ -4,10 +4,11 @@ import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.clazz.service.ClassService;
 import com.opencode.teachingplatform.common.api.ApiResponse;
-import com.opencode.teachingplatform.common.api.PagedResult;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/classes")
@@ -22,7 +23,7 @@ public class ClassController {
 
     @GetMapping
     @PreAuthorize("hasRole('TEACHER')")
-    public ApiResponse<PagedResult<?>> list() {
+    public ApiResponse<List<?>> list() {
         CurrentUser currentUser = SecurityUtils.currentUser();
         return ApiResponse.ok(classService.listTeacherClasses(currentUser));
     }

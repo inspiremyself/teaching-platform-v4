@@ -50,6 +50,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -238,6 +239,10 @@ public class HomeworkConfigService {
         support.requireTeacher(currentUser);
         Homework homework = support.ownedHomework(currentUser, homeworkId);
         return homeworkSubmissionRepository.findByHomeworkId(homework.getId()).stream()
+                .sorted(Comparator
+                        .comparing(HomeworkSubmission::getCreatedAt,
+                                Comparator.nullsLast(Comparator.<OffsetDateTime>reverseOrder()))
+                        .thenComparing(HomeworkSubmission::getId, Comparator.reverseOrder()))
                 .map(submission -> toTeacherSubmissionView(submission, currentUser.schoolId()))
                 .toList();
     }

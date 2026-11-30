@@ -9,6 +9,7 @@ import com.opencode.teachingplatform.common.exception.BusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -40,6 +41,7 @@ public class ClassAccessService {
                 .distinct()
                 .map(classId -> classRoomRepository.findByIdAndSchoolId(classId, currentUser.schoolId())
                         .orElseThrow(() -> new BusinessException(40300, "无权限访问该资源")))
+                .sorted(Comparator.comparing(ClassRoom::getCode).thenComparing(ClassRoom::getId))
                 .toList();
     }
 

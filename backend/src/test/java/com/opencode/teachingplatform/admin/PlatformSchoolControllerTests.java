@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -36,15 +37,16 @@ class PlatformSchoolControllerTests extends AdminIntegrationTestSupport {
     }
 
     @Test
-    void platformAdminListsSchoolsInAscendingIdOrder() throws Exception {
+    void platformAdminListsSchoolsInDescendingIdOrder() throws Exception {
+        Long maxId = jdbcTemplate.queryForObject("SELECT MAX(id) FROM school", Long.class);
+
         mockMvc.perform(get("/api/v1/admin/schools").header("Authorization", platformBearer()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.message").value("OK"))
                 .andExpect(jsonPath("$.timestamp").exists())
-                .andExpect(jsonPath("$.data[0].id").value(1))
-                .andExpect(jsonPath("$.data[0].status").value("ACTIVE"))
-                .andExpect(jsonPath("$.data[0].adminUsername").value("admin9001"));
+                .andExpect(jsonPath("$.data[0].id").value(maxId))
+                .andExpect(jsonPath("$.data[?(@.code == 'DEMO-SCHOOL')].adminUsername", contains("admin9001")));
     }
 
     @Test

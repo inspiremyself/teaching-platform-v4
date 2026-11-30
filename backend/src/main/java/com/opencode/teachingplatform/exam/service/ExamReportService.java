@@ -107,7 +107,12 @@ public class ExamReportService {
         }
         classAccessService.assertTeacherAssignedToClass(currentUser, exam.getClassId());
 
-        List<ExamSubmission> submissions = examSubmissionRepository.findByExamId(examId);
+        List<ExamSubmission> submissions = examSubmissionRepository.findByExamId(examId).stream()
+                .sorted(Comparator
+                        .comparing(ExamSubmission::getSubmittedAt,
+                                Comparator.nullsLast(Comparator.<OffsetDateTime>reverseOrder()))
+                        .thenComparing(ExamSubmission::getId, Comparator.reverseOrder()))
+                .toList();
         List<Map<String, Object>> resultList = new ArrayList<>();
         var classRoom = classRoomRepository.findById(exam.getClassId()).orElse(null);
         for (ExamSubmission sub : submissions) {

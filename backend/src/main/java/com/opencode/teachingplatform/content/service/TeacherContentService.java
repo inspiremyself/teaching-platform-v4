@@ -94,6 +94,7 @@ public class TeacherContentService {
             items.add(new ContentBrowseItem(courseware.getId(), courseware.getTitle(), courseware.getSubtitle(),
                     courseware.getGlobalSubjectId(), courseware.getStatus(), sectionCount));
         }
+        items.sort(Comparator.comparing(ContentBrowseItem::id).reversed());
         return items;
     }
 

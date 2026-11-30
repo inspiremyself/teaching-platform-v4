@@ -19,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +50,10 @@ public class AdminTeacherService {
         List<SysUser> teachers = status == null || status.isBlank()
                 ? sysUserRepository.findBySchoolIdAndRole(schoolId, UserRole.TEACHER)
                 : sysUserRepository.findBySchoolIdAndRoleAndStatus(schoolId, UserRole.TEACHER, parseStatus(status));
-        return teachers.stream().map(this::toView).toList();
+        return teachers.stream()
+                .sorted(Comparator.comparing(SysUser::getUsername).thenComparing(SysUser::getId))
+                .map(this::toView)
+                .toList();
     }
 
     @Transactional

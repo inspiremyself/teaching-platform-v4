@@ -194,6 +194,9 @@ public class PlatformContentService {
         requireCourseware(coursewareId);
         return contentShareGrantRepository.findByContentTypeAndContentId(CONTENT_TYPE, coursewareId).stream()
                 .map(grant -> new ShareGrantItem(grant.getId(), grant.getSchoolId(), grant.getGrantedBy()))
+                .sorted(Comparator
+                        .comparing(ShareGrantItem::schoolId, Comparator.nullsLast(Comparator.<Long>naturalOrder()))
+                        .thenComparing(ShareGrantItem::id, Comparator.nullsLast(Comparator.<Long>naturalOrder())))
                 .toList();
     }
 

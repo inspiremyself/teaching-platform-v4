@@ -19,6 +19,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +54,10 @@ public class AdminSubjectService {
         List<SchoolSubject> subjects = status == null || status.isBlank()
                 ? schoolSubjectRepository.findBySchoolId(schoolId)
                 : schoolSubjectRepository.findBySchoolIdAndStatus(schoolId, parseStatus(status));
-        return subjects.stream().map(this::toView).toList();
+        return subjects.stream()
+                .sorted(Comparator.comparing(SchoolSubject::getId).reversed())
+                .map(this::toView)
+                .toList();
     }
 
     @Transactional(readOnly = true)
