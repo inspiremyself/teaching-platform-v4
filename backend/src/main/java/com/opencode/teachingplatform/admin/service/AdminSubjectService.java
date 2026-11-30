@@ -5,10 +5,14 @@ import com.opencode.teachingplatform.admin.dto.AdminRequests.CreateSubjectReques
 import com.opencode.teachingplatform.admin.dto.AdminRequests.UpdateSubjectRequest;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.clazz.repository.ClassTeacherRepository;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.infra.audit.AuditAction;
 import com.opencode.teachingplatform.common.infra.audit.AuditLogService;
 import com.opencode.teachingplatform.common.infra.audit.AuditResourceType;
 import com.opencode.teachingplatform.common.enums.EnumValueParser;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import com.opencode.teachingplatform.school.SubjectStatus;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.school.entity.SchoolSubject;
@@ -31,6 +35,17 @@ public class AdminSubjectService {
 
     private static final Pattern SUBJECT_CODE_PATTERN = Pattern.compile("^[A-Z0-9-]{1,64}$");
 
+    private static final ListSortRegistry.SortSpec<Map<String, Object>> LIST_SORT_SPEC = ListSortRegistry.spec(
+            "id",
+            "desc",
+            Map.of(
+                    "id", AdminSubjectService::compareIds,
+                    "code", Comparator.comparing(
+                            view -> nullableStringValue(view.get("code")), Comparator.nullsLast(String::compareTo)),
+                    "name", Comparator.comparing(
+                            view -> nullableStringValue(view.get("name")), Comparator.nullsLast(String::compareTo))
+            ));
+
     private final SchoolSubjectRepository schoolSubjectRepository;
     private final ClassTeacherRepository classTeacherRepository;
     private final AuditLogService auditLogService;
@@ -49,15 +64,30 @@ public class AdminSubjectService {
     }
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listSubjects(CurrentUser currentUser, String status) {
+    public PagedResult<Map<String, Object>> listSubjects(CurrentUser currentUser, ListQuery query,
+                                                          String keyword, String status) {
         Long schoolId = currentUser.schoolId();
-        List<SchoolSubject> subjects = status == null || status.isBlank()
-                ? schoolSubjectRepository.findBySchoolId(schoolId)
-                : schoolSubjectRepository.findBySchoolIdAndStatus(schoolId, parseStatus(status));
-        return subjects.stream()
-                .sorted(Comparator.comparing(SchoolSubject::getId).reversed())
+        SubjectStatus statusFilter = resolveStatusFilter(status);
+        List<Map<String, Object>> views = schoolSubjectRepository.findBySchoolId(schoolId).stream()
                 .map(this::toView)
                 .toList();
+        return ListQuerySupport.apply(query, views, LIST_SORT_SPEC,
+                view -> matchesFilters(view, keyword, statusFilter));
+    }
+
+    private boolean matchesFilters(Map<String, Object> view, String keyword, SubjectStatus status) {
+        if (status != null && !status.name().equals(stringValue(view.get("status")))) {
+            return false;
+        }
+        if (isBlank(keyword)) {
+            return true;
+        }
+        return ListQuerySupport.matches(stringValue(view.get("code")), keyword)
+                || ListQuerySupport.matches(stringValue(view.get("name")), keyword);
+    }
+
+    private SubjectStatus resolveStatusFilter(String status) {
+        return isBlank(status) || "ALL".equalsIgnoreCase(status.trim()) ? null : parseStatus(status);
     }
 
     @Transactional(readOnly = true)
@@ -183,6 +213,50 @@ public class AdminSubjectService {
 
     private SubjectStatus parseStatus(String status) {
         return EnumValueParser.parse(SubjectStatus.class, status, "学科状态");
+    }
+
+    private static int compareIds(Object left, Object right) {
+        Long leftId = parseLong(left);
+        Long rightId = parseLong(right);
+        if (leftId != null && rightId != null) {
+            return Long.compare(leftId, rightId);
+        }
+        if (left == null && right == null) {
+            return 0;
+        }
+        if (left == null) {
+            return 1;
+        }
+        if (right == null) {
+            return -1;
+        }
+        return String.valueOf(left).compareTo(String.valueOf(right));
+    }
+
+    private static Long parseLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Long.valueOf(String.valueOf(value).trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private static String stringValue(Object value) {
+        return value == null ? "" : String.valueOf(value);
+    }
+
+    private static String nullableStringValue(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private String normalizeCode(String code) {

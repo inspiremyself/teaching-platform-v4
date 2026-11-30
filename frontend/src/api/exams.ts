@@ -1,5 +1,8 @@
 import type { AxiosRequestConfig } from 'axios'
 import request from '@/utils/request'
+import { toListResult } from '@/utils/listQuery'
+import type { ListQueryParams } from '@/types/list'
+import type { PagedResult } from '@/types/common'
 import type { ExamListItem, ExamDetail, ExamQuestionView, CreateExamPayload, UpdateExamPayload, SubmitExamPayload, ExamSubmissionListItem, ExamSubmissionDetail, GradeExamPayload } from '@/types/exam'
 
 type MutationResult = Record<string, unknown>
@@ -18,7 +21,8 @@ const normalizeExamDetail = (detail: ExamDetail): ExamDetail => ({
   questions: (detail.questions ?? []).map(normalizeExamQuestion),
 })
 
-export const listExams = () => request.get<ExamListItem[]>('/exams')
+export const listExams = async (params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<ExamListItem>>('/exams', { params }))
 export const getExamDetail = (id: string | number) =>
   request.get<ExamDetail>(`/exams/${id}`).then(normalizeExamDetail)
 export const createExam = (data: CreateExamPayload) => request.post<MutationResult>('/exams', data)
@@ -27,7 +31,8 @@ export const changeExamStatus = (id: string | number, status: string) => request
 export const startExam = (id: string | number) => request.post<StartExamResult>(`/exams/${id}/start`)
 export const submitExam = (id: string | number, data: SubmitExamPayload, config?: AxiosRequestConfig) => request.post<MutationResult>(`/exams/${id}/submit`, data, config)
 export const saveExamDraft = (id: string | number, data: SubmitExamPayload) => request.put<MutationResult>(`/exams/${id}/draft`, data)
-export const getExamResults = (id: string | number) => request.get<ExamSubmissionListItem[]>(`/teacher/exams/${id}/results`)
+export const getExamResults = async (id: string | number, params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<ExamSubmissionListItem>>(`/teacher/exams/${id}/results`, { params }))
 export const getExamSubmissionDetail = (id: string | number) => request.get<ExamSubmissionDetail>(`/teacher/exam-submissions/${id}`)
 export const gradeExamSubmission = (id: string | number, data: GradeExamPayload) => request.post<MutationResult>(`/teacher/exam-submissions/${id}/grade`, data)
 export const releaseExamScores = (id: string | number) => request.post<MutationResult>(`/teacher/exams/${id}/release-scores`)

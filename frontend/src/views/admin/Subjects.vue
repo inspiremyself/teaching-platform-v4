@@ -16,16 +16,24 @@
       </div>
 
       <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 学科总数</span>
-        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 启用中</span>
-        <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 已停用</span>
+        <span class="workbench-meta__item"><strong>{{ total }}</strong> 学科总数</span>
+        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 当前页</span>
+        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用中</span>
+        <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 当前页已停用</span>
       </div>
     </section>
 
     <AppToolbarCard>
       <div class="toolbar-row">
-        <el-input v-model="searchQuery" placeholder="搜索学科名称或编码" clearable class="app-search-field" />
-        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field">
+        <el-input
+          v-model="searchQuery"
+          placeholder="搜索学科名称或编码"
+          clearable
+          class="app-search-field"
+          @change="onFilterChange"
+          @clear="onFilterChange"
+        />
+        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
           <el-option label="启用中" value="ACTIVE" />
           <el-option label="已停用" value="DISABLED" />
         </el-select>
@@ -33,8 +41,8 @@
     </AppToolbarCard>
 
     <AppTableCard>
-      <el-table :data="filteredRows" v-loading="loading" empty-text="暂无学科数据">
-        <el-table-column label="学科" min-width="220">
+      <el-table :data="rows" v-loading="loading" empty-text="暂无学科数据" @sort-change="onSortChange">
+        <el-table-column prop="name" label="学科" min-width="220" sortable="custom">
           <template #default="{ row }">
             <div class="identity-cell">
               <strong>{{ row.name }}</strong>
@@ -62,6 +70,14 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <AppListPagination
+        :page="page"
+        :page-size="pageSize"
+        :total="total"
+        @update:page="onPageChange"
+        @size-change="onPageSizeChange"
+      />
     </AppTableCard>
 
     <el-dialog v-model="dialogVisible" :title="editingId ? '编辑学科' : '新增学科'" width="480px">
@@ -103,6 +119,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { ElMessage } from 'element-plus';
 import {
@@ -131,27 +148,50 @@ const form = reactive({
   code: '',
 });
 
-const { loading, submitting, dialogVisible, editingId, rows, filteredRows, refresh, openCreateDialog, openEditDialog, submit, toggleStatus: runToggleStatus } =
-  useCrudTable<AdminSubject, SubjectStatus>({
-    fetchRows: () => listSubjects(),
-    keyword: searchQuery,
-    statusFilter,
-    keywordFieldsOf: row => [row.name, row.code],
-    resetForm: () => {
-      form.name = '';
-      form.code = '';
-      editingId.value = null;
-      codeLocked.value = false;
-    },
-    fillEditForm: row => {
-      form.name = row.name;
-      form.code = row.code;
-      codeLocked.value = row.globalSubjectId != null;
-    },
-  });
+const {
+  loading,
+  submitting,
+  dialogVisible,
+  editingId,
+  rows,
+  total,
+  page,
+  pageSize,
+  refresh,
+  openCreateDialog,
+  openEditDialog,
+  submit,
+  toggleStatus: runToggleStatus,
+  onSortChange,
+  onFilterChange,
+  onPageSizeChange,
+} = useCrudTable<AdminSubject, SubjectStatus>({
+  fetchPage: query => listSubjects(query),
+  defaultSortBy: 'id',
+  defaultSortDir: 'desc',
+  keyword: searchQuery,
+  statusFilter,
+  resetForm: () => {
+    form.name = '';
+    form.code = '';
+    editingId.value = null;
+    codeLocked.value = false;
+  },
+  fillEditForm: row => {
+    form.name = row.name;
+    form.code = row.code;
+    codeLocked.value = row.globalSubjectId != null;
+  },
+});
 
+// 统计口径为当前页（服务端分页），总数见页头「学科总数」
 const activeCount = computed(() => rows.value.filter(item => item.status === 'ACTIVE').length);
 const disabledCount = computed(() => rows.value.filter(item => item.status === 'DISABLED').length);
+
+const onPageChange = (value: number) => {
+  page.value = value;
+  void refresh();
+};
 
 const submitHandlers: CrudSubmitHandlers = {
   validate: () => {

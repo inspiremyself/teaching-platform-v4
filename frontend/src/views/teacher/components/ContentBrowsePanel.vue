@@ -84,14 +84,17 @@
           :value="subject.id"
         />
       </el-select>
+      <el-select :model-value="p.sortBy.value" class="filter-toolbar__item" @change="onSortByChange">
+        <el-option label="标题升序" value="title" />
+      </el-select>
       <el-button type="primary" @click="onSearch">筛选</el-button>
       <el-button @click="onOpenAssignments">布置记录</el-button>
     </section>
 
     <section class="teacher-content__list" v-loading="teacherContent.loading.value">
-      <AppEmptyState v-if="teacherContent.coursewares.value.length === 0" description="暂无可浏览的课件" />
+      <AppEmptyState v-if="p.rows.value.length === 0" description="暂无可浏览的课件" />
       <el-card
-        v-for="item in teacherContent.coursewares.value"
+        v-for="item in p.rows.value"
         :key="item.id"
         class="teacher-content__card"
         shadow="never"
@@ -113,6 +116,13 @@
           </el-button>
         </div>
       </el-card>
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="value => { p.page.value = value; void p.load() }"
+        @size-change="value => p.onPageSizeChange(value)"
+      />
     </section>
 
     <el-dialog v-model="previewVisible" title="课件小节" width="640px">
@@ -163,8 +173,10 @@
 </template>
 
 <script setup lang="ts">
-import { inject, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 import { ElMessage } from 'element-plus';
 import { listClasses } from '@/api/classes';
 import { getTeacherCoursewareVisibility } from '@/api/teacherContent';
@@ -172,6 +184,7 @@ import ContentPreview from '@/components/content-preview/ContentPreview.vue';
 import { teacherContentKey } from '@/composables/useTeacherContent';
 import { COURSEWARE_STATUS } from '@/types/enums';
 import type { TeachingClass } from '@/types/class';
+import type { ContentBrowseItem } from '@/types/teacherContent';
 import CoursewareAssignmentDialog from './CoursewareAssignmentDialog.vue';
 
 const teacherContent = inject(teacherContentKey)!;
@@ -183,6 +196,11 @@ const assignmentCoursewareId = ref(0);
 const assignmentDrawerVisible = ref(false);
 const assignmentClasses = ref<TeachingClass[]>([]);
 const assignmentClassId = ref<number | null>(null);
+const p = usePagedList<ContentBrowseItem>({
+  fetch: query => teacherContent.loadCoursewares(query),
+  defaultSortBy: 'title',
+  defaultSortDir: 'asc',
+});
 
 const onTextbookChange = async (textbookId: number | null) => {
   teacherContent.sectionId.value = null;
@@ -202,8 +220,17 @@ const readAssetFor = async (path: string): Promise<string> => {
 };
 
 const onSearch = async () => {
-  await teacherContent.loadCoursewares();
+  await p.onFilterChange();
 };
+
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
+};
+
+onMounted(() => {
+  void p.load();
+});
 
 const onOpen = async (coursewareId: number) => {
   await teacherContent.loadSections(coursewareId);
@@ -224,7 +251,7 @@ const onAssign = async (coursewareId: number) => {
 };
 
 const onOpenAssignments = async () => {
-  assignmentClasses.value = await listClasses();
+  assignmentClasses.value = (await listClasses()).list;
   assignmentDrawerVisible.value = true;
 };
 

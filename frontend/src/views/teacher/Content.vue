@@ -12,6 +12,5 @@ provide(teacherContentKey, teacherContent);
 
 onMounted(() => {
   void teacherContent.loadFilters();
-  void teacherContent.loadCoursewares();
 });
 </script>

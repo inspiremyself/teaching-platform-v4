@@ -3,6 +3,8 @@ package com.opencode.teachingplatform.material;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.material.MaterialVisibility;
 import com.opencode.teachingplatform.auth.UserRole;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.common.file.LocalFileStorageService;
 import com.opencode.teachingplatform.material.dto.MaterialRequests.UploadMaterialRequest;
@@ -50,10 +52,11 @@ class MaterialServiceTests {
         when(courseMaterialRepository.findBySchoolIdAndVisibilityOrderByIdDesc(SCHOOL_ID, MaterialVisibility.ALL))
                 .thenReturn(List.of(material(1L, SCHOOL_ID, MaterialVisibility.ALL)));
 
-        List<Map<String, Object>> result = materialService.listMaterials(
-                new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT, SCHOOL_ID, "session"));
+        PagedResult<Map<String, Object>> result = materialService.listMaterials(
+                new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT, SCHOOL_ID, "session"),
+                ListQuery.of(1, 10, null, null), null, null, null);
 
-        assertEquals(1, result.size());
+        assertEquals(1, result.items().size());
         verify(courseMaterialRepository)
                 .findBySchoolIdAndVisibilityOrderByIdDesc(SCHOOL_ID, MaterialVisibility.ALL);
     }
@@ -63,10 +66,11 @@ class MaterialServiceTests {
         when(courseMaterialRepository.findBySchoolIdAndUploaderUserIdOrderByIdDesc(SCHOOL_ID, 1L))
                 .thenReturn(List.of(material(1L, SCHOOL_ID, MaterialVisibility.ALL)));
 
-        List<Map<String, Object>> result = materialService.listMaterials(
-                new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER, SCHOOL_ID, "session"));
+        PagedResult<Map<String, Object>> result = materialService.listMaterials(
+                new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER, SCHOOL_ID, "session"),
+                ListQuery.of(1, 10, null, null), null, null, null);
 
-        assertEquals(1, result.size());
+        assertEquals(1, result.items().size());
         verify(courseMaterialRepository)
                 .findBySchoolIdAndUploaderUserIdOrderByIdDesc(SCHOOL_ID, 1L);
     }
@@ -76,10 +80,11 @@ class MaterialServiceTests {
         when(courseMaterialRepository.findBySchoolIdOrderByIdDesc(SCHOOL_ID))
                 .thenReturn(List.of(material(1L, SCHOOL_ID, MaterialVisibility.TEACHER)));
 
-        List<Map<String, Object>> result = materialService.listMaterials(
-                new CurrentUser(3L, "admin9001", "演示校管", UserRole.SCHOOL_ADMIN, SCHOOL_ID, "session"));
+        PagedResult<Map<String, Object>> result = materialService.listMaterials(
+                new CurrentUser(3L, "admin9001", "演示校管", UserRole.SCHOOL_ADMIN, SCHOOL_ID, "session"),
+                ListQuery.of(1, 10, null, null), null, null, null);
 
-        assertEquals(1, result.size());
+        assertEquals(1, result.items().size());
         verify(courseMaterialRepository).findBySchoolIdOrderByIdDesc(SCHOOL_ID);
     }
 
@@ -128,7 +133,8 @@ class MaterialServiceTests {
     void platformAdminCannotListMaterials() {
         BusinessException exception = assertThrows(BusinessException.class,
                 () -> materialService.listMaterials(
-                        new CurrentUser(6L, "platform9001", "演示平台超管", UserRole.PLATFORM_ADMIN, null, "session")));
+                        new CurrentUser(6L, "platform9001", "演示平台超管", UserRole.PLATFORM_ADMIN, null, "session"),
+                        ListQuery.of(1, 10, null, null), null, null, null));
 
         assertEquals(40300, exception.getCode());
         assertEquals("无权限访问资料", exception.getMessage());

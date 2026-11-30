@@ -3,12 +3,22 @@ package com.opencode.teachingplatform.homework.controller;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.common.api.ApiResponse;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.content.service.TaskSubjectValidator;
 import com.opencode.teachingplatform.homework.dto.HomeworkRequests;
 import com.opencode.teachingplatform.homework.service.HomeworkService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
@@ -26,9 +36,19 @@ public class HomeworkController {
 
     @GetMapping("/teacher/homeworks")
     @PreAuthorize("hasRole('TEACHER')")
-    public ApiResponse<?> listTeacherHomeworks() {
+    public ApiResponse<PagedResult<Map<String, Object>>> listTeacherHomeworks(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Long classId,
+            @RequestParam(required = false) String deadlineBucket) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(homeworkService.listTeacherHomeworks(currentUser));
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(homeworkService.listTeacherHomeworks(
+                currentUser, query, keyword, status, classId, deadlineBucket));
     }
 
     @PostMapping("/teacher/homeworks")
@@ -94,9 +114,17 @@ public class HomeworkController {
 
     @GetMapping("/teacher/homeworks/{id}/submissions")
     @PreAuthorize("hasRole('TEACHER')")
-    public ApiResponse<?> listTeacherSubmissions(@PathVariable Long id) {
+    public ApiResponse<PagedResult<Map<String, Object>>> listTeacherSubmissions(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(homeworkService.listTeacherSubmissions(currentUser, id));
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(homeworkService.listTeacherSubmissions(currentUser, id, query, keyword, status));
     }
 
     @GetMapping("/teacher/homework-submissions/{id}")
@@ -139,9 +167,18 @@ public class HomeworkController {
 
     @GetMapping("/student/homeworks")
     @PreAuthorize("hasRole('STUDENT')")
-    public ApiResponse<?> listStudentHomeworks() {
+    public ApiResponse<PagedResult<Map<String, Object>>> listStudentHomeworks(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String submissionFilter) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(homeworkService.listStudentHomeworks(currentUser));
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(homeworkService.listStudentHomeworks(
+                currentUser, query, keyword, status, submissionFilter));
     }
 
     @GetMapping("/student/homeworks/{id}")

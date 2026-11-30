@@ -258,9 +258,9 @@ class QuestionControllerTests {
                         .header("Authorization", bearerToken(teacherUser(1L, "t9001", "演示教师"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
-                .andExpect(jsonPath("$.data[?(@.code=='Q-FOUND-003')].type").value("SHORT"))
-                .andExpect(jsonPath("$.data[?(@.code=='Q-FOUND-003')].optionsJson").value(org.hamcrest.Matchers.contains((Object) null)))
-                .andExpect(jsonPath("$.data[?(@.code=='Q-FOUND-003')].createdBy").value(org.hamcrest.Matchers.contains(1)));
+                .andExpect(jsonPath("$.data.items[?(@.code=='Q-FOUND-003')].type").value("SHORT"))
+                .andExpect(jsonPath("$.data.items[?(@.code=='Q-FOUND-003')].optionsJson").value(org.hamcrest.Matchers.contains((Object) null)))
+                .andExpect(jsonPath("$.data.items[?(@.code=='Q-FOUND-003')].createdBy").value(org.hamcrest.Matchers.contains(1)));
     }
 
     @Test
@@ -294,10 +294,10 @@ class QuestionControllerTests {
                         .header("Authorization", bearerToken(teacherUser(1L, "t9001", "演示教师"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
-                .andExpect(jsonPath("$.data.length()").value(1))
-                .andExpect(jsonPath("$.data[0].code").value("Q-OWN-001"))
-                .andExpect(jsonPath("$.data[0].sourceType").value("MANUAL"))
-                .andExpect(jsonPath("$.data[0].sourceRef").value(org.hamcrest.Matchers.nullValue()));
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].code").value("Q-OWN-001"))
+                .andExpect(jsonPath("$.data.items[0].sourceType").value("MANUAL"))
+                .andExpect(jsonPath("$.data.items[0].sourceRef").value(org.hamcrest.Matchers.nullValue()));
     }
 
     @Test

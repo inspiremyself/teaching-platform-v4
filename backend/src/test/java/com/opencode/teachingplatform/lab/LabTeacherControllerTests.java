@@ -4,6 +4,7 @@ import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.JwtAuthenticationFilter;
 import com.opencode.teachingplatform.auth.security.SecurityConfig;
 import com.opencode.teachingplatform.common.infra.accesslog.HttpAccessLogFilter;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.common.exception.BusinessException;
@@ -348,22 +349,23 @@ class LabTeacherControllerTests {
 
     @Test
     void teacherCanListBlankItemsForLab() throws Exception {
-        when(labService.listBlankItems(any(CurrentUser.class), anyLong())).thenReturn(List.of(Map.of(
-                "id", 11,
-                "stepNo", 2,
-                "title", "填写 Spring 关键组件",
-                "questionType", "FILL_BLANK",
-                "stepScore", 10
-        )));
+        when(labService.listBlankItems(any(CurrentUser.class), anyLong(), any(ListQuery.class), any()))
+                .thenReturn(new PagedResult<>(List.of(Map.of(
+                        "id", 11,
+                        "stepNo", 2,
+                        "title", "填写 Spring 关键组件",
+                        "questionType", "FILL_BLANK",
+                        "stepScore", 10
+                )), 1, 10, 1));
 
         SecurityContextHolder.getContext().setAuthentication(authenticateTeacher());
         try {
             mockMvc.perform(get("/api/v1/teacher/labs/{id}/blank-items", 5L))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.code").value(0))
-                    .andExpect(jsonPath("$.data.length()").value(1))
-                    .andExpect(jsonPath("$.data[0].id").value(11))
-                    .andExpect(jsonPath("$.data[0].questionType").value("FILL_BLANK"));
+                    .andExpect(jsonPath("$.data.items.length()").value(1))
+                    .andExpect(jsonPath("$.data.items[0].id").value(11))
+                    .andExpect(jsonPath("$.data.items[0].questionType").value("FILL_BLANK"));
         } finally {
             SecurityContextHolder.clearContext();
         }

@@ -12,8 +12,12 @@ import com.opencode.teachingplatform.common.infra.audit.AuditLogService;
 import com.opencode.teachingplatform.common.infra.audit.AuditResourceType;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.auth.UserStatus;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.enums.EnumValueParser;
 import com.opencode.teachingplatform.common.exception.BusinessException;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,6 +30,17 @@ import java.util.Map;
 
 @Service
 public class AdminTeacherService {
+
+    private static final ListSortRegistry.SortSpec<Map<String, Object>> LIST_SORT_SPEC = ListSortRegistry.spec(
+            "username",
+            "asc",
+            Map.of(
+                    "username", Comparator.comparing(
+                            view -> nullableStringValue(view.get("username")), Comparator.nullsLast(String::compareTo)),
+                    "displayName", Comparator.comparing(
+                            view -> nullableStringValue(view.get("displayName")), Comparator.nullsLast(String::compareTo)),
+                    "id", AdminTeacherService::compareIds
+            ));
 
     private final SysUserRepository sysUserRepository;
     private final ClassTeacherRepository classTeacherRepository;
@@ -45,15 +60,31 @@ public class AdminTeacherService {
     }
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listTeachers(CurrentUser currentUser, String status) {
+    public PagedResult<Map<String, Object>> listTeachers(CurrentUser currentUser, ListQuery query,
+                                                         String keyword, String status) {
         Long schoolId = currentUser.schoolId();
-        List<SysUser> teachers = status == null || status.isBlank()
-                ? sysUserRepository.findBySchoolIdAndRole(schoolId, UserRole.TEACHER)
-                : sysUserRepository.findBySchoolIdAndRoleAndStatus(schoolId, UserRole.TEACHER, parseStatus(status));
-        return teachers.stream()
-                .sorted(Comparator.comparing(SysUser::getUsername).thenComparing(SysUser::getId))
+        UserStatus statusFilter = resolveStatusFilter(status);
+        List<Map<String, Object>> views = sysUserRepository
+                .findBySchoolIdAndRole(schoolId, UserRole.TEACHER).stream()
                 .map(this::toView)
                 .toList();
+        return ListQuerySupport.apply(query, views, LIST_SORT_SPEC,
+                view -> matchesFilters(view, keyword, statusFilter));
+    }
+
+    private boolean matchesFilters(Map<String, Object> view, String keyword, UserStatus status) {
+        if (status != null && !status.name().equals(stringValue(view.get("status")))) {
+            return false;
+        }
+        if (isBlank(keyword)) {
+            return true;
+        }
+        return ListQuerySupport.matches(stringValue(view.get("username")), keyword)
+                || ListQuerySupport.matches(stringValue(view.get("displayName")), keyword);
+    }
+
+    private UserStatus resolveStatusFilter(String status) {
+        return isBlank(status) || "ALL".equalsIgnoreCase(status.trim()) ? null : parseStatus(status);
     }
 
     @Transactional
@@ -104,6 +135,50 @@ public class AdminTeacherService {
 
     private UserStatus parseStatus(String status) {
         return EnumValueParser.parse(UserStatus.class, status, "教师状态");
+    }
+
+    private static int compareIds(Object left, Object right) {
+        Long leftId = parseLong(left);
+        Long rightId = parseLong(right);
+        if (leftId != null && rightId != null) {
+            return Long.compare(leftId, rightId);
+        }
+        if (left == null && right == null) {
+            return 0;
+        }
+        if (left == null) {
+            return 1;
+        }
+        if (right == null) {
+            return -1;
+        }
+        return String.valueOf(left).compareTo(String.valueOf(right));
+    }
+
+    private static Long parseLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Long.valueOf(String.valueOf(value).trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private static String stringValue(Object value) {
+        return value == null ? "" : String.valueOf(value);
+    }
+
+    private static String nullableStringValue(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private Map<String, Object> toView(SysUser teacher) {

@@ -38,22 +38,25 @@ describe('教师三域旧筛选层清理', () => {
     }
   });
 
-  it('resetFilters 只重置 workbench.filters 四项', () => {
+  it('resetFilters 通过 p.setFilter 重置筛选四项', () => {
     for (const source of [labsSource, homeworksSource]) {
       const block = sliceResetFilters(source);
-      expect(block).toContain('workbench.filters.keyword.value');
-      expect(block).toContain('workbench.filters.status.value');
-      expect(block).toContain('workbench.filters.classId.value');
-      expect(block).toContain('workbench.filters.deadlineBucket.value');
+      expect(block).toContain("p.setFilter('keyword'");
+      expect(block).toContain("p.setFilter('status'");
+      expect(block).toContain("p.setFilter('classId'");
+      expect(block).toContain("p.setFilter('deadlineBucket'");
+      expect(block).toContain('p.onFilterChange()');
       expect(block).not.toContain('search');
       expect(block).not.toContain('classFilter');
       expect(block).not.toContain('dueFilter');
     }
   });
 
-  it('三个面板仍绑定 workbench.filteredRows', () => {
+  it('三个面板绑定 p.rows 并接入统一分页', () => {
     for (const source of [labPanelSource, homeworkPanelSource, examPanelSource]) {
-      expect(source).toContain('workbench.filteredRows');
+      expect(source).toContain(':data="p.rows.value"');
+      expect(source).toContain('AppListPagination');
+      expect(source).not.toContain('workbench.filteredRows');
     }
   });
 
@@ -61,5 +64,30 @@ describe('教师三域旧筛选层清理', () => {
     expect(labsSource).toContain('rows, classOptions');
     expect(examListSource).not.toContain('examDescription');
     expect(examPanelSource).not.toContain('highlightedExamTitle');
+  });
+});
+
+describe('批改页单一数据源（P8 双筛选层收敛）', () => {
+  const homeworkSubmissionsSource = read('../HomeworkSubmissions.vue');
+  const examResultsSource = read('../exams/Results.vue');
+
+  it('作业提交与考试结果队列绑定 workspace.queue，不再绑定 filteredQueue', () => {
+    for (const source of [homeworkSubmissionsSource, examResultsSource]) {
+      expect(source).toContain(':items="workspace.queue.value"');
+      expect(source).not.toContain('workspace.filteredQueue');
+    }
+  });
+
+  it('批改页不保留本地 filteredRows / searchQuery 独立筛选层', () => {
+    for (const source of [homeworkSubmissionsSource, examResultsSource]) {
+      expect(source).not.toContain('const filteredRows =');
+      expect(source).not.toContain('const searchQuery =');
+    }
+  });
+
+  it('统计与导航基于统一分页数据源 p.rows', () => {
+    for (const source of [homeworkSubmissionsSource, examResultsSource]) {
+      expect(source).toContain('p.rows.value.filter');
+    }
   });
 });

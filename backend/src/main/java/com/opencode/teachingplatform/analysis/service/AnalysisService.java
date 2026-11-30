@@ -239,7 +239,12 @@ public class AnalysisService {
             groupedScores.add(row);
         });
 
+        // 最近评分动态：resolver 按 id ASC 返回，这里按评分时间倒序取最新 8 条，避免展示成最旧记录
         List<Map<String, Object>> recentRecords = records.stream()
+                .sorted(Comparator
+                        .comparing(VisibleScore::gradedAt,
+                                Comparator.nullsLast(Comparator.<OffsetDateTime>reverseOrder()))
+                        .thenComparing(VisibleScore::id, Comparator.reverseOrder()))
                 .limit(8)
                 .map(this::toScoreItem)
                 .toList();

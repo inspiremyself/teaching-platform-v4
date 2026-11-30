@@ -24,7 +24,10 @@ import {
   planTotalScore as sumPlanTotalScore,
   resequenceConfiguredQuestions,
 } from '@/utils/questionConfig'
-import { useWorkbenchList } from '@/views/teacher/components/workbench/useWorkbench'
+import { usePagedList } from '@/composables/usePagedList'
+import { taskActionStrategyOf } from '@/views/teacher/components/workbench/taskActionStrategies'
+import { taskAdapterOf } from '@/views/teacher/components/workbench/taskAdapters'
+import type { TaskRowVM, WorkbenchMeta } from '@/views/teacher/components/workbench/types'
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation'
 import { formatDateTime } from '@/utils/format'
 import type { InjectionKey } from 'vue';
@@ -137,8 +140,8 @@ const hasSubjectiveQuestion = computed(() =>
 const fetchExams = async () => {
   loading.value = true
   try {
-    await workbench.refresh()
-    rows.value = workbench.rows.value.map(row => row.raw as ExamListItem)
+    await p.load()
+    rows.value = p.rows.value.map(row => row.raw as ExamListItem)
   } finally {
     loading.value = false
   }
@@ -146,11 +149,12 @@ const fetchExams = async () => {
 
 const fetchClasses = async () => {
   const res = await listClasses()
-  classOptions.value = res
+  classOptions.value = res.list
 }
 
 const fetchQuestions = async () => {
-  questionPool.value = await listQuestions()
+  const result = await listQuestions()
+  questionPool.value = result.list
 }
 
 const resetForm = () => {
@@ -488,17 +492,47 @@ const submissionHint = (row: ExamListItem) => {
 /** 计划满分 = Σ 每题配置分值；只做展示，不参与提交 */
 const planTotalScore = computed(() => sumPlanTotalScore(configuredQuestions.value, item => item.score))
 
-const workbench = useWorkbenchList<ExamListItem>({
-  domain: 'EXAM',
-  fetchRows: () => listExams(),
-  handlers: {
-    steps: () => {},
-    viewResult: row => goResults(Number(row.id)),
-    edit: row => openEditDialog(row.raw as ExamListItem),
-    publish: row => publishExam(row.raw as ExamListItem),
-    close: row => closeExam(row.raw as ExamListItem),
+const examAdapter = taskAdapterOf('EXAM')
+const workbenchHandlers = {
+  steps: () => {},
+  viewResult: (row: TaskRowVM) => goResults(Number(row.id)),
+  edit: (row: TaskRowVM) => openEditDialog(row.raw as ExamListItem),
+  publish: (row: TaskRowVM) => publishExam(row.raw as ExamListItem),
+  close: (row: TaskRowVM) => closeExam(row.raw as ExamListItem),
+}
+const p = usePagedList<TaskRowVM>({
+  fetch: async query => {
+    const result = await listExams(query)
+    rows.value = result.list
+    return { list: result.list.map(row => examAdapter.adapt(row)), total: result.total }
   },
+  defaultSortBy: 'id',
 })
+const workbench = {
+  rows: p.rows,
+  classOptions: computed(() => classOptions.value.map(item => ({ id: item.id, label: item.name }))),
+  meta: computed<WorkbenchMeta>(() => {
+    const now = Date.now()
+    const currentRows = p.rows.value
+    return {
+      total: p.total.value,
+      filtered: p.total.value,
+      draft: currentRows.filter(row => row.status === ACTIVITY_STATUS.DRAFT).length,
+      inProgress: currentRows.filter(row => {
+        if (row.status !== ACTIVITY_STATUS.PUBLISHED) return false
+        const start = row.startAt ? Date.parse(row.startAt) : NaN
+        const end = row.endAt ? Date.parse(row.endAt) : NaN
+        if (Number.isFinite(start) && start > now) return false
+        if (Number.isFinite(end) && end < now) return false
+        return true
+      }).length,
+      submissions: currentRows.reduce((sum, row) => sum + (row.submissionCount ?? 0), 0),
+      hint: `当前筛选 ${p.total.value} 条 / 共 ${p.total.value} 条`,
+    }
+  }),
+  actionsOf: (row: TaskRowVM) => taskActionStrategyOf('EXAM', row.status, workbenchHandlers).actions,
+  refresh: p.load,
+}
 
 onMounted(async () => {
   await Promise.allSettled([fetchClasses(), fetchQuestions(), fetchSubjects()])
@@ -506,7 +540,7 @@ onMounted(async () => {
   await fetchExams()
 })
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, ref, useRouter, ElMessage, ElMessageBox, listClasses, listQuestions, updateQuestion, changeExamStatus, createExam, getExamDetail, listExams, updateExam, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, buildQuestionPayloadFromDraft, router, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, questionPool, configuredQuestions, planTotalScore, legacyInlineQuestions, activeConfiguredQuestionLocalId, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, hasSubjectiveQuestion, durationExceedsWindow, windowTruncationHint, fetchExams, fetchClasses, fetchQuestions, resetForm, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, syncConfiguredBankQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, subjectOptions, fetchSubjects, workbench };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, ref, useRouter, ElMessage, ElMessageBox, listClasses, listQuestions, updateQuestion, changeExamStatus, createExam, getExamDetail, listExams, updateExam, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, buildQuestionPayloadFromDraft, router, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, questionPool, configuredQuestions, planTotalScore, legacyInlineQuestions, activeConfiguredQuestionLocalId, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, hasSubjectiveQuestion, durationExceedsWindow, windowTruncationHint, fetchExams, fetchClasses, fetchQuestions, resetForm, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, syncConfiguredBankQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type ExamListState = ReturnType<typeof useExamList>;

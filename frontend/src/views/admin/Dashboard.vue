@@ -68,6 +68,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { getSchool, listAdminClasses, listAdminStudents, listTeachers } from '@/api/admin';
+import type { ListQueryParams, ListResult } from '@/types/list';
 import { useAuthStore } from '@/stores/auth';
 
 const authStore = useAuthStore();
@@ -87,28 +88,37 @@ const schoolCode = ref('');
 
 const schoolName = computed(() => user.value?.schoolName || '本校');
 
+/** 列表接口已服务端分页：概览只取 total，停用/归档数由「总数 − 启用数」得出。 */
+const countAll = async (
+  fetch: (params: ListQueryParams) => Promise<ListResult<unknown>>,
+  status?: string,
+) => (await fetch({ page: 1, pageSize: 1, status })).total;
+
 const loadSummary = async () => {
   loading.value = true;
   try {
-    const [teachersRes, classesRes, studentsRes, schoolRes] = await Promise.all([
-      listTeachers(),
-      listAdminClasses(),
-      listAdminStudents(),
-      getSchool(),
-    ]);
+    const [teachers, activeTeachers, classes, activeClasses, students, activeStudents, schoolRes] =
+      await Promise.all([
+        countAll(listTeachers),
+        countAll(listTeachers, 'ACTIVE'),
+        countAll(listAdminClasses),
+        countAll(listAdminClasses, 'ACTIVE'),
+        countAll(listAdminStudents),
+        countAll(listAdminStudents, 'ACTIVE'),
+        getSchool(),
+      ]);
 
-    teacherCount.value = teachersRes.length;
-    activeTeacherCount.value = teachersRes.filter(item => item.status === 'ACTIVE').length;
-    disabledTeacherCount.value = teachersRes.filter(item => item.status === 'DISABLED').length;
+    teacherCount.value = teachers;
+    activeTeacherCount.value = activeTeachers;
+    disabledTeacherCount.value = teachers - activeTeachers;
 
-    classCount.value = classesRes.length;
-    activeClassCount.value = classesRes.filter(item => item.status === 'ACTIVE').length;
-    archivedClassCount.value = classesRes.filter(item => item.status === 'ARCHIVED').length;
+    classCount.value = classes;
+    activeClassCount.value = activeClasses;
+    archivedClassCount.value = classes - activeClasses;
 
-    const students = studentsRes;
-    studentCount.value = students.length;
-    activeStudentCount.value = students.filter(item => item.status === 'ACTIVE').length;
-    disabledStudentCount.value = students.filter(item => item.status === 'DISABLED').length;
+    studentCount.value = students;
+    activeStudentCount.value = activeStudents;
+    disabledStudentCount.value = students - activeStudents;
 
     schoolCode.value = schoolRes.code;
   } finally {

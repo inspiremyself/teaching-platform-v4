@@ -4,6 +4,8 @@ import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.JwtAuthenticationFilter;
 import com.opencode.teachingplatform.auth.security.SecurityConfig;
 import com.opencode.teachingplatform.common.infra.accesslog.HttpAccessLogFilter;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.lab.behavior.dto.BehaviorRequests;
@@ -62,23 +64,24 @@ class LabStudentControllerTests {
 
     @Test
     void studentOnlySeesPublishedLabsForOwnClasses() throws Exception {
-        when(labService.listStudentLabs(any(CurrentUser.class))).thenReturn(List.of(Map.of(
-                "id", 1,
-                "title", "体系结构分层实验",
-                "status", "PUBLISHED",
-                "startAt", "2026-11-07T09:00:00+08:00",
-                "dueAt", "2026-11-08T09:00:00+08:00"
-        )));
+        when(labService.listStudentLabs(any(CurrentUser.class), any(ListQuery.class), any(), any()))
+                .thenReturn(new PagedResult<>(List.of(Map.of(
+                        "id", 1,
+                        "title", "体系结构分层实验",
+                        "status", "PUBLISHED",
+                        "startAt", "2026-11-07T09:00:00+08:00",
+                        "dueAt", "2026-11-08T09:00:00+08:00"
+                )), 1, 10, 1));
 
         SecurityContextHolder.getContext().setAuthentication(authenticateStudent());
         try {
             mockMvc.perform(get("/api/v1/student/labs"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.code").value(0))
-                    .andExpect(jsonPath("$.data.length()").value(1))
-                    .andExpect(jsonPath("$.data[0].title").value("体系结构分层实验"))
-                    .andExpect(jsonPath("$.data[0].startAt").value("2026-11-07T09:00:00+08:00"))
-                    .andExpect(jsonPath("$.data[0].dueAt").value("2026-11-08T09:00:00+08:00"));
+                    .andExpect(jsonPath("$.data.items.length()").value(1))
+                    .andExpect(jsonPath("$.data.items[0].title").value("体系结构分层实验"))
+                    .andExpect(jsonPath("$.data.items[0].startAt").value("2026-11-07T09:00:00+08:00"))
+                    .andExpect(jsonPath("$.data.items[0].dueAt").value("2026-11-08T09:00:00+08:00"));
         } finally {
             SecurityContextHolder.clearContext();
         }

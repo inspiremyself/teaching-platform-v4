@@ -13,8 +13,8 @@
       <span class="workbench-meta__item workbench-meta__item--accent">{{ overview?.labTitle || '暂无实验' }}</span>
     </template>
     <AppTableCard v-loading="loading">
-      <el-table :data="overview?.students ?? []" empty-text="暂无总览数据" :header-cell-style="headerCellStyle">
-        <el-table-column label="学生" min-width="160" fixed>
+      <el-table :data="p.rows.value" empty-text="暂无总览数据" :header-cell-style="headerCellStyle" @sort-change="p.onSortChange">
+        <el-table-column prop="studentName" label="学生" min-width="160" fixed sortable="custom">
           <template #default="{ row: student }">
             <button type="button" class="overview-student-link" @click="goStudentSubmissions(student.studentId, student.studentName, student.studentNo)">
               <strong>{{ student.studentName }}</strong>
@@ -73,6 +73,13 @@
           </template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="value => { p.page.value = value; void p.load() }"
+        @size-change="value => p.onPageSizeChange(value)"
+      />
     </AppTableCard>
   </WorkbenchShell>
 </template>
@@ -86,6 +93,8 @@ import WorkbenchShell from './components/workbench/WorkbenchShell.vue';
 import ActionButton from './components/workbench/ActionButton.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 import type { LabReportStatus, LabSubmissionOverview, LabSubmissionOverviewCell, LabSubmissionOverviewStudent } from '@/types/lab';
 import { resolveStatusPresentation, resolveStatusOf } from '@/components/ui/statusPresentation';
 import {
@@ -102,11 +111,26 @@ const loading = ref(false);
 const overview = ref<LabSubmissionOverview | null>(null);
 
 const labId = () => Number(route.params.labId);
+const p = usePagedList<LabSubmissionOverviewStudent>({
+  fetch: async query => {
+    const data = await getTeacherLabSubmissionOverview(labId());
+    overview.value = data;
+    const field = query.sortBy === 'studentNo' ? 'studentNo' : 'studentName';
+    const direction = query.sortDir === 'asc' ? 1 : -1;
+    const sorted = [...data.students].sort((left, right) =>
+      direction * String(left[field] ?? '').localeCompare(String(right[field] ?? ''), 'zh-CN'),
+    );
+    const start = (query.page - 1) * query.pageSize;
+    return { list: sorted.slice(start, start + query.pageSize), total: sorted.length };
+  },
+  defaultSortBy: 'studentName',
+  defaultSortDir: 'asc',
+});
 
 const fetchOverview = async () => {
   loading.value = true;
   try {
-    overview.value = await getTeacherLabSubmissionOverview(labId());
+    await p.load();
   } finally {
     loading.value = false;
   }

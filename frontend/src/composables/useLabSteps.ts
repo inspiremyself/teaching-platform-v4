@@ -3,6 +3,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { copyLabStepToBank, createTeacherLabStep, deleteTeacherLabStep, listTeacherLabs, listTeacherLabSteps, updateTeacherLabStep } from '@/api/labs';
 import { listQuestions } from '@/api/questions';
+import { usePagedList } from '@/composables/usePagedList';
 import type { LabItem, LabQuestionType, LabStepItem } from '@/types/lab';
 import type { ConfiguredQuestionItem } from '@/types/question-config';
 import QuestionPickerDialog from '@/components/question-config/QuestionPickerDialog.vue';
@@ -35,6 +36,15 @@ interface ElTextareaLike {
 
 const route = useRoute();
 const labId = Number(route.params.id);
+const p = usePagedList<LabStepItem>({
+  fetch: async query => {
+    const result = await listTeacherLabSteps(labId, query);
+    rows.value = result.list;
+    return result;
+  },
+  defaultSortBy: 'stepNo',
+  defaultSortDir: 'asc',
+});
 
 const loading = ref(false);
 const submitting = ref(false);
@@ -157,7 +167,7 @@ const populateFormFromRow = (row: LabStepItem) => {
 
 const fetchLabContext = async () => {
   try {
-    labs.value = await listTeacherLabs();
+    labs.value = (await listTeacherLabs()).list;
   } catch {
     labs.value = [];
   }
@@ -166,7 +176,8 @@ const fetchLabContext = async () => {
 const fetchData = async (preferredStepId?: number | null) => {
   loading.value = true;
   try {
-    const result = await listTeacherLabSteps(labId);
+    await p.load();
+    const result = p.rows.value;
     rows.value = result;
 
     if (!result.length) {
@@ -405,7 +416,7 @@ const applyPickedQuestion = async (items: ConfiguredQuestionItem[]) => {
   }
 
   try {
-    const bank = await listQuestions();
+    const bank = (await listQuestions()).list;
     const question = bank.find(row => row.id === item.questionBankId);
     if (!question) {
       ElMessage.warning('题库题目不存在或已被删除');
@@ -442,7 +453,7 @@ onMounted(async () => {
   await Promise.all([fetchLabContext(), fetchData()]);
 });
 
-  return { computed, nextTick, onMounted, reactive, ref, watch, useRoute, useRouter, ElMessage, ElMessageBox, copyLabStepToBank, createTeacherLabStep, deleteTeacherLabStep, listTeacherLabs, listTeacherLabSteps, updateTeacherLabStep, listQuestions, QuestionPickerDialog, FillBlankEditor, ObjectiveEditor, SubjectiveEditor, TypedEditorShell, buildLabStepPayloadFromDraft, validateLabStepDraft, useTypedEditor, hydrateTypedEditorFromQuestion, createEmptyLabStepEditorState, getLabQuestionTypeLabel, hydrateTypedEditorFromLabStep, mapTypedKindToLabQuestionType, normalizeLabQuestionType, route, labId, loading, submitting, rows, labs, activeExistingStepId, fillBlankEditorRef, fillBlankEditorPromptRef, typedEditor, form, subjectiveKeywords, subjectiveSettings, fillSettings, codeSettings, pickerVisible, copyDialogVisible, copying, copyCode, copyPreview, labSummaryTitle, sortedRows, totalScore, currentQuestionTypeLabel, allowPasteLabel, typedValidationMessages, contentLength, isReadyToSubmit, completionSummary, currentActionLabel, activeStepHeading, completionHint, summarizeText, applyHydratedState, applyHydratedRow, resetForm, populateFormFromRow, fetchLabContext, fetchData, openCreatePanel, selectStep, handleQuestionTypeChange, updateObjectiveOptionContent, updateBlankAnswer, removeBlank, triggerBlankInsert, insertBlankToken, addKeyword, removeKeyword, syncKeywordsFromSubjectiveAnswer, updateSubjectiveAnswer, syncSubjectiveAnswers, buildPayload, isStepConfigured, submitForm, buildCopyPreview, openCopyDialog, confirmCopyToBank, openQuestionBankPicker, applyPickedQuestion, remove };
+  return { computed, nextTick, onMounted, reactive, ref, watch, useRoute, useRouter, ElMessage, ElMessageBox, copyLabStepToBank, createTeacherLabStep, deleteTeacherLabStep, listTeacherLabs, listTeacherLabSteps, updateTeacherLabStep, listQuestions, QuestionPickerDialog, FillBlankEditor, ObjectiveEditor, SubjectiveEditor, TypedEditorShell, buildLabStepPayloadFromDraft, validateLabStepDraft, useTypedEditor, hydrateTypedEditorFromQuestion, createEmptyLabStepEditorState, getLabQuestionTypeLabel, hydrateTypedEditorFromLabStep, mapTypedKindToLabQuestionType, normalizeLabQuestionType, route, labId, loading, submitting, rows, labs, p, activeExistingStepId, fillBlankEditorRef, fillBlankEditorPromptRef, typedEditor, form, subjectiveKeywords, subjectiveSettings, fillSettings, codeSettings, pickerVisible, copyDialogVisible, copying, copyCode, copyPreview, labSummaryTitle, sortedRows, totalScore, currentQuestionTypeLabel, allowPasteLabel, typedValidationMessages, contentLength, isReadyToSubmit, completionSummary, currentActionLabel, activeStepHeading, completionHint, summarizeText, applyHydratedState, applyHydratedRow, resetForm, populateFormFromRow, fetchLabContext, fetchData, openCreatePanel, selectStep, handleQuestionTypeChange, updateObjectiveOptionContent, updateBlankAnswer, removeBlank, triggerBlankInsert, insertBlankToken, addKeyword, removeKeyword, syncKeywordsFromSubjectiveAnswer, updateSubjectiveAnswer, syncSubjectiveAnswers, buildPayload, isStepConfigured, submitForm, buildCopyPreview, openCopyDialog, confirmCopyToBank, openQuestionBankPicker, applyPickedQuestion, remove };
 }
 
 export type LabStepsState = ReturnType<typeof useLabSteps>;

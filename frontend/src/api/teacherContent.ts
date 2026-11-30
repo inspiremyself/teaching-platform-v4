@@ -10,12 +10,26 @@ import type {
   TeacherAssignmentItem,
   TextbookItem,
 } from '@/types/teacherContent';
+import type { PagedResult } from '@/types/common';
+import type { ListQueryParams, ListResult } from '@/types/list';
+import { toListResult } from '@/utils/listQuery';
 import type { TextbookSectionItem } from '@/types/platformContent';
 
 const BASE = '/teacher/content';
 
-export const listTeacherCoursewares = (params: ContentFilterParams = {}) =>
-  request.get<ContentBrowseItem[]>(`${BASE}/coursewares`, { params });
+type TeacherCoursewareListParams = ContentFilterParams &
+  Partial<Pick<ListQueryParams, 'page' | 'pageSize' | 'sortBy' | 'sortDir' | 'keyword'>>;
+
+export const listTeacherCoursewares = async (
+  params: TeacherCoursewareListParams = {},
+): Promise<ListResult<ContentBrowseItem>> => {
+  const { page = 1, pageSize = 10, ...filters } = params;
+  return toListResult(
+    await request.get<PagedResult<ContentBrowseItem>>(`${BASE}/coursewares`, {
+      params: { page, pageSize, ...filters },
+    }),
+  );
+};
 
 export const listTeacherCoursewareSections = (coursewareId: number) =>
   request.get<CoursewareSectionItem[]>(`${BASE}/coursewares/${coursewareId}/sections`);

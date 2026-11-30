@@ -59,17 +59,13 @@
         <el-table-column prop="traceId" label="Trace" min-width="120" show-overflow-tooltip />
       </el-table>
 
-      <div class="app-pager-row">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :total="total"
-          :page-sizes="[10, 20, 50]"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="loadLogs"
-          @size-change="onPageSizeChange"
-        />
-      </div>
+      <AppListPagination
+        :page="page"
+        :page-size="pageSize"
+        :total="total"
+        @update:page="onPageChange"
+        @size-change="onPageSizeChange"
+      />
     </AppTableCard>
   </div>
 </template>
@@ -78,6 +74,7 @@
 import { onMounted, ref } from 'vue';
 import { listAuditLogs } from '@/api/admin';
 import type { AuditLogListItem } from '@/types/admin';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 
@@ -116,12 +113,18 @@ function formatJson(raw: string) {
 
 function onFilterChange() {
   page.value = 1;
-  loadLogs();
+  void loadLogs();
 }
 
-function onPageSizeChange() {
+function onPageChange(value: number) {
+  page.value = value;
+  void loadLogs();
+}
+
+function onPageSizeChange(size: number) {
+  pageSize.value = size;
   page.value = 1;
-  loadLogs();
+  void loadLogs();
 }
 
 async function loadLogs() {

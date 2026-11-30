@@ -10,12 +10,40 @@
           <el-button type="primary" @click="openCreate">开通学校</el-button>
         </div>
       </div>
+
+      <div class="workbench-meta">
+        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 学校总数</span>
+        <span class="workbench-meta__item"><strong>{{ p.rows.value.length }}</strong> 当前页</span>
+      </div>
     </section>
 
+    <AppToolbarCard>
+      <div class="toolbar-row">
+        <el-input
+          :model-value="filterText('keyword')"
+          placeholder="搜索学校名称或编码"
+          clearable
+          class="app-search-field"
+          @change="onKeywordChange"
+          @clear="onKeywordChange('')"
+        />
+        <el-select
+          :model-value="filterText('status')"
+          clearable
+          placeholder="全部状态"
+          class="app-filter-field"
+          @change="onStatusChange"
+        >
+          <el-option label="启用中" value="ACTIVE" />
+          <el-option label="已停用" value="DISABLED" />
+        </el-select>
+      </div>
+    </AppToolbarCard>
+
     <AppTableCard v-loading="loading">
-      <el-table :data="schools" border stripe>
-        <el-table-column prop="name" label="学校名称" min-width="160" />
-        <el-table-column prop="code" label="学校编码" min-width="140" />
+      <el-table :data="p.rows.value" border stripe @sort-change="p.onSortChange">
+        <el-table-column prop="name" label="学校名称" min-width="160" sortable="custom" />
+        <el-table-column prop="code" label="学校编码" min-width="140" sortable="custom" />
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('orgSchoolStatus', row.status)" />
@@ -37,6 +65,14 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="onPageChange"
+        @size-change="onPageSizeChange"
+      />
     </AppTableCard>
 
     <el-dialog v-model="dialogVisible" title="开通学校" width="480px" @closed="resetForm">
@@ -65,7 +101,9 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import type { FormInstance } from 'element-plus';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -75,9 +113,15 @@ import {
   updatePlatformSchoolStatus,
 } from '@/api/admin';
 import type { CreateSchoolPayload, PlatformSchoolItem, SchoolStatus } from '@/types/admin';
+import { usePagedList } from '@/composables/usePagedList';
 
-const schools = ref<PlatformSchoolItem[]>([]);
-const loading = ref(false);
+const p = usePagedList<PlatformSchoolItem>({
+  fetch: query => listPlatformSchools(query),
+  defaultSortBy: 'id',
+  defaultSortDir: 'desc',
+});
+const loading = p.loading;
+
 const submitting = ref(false);
 const dialogVisible = ref(false);
 const formRef = ref<FormInstance>();
@@ -104,13 +148,28 @@ const rules = {
   adminPassword: [{ required: true, message: '请输入初始密码', trigger: 'blur' }],
 };
 
-const loadSchools = async () => {
-  loading.value = true;
-  try {
-    schools.value = await listPlatformSchools();
-  } finally {
-    loading.value = false;
-  }
+const filterText = (key: string): string => {
+  const value = p.filters.value[key];
+  return typeof value === 'string' ? value : '';
+};
+
+const onKeywordChange = (value: unknown) => {
+  p.setFilter('keyword', typeof value === 'string' && value.trim() ? value.trim() : undefined);
+  void p.onFilterChange();
+};
+
+const onStatusChange = (value: unknown) => {
+  p.setFilter('status', typeof value === 'string' && value ? value : undefined);
+  void p.onFilterChange();
+};
+
+const onPageChange = (value: number) => {
+  p.page.value = value;
+  void p.load();
+};
+
+const onPageSizeChange = (size: number) => {
+  void p.onPageSizeChange(size);
 };
 
 const resetForm = () => {
@@ -139,7 +198,7 @@ const submitCreate = async () => {
       await createPlatformSchool({ ...form });
       ElMessage.success('学校已开通');
       dialogVisible.value = false;
-      await loadSchools();
+      await p.load();
     } finally {
       submitting.value = false;
     }
@@ -161,10 +220,10 @@ const toggleStatus = async (row: PlatformSchoolItem) => {
   }
   await updatePlatformSchoolStatus(row.id, target);
   ElMessage.success(target === 'DISABLED' ? '学校已停用' : '学校已启用');
-  await loadSchools();
+  await p.load();
 };
 
 const formatTime = (value: string) => (value ? value.replace('T', ' ').slice(0, 19) : '—');
 
-onMounted(loadSchools);
+onMounted(p.load);
 </script>

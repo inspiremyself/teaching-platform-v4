@@ -1,4 +1,7 @@
 import request from '@/utils/request';
+import { toListResult } from '@/utils/listQuery';
+import type { ListQueryParams } from '@/types/list';
+import type { PagedResult } from '@/types/common';
 import type {
   AddHomeworkQuestionFromBankRequest,
   ChangeHomeworkStatusRequest,
@@ -20,7 +23,8 @@ import type {
   UpdateHomeworkRequest,
 } from '@/types/homework';
 
-export const listTeacherHomeworks = () => request.get<HomeworkListItem[]>('/teacher/homeworks');
+export const listTeacherHomeworks = async (params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<HomeworkListItem>>('/teacher/homeworks', { params }));
 
 export const createHomework = (data: CreateHomeworkRequest) => request.post<HomeworkListItem>('/teacher/homeworks', data);
 
@@ -52,8 +56,8 @@ export const deleteHomeworkQuestion = (id: number | string, questionId: number) 
 export const copyHomeworkQuestionToBank = (homeworkQuestionId: number, data: CopyQuestionToBankRequest) =>
   request.post<CopyQuestionToBankResult>(`/teacher/homework-questions/${homeworkQuestionId}/copy-to-bank`, data);
 
-export const listHomeworkSubmissions = (homeworkId: number | string) =>
-  request.get<HomeworkSubmissionItem[]>(`/teacher/homeworks/${homeworkId}/submissions`);
+export const listHomeworkSubmissions = async (homeworkId: number | string, params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<HomeworkSubmissionItem>>(`/teacher/homeworks/${homeworkId}/submissions`, { params }));
 
 export const getHomeworkSubmissionDetail = (submissionId: number | string) =>
   request.get<HomeworkSubmissionItem>(`/teacher/homework-submissions/${submissionId}`);
@@ -71,7 +75,8 @@ export const releaseHomeworkScores = (id: number | string) =>
 export const gradeHomeworkAnswer = (answerId: number | string, data: GradeHomeworkAnswerRequest) =>
   request.post<void>(`/teacher/homework-answers/${answerId}/grade`, data);
 
-export const listStudentHomeworks = () => request.get<HomeworkListItem[]>('/student/homeworks');
+export const listStudentHomeworks = async (params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<HomeworkListItem>>('/student/homeworks', { params }));
 
 export const getStudentHomeworkDetail = (id: number | string) =>
   request.get<StudentHomeworkDetail>(`/student/homeworks/${id}`);

@@ -9,14 +9,18 @@
             <template v-if="wall"> · 第{{ wall.stepNo }}题</template>
           </p>
         </div>
+        <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+          <el-option label="学生姓名" value="studentName" />
+          <el-option label="学号" value="studentNo" />
+        </el-select>
         <el-button type="primary" :loading="loading" @click="fetchWall">刷新</el-button>
       </div>
       <p v-if="wall?.content" class="answers-wall-prompt">{{ wall.content }}</p>
     </section>
 
     <section v-loading="loading" class="answers-wall-list">
-      <template v-if="wall?.answers.length">
-        <article v-for="entry in wall.answers" :key="entry.studentId" class="answers-wall-card">
+      <template v-if="p.rows.value.length">
+        <article v-for="entry in p.rows.value" :key="entry.studentId" class="answers-wall-card">
           <header class="answers-wall-card__header">
             <div>
               <strong>{{ entry.studentName }}</strong>
@@ -38,6 +42,13 @@
         </article>
       </template>
       <AppEmptyState v-else-if="!loading" description="暂无学生答案" />
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="value => { p.page.value = value; void p.load() }"
+        @size-change="value => p.onPageSizeChange(value)"
+      />
     </section>
   </div>
 </template>
@@ -47,10 +58,12 @@ import { SUBMISSION_STATUS } from '@/types/enums';
 import { onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 import { useRoute } from 'vue-router';
 import { getTeacherLabItemAnswers } from '@/api/labs';
 import LabAnswerImageGallery from '@/components/lab/LabAnswerImageGallery.vue';
-import type { LabItemAnswerWall, LabReportStatus } from '@/types/lab';
+import type { LabItemAnswerWall, LabItemAnswerWallEntry, LabReportStatus } from '@/types/lab';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
 
 const route = useRoute();
@@ -59,14 +72,34 @@ const wall = ref<LabItemAnswerWall | null>(null);
 
 const labId = () => Number(route.params.labId);
 const itemId = () => Number(route.params.itemId);
+const p = usePagedList<LabItemAnswerWallEntry>({
+  fetch: async query => {
+    const data = await getTeacherLabItemAnswers(labId(), itemId());
+    wall.value = data;
+    const field = query.sortBy === 'studentNo' ? 'studentNo' : 'studentName';
+    const direction = query.sortDir === 'asc' ? 1 : -1;
+    const sorted = [...data.answers].sort((left, right) =>
+      direction * String(left[field] ?? '').localeCompare(String(right[field] ?? ''), 'zh-CN'),
+    );
+    const start = (query.page - 1) * query.pageSize;
+    return { list: sorted.slice(start, start + query.pageSize), total: sorted.length };
+  },
+  defaultSortBy: 'studentName',
+  defaultSortDir: 'asc',
+});
 
 const fetchWall = async () => {
   loading.value = true;
   try {
-    wall.value = await getTeacherLabItemAnswers(labId(), itemId());
+    await p.load();
   } finally {
     loading.value = false;
   }
+};
+
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
 };
 
 const statusOf = (status: string) => resolveStatusPresentation({ module: 'lab', kind: 'submission', scene: 'teacher', status });

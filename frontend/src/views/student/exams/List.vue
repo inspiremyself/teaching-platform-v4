@@ -22,15 +22,28 @@
     <AppToolbarCard class="exams-toolbar-card">
       <div class="toolbar-search">
         <span class="material-symbols-outlined">search</span>
-        <el-input v-model="searchQuery" placeholder="搜索考试标题或班级" clearable />
+        <el-input :model-value="filterText('keyword')" placeholder="搜索考试标题或班级" clearable @input="onKeywordInput" />
       </div>
       <div class="toolbar-filters">
-        <el-select v-model="stageFilter" clearable placeholder="全部阶段">
+        <el-select :model-value="filterText('stage')" clearable placeholder="全部阶段" @change="onStageChange">
           <el-option label="可参加" value="start" />
           <el-option label="进行中" value="resume" />
           <el-option label="已出结果" value="result" />
           <el-option label="暂不可用" value="locked" />
         </el-select>
+        <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+          <el-option label="编号" value="id" />
+          <el-option label="标题" value="title" />
+          <el-option label="创建时间" value="createdAt" />
+        </el-select>
+      </div>
+      <div class="exams-toolbar-meta">
+        <span>共 {{ p.total.value }} 条考试</span>
+        <span class="exams-toolbar-divider"></span>
+        <span>当前页 {{ p.rows.value.length }} 条</span>
+        <span class="exams-toolbar-divider"></span>
+        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
+        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </div>
     </AppToolbarCard>
 
@@ -42,8 +55,8 @@
           </template>
         </AppEmptyState>
       </div>
-      <template v-else-if="filteredRows.length">
-      <article v-for="row in filteredRows" :key="row.id" class="app-task-card exam-card exam-card--compact">
+      <template v-else-if="p.rows.value.length">
+      <article v-for="row in p.rows.value" :key="row.id" class="app-task-card exam-card exam-card--compact">
         <div class="exam-card__head">
           <div class="exam-card__title-wrap">
             <div class="exam-card__topline">
@@ -85,6 +98,14 @@
 
       <AppEmptyState v-else description="暂无匹配考试" class="empty-state" />
     </section>
+
+    <AppListPagination
+      :page="p.page.value"
+      :page-size="p.pageSize.value"
+      :total="p.total.value"
+      @update:page="value => { p.page.value = value; void p.load() }"
+      @size-change="value => p.onPageSizeChange(value)"
+    />
 
     <el-dialog v-model="startDialogVisible" title="确认开始考试" width="min(560px, calc(100vw - 40px))" destroy-on-close>
       <div v-if="startDialogRow" class="start-dialog">
@@ -130,45 +151,61 @@ import type { ExamListItem } from '@/types/exam'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import AppMetaChip from '@/components/ui/AppMetaChip.vue'
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'
+import AppListPagination from '@/components/ui/AppListPagination.vue'
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation'
 import { formatShortDateTime } from '@/utils/format'
-import { useKeywordFilter } from '@/composables/useKeywordFilter'
+import { usePagedList } from '@/composables/usePagedList'
 
 const router = useRouter()
-const rows = ref<ExamListItem[]>([])
 const loading = ref(false)
 const loadError = ref('')
-const searchQuery = ref('')
-const stageFilter = ref<'start' | 'resume' | 'result' | 'locked' | ''>('')
+const p = usePagedList<ExamListItem>({
+  fetch: listExams,
+  defaultSortBy: 'id',
+  defaultSortDir: 'desc',
+})
+const filterText = (key: string): string => {
+  const value = p.filters.value[key]
+  return typeof value === 'string' ? value : ''
+}
 const startDialogVisible = ref(false)
 const startDialogRow = ref<ExamListItem | null>(null)
 const starting = ref(false)
 
-const startableCount = computed(() => rows.value.filter(row => row.canStart).length)
-const resumableCount = computed(() => rows.value.filter(row => row.canResume).length)
-const resultCount = computed(() => rows.value.filter(row => row.canViewResult).length)
+const startableCount = computed(() => p.rows.value.filter(row => row.canStart).length)
+const resumableCount = computed(() => p.rows.value.filter(row => row.canResume).length)
+const resultCount = computed(() => p.rows.value.filter(row => row.canViewResult).length)
 const activeFilterLabel = computed(() => {
-  if (stageFilter.value === 'start') return '可参加'
-  if (stageFilter.value === 'resume') return '进行中'
-  if (stageFilter.value === 'result') return '已出结果'
-  if (stageFilter.value === 'locked') return '暂不可用'
+  const stage = filterText('stage')
+  if (stage === 'start') return '可参加'
+  if (stage === 'resume') return '进行中'
+  if (stage === 'result') return '已出结果'
+  if (stage === 'locked') return '暂不可用'
   return '全部考试'
 })
 
-const { keywordMatchedRows } = useKeywordFilter(rows, searchQuery, row => [row.title, row.className])
+const onFilterInput = (key: string, value: unknown) => {
+  p.setFilter(key, typeof value === 'string' && value ? value : undefined)
+  void p.onFilterChange()
+}
+const onKeywordInput = (value: string) => onFilterInput('keyword', value)
+const onStageChange = (value: unknown) => onFilterInput('stage', value)
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' })
+}
 
-const filteredRows = computed(() =>
-  keywordMatchedRows.value.filter(row => {
-    const matchesStage = !stageFilter.value || stageKey(row) === stageFilter.value
-    return matchesStage
-  }),
-)
+const resetFilters = () => {
+  p.setFilter('keyword', '')
+  p.setFilter('stage', undefined)
+  void p.onFilterChange()
+}
 
 const loadExams = async () => {
   loading.value = true
   loadError.value = ''
   try {
-    rows.value = await listExams()
+    await p.load()
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '考试任务加载失败'
   } finally {
@@ -321,6 +358,7 @@ onMounted(loadExams)
 .exams-toolbar-card {
   padding: 14px 16px;
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
   align-items: center;
 }
@@ -341,7 +379,26 @@ onMounted(loadExams)
 }
 
 .toolbar-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   min-width: 220px;
+}
+
+.exams-toolbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.exams-toolbar-divider {
+  width: 1px;
+  height: 12px;
+  background: var(--color-border-strong);
 }
 
 .exam-grid {

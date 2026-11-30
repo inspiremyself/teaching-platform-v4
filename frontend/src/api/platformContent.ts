@@ -17,10 +17,18 @@ import type {
   UpdateTextbookPayload,
   UpdateTextbookSectionPayload,
 } from '@/types/platformContent';
+import type { PagedResult } from '@/types/common';
+import type { ListQueryParams, ListResult } from '@/types/list';
+import { toListResult } from '@/utils/listQuery';
 
 const BASE = '/admin/platform-content';
 
-export const listPlatformContentSubjects = () => request.get<PlatformSubjectItem[]>(`${BASE}/subjects`);
+export const listPlatformContentSubjects = async (
+  params: ListQueryParams = { page: 1, pageSize: 10 },
+): Promise<ListResult<PlatformSubjectItem>> =>
+  toListResult(
+    await request.get<PagedResult<PlatformSubjectItem>>(`${BASE}/subjects`, { params }),
+  );
 
 export const createPlatformSubject = (data: CreatePlatformSubjectPayload) =>
   request.post<PlatformSubjectItem>(`${BASE}/subjects`, data);
@@ -31,10 +39,18 @@ export const updatePlatformSubject = (id: number, data: UpdatePlatformSubjectPay
 export const changePlatformSubjectStatus = (id: number, status: string) =>
   request.post<PlatformSubjectItem>(`${BASE}/subjects/${id}/status`, { status });
 
-export const listPlatformTextbooks = (globalSubjectId?: number | null) =>
-  request.get<TextbookItem[]>(`${BASE}/textbooks`, {
-    params: globalSubjectId ? { globalSubjectId } : undefined,
-  });
+export const listPlatformTextbooks = async (
+  globalSubjectId?: number | null,
+  params: ListQueryParams = { page: 1, pageSize: 10 },
+): Promise<ListResult<TextbookItem>> =>
+  toListResult(
+    await request.get<PagedResult<TextbookItem>>(`${BASE}/textbooks`, {
+      params: {
+        ...params,
+        ...(globalSubjectId === null || globalSubjectId === undefined ? {} : { globalSubjectId }),
+      },
+    }),
+  );
 
 export const createPlatformTextbook = (data: CreateTextbookPayload) =>
   request.post<TextbookItem>(`${BASE}/textbooks`, data);
@@ -42,8 +58,13 @@ export const createPlatformTextbook = (data: CreateTextbookPayload) =>
 export const updatePlatformTextbook = (id: number, data: UpdateTextbookPayload) =>
   request.put<TextbookItem>(`${BASE}/textbooks/${id}`, data);
 
-export const listPlatformTextbookSections = (textbookId: number) =>
-  request.get<TextbookSectionItem[]>(`${BASE}/textbooks/${textbookId}/sections`);
+export const listPlatformTextbookSections = async (
+  textbookId: number,
+  params: ListQueryParams = { page: 1, pageSize: 10 },
+): Promise<ListResult<TextbookSectionItem>> =>
+  toListResult(
+    await request.get<PagedResult<TextbookSectionItem>>(`${BASE}/textbooks/${textbookId}/sections`, { params }),
+  );
 
 export const createPlatformTextbookSection = (textbookId: number, data: CreateTextbookSectionPayload) =>
   request.post<TextbookSectionItem>(`${BASE}/textbooks/${textbookId}/sections`, data);
@@ -57,7 +78,12 @@ export const updatePlatformTextbookSection = (
 export const generateCourseware = (data: GenerateCoursewarePayload) =>
   request.post<CoursewareDetail>(`${BASE}/coursewares/generate`, data);
 
-export const listPlatformCoursewares = () => request.get<CoursewareItem[]>(`${BASE}/coursewares`);
+export const listPlatformCoursewares = async (
+  params: ListQueryParams = { page: 1, pageSize: 10 },
+): Promise<ListResult<CoursewareItem>> =>
+  toListResult(
+    await request.get<PagedResult<CoursewareItem>>(`${BASE}/coursewares`, { params }),
+  );
 
 export const getPlatformCourseware = (id: number) => request.get<CoursewareDetail>(`${BASE}/coursewares/${id}`);
 
@@ -76,8 +102,13 @@ export const publishCourseware = (id: number) =>
 export const unpublishCourseware = (id: number) =>
   request.post<CoursewareDetail>(`${BASE}/coursewares/${id}/unpublish`);
 
-export const listCoursewareGrants = (id: number) =>
-  request.get<ShareGrantItem[]>(`${BASE}/coursewares/${id}/grants`);
+export const listCoursewareGrants = async (
+  id: number,
+  params: ListQueryParams = { page: 1, pageSize: 10 },
+): Promise<ListResult<ShareGrantItem>> =>
+  toListResult(
+    await request.get<PagedResult<ShareGrantItem>>(`${BASE}/coursewares/${id}/grants`, { params }),
+  );
 
 export const grantCoursewareSchools = (id: number, data: GrantSchoolsPayload) =>
   request.post<ShareGrantItem[]>(`${BASE}/coursewares/${id}/grants`, data);

@@ -1,5 +1,6 @@
 package com.opencode.teachingplatform.content;
 
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.content.dto.ContentRequests.GrantSchoolsRequest;
 import com.opencode.teachingplatform.content.service.PlatformContentService;
@@ -47,7 +48,8 @@ class PlatformContentShareTests extends ContentIntegrationTestSupport {
         assertThat(grants.get(0).schoolId()).isEqualTo(SCHOOL_ID);
 
         platformContentService.revoke(platformAdmin(), coursewareId, SCHOOL_ID);
-        assertThat(platformContentService.listGrants(coursewareId)).isEmpty();
+        assertThat(platformContentService.listGrants(
+                ListQuery.of(1, ListQuery.MAX_PAGE_SIZE, null, null), null, coursewareId).items()).isEmpty();
     }
 
     @Test

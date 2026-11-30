@@ -28,7 +28,11 @@ import com.opencode.teachingplatform.grading.service.ScoreReleaseSupport;
 import com.opencode.teachingplatform.common.enums.ScoreVisibilityMode;
 import com.opencode.teachingplatform.common.enums.SubmissionStatus;
 import com.opencode.teachingplatform.auth.UserRole;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import com.opencode.teachingplatform.homework.dto.HomeworkRequests;
 import com.opencode.teachingplatform.homework.entity.HomeworkAnswer;
 import com.opencode.teachingplatform.homework.entity.Homework;
@@ -49,7 +53,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +70,18 @@ public class HomeworkService {
     private final HomeworkAnswerService homeworkAnswerService;
     private final HomeworkReportService homeworkReportService;
 
+    private static final ListSortRegistry.SortSpec<Map<String, Object>> HOMEWORK_SORT_SPEC =
+            ListSortRegistry.spec("id", "desc", Map.of(
+                    "id", Comparator.comparing((Map<String, Object> view) -> firstNumber(view, "id")),
+                    "title", textComparator("title"),
+                    "deadline", textComparator("deadline", "dueAt", "endAt")));
+
+    private static final ListSortRegistry.SortSpec<Map<String, Object>> SUBMISSION_SORT_SPEC =
+            ListSortRegistry.spec("createdAt", "desc", Map.of(
+                    "createdAt", textComparator("createdAt", "submittedAt"),
+                    "id", Comparator.comparing((Map<String, Object> view) -> firstNumber(view, "id")),
+                    "studentName", textComparator("studentName")));
+
     public HomeworkService(
             HomeworkConfigService homeworkConfigService,
             HomeworkAnswerService homeworkAnswerService,
@@ -74,8 +93,18 @@ public class HomeworkService {
 
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listTeacherHomeworks(CurrentUser currentUser) {
-        return homeworkConfigService.listTeacherHomeworks(currentUser);
+    public PagedResult<Map<String, Object>> listTeacherHomeworks(CurrentUser currentUser,
+                                                                 ListQuery query,
+                                                                 String keyword,
+                                                                 String status,
+                                                                 Long classId,
+                                                                 String deadlineBucket) {
+        List<Map<String, Object>> views = homeworkConfigService.listTeacherHomeworks(currentUser);
+        return ListQuerySupport.apply(query, views, HOMEWORK_SORT_SPEC, view ->
+                matchesAny(view, keyword, "title", "description", "className")
+                        && matchesStatus(view, status)
+                        && matchesClassId(view, classId)
+                        && matchesDeadlineBucket(view, deadlineBucket));
     }
 
 
@@ -104,8 +133,16 @@ public class HomeworkService {
 
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listStudentHomeworks(CurrentUser currentUser) {
-        return homeworkConfigService.listStudentHomeworks(currentUser);
+    public PagedResult<Map<String, Object>> listStudentHomeworks(CurrentUser currentUser,
+                                                                 ListQuery query,
+                                                                 String keyword,
+                                                                 String status,
+                                                                 String submissionFilter) {
+        List<Map<String, Object>> views = homeworkConfigService.listStudentHomeworks(currentUser);
+        return ListQuerySupport.apply(query, views, HOMEWORK_SORT_SPEC, view ->
+                matchesAny(view, keyword, "title", "description", "className")
+                        && matchesStatus(view, status)
+                        && matchesSubmissionFilter(view, submissionFilter));
     }
 
 
@@ -116,8 +153,15 @@ public class HomeworkService {
 
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listTeacherSubmissions(CurrentUser currentUser, Long homeworkId) {
-        return homeworkConfigService.listTeacherSubmissions(currentUser, homeworkId);
+    public PagedResult<Map<String, Object>> listTeacherSubmissions(CurrentUser currentUser,
+                                                                   Long homeworkId,
+                                                                   ListQuery query,
+                                                                   String keyword,
+                                                                   String status) {
+        List<Map<String, Object>> views = homeworkConfigService.listTeacherSubmissions(currentUser, homeworkId);
+        return ListQuerySupport.apply(query, views, SUBMISSION_SORT_SPEC, view ->
+                matchesAny(view, keyword, "homeworkTitle", "title", "className", "studentName", "studentUsername", "studentNo", "answerText")
+                        && matchesStatus(view, status));
     }
 
 
@@ -216,5 +260,111 @@ public class HomeworkService {
     @Transactional
     public Map<String, Object> gradeAnswer(CurrentUser currentUser, Long answerId, HomeworkRequests.GradeHomeworkAnswerRequest request) {
         return homeworkReportService.gradeAnswer(currentUser, answerId, request);
+    }
+
+    private static Comparator<Map<String, Object>> textComparator(String... keys) {
+        return Comparator.comparing(
+                (Map<String, Object> view) -> firstText(view, keys),
+                Comparator.nullsLast(String::compareTo));
+    }
+
+    private static long firstNumber(Map<String, Object> view, String... keys) {
+        for (String key : keys) {
+            Object value = view.get(key);
+            if (value instanceof Number number) {
+                return number.longValue();
+            }
+        }
+        return Long.MIN_VALUE;
+    }
+
+    private static String firstText(Map<String, Object> view, String... keys) {
+        for (String key : keys) {
+            String value = text(view, key);
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private static String text(Map<String, Object> view, String key) {
+        Object value = view.get(key);
+        return value == null ? null : value.toString();
+    }
+
+    private static boolean matchesAny(Map<String, Object> view, String keyword, String... keys) {
+        if (keyword == null || keyword.isBlank()) {
+            return true;
+        }
+        for (String key : keys) {
+            if (ListQuerySupport.matches(text(view, key), keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesStatus(Map<String, Object> view, String status) {
+        if (status == null || status.isBlank()) {
+            return true;
+        }
+        String actual = firstText(view, "status", "submitStatus");
+        return actual != null && actual.equalsIgnoreCase(status);
+    }
+
+    private static boolean matchesClassId(Map<String, Object> view, Long classId) {
+        if (classId == null) {
+            return true;
+        }
+        Object value = view.get("classId");
+        return value != null && classId.toString().equals(value.toString());
+    }
+
+    private static boolean matchesDeadlineBucket(Map<String, Object> view, String deadlineBucket) {
+        if (deadlineBucket == null || deadlineBucket.isBlank() || "ALL".equalsIgnoreCase(deadlineBucket)) {
+            return true;
+        }
+        String viewBucket = firstText(view, "deadlineBucket");
+        if (viewBucket != null) {
+            return viewBucket.equalsIgnoreCase(deadlineBucket);
+        }
+        String deadline = firstText(view, "deadline", "endAt", "dueAt");
+        return deadlineBucketOf(deadline).equalsIgnoreCase(deadlineBucket);
+    }
+
+    private static String deadlineBucketOf(String deadline) {
+        if (deadline == null || deadline.isBlank()) {
+            return "UNDATED";
+        }
+        Long millis = parseDeadlineMillis(deadline);
+        if (millis == null) {
+            return "UNDATED";
+        }
+        return millis >= System.currentTimeMillis() ? "UPCOMING" : "OVERDUE";
+    }
+
+    private static Long parseDeadlineMillis(String deadline) {
+        try {
+            return Date.parse(deadline);
+        } catch (IllegalArgumentException ignored) {
+            // 继续尝试标准 ISO 偏移时间格式
+        }
+        try {
+            return OffsetDateTime.parse(deadline).toInstant().toEpochMilli();
+        } catch (DateTimeParseException ignored) {
+            return null;
+        }
+    }
+
+    private static boolean matchesSubmissionFilter(Map<String, Object> view, String submissionFilter) {
+        if (submissionFilter == null || submissionFilter.isBlank()) {
+            return true;
+        }
+        String actual = text(view, "submissionStatus");
+        if ("NONE".equalsIgnoreCase(submissionFilter)) {
+            return actual == null || actual.isBlank();
+        }
+        return actual != null && actual.equalsIgnoreCase(submissionFilter);
     }
 }

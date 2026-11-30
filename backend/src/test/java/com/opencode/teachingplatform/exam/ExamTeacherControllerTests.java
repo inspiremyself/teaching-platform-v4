@@ -3,6 +3,8 @@ package com.opencode.teachingplatform.exam;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.JwtAuthenticationFilter;
 import com.opencode.teachingplatform.auth.security.SecurityConfig;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.infra.accesslog.HttpAccessLogFilter;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.common.exception.BusinessException;
@@ -417,23 +419,24 @@ class ExamTeacherControllerTests {
         item.put("submittedAt", OffsetDateTime.now().minusMinutes(5).toString());
         results.add(item);
 
-        when(examService.getExamResults(any(CurrentUser.class), eq(-1L))).thenReturn(results);
+        when(examService.getExamResults(any(CurrentUser.class), eq(-1L), any(ListQuery.class), any(), any()))
+                .thenReturn(new PagedResult<>(results, 1, 10, results.size()));
 
         SecurityContextHolder.getContext().setAuthentication(authenticateTeacher());
         try {
             mockMvc.perform(get("/api/v1/teacher/exams/{id}/results", -1L))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.code").value(0))
-                    .andExpect(jsonPath("$.data.length()").value(1))
-                    .andExpect(jsonPath("$.data[0].submissionId").value(100))
-                    .andExpect(jsonPath("$.data[0].examTitle").value("期中考试"))
-                    .andExpect(jsonPath("$.data[0].className").value("SE2026-1"))
-                    .andExpect(jsonPath("$.data[0].studentId").value(2))
-                    .andExpect(jsonPath("$.data[0].studentName").value("演示学生"))
-                    .andExpect(jsonPath("$.data[0].studentNo").value("20260001"))
-                    .andExpect(jsonPath("$.data[0].status").value("SUBMITTED"))
-                    .andExpect(jsonPath("$.data[0].autoScore").value(8.0))
-                    .andExpect(jsonPath("$.data[0].totalScore").value(8.0));
+                    .andExpect(jsonPath("$.data.items.length()").value(1))
+                    .andExpect(jsonPath("$.data.items[0].submissionId").value(100))
+                    .andExpect(jsonPath("$.data.items[0].examTitle").value("期中考试"))
+                    .andExpect(jsonPath("$.data.items[0].className").value("SE2026-1"))
+                    .andExpect(jsonPath("$.data.items[0].studentId").value(2))
+                    .andExpect(jsonPath("$.data.items[0].studentName").value("演示学生"))
+                    .andExpect(jsonPath("$.data.items[0].studentNo").value("20260001"))
+                    .andExpect(jsonPath("$.data.items[0].status").value("SUBMITTED"))
+                    .andExpect(jsonPath("$.data.items[0].autoScore").value(8.0))
+                    .andExpect(jsonPath("$.data.items[0].totalScore").value(8.0));
         } finally {
             SecurityContextHolder.clearContext();
         }

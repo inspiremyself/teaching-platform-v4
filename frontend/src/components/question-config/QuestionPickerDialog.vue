@@ -200,7 +200,7 @@ const syncSelectedConfigs = (selection: QuestionItem[]) => {
 const fetchData = async () => {
   loading.value = true
   try {
-    rows.value = await listQuestions()
+    rows.value = (await listQuestions()).list
   } finally {
     loading.value = false
   }

@@ -7,6 +7,8 @@ import com.opencode.teachingplatform.admin.service.PlatformSchoolService;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.common.api.ApiResponse;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,9 +16,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 平台超管的学校管理入口，与校管端 {@code /api/v1/admin/school} 不是同一资源。
@@ -33,8 +34,15 @@ public class PlatformSchoolController {
     }
 
     @GetMapping
-    public ApiResponse<List<PlatformSchoolItem>> list() {
-        return ApiResponse.ok(platformSchoolService.listSchools());
+    public ApiResponse<PagedResult<PlatformSchoolItem>> list(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status) {
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(platformSchoolService.listSchools(query, keyword, status));
     }
 
     @PostMapping

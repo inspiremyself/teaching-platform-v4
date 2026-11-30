@@ -8,14 +8,18 @@ import com.opencode.teachingplatform.auth.UserStatus;
 import com.opencode.teachingplatform.auth.entity.SysUser;
 import com.opencode.teachingplatform.auth.repository.SysUserRepository;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
+import com.opencode.teachingplatform.common.enums.EnumValueParser;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.common.infra.audit.AuditAction;
 import com.opencode.teachingplatform.common.infra.audit.AuditLogService;
 import com.opencode.teachingplatform.common.infra.audit.AuditResourceType;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import com.opencode.teachingplatform.school.SchoolStatus;
 import com.opencode.teachingplatform.school.entity.School;
 import com.opencode.teachingplatform.school.repository.SchoolRepository;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +34,18 @@ import java.util.Map;
  */
 @Service
 public class PlatformSchoolService {
+
+    private static final ListSortRegistry.SortSpec<PlatformSchoolItem> LIST_SORT_SPEC = ListSortRegistry.spec(
+            "id",
+            "desc",
+            Map.of(
+                    "id", Comparator.comparing(
+                            PlatformSchoolItem::id, Comparator.nullsLast(Long::compareTo)),
+                    "code", Comparator.comparing(
+                            PlatformSchoolItem::code, Comparator.nullsLast(String::compareTo)),
+                    "name", Comparator.comparing(
+                            PlatformSchoolItem::name, Comparator.nullsLast(String::compareTo))
+            ));
 
     private final SchoolRepository schoolRepository;
     private final SysUserRepository sysUserRepository;
@@ -49,10 +65,30 @@ public class PlatformSchoolService {
     }
 
     @Transactional(readOnly = true)
-    public List<PlatformSchoolItem> listSchools() {
-        return schoolRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
+    public PagedResult<PlatformSchoolItem> listSchools(ListQuery query, String keyword, String status) {
+        SchoolStatus statusFilter = isBlank(status) || "ALL".equalsIgnoreCase(status.trim())
+                ? null
+                : EnumValueParser.parse(SchoolStatus.class, status, "学校状态");
+        List<PlatformSchoolItem> items = schoolRepository.findAll().stream()
                 .map(school -> toItem(school, firstAdminUsername(school.getId())))
                 .toList();
+        return ListQuerySupport.apply(query, items, LIST_SORT_SPEC,
+                item -> matchesFilters(item, keyword, statusFilter));
+    }
+
+    private boolean matchesFilters(PlatformSchoolItem item, String keyword, SchoolStatus status) {
+        if (status != null && item.status() != status) {
+            return false;
+        }
+        if (isBlank(keyword)) {
+            return true;
+        }
+        return ListQuerySupport.matches(item.code(), keyword)
+                || ListQuerySupport.matches(item.name(), keyword);
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     @Transactional

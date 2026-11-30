@@ -3,6 +3,8 @@ package com.opencode.teachingplatform.clazz;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.JwtAuthenticationFilter;
 import com.opencode.teachingplatform.auth.security.SecurityConfig;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.infra.accesslog.HttpAccessLogFilter;
 import com.opencode.teachingplatform.clazz.controller.ClassController;
 import com.opencode.teachingplatform.clazz.service.ClassService;
@@ -53,26 +55,27 @@ class ClassControllerTests {
         myAssignment.put("role", "SUBJECT");
         myAssignment.put("subjectId", 1);
         myAssignment.put("subjectName", "软件体系结构");
-        when(classService.listTeacherClasses(any(CurrentUser.class))).thenReturn(List.of(
-                Map.of(
-                        "id", 1,
-                        "name", "软件工程 2026-1 班",
-                        "code", "SE2026-1",
-                        "status", "ACTIVE",
-                        "studentCount", 1,
-                        "myAssignment", myAssignment
-                )
-        ));
+        when(classService.listTeacherClasses(any(CurrentUser.class), any(ListQuery.class)))
+                .thenReturn(new PagedResult<>(List.of(
+                        Map.of(
+                                "id", 1,
+                                "name", "软件工程 2026-1 班",
+                                "code", "SE2026-1",
+                                "status", "ACTIVE",
+                                "studentCount", 1,
+                                "myAssignment", myAssignment
+                        )
+                ), 1, 10, 1));
 
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
         try {
             mockMvc.perform(get("/api/v1/classes"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.code").value(0))
-                    .andExpect(jsonPath("$.data[0].code").value("SE2026-1"))
-                    .andExpect(jsonPath("$.data[0].myAssignment.role").value("SUBJECT"))
-                    .andExpect(jsonPath("$.data[0].myAssignment.subjectId").value(1))
-                    .andExpect(jsonPath("$.data[0].myAssignment.subjectName").value("软件体系结构"));
+                    .andExpect(jsonPath("$.data.items[0].code").value("SE2026-1"))
+                    .andExpect(jsonPath("$.data.items[0].myAssignment.role").value("SUBJECT"))
+                    .andExpect(jsonPath("$.data.items[0].myAssignment.subjectId").value(1))
+                    .andExpect(jsonPath("$.data.items[0].myAssignment.subjectName").value("软件体系结构"));
         } finally {
             SecurityContextHolder.clearContext();
         }

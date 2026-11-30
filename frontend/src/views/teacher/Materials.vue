@@ -12,10 +12,10 @@
       </div>
 
       <div class="workbench-meta materials-meta">
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 总资料</span>
+        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 总资料</span>
         <span class="workbench-meta__item"><strong>{{ publicCount }}</strong> 全体可见</span>
         <span class="workbench-meta__item"><strong>{{ teacherOnlyCount }}</strong> 教师内部</span>
-        <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ filteredRows.length }}</strong> 当前命中</span>
+        <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ p.rows.value.length }}</strong> 当前页命中</span>
         <span class="workbench-meta__item">{{ activeVisibilityLabel }}</span>
         <span class="workbench-meta__item">{{ activeCategoryLabel }}</span>
       </div>
@@ -25,28 +25,33 @@
       <div class="materials-toolbar-card__main">
         <div class="toolbar-search">
           <span class="material-symbols-outlined">search</span>
-          <el-input v-model="searchQuery" placeholder="搜索标题、文件名、类别或说明" clearable />
+          <el-input :model-value="filterText('keyword')" placeholder="搜索标题、文件名、类别或说明" clearable @input="onKeywordInput" />
         </div>
         <div class="toolbar-filters">
-          <el-select v-model="visibilityFilter" placeholder="全部可见范围" clearable>
+          <el-select :model-value="filterText('visibility')" placeholder="全部可见范围" clearable @change="onVisibilityChange">
             <el-option label="全部可见范围" value="" />
             <el-option label="全体可见" value="ALL" />
             <el-option label="仅教师" value="TEACHER" />
           </el-select>
-          <el-select v-model="categoryFilter" placeholder="全部类别" clearable>
+          <el-select :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
             <el-option label="全部类别" value="" />
             <el-option v-for="category in categoryOptions" :key="category" :label="categoryLabel(category)" :value="category" />
+          </el-select>
+          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="编号" value="id" />
+            <el-option label="标题" value="title" />
+            <el-option label="创建时间" value="createdAt" />
           </el-select>
         </div>
       </div>
         <div class="materials-toolbar-card__meta">
-          <span>共 {{ rows.length }} 条资料</span>
+          <span>共 {{ p.total.value }} 条资料</span>
           <span class="toolbar-divider"></span>
-          <span>当前筛出 {{ filteredRows.length }} 条</span>
+          <span>当前页 {{ p.rows.value.length }} 条</span>
           <span class="toolbar-divider"></span>
-          <span>{{ searchQuery ? `关键词“${searchQuery}”` : '未使用关键词检索' }}</span>
+          <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
           <span class="toolbar-divider"></span>
-          <span>{{ visibilityFilter ? visibilityLabel(visibilityFilter) : '全部范围' }} · {{ activeCategoryLabel }}</span>
+          <span>{{ activeVisibilityLabel }} · {{ activeCategoryLabel }}</span>
           <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
       </AppToolbarCard>
@@ -60,8 +65,8 @@
         </header>
 
       <div v-loading="loading" class="materials-list-shell">
-        <template v-if="filteredRows.length">
-          <article v-for="row in filteredRows" :key="row.id" class="material-row">
+        <template v-if="p.rows.value.length">
+          <article v-for="row in p.rows.value" :key="row.id" class="material-row">
             <div :class="['material-row__icon', `material-row__icon--${fileTone(row.fileName)}`]">
               <span class="material-symbols-outlined">{{ fileIcon(row.fileName) }}</span>
             </div>
@@ -101,6 +106,13 @@
         </template>
         <AppEmptyState v-else description="暂无匹配资料" />
       </div>
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="value => { p.page.value = value; void p.load() }"
+        @size-change="value => p.onPageSizeChange(value)"
+      />
     </section>
 
     <el-dialog v-model="uploadDialogVisible" width="860px" class="materials-dialog" destroy-on-close>
@@ -250,6 +262,8 @@ import type { AdminSubject } from '@/types/admin';
 import type { MaterialItem, MaterialVisibility } from '@/types/material';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 
 const loading = ref(false);
 const uploading = ref(false);
@@ -259,9 +273,18 @@ const editDialogVisible = ref(false);
 const editingId = ref<number | null>(null);
 const selectedFile = ref<File | null>(null);
 const rows = ref<MaterialItem[]>([]);
-const searchQuery = ref('');
-const visibilityFilter = ref<MaterialVisibility | ''>('');
-const categoryFilter = ref('');
+const p = usePagedList<MaterialItem>({
+  fetch: async query => {
+    const result = await listMaterials(query);
+    rows.value = result.list;
+    return result;
+  },
+  defaultSortBy: 'id',
+});
+const filterText = (key: string): string => {
+  const value = p.filters.value[key];
+  return typeof value === 'string' ? value : '';
+};
 
 const uploadForm = reactive({
   title: '',
@@ -287,40 +310,44 @@ const editForm = reactive({
 
 const materialCategoryOptions = ['COURSE', 'LECTURE', 'LAB', 'HOMEWORK', 'EXAM', 'NOTICE'];
 
-const publicCount = computed(() => rows.value.filter(row => row.visibility === 'ALL').length);
-const teacherOnlyCount = computed(() => rows.value.filter(row => row.visibility === 'TEACHER').length);
+const publicCount = computed(() => p.rows.value.filter(row => row.visibility === 'ALL').length);
+const teacherOnlyCount = computed(() => p.rows.value.filter(row => row.visibility === 'TEACHER').length);
 
 const categoryOptions = computed(() => {
-  const categories = rows.value.map(row => row.category.trim()).filter(Boolean);
+  const categories = p.rows.value.map(row => row.category.trim()).filter(Boolean);
   const extraCategories = [...new Set(categories)].filter(category => !materialCategoryOptions.includes(category));
   return [...materialCategoryOptions, ...extraCategories];
 });
 
-const filteredRows = computed(() => {
-  const keyword = searchQuery.value.trim().toLowerCase();
-
-  return rows.value.filter(row => {
-    const matchesKeyword = !keyword
-      || row.title.toLowerCase().includes(keyword)
-      || row.fileName.toLowerCase().includes(keyword)
-      || row.category.toLowerCase().includes(keyword)
-      || row.description.toLowerCase().includes(keyword);
-    const matchesVisibility = !visibilityFilter.value || row.visibility === visibilityFilter.value;
-    const matchesCategory = !categoryFilter.value || row.category === categoryFilter.value;
-    return matchesKeyword && matchesVisibility && matchesCategory;
-  });
+const activeVisibilityLabel = computed(() => {
+  const value = filterText('visibility');
+  return value ? visibilityLabel(value as MaterialVisibility) : '全部可见范围';
 });
-
-const activeVisibilityLabel = computed(() => visibilityFilter.value ? visibilityLabel(visibilityFilter.value) : '全部可见范围');
-const activeCategoryLabel = computed(() => categoryFilter.value ? categoryLabel(categoryFilter.value) : '全部类别');
+const activeCategoryLabel = computed(() => {
+  const value = filterText('category');
+  return value ? categoryLabel(value) : '全部类别';
+});
 
 const fetchData = async () => {
   loading.value = true;
   try {
-    rows.value = await listMaterials();
+    await p.load();
+    rows.value = p.rows.value;
   } finally {
     loading.value = false;
   }
+};
+
+const onFilterInput = (key: string, value: unknown) => {
+  p.setFilter(key, typeof value === 'string' && value ? value : undefined);
+  void p.onFilterChange();
+};
+const onKeywordInput = (value: string) => onFilterInput('keyword', value);
+const onVisibilityChange = (value: unknown) => onFilterInput('visibility', value);
+const onCategoryChange = (value: unknown) => onFilterInput('category', value);
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
 };
 
 const resetUploadForm = () => {
@@ -333,9 +360,10 @@ const resetUploadForm = () => {
 };
 
 const resetFilters = () => {
-  searchQuery.value = '';
-  visibilityFilter.value = '';
-  categoryFilter.value = '';
+  p.setFilter('keyword', '');
+  p.setFilter('visibility', undefined);
+  p.setFilter('category', undefined);
+  void p.onFilterChange();
 };
 
 const openUploadDialog = () => {

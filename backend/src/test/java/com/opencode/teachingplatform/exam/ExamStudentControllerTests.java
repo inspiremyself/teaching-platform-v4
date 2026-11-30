@@ -3,6 +3,8 @@ package com.opencode.teachingplatform.exam;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.JwtAuthenticationFilter;
 import com.opencode.teachingplatform.auth.security.SecurityConfig;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.infra.accesslog.HttpAccessLogFilter;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.common.exception.BusinessException;
@@ -72,22 +74,23 @@ class ExamStudentControllerTests {
         item.put("canResume", false);
         item.put("canViewResult", false);
 
-        when(examService.listExams(any(CurrentUser.class))).thenReturn(List.of(item));
+        when(examService.listExams(any(CurrentUser.class), any(ListQuery.class), any(), any(), any(), any(), any()))
+                .thenReturn(new PagedResult<>(List.of(item), 1, 10, 1));
 
         SecurityContextHolder.getContext().setAuthentication(authenticateStudent());
         try {
             mockMvc.perform(get("/api/v1/exams"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.code").value(0))
-                    .andExpect(jsonPath("$.data.length()").value(1))
-                    .andExpect(jsonPath("$.data[0].title").value("体系结构阶段测验"))
-                    .andExpect(jsonPath("$.data[0].className").value("SE2026-1"))
-                    .andExpect(jsonPath("$.data[0].startAt").value("2026-04-20T09:00:00+08:00"))
-                    .andExpect(jsonPath("$.data[0].endAt").value("2026-04-20T10:00:00+08:00"))
-                    .andExpect(jsonPath("$.data[0].status").value("PUBLISHED"))
-                    .andExpect(jsonPath("$.data[0].canStart").value(true))
-                    .andExpect(jsonPath("$.data[0].canResume").value(false))
-                    .andExpect(jsonPath("$.data[0].canViewResult").value(false));
+                    .andExpect(jsonPath("$.data.items.length()").value(1))
+                    .andExpect(jsonPath("$.data.items[0].title").value("体系结构阶段测验"))
+                    .andExpect(jsonPath("$.data.items[0].className").value("SE2026-1"))
+                    .andExpect(jsonPath("$.data.items[0].startAt").value("2026-04-20T09:00:00+08:00"))
+                    .andExpect(jsonPath("$.data.items[0].endAt").value("2026-04-20T10:00:00+08:00"))
+                    .andExpect(jsonPath("$.data.items[0].status").value("PUBLISHED"))
+                    .andExpect(jsonPath("$.data.items[0].canStart").value(true))
+                    .andExpect(jsonPath("$.data.items[0].canResume").value(false))
+                    .andExpect(jsonPath("$.data.items[0].canViewResult").value(false));
         } finally {
             SecurityContextHolder.clearContext();
         }
@@ -291,15 +294,16 @@ class ExamStudentControllerTests {
         item.put("canResume", false);
         item.put("canViewResult", false);
 
-        when(examService.listExams(any(CurrentUser.class))).thenReturn(List.of(item));
+        when(examService.listExams(any(CurrentUser.class), any(ListQuery.class), any(), any(), any(), any(), any()))
+                .thenReturn(new PagedResult<>(List.of(item), 1, 10, 1));
 
         SecurityContextHolder.getContext().setAuthentication(authenticateStudent());
         try {
             mockMvc.perform(get("/api/v1/exams"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.code").value(0))
-                    .andExpect(jsonPath("$.data[0].submissionStatus").value("SUBMITTED"))
-                    .andExpect(jsonPath("$.data[0].canViewResult").value(false));
+                    .andExpect(jsonPath("$.data.items[0].submissionStatus").value("SUBMITTED"))
+                    .andExpect(jsonPath("$.data.items[0].canViewResult").value(false));
         } finally {
             SecurityContextHolder.clearContext();
         }
@@ -317,15 +321,16 @@ class ExamStudentControllerTests {
         item.put("canResume", false);
         item.put("canViewResult", true);
 
-        when(examService.listExams(any(CurrentUser.class))).thenReturn(List.of(item));
+        when(examService.listExams(any(CurrentUser.class), any(ListQuery.class), any(), any(), any(), any(), any()))
+                .thenReturn(new PagedResult<>(List.of(item), 1, 10, 1));
 
         SecurityContextHolder.getContext().setAuthentication(authenticateStudent());
         try {
             mockMvc.perform(get("/api/v1/exams"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.code").value(0))
-                    .andExpect(jsonPath("$.data[0].submissionStatus").value("GRADED"))
-                    .andExpect(jsonPath("$.data[0].canViewResult").value(true));
+                    .andExpect(jsonPath("$.data.items[0].submissionStatus").value("GRADED"))
+                    .andExpect(jsonPath("$.data.items[0].canViewResult").value(true));
         } finally {
             SecurityContextHolder.clearContext();
         }

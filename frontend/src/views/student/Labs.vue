@@ -7,9 +7,9 @@
           <p>查看实验状态、题项数量、截止时间和实验小结要求后，直接进入作答。</p>
         </div>
         <div class="labs-header-card__stats">
-          <AppMetaChip :value="String(rows.length)" label="全部实验" />
+          <AppMetaChip :value="String(p.total.value)" label="全部实验" />
           <AppMetaChip :value="String(activeCount)" label="进行中" tone="accent" />
-          <AppMetaChip :label="`${activeFilterLabel} · ${filteredRows.length} 项`" />
+          <AppMetaChip :label="`${activeFilterLabel} · ${p.total.value} 项`" />
         </div>
       </div>
     </section>
@@ -18,21 +18,28 @@
       <div class="toolbar-row">
         <div class="toolbar-search">
           <span class="material-symbols-outlined">search</span>
-          <el-input v-model="searchKeyword" placeholder="搜索实验名称、说明或班级" clearable />
+          <el-input :model-value="filterText('keyword')" placeholder="搜索实验名称、说明或班级" clearable @input="onKeywordInput" />
         </div>
         <div class="toolbar-filters">
-          <el-select v-model="statusFilter" placeholder="全部任务" clearable>
+          <el-select :model-value="filterText('status')" placeholder="全部任务" clearable @change="onStatusChange">
             <el-option label="全部任务" value="" />
-            <el-option label="待开始" value="TODO" />
-            <el-option label="进行中" value="ACTIVE" />
+            <el-option label="待开始" value="NOT_STARTED" />
+            <el-option label="进行中" :value="SUBMISSION_STATUS.SAVED" />
             <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
             <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
+          </el-select>
+          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="创建时间" value="createdAt" />
+            <el-option label="编号" value="id" />
+            <el-option label="标题" value="title" />
           </el-select>
         </div>
       </div>
       <div class="labs-toolbar-meta">
         <span>{{ keywordLabel }}</span>
         <span>当前聚焦：{{ activeFilterDescription }}</span>
+        <span>共 {{ p.total.value }} 条</span>
+        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
       </div>
     </AppToolbarCard>
 
@@ -44,8 +51,8 @@
           </template>
         </AppEmptyState>
       </div>
-      <template v-else-if="filteredRows.length">
-        <article v-for="row in filteredRows" :key="row.id" class="app-task-card student-lab-card">
+      <template v-else-if="p.rows.value.length">
+        <article v-for="row in p.rows.value" :key="row.id" class="app-task-card student-lab-card">
           <div class="student-lab-card__main">
             <div class="student-lab-card__title-line">
               <div>
@@ -95,6 +102,14 @@
       </template>
       <AppEmptyState v-else description="暂无匹配实验任务" />
     </section>
+
+    <AppListPagination
+      :page="p.page.value"
+      :page-size="p.pageSize.value"
+      :total="p.total.value"
+      @update:page="value => { p.page.value = value; void p.load() }"
+      @size-change="value => p.onPageSizeChange(value)"
+    />
   </div>
 </template>
 
@@ -109,42 +124,47 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusPresentation, resolveStatusOf } from '@/components/ui/statusPresentation';
 import { formatDateTime } from '@/utils/format';
-import { useKeywordFilter } from '@/composables/useKeywordFilter';
+import { usePagedList } from '@/composables/usePagedList';
 
-type TaskFilter = '' | 'TODO' | 'ACTIVE' | SubmissionStatus;
+type TaskFilter = '' | 'ACTIVE' | SubmissionStatus;
 
 const router = useRouter();
 const loading = ref(false);
 const loadError = ref('');
-const rows = ref<StudentLabListItem[]>([]);
-const searchKeyword = ref('');
-const statusFilter = ref<TaskFilter>('');
+const p = usePagedList<StudentLabListItem>({
+  fetch: listStudentLabs,
+  defaultSortBy: 'createdAt',
+  defaultSortDir: 'desc',
+});
+const filterText = (key: string): string => {
+  const value = p.filters.value[key];
+  return typeof value === 'string' ? value : '';
+};
 
-const { keywordMatchedRows } = useKeywordFilter(rows, searchKeyword, row => [
-  row.title,
-  row.description,
-  row.className,
-]);
+const activeCount = computed(() => p.rows.value.filter((row) => taskFilterOf(row) === 'ACTIVE').length);
+const activeFilterLabel = computed(() => statusFilterLabel(filterText('status')));
+const activeFilterDescription = computed(() => (filterText('status') ? statusFilterLabel(filterText('status')) : '全部实验任务'));
+const keywordLabel = computed(() => (filterText('keyword').trim() ? `关键词“${filterText('keyword').trim()}”` : '未使用关键词'));
 
-const filteredRows = computed(() =>
-  keywordMatchedRows.value.filter(row => {
-    const matchesFilter = !statusFilter.value || taskFilterOf(row) === statusFilter.value;
-    return matchesFilter;
-  }),
-);
-
-const activeCount = computed(() => rows.value.filter((row) => taskFilterOf(row) === 'ACTIVE').length);
-const activeFilterLabel = computed(() => statusFilterLabel(statusFilter.value));
-const activeFilterDescription = computed(() => (statusFilter.value ? statusFilterLabel(statusFilter.value) : '全部实验任务'));
-const keywordLabel = computed(() => (searchKeyword.value.trim() ? `关键词“${searchKeyword.value.trim()}”` : '未使用关键词'));
+const onFilterInput = (key: string, value: unknown) => {
+  p.setFilter(key, typeof value === 'string' && value ? value : undefined);
+  void p.onFilterChange();
+};
+const onKeywordInput = (value: string) => onFilterInput('keyword', value);
+const onStatusChange = (value: unknown) => onFilterInput('status', value);
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
+};
 
 const fetchData = async () => {
   loading.value = true;
   loadError.value = '';
   try {
-    rows.value = await listStudentLabs();
+    await p.load();
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '实验任务加载失败';
   } finally {
@@ -161,12 +181,11 @@ const taskFilterOf = (row: StudentLabListItem): TaskFilter => {
   if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED) return SUBMISSION_STATUS.SUBMITTED;
   if (row.submissionStatus === SUBMISSION_STATUS.SAVED) return 'ACTIVE';
   if (typeof row.totalScore === 'number' || !!row.teacherComment) return SUBMISSION_STATUS.GRADED;
-  return 'TODO';
+  return '';
 };
 
-const statusFilterLabel = (value: TaskFilter) => {
-  if (value === 'TODO') return '待开始';
-  if (value === 'ACTIVE') return '进行中';
+const statusFilterLabel = (value: string) => {
+  if (value === 'ACTIVE' || value === SUBMISSION_STATUS.SAVED) return '进行中';
   if (value === SUBMISSION_STATUS.SUBMITTED) return '已提交';
   if (value === SUBMISSION_STATUS.GRADED) return '已批改';
   return '全部任务';
@@ -174,7 +193,7 @@ const statusFilterLabel = (value: TaskFilter) => {
 
 const labStatusOf = (row: StudentLabListItem) => {
   const filter = taskFilterOf(row);
-  const status = filter === 'TODO' ? '' : filter === 'ACTIVE' ? SUBMISSION_STATUS.SAVED : filter;
+  const status = filter === '' ? '' : filter === 'ACTIVE' ? SUBMISSION_STATUS.SAVED : filter;
   return resolveStatusPresentation({ module: 'lab', kind: 'submission', scene: 'student', status, unknownLabel: '待开始' });
 };
 
@@ -290,6 +309,7 @@ onMounted(fetchData);
   display: flex;
   gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .lab-list-shell {

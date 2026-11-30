@@ -3,7 +3,8 @@ package com.opencode.teachingplatform.content.controller;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.common.api.ApiResponse;
-import com.opencode.teachingplatform.content.dto.ContentRequests.ContentFilterRequest;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.content.dto.ContentViews.ContentBrowseItem;
 import com.opencode.teachingplatform.content.dto.ContentViews.ContentVisibilityItem;
 import com.opencode.teachingplatform.content.dto.ContentViews.CoursewareSectionItem;
@@ -49,16 +50,21 @@ public class TeacherContentController {
     }
 
     @GetMapping("/coursewares")
-    public ApiResponse<List<ContentBrowseItem>> listCoursewares(
+    public ApiResponse<PagedResult<ContentBrowseItem>> listCoursewares(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String filterType,
             @RequestParam(required = false) Long textbookId,
             @RequestParam(required = false) Long sectionId,
             @RequestParam(required = false) Long coursewareSectionId,
             @RequestParam(required = false) Long subjectId) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        ContentFilterRequest request = new ContentFilterRequest(filterType, textbookId, sectionId,
-                coursewareSectionId, subjectId);
-        return ApiResponse.ok(teacherContentService.list(currentUser, request));
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(teacherContentService.list(currentUser, query, keyword, filterType,
+                textbookId, sectionId, coursewareSectionId, subjectId));
     }
 
     @GetMapping("/coursewares/{coursewareId}/sections")

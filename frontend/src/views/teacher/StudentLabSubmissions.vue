@@ -6,13 +6,17 @@
           <h1>{{ pageTitle }}</h1>
           <p>查看该学生在可见实验中的提交记录，点击进入报告详情。</p>
         </div>
+        <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+          <el-option label="编号" value="id" />
+          <el-option label="提交时间" value="createdAt" />
+        </el-select>
         <el-button type="primary" :loading="loading" @click="fetchData">刷新</el-button>
       </div>
     </section>
 
     <section v-loading="loading" class="student-submissions-list">
-      <template v-if="rows.length">
-        <article v-for="row in rows" :key="row.submissionId" class="submission-row">
+      <template v-if="p.rows.value.length">
+        <article v-for="row in p.rows.value" :key="row.submissionId" class="submission-row">
           <div>
             <h3>{{ row.labTitle }}</h3>
             <p>{{ row.className || '未标注班级' }}</p>
@@ -26,6 +30,13 @@
         </article>
       </template>
       <AppEmptyState v-else-if="!loading" description="该学生暂无实验提交记录" />
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="value => { p.page.value = value; void p.load() }"
+        @size-change="value => p.onPageSizeChange(value)"
+      />
     </section>
   </div>
 </template>
@@ -35,6 +46,8 @@ import { SUBMISSION_STATUS } from '@/types/enums';
 import { computed, onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 import { useRoute, useRouter } from 'vue-router';
 import { listTeacherStudentLabSubmissions } from '@/api/labs';
 import type { LabReportStatus, StudentLabSubmissionItem } from '@/types/lab';
@@ -46,6 +59,14 @@ const loading = ref(false);
 const rows = ref<StudentLabSubmissionItem[]>([]);
 
 const studentId = () => Number(route.params.studentId);
+const p = usePagedList<StudentLabSubmissionItem>({
+  fetch: async query => {
+    const result = await listTeacherStudentLabSubmissions(studentId(), query);
+    rows.value = result.list;
+    return result;
+  },
+  defaultSortBy: 'id',
+});
 const pageTitle = computed(() => {
   const studentName = typeof route.query.studentName === 'string' ? route.query.studentName.trim() : '';
   const studentNo = typeof route.query.studentNo === 'string' ? route.query.studentNo.trim() : '';
@@ -61,10 +82,16 @@ const pageTitle = computed(() => {
 const fetchData = async () => {
   loading.value = true;
   try {
-    rows.value = await listTeacherStudentLabSubmissions(studentId());
+    await p.load();
+    rows.value = p.rows.value;
   } finally {
     loading.value = false;
   }
+};
+
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
 };
 
 const goReportDetail = (submissionId: number) => {

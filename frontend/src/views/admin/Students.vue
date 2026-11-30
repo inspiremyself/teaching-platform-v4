@@ -13,19 +13,27 @@
       </div>
 
       <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ filteredRows.length }}</strong> 可见学生</span>
-        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 启用</span>
-        <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 停用</span>
+        <span class="workbench-meta__item"><strong>{{ total }}</strong> 学生总数</span>
+        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 当前页</span>
+        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用</span>
+        <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 当前页停用</span>
       </div>
     </section>
 
     <AppToolbarCard>
       <div class="toolbar-row">
-        <el-input v-model="searchQuery" placeholder="按账号、姓名或班级搜索" clearable class="app-search-field" />
+        <el-input
+          v-model="searchQuery"
+          placeholder="按账号、姓名或班级搜索"
+          clearable
+          class="app-search-field"
+          @change="onFilterChange"
+          @clear="onFilterChange"
+        />
         <el-select v-model="selectedClassId" clearable placeholder="全部班级" class="app-filter-field--md" @change="refresh">
           <el-option v-for="item in classes" :key="item.id" :label="`${item.name} (${item.code})`" :value="item.id" />
         </el-select>
-        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field">
+        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
           <el-option label="启用" value="ACTIVE" />
           <el-option label="停用" value="DISABLED" />
         </el-select>
@@ -33,8 +41,8 @@
     </AppToolbarCard>
 
     <AppTableCard>
-      <el-table :data="filteredRows" v-loading="loading" empty-text="暂无学生数据">
-        <el-table-column label="学生" min-width="240">
+      <el-table :data="rows" v-loading="loading" empty-text="暂无学生数据" @sort-change="onSortChange">
+        <el-table-column prop="displayName" label="学生" min-width="240" sortable="custom">
           <template #default="{ row }">
             <div class="identity-cell">
               <strong>{{ row.displayName }}</strong>
@@ -65,6 +73,14 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <AppListPagination
+        :page="page"
+        :page-size="pageSize"
+        :total="total"
+        @update:page="onPageChange"
+        @size-change="onPageSizeChange"
+      />
     </AppTableCard>
 
     <el-dialog v-model="dialogVisible" :title="editingId ? '编辑学生' : '新增学生'" width="480px" destroy-on-close>
@@ -208,7 +224,9 @@ import type { AdminClass, AdminStudent, ImportStudentsResult } from '@/types/adm
 import type { ImportStudentRow, StudentStatus } from '@/types/student';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { useCrudTable, type CrudSubmitHandlers } from '@/composables/useCrudTable';
+import { fetchAllPages } from '@/utils/listQuery';
 import {
   downloadStudentImportTemplate,
   parseStudentExcelFile,
@@ -249,19 +267,25 @@ const {
   dialogVisible,
   editingId,
   rows,
-  filteredRows,
+  total,
+  page,
+  pageSize,
   resetForm,
-  refresh,
+  refresh: reloadPage,
   openCreateDialog,
   openEditDialog,
   submit,
   toggleStatus: runToggleStatus,
+  setFilter,
+  onSortChange,
+  onFilterChange,
+  onPageSizeChange,
 } = useCrudTable<AdminStudent, StudentStatus>({
-  fetchRows: () => listAdminStudents(selectedClassId.value),
+  fetchPage: query => listAdminStudents(query),
+  defaultSortBy: 'username',
+  defaultSortDir: 'asc',
   keyword: searchQuery,
   statusFilter,
-  keywordFieldsOf: row => [row.username, row.displayName, row.className, row.classCode],
-  refine: list => [...list].sort((a, b) => a.username.localeCompare(b.username)),
   resetForm: () => {
     form.username = '';
     form.displayName = '';
@@ -275,11 +299,24 @@ const {
   },
 });
 
-const activeCount = computed(() => filteredRows.value.filter(item => item.status === 'ACTIVE').length);
-const disabledCount = computed(() => filteredRows.value.filter(item => item.status === 'DISABLED').length);
+// 统计口径为当前页（服务端分页），总数见页头「学生总数」
+const activeCount = computed(() => rows.value.filter(item => item.status === 'ACTIVE').length);
+const disabledCount = computed(() => rows.value.filter(item => item.status === 'DISABLED').length);
+
+/** 班级切换：写入 classId 过滤并回到第一页重新查询（模板入口保持 @change="refresh"）。 */
+const refresh = async () => {
+  setFilter('classId', selectedClassId.value || undefined);
+  await onFilterChange();
+};
+
+/** 翻页只改页码、保留筛选条件，因此直接按当前查询重载而不是走 onFilterChange。 */
+const onPageChange = (value: number) => {
+  page.value = value;
+  void reloadPage();
+};
 
 const fetchClasses = async () => {
-  classes.value = await listAdminClasses();
+  classes.value = await fetchAllPages(query => listAdminClasses(query));
   if (!selectedClassId.value && classes.value.length === 1) {
     selectedClassId.value = classes.value[0].id;
   }
@@ -462,7 +499,9 @@ const submitImport = async () => {
 onMounted(async () => {
   await fetchClasses();
   resetForm();
-  await refresh();
+  // 首屏同步默认班级过滤（单班级时自动选中）后加载第一页
+  setFilter('classId', selectedClassId.value || undefined);
+  await onFilterChange();
 });
 </script>
 

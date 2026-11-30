@@ -3,6 +3,8 @@ package com.opencode.teachingplatform.homework;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.JwtAuthenticationFilter;
 import com.opencode.teachingplatform.auth.security.SecurityConfig;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.infra.accesslog.HttpAccessLogFilter;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.homework.controller.HomeworkController;
@@ -53,20 +55,21 @@ class HomeworkStudentControllerTests {
 
     @Test
     void studentOnlySeesPublishedHomeworksForOwnClasses() throws Exception {
-        when(homeworkService.listStudentHomeworks(any(CurrentUser.class))).thenReturn(List.of(Map.of(
-                "id", 1,
-                "title", "分层架构作业",
-                "status", "PUBLISHED"
-        )));
+        when(homeworkService.listStudentHomeworks(any(CurrentUser.class), any(ListQuery.class), any(), any(), any()))
+                .thenReturn(new PagedResult<>(List.of(Map.of(
+                        "id", 1,
+                        "title", "分层架构作业",
+                        "status", "PUBLISHED"
+                )), 1, 10, 1));
 
         SecurityContextHolder.getContext().setAuthentication(authenticateStudent());
         try {
             mockMvc.perform(get("/api/v1/student/homeworks"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.code").value(0))
-                    .andExpect(jsonPath("$.data.length()").value(1))
-                    .andExpect(jsonPath("$.data[0].title").value("分层架构作业"))
-                    .andExpect(jsonPath("$.data[0].status").value("PUBLISHED"));
+                    .andExpect(jsonPath("$.data.items.length()").value(1))
+                    .andExpect(jsonPath("$.data.items[0].title").value("分层架构作业"))
+                    .andExpect(jsonPath("$.data.items[0].status").value("PUBLISHED"));
         } finally {
             SecurityContextHolder.clearContext();
         }

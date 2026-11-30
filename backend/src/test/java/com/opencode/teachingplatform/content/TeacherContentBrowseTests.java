@@ -1,7 +1,7 @@
 package com.opencode.teachingplatform.content;
 
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.exception.BusinessException;
-import com.opencode.teachingplatform.content.dto.ContentRequests.ContentFilterRequest;
 import com.opencode.teachingplatform.content.dto.ContentRequests.ContentRef;
 import com.opencode.teachingplatform.content.service.ContentShareGrantService;
 import com.opencode.teachingplatform.content.service.TeacherContentService;
@@ -62,19 +62,18 @@ class TeacherContentBrowseTests extends ContentIntegrationTestSupport {
         insertMount(900621, "COURSEWARE", 900620, "COURSEWARE_SECTION", coursewareSectionMountId);
         grantAll();
 
-        assertThat(teacherContentService.list(teacher(), new ContentFilterRequest("ALL", null, null, null, null)))
+        assertThat(teacherContentService.list(teacher(), query(), null, "ALL", null, null, null, null).items())
                 .extracting("id").contains(mountedId);
-        assertThat(teacherContentService.list(teacher(),
-                new ContentFilterRequest("TEXTBOOK", textbookId, null, null, null)))
+        assertThat(teacherContentService.list(teacher(), query(), null, "TEXTBOOK", textbookId,
+                null, null, null).items())
                 .extracting("id").containsExactly(mountedId);
-        assertThat(teacherContentService.list(teacher(),
-                new ContentFilterRequest("TEXTBOOK_SECTION", null, textbookSectionId, null, null)))
+        assertThat(teacherContentService.list(teacher(), query(), null, "TEXTBOOK_SECTION", null,
+                textbookSectionId, null, null).items())
                 .extracting("id").containsExactly(mountedId);
-        assertThat(teacherContentService.list(teacher(),
-                new ContentFilterRequest("COURSEWARE_SECTION", null, null, coursewareSectionMountId, null)))
+        assertThat(teacherContentService.list(teacher(), query(), null, "COURSEWARE_SECTION", null,
+                null, coursewareSectionMountId, null).items())
                 .extracting("id").containsExactly(900620L);
-        assertThat(teacherContentService.list(teacher(),
-                new ContentFilterRequest("UNMOUNTED", null, null, null, null)))
+        assertThat(teacherContentService.list(teacher(), query(), null, "UNMOUNTED", null, null, null, null).items())
                 .extracting("id").doesNotContain(mountedId);
     }
 
@@ -82,7 +81,7 @@ class TeacherContentBrowseTests extends ContentIntegrationTestSupport {
     void missingFilterTypeIsNormalizedToAll() {
         grantAll();
 
-        assertThat(teacherContentService.list(teacher(), new ContentFilterRequest(null, null, null, null, null)))
+        assertThat(teacherContentService.list(teacher(), query(), null, null, null, null, null, null))
                 .isNotNull();
     }
 
@@ -111,5 +110,9 @@ class TeacherContentBrowseTests extends ContentIntegrationTestSupport {
         for (Long id : Arrays.asList(900613L, 900614L, 900615L, 900620L)) {
             contentShareGrantService.grant(platformAdmin(), new ContentRef("COURSEWARE", id, "PLATFORM", null, 999L), SCHOOL_ID);
         }
+    }
+
+    private static ListQuery query() {
+        return ListQuery.of(1, ListQuery.MAX_PAGE_SIZE, null, null);
     }
 }

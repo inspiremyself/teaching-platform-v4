@@ -7,6 +7,7 @@ import com.opencode.teachingplatform.admin.service.AdminSubjectService;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.common.api.ApiResponse;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -25,9 +26,16 @@ public class AdminSubjectController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('SCHOOL_ADMIN','TEACHER')")
-    public ApiResponse<?> list(@RequestParam(required = false) String status) {
+    public ApiResponse<?> list(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(adminSubjectService.listSubjects(currentUser, status));
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(adminSubjectService.listSubjects(currentUser, query, keyword, status));
     }
 
     @PostMapping

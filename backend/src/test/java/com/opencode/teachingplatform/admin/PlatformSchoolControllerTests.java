@@ -45,8 +45,8 @@ class PlatformSchoolControllerTests extends AdminIntegrationTestSupport {
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.message").value("OK"))
                 .andExpect(jsonPath("$.timestamp").exists())
-                .andExpect(jsonPath("$.data[0].id").value(maxId))
-                .andExpect(jsonPath("$.data[?(@.code == 'DEMO-SCHOOL')].adminUsername", contains("admin9001")));
+                .andExpect(jsonPath("$.data.items[0].id").value(maxId))
+                .andExpect(jsonPath("$.data.items[?(@.code == 'DEMO-SCHOOL')].adminUsername", contains("admin9001")));
     }
 
     @Test

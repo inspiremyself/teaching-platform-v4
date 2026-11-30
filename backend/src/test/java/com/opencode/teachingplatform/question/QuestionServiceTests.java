@@ -2,6 +2,8 @@ package com.opencode.teachingplatform.question;
 
 import com.opencode.teachingplatform.assessment.service.QuestionContentValidator;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.infra.audit.AuditAction;
 import com.opencode.teachingplatform.common.infra.audit.AuditResourceType;
 import com.opencode.teachingplatform.common.infra.audit.AuditLogService;
@@ -19,6 +21,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,6 +57,19 @@ class QuestionServiceTests {
                 questionContentValidator,
                 new QuestionBankViewMapper()
         );
+    }
+
+    @Test
+    void listSortsByTitleWhitelistAndSlicesCurrentPage() {
+        when(questionBankRepository.findBySchoolIdAndCreatedByOrderByIdDesc(1L, 1L))
+                .thenReturn(List.of(listQuestion("Q-B", "B 题干"), listQuestion("Q-A", "A 题干")));
+
+        PagedResult<Map<String, Object>> result = questionService.list(
+                teacher, ListQuery.of(1, 1, "title", "asc"), null, null, null, null, null);
+
+        assertEquals(2, result.total());
+        assertEquals(1, result.items().size());
+        assertEquals("Q-A", result.items().getFirst().get("code"));
     }
 
     @Test
@@ -220,6 +237,15 @@ class QuestionServiceTests {
         question.setSchoolId(1L);
         question.setCode(code);
         question.setCreatedBy(1L);
+        return question;
+    }
+
+    private QuestionBank listQuestion(String code, String stem) {
+        QuestionBank question = existingQuestion(code);
+        question.setStem(stem);
+        question.setType("SINGLE");
+        question.setDifficulty("EASY");
+        question.setSourceType("MANUAL");
         return question;
     }
 

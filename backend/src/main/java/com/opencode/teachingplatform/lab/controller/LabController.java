@@ -3,6 +3,7 @@ package com.opencode.teachingplatform.lab.controller;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.common.api.ApiResponse;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.content.service.TaskSubjectValidator;
 import com.opencode.teachingplatform.lab.behavior.dto.BehaviorRequests;
 import com.opencode.teachingplatform.lab.behavior.service.BehaviorIngestService;
@@ -44,9 +45,17 @@ public class LabController {
 
     @GetMapping("/teacher/labs")
     @PreAuthorize("hasRole('TEACHER')")
-    public ApiResponse<?> listTeacherLabs() {
+    public ApiResponse<?> listTeacherLabs(@RequestParam(defaultValue = "1") Integer page,
+                                          @RequestParam(defaultValue = "10") Integer pageSize,
+                                          @RequestParam(required = false) String sortBy,
+                                          @RequestParam(required = false) String sortDir,
+                                          @RequestParam(required = false) String keyword,
+                                          @RequestParam(required = false) String status,
+                                          @RequestParam(required = false) Long classId,
+                                          @RequestParam(required = false) String deadlineBucket) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(labService.listTeacherLabs(currentUser));
+        return ApiResponse.ok(labService.listTeacherLabs(currentUser,
+                ListQuery.of(page, pageSize, sortBy, sortDir), keyword, status, classId, deadlineBucket));
     }
 
     @PostMapping("/teacher/labs")
@@ -88,16 +97,28 @@ public class LabController {
 
     @GetMapping("/teacher/labs/{id}/steps")
     @PreAuthorize("hasRole('TEACHER')")
-    public ApiResponse<?> listTeacherSteps(@PathVariable Long id) {
+    public ApiResponse<?> listTeacherSteps(@PathVariable Long id,
+                                           @RequestParam(defaultValue = "1") Integer page,
+                                           @RequestParam(defaultValue = "10") Integer pageSize,
+                                           @RequestParam(required = false) String sortBy,
+                                           @RequestParam(required = false) String sortDir,
+                                           @RequestParam(required = false) String keyword) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(labService.listTeacherSteps(currentUser, id));
+        return ApiResponse.ok(labService.listTeacherSteps(currentUser, id,
+                ListQuery.of(page, pageSize, sortBy, sortDir), keyword));
     }
 
     @GetMapping("/teacher/labs/{id}/blank-items")
     @PreAuthorize("hasRole('TEACHER')")
-    public ApiResponse<?> listBlankItems(@PathVariable Long id) {
+    public ApiResponse<?> listBlankItems(@PathVariable Long id,
+                                         @RequestParam(defaultValue = "1") Integer page,
+                                         @RequestParam(defaultValue = "10") Integer pageSize,
+                                         @RequestParam(required = false) String sortBy,
+                                         @RequestParam(required = false) String sortDir,
+                                         @RequestParam(required = false) String keyword) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(labService.listBlankItems(currentUser, id));
+        return ApiResponse.ok(labService.listBlankItems(currentUser, id,
+                ListQuery.of(page, pageSize, sortBy, sortDir), keyword));
     }
 
     @GetMapping("/teacher/labs/{id}/blank-items/{itemId}/answer-distribution")
@@ -210,9 +231,14 @@ public class LabController {
 
     @GetMapping("/teacher/students/{studentId}/lab-submissions")
     @PreAuthorize("hasRole('TEACHER')")
-    public ApiResponse<?> listStudentLabSubmissions(@PathVariable Long studentId) {
+    public ApiResponse<?> listStudentLabSubmissions(@PathVariable Long studentId,
+                                                    @RequestParam(defaultValue = "1") Integer page,
+                                                    @RequestParam(defaultValue = "10") Integer pageSize,
+                                                    @RequestParam(required = false) String sortBy,
+                                                    @RequestParam(required = false) String sortDir) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(labService.listStudentLabSubmissions(currentUser, studentId));
+        return ApiResponse.ok(labService.listStudentLabSubmissions(currentUser, studentId,
+                ListQuery.of(page, pageSize, sortBy, sortDir)));
     }
 
     @GetMapping("/teacher/labs/{labId}/items/{itemId}/answers")
@@ -224,9 +250,15 @@ public class LabController {
 
     @GetMapping("/student/labs")
     @PreAuthorize("hasRole('STUDENT')")
-    public ApiResponse<?> listStudentLabs() {
+    public ApiResponse<?> listStudentLabs(@RequestParam(defaultValue = "1") Integer page,
+                                          @RequestParam(defaultValue = "10") Integer pageSize,
+                                          @RequestParam(required = false) String sortBy,
+                                          @RequestParam(required = false) String sortDir,
+                                          @RequestParam(required = false) String keyword,
+                                          @RequestParam(required = false) String status) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(labService.listStudentLabs(currentUser));
+        return ApiResponse.ok(labService.listStudentLabs(currentUser,
+                ListQuery.of(page, pageSize, sortBy, sortDir), keyword, status));
     }
 
     @GetMapping("/student/labs/{id}")

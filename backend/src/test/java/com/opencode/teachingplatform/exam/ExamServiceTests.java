@@ -2,6 +2,7 @@ package com.opencode.teachingplatform.exam;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.enums.ScoreVisibilityMode;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.common.exception.BusinessException;
@@ -77,6 +78,10 @@ class ExamServiceTests {
     private final CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER);
     private final CurrentUser student = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT);
     private final CurrentUser anotherTeacher = new CurrentUser(3L, "t9003", "其他教师", UserRole.TEACHER);
+
+    private static ListQuery allItemsQuery() {
+        return ListQuery.of(1, 100, null, null);
+    }
 
     @SuppressWarnings("unchecked")
     private Long createPublishedExamForStudent() {
@@ -287,7 +292,7 @@ class ExamServiceTests {
         )));
 
         Map<String, Object> detail = (Map<String, Object>) examService.getExamDetail(student, examId);
-        List<Map<String, Object>> studentList = (List<Map<String, Object>>) examService.listExams(student);
+        List<Map<String, Object>> studentList = examService.listExams(student, allItemsQuery(), null, null, null, null, null).items();
         Integer scoreRecordCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM score_record WHERE business_type = 'EXAM' AND business_id = ? AND student_id = ?",
                 Integer.class,
@@ -618,8 +623,8 @@ class ExamServiceTests {
                 new ExamRequests.SubmitAnswerItem(1L, List.of("A"), null, null, null)
         )));
 
-        List<Map<String, Object>> teacherList = (List<Map<String, Object>>) examService.listExams(teacher);
-        List<Map<String, Object>> teacherResults = (List<Map<String, Object>>) examService.getExamResults(teacher, examId);
+        List<Map<String, Object>> teacherList = examService.listExams(teacher, allItemsQuery(), null, null, null, null, null).items();
+        List<Map<String, Object>> teacherResults = examService.getExamResults(teacher, examId, allItemsQuery(), null, null).items();
         Map<String, Object> submissionDetail = (Map<String, Object>) examService.getSubmissionDetail(teacher, submissionId);
 
         assertThat(teacherList)
@@ -647,7 +652,7 @@ class ExamServiceTests {
     @Test
     @SuppressWarnings("unchecked")
     void studentListAndDetailExposeScheduleAndResultFields() {
-        List<Map<String, Object>> studentList = (List<Map<String, Object>>) examService.listExams(student);
+        List<Map<String, Object>> studentList = examService.listExams(student, allItemsQuery(), null, null, null, null, null).items();
         Map<String, Object> initialDetail = (Map<String, Object>) examService.getExamDetail(student, -3L);
 
         assertThat(studentList).anySatisfy(item -> {
@@ -674,7 +679,7 @@ class ExamServiceTests {
         assertThat(gradedDetail.get("resultAvailable")).isEqualTo(true);
         assertThat(gradedDetail.get("className")).isNotNull().asString().isNotBlank();
 
-        List<Map<String, Object>> gradedStudentList = (List<Map<String, Object>>) examService.listExams(student);
+        List<Map<String, Object>> gradedStudentList = examService.listExams(student, allItemsQuery(), null, null, null, null, null).items();
         assertThat(gradedStudentList).anySatisfy(item -> {
             assertThat(item.get("id")).isEqualTo(-3L);
             assertThat(item.get("submissionStatus")).isEqualTo("GRADED");
@@ -1270,7 +1275,7 @@ class ExamServiceTests {
                 () -> examService.getExamDetail(teacher, examId),
                 () -> examService.changeStatus(teacher, examId, new ExamRequests.ChangeExamStatusRequest("CLOSED")),
                 () -> examService.releaseScores(teacher, examId),
-                () -> examService.getExamResults(teacher, examId),
+                () -> examService.getExamResults(teacher, examId, allItemsQuery(), null, null),
                 () -> examService.getSubmissionDetail(teacher, submissionId),
                 () -> examService.gradeSubmission(teacher, submissionId, new ExamRequests.GradeExamSubmissionRequest(List.of())),
                 () -> examService.confirmAnswer(teacher, submissionId,
@@ -1292,7 +1297,7 @@ class ExamServiceTests {
             }
         }
         assertThat(examService.getExamDetail(teacher, examId)).isNotNull();
-        assertThat(examService.getExamResults(teacher, examId)).isNotNull();
+        assertThat(examService.getExamResults(teacher, examId, allItemsQuery(), null, null)).isNotNull();
     }
 
     @Test
@@ -1621,7 +1626,7 @@ class ExamServiceTests {
                 now.minusSeconds(121), expiredSubmissionId);
         entityManager.clear();
 
-        List<Map<String, Object>> exams = (List<Map<String, Object>>) examService.listExams(student);
+        List<Map<String, Object>> exams = examService.listExams(student, allItemsQuery(), null, null, null, null, null).items();
         Map<Long, Map<String, Object>> byId = new LinkedHashMap<>();
         for (Map<String, Object> exam : exams) {
             byId.put(((Number) exam.get("id")).longValue(), exam);

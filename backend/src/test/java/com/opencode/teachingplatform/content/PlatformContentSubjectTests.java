@@ -1,5 +1,6 @@
 package com.opencode.teachingplatform.content;
 
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.content.dto.ContentRequests.CreatePlatformSubjectRequest;
 import com.opencode.teachingplatform.content.dto.ContentRequests.CreateTextbookRequest;
@@ -104,7 +105,8 @@ class PlatformContentSubjectTests extends ContentIntegrationTestSupport {
                 new CreateTextbookSectionRequest(null, "父小节", 1));
         platformCatalogService.createSection(textbook.id(), new CreateTextbookSectionRequest(parent.id(), "子小节", 2));
 
-        var sections = platformCatalogService.listSections(textbook.id());
+        var sections = platformCatalogService.listSections(
+                ListQuery.of(1, ListQuery.MAX_PAGE_SIZE, null, null), null, textbook.id()).items();
 
         assertThat(sections).hasSize(2);
         assertThat(sections.get(0).leaf()).isFalse();

@@ -9,11 +9,15 @@ import com.opencode.teachingplatform.auth.repository.SysUserRepository;
 import com.opencode.teachingplatform.clazz.entity.ClassRoom;
 import com.opencode.teachingplatform.clazz.repository.ClassRoomRepository;
 import com.opencode.teachingplatform.clazz.service.ClassAccessService;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.enums.ActivityStatus;
 import com.opencode.teachingplatform.grading.BusinessType;
 import com.opencode.teachingplatform.common.enums.EnumValueParser;
 import com.opencode.teachingplatform.common.util.ActivityStatusParser;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
+import com.opencode.teachingplatform.common.util.ListSortRegistry.SortSpec;
 import com.opencode.teachingplatform.grading.service.ScoreReleaseSupport;
 import com.opencode.teachingplatform.common.enums.ScoreVisibilityMode;
 import com.opencode.teachingplatform.common.enums.SubmissionStatus;
@@ -64,7 +68,9 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -96,14 +102,52 @@ public class LabService {
         this.labReportService = labReportService;
     }
 
+    private static final Comparator<Map<String, Object>> LAB_CREATED_AT_COMPARATOR =
+            Comparator.comparing((Map<String, Object> view) -> stringValue(view.get("createdAt")),
+                            Comparator.nullsLast(String::compareTo))
+                    .thenComparing(view -> longValue(view.get("id")), Comparator.nullsLast(Long::compareTo));
+
+    private static final SortSpec<Map<String, Object>> LAB_SORT_SPEC = ListSortRegistry.spec("createdAt", "desc", Map.of(
+            "createdAt", LabService::compareLabCreatedAt,
+            "id", Comparator.comparing((Map<String, Object> view) -> longValue(view.get("id")),
+                    Comparator.nullsLast(Long::compareTo)),
+            "title", Comparator.comparing((Map<String, Object> view) -> stringValue(view.get("title")),
+                    Comparator.nullsLast(String::compareTo))
+    ));
+
+    private static final SortSpec<Map<String, Object>> LAB_STEP_SORT_SPEC = ListSortRegistry.spec("stepNo", "asc", Map.of(
+            "stepNo", Comparator.comparing((Map<String, Object> view) -> longValue(view.get("stepNo")),
+                    Comparator.nullsLast(Long::compareTo)),
+            "id", Comparator.comparing((Map<String, Object> view) -> longValue(view.get("id")),
+                    Comparator.nullsLast(Long::compareTo))
+    ));
+
+    private static final SortSpec<Map<String, Object>> LAB_SUBMISSION_SORT_SPEC = ListSortRegistry.spec("id", "desc", Map.of(
+            "id", Comparator.comparing((Map<String, Object> view) -> longValue(firstNonNull(view.get("id"), view.get("submissionId"))),
+                    Comparator.nullsLast(Long::compareTo)),
+            "createdAt", Comparator.comparing((Map<String, Object> view) ->
+                            stringValue(firstNonNull(view.get("createdAt"), view.get("submittedAt"))),
+                    Comparator.nullsLast(String::compareTo))
+    ));
+
 
     public record PreviewAnswerImageResult(String contentType, byte[] bytes) {
     }
 
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listTeacherLabs(CurrentUser currentUser) {
-        return labConfigService.listTeacherLabs(currentUser);
+    public PagedResult<Map<String, Object>> listTeacherLabs(CurrentUser currentUser,
+                                                            ListQuery query,
+                                                            String keyword,
+                                                            String status,
+                                                            Long classId,
+                                                            String deadlineBucket) {
+        List<Map<String, Object>> views = prepareLabViews(query, labConfigService.listTeacherLabs(currentUser));
+        return ListQuerySupport.apply(query, views, LAB_SORT_SPEC, view ->
+                matchesKeyword(view, keyword, "title", "description", "className")
+                        && matchesStatus(view, status)
+                        && matchesClassId(view, classId)
+                        && matchesDeadlineBucket(view, deadlineBucket));
     }
 
 
@@ -177,14 +221,18 @@ public class LabService {
 
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listTeacherSteps(CurrentUser currentUser, Long labId) {
-        return labStepService.listTeacherSteps(currentUser, labId);
+    public PagedResult<Map<String, Object>> listTeacherSteps(CurrentUser currentUser, Long labId,
+                                                             ListQuery query, String keyword) {
+        return ListQuerySupport.apply(query, labStepService.listTeacherSteps(currentUser, labId),
+                LAB_STEP_SORT_SPEC, view -> matchesKeyword(view, keyword, "title", "content"));
     }
 
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listBlankItems(CurrentUser currentUser, Long labId) {
-        return labStepService.listBlankItems(currentUser, labId);
+    public PagedResult<Map<String, Object>> listBlankItems(CurrentUser currentUser, Long labId,
+                                                           ListQuery query, String keyword) {
+        return ListQuerySupport.apply(query, labStepService.listBlankItems(currentUser, labId),
+                LAB_STEP_SORT_SPEC, view -> matchesKeyword(view, keyword, "title", "content"));
     }
 
 
@@ -294,8 +342,10 @@ public class LabService {
 
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listStudentLabSubmissions(CurrentUser currentUser, Long studentId) {
-        return labAnswerService.listStudentLabSubmissions(currentUser, studentId);
+    public PagedResult<Map<String, Object>> listStudentLabSubmissions(CurrentUser currentUser, Long studentId,
+                                                                      ListQuery query) {
+        return ListQuerySupport.apply(query, labAnswerService.listStudentLabSubmissions(currentUser, studentId),
+                LAB_SUBMISSION_SORT_SPEC, null);
     }
 
 
@@ -306,8 +356,31 @@ public class LabService {
 
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listStudentLabs(CurrentUser currentUser) {
-        return labConfigService.listStudentLabs(currentUser);
+    public PagedResult<Map<String, Object>> listStudentLabs(CurrentUser currentUser,
+                                                            ListQuery query,
+                                                            String keyword,
+                                                            String status) {
+        List<Map<String, Object>> views = prepareLabViews(query, labConfigService.listStudentLabs(currentUser));
+        return ListQuerySupport.apply(query, views, LAB_SORT_SPEC, view ->
+                matchesKeyword(view, keyword, "title", "description", "className")
+                        && matchesStudentLabStatus(view, status));
+    }
+
+    /**
+     * 学生实验状态筛选：除提交状态外额外支持“待开始”（尚无提交记录）。
+     *
+     * <p>原前端以派生状态展示“待开始/进行中/已提交/已批改”，下推后端后必须覆盖未开始，
+     * 否则筛选“进行中”会漏掉尚未作答的实验。</p>
+     */
+    private static boolean matchesStudentLabStatus(Map<String, Object> view, String status) {
+        if (status == null || status.isBlank() || "ALL".equalsIgnoreCase(status)) {
+            return true;
+        }
+        String submissionStatus = stringValue(view.get("submissionStatus"));
+        if ("NOT_STARTED".equalsIgnoreCase(status)) {
+            return submissionStatus == null || submissionStatus.isBlank();
+        }
+        return status.equalsIgnoreCase(submissionStatus);
     }
 
 
@@ -385,5 +458,104 @@ public class LabService {
      */
     public Map<String, Object> returnReport(CurrentUser currentUser, Long reportId) {
         return labReportService.returnReport(currentUser, reportId);
+    }
+
+    /**
+     * 实验 view 不暴露 createdAt，底层服务已按 createdAt DESC + id DESC 排好序。
+     * 显式升序时反转该顺序，保证服务端排序结果与前端排序方向一致。
+     */
+    private static List<Map<String, Object>> prepareLabViews(ListQuery query, List<Map<String, Object>> views) {
+        String field = query.sortBy() == null || query.sortBy().isBlank()
+                ? LAB_SORT_SPEC.defaultField() : query.sortBy();
+        String direction = query.sortDir() == null || query.sortDir().isBlank()
+                ? LAB_SORT_SPEC.defaultDir() : query.sortDir();
+        if ("createdAt".equals(field) && "asc".equalsIgnoreCase(direction)
+                && views.stream().allMatch(view -> view.get("createdAt") == null)) {
+            List<Map<String, Object>> reversed = new ArrayList<>(views);
+            Collections.reverse(reversed);
+            return reversed;
+        }
+        return views;
+    }
+
+    private static int compareLabCreatedAt(Map<String, Object> left, Map<String, Object> right) {
+        if (left.get("createdAt") == null && right.get("createdAt") == null) {
+            return 0;
+        }
+        return LAB_CREATED_AT_COMPARATOR.compare(left, right);
+    }
+
+    private static boolean matchesKeyword(Map<String, Object> view, String keyword, String... fields) {
+        if (keyword == null || keyword.isBlank()) {
+            return true;
+        }
+        for (String field : fields) {
+            if (ListQuerySupport.matches(stringValue(view.get(field)), keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesStatus(Map<String, Object> view, String status) {
+        if (status == null || status.isBlank() || "ALL".equalsIgnoreCase(status)) {
+            return true;
+        }
+        return status.equalsIgnoreCase(stringValue(view.get("status")))
+                || status.equalsIgnoreCase(stringValue(view.get("submitStatus")))
+                || status.equalsIgnoreCase(stringValue(view.get("submissionStatus")));
+    }
+
+    private static boolean matchesClassId(Map<String, Object> view, Long classId) {
+        if (classId == null) {
+            return true;
+        }
+        Long actual = longValue(view.get("classId"));
+        return classId.equals(actual);
+    }
+
+    private static boolean matchesDeadlineBucket(Map<String, Object> view, String deadlineBucket) {
+        if (deadlineBucket == null || deadlineBucket.isBlank() || "ALL".equalsIgnoreCase(deadlineBucket)) {
+            return true;
+        }
+        Object direct = view.get("deadlineBucket");
+        String actual = direct == null ? deriveDeadlineBucket(view) : String.valueOf(direct);
+        return deadlineBucket.equalsIgnoreCase(actual);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static String deriveDeadlineBucket(Map<String, Object> view) {
+        Object deadline = firstNonNull(view.get("endAt"),
+                firstNonNull(view.get("dueAt"), view.get("deadline")));
+        if (deadline == null || String.valueOf(deadline).isBlank()) {
+            return "UNDATED";
+        }
+        try {
+            return Date.parse(String.valueOf(deadline)) >= System.currentTimeMillis() ? "UPCOMING" : "OVERDUE";
+        } catch (IllegalArgumentException exception) {
+            return "UNDATED";
+        }
+    }
+
+    private static Object firstNonNull(Object primary, Object fallback) {
+        return primary == null ? fallback : primary;
+    }
+
+    private static String stringValue(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private static Long longValue(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Long.valueOf(String.valueOf(value));
+        } catch (NumberFormatException exception) {
+            return null;
+        }
     }
 }

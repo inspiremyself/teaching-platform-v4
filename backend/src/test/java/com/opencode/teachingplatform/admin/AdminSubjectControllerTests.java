@@ -48,7 +48,7 @@ class AdminSubjectControllerTests extends AdminIntegrationTestSupport {
                         .header("Authorization", adminBearer()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        for (JsonNode row : objectMapper.readTree(body).path("data")) {
+        for (JsonNode row : objectMapper.readTree(body).path("data").path("items")) {
             if ("SE-ARCH".equals(row.path("code").asText())) {
                 assertThat(row.path("globalSubjectId").isNull()).isTrue();
                 assertThat(row.path("globalSubjectCode").isNull()).isTrue();
@@ -103,7 +103,7 @@ class AdminSubjectControllerTests extends AdminIntegrationTestSupport {
                 .andExpect(jsonPath("$.timestamp").exists())
                 .andReturn().getResponse().getContentAsString();
         List<String> codes = new ArrayList<>();
-        for (JsonNode row : objectMapper.readTree(body).path("data")) {
+        for (JsonNode row : objectMapper.readTree(body).path("data").path("items")) {
             assertThat(row.path("status").asText()).isEqualTo("ACTIVE");
             codes.add(row.path("code").asText());
         }

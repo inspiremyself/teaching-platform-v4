@@ -19,12 +19,22 @@
     <template #toolbar>
       <div class="workbench-toolbar__main">
         <div class="workbench-toolbar__search">
-          <el-input v-model="workbench.filters.keyword.value" placeholder="搜索标题、班级或描述" clearable />
+          <el-input
+            :model-value="p.filters.value.keyword ?? ''"
+            placeholder="搜索标题、班级或描述"
+            clearable
+            @input="onKeywordInput"
+          />
         </div>
         <div class="workbench-toolbar__filters">
           <div class="workbench-filter">
             <label>状态</label>
-            <el-select v-model="workbench.filters.status.value" clearable placeholder="全部状态">
+            <el-select
+              :model-value="p.filters.value.status ?? ''"
+              clearable
+              placeholder="全部状态"
+              @change="onStatusChange"
+            >
               <el-option label="草稿" :value="ACTIVITY_STATUS.DRAFT" />
               <el-option label="已发布" :value="ACTIVITY_STATUS.PUBLISHED" />
               <el-option label="已关闭" :value="ACTIVITY_STATUS.CLOSED" />
@@ -32,13 +42,21 @@
           </div>
           <div class="workbench-filter">
             <label>班级</label>
-            <el-select v-model="workbench.filters.classId.value" clearable placeholder="全部班级">
+            <el-select
+              :model-value="p.filters.value.classId ?? ''"
+              clearable
+              placeholder="全部班级"
+              @change="onClassIdChange"
+            >
               <el-option v-for="option in workbench.classOptions.value" :key="option.id" :label="option.label" :value="option.id" />
             </el-select>
           </div>
           <div class="workbench-filter">
             <label>时效</label>
-            <el-select v-model="workbench.filters.deadlineBucket.value" placeholder="全部时效">
+            <el-select
+              :model-value="p.filters.value.deadlineBucket ?? 'ALL'"
+              @change="onDeadlineBucketChange"
+            >
               <el-option label="全部时效" value="ALL" />
               <el-option label="即将截止" value="UPCOMING" />
               <el-option label="已截止" value="OVERDUE" />
@@ -50,7 +68,11 @@
       <div class="workbench-toolbar__meta">
         <span>{{ workbench.meta.value.hint }}</span>
         <span>·</span>
-        <span>{{ workbench.filters.status.value ? '已锁定状态' : '未锁定状态' }}</span>
+        <span>{{ p.filters.value.status ? '已锁定状态' : '未锁定状态' }}</span>
+        <span>·</span>
+        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
+        <span>·</span>
+        <el-button link type="primary" @click="clearListFilters">清空</el-button>
       </div>
     </template>
 
@@ -62,12 +84,13 @@
         </div>
       </div>
       <el-table
-        :data="workbench.filteredRows.value"
+        :data="p.rows.value"
         v-loading="loading"
         empty-text="暂无考试"
         :header-cell-style="headerCellStyle"
+        @sort-change="p.onSortChange"
       >
-        <el-table-column label="任务信息" min-width="340">
+        <el-table-column prop="title" label="任务信息" min-width="340" sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
               <span class="workbench-cell__title">{{ row.title }}</span>
@@ -117,6 +140,13 @@
           </template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="value => { p.page.value = value; void p.load() }"
+        @size-change="value => p.onPageSizeChange(value)"
+      />
     </div>
     </WorkbenchShell>
 
@@ -325,8 +355,32 @@ import WorkbenchShell from './workbench/WorkbenchShell.vue';
 import ActionButton from './workbench/ActionButton.vue';
 import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { formatDateTime } from '@/utils/format';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, workbench } = inject(ExamListKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, workbench, p } = inject(ExamListKey)!;
+const onKeywordInput = (value: string) => {
+  p.setFilter('keyword', value);
+  void p.onFilterChange();
+};
+const onStatusChange = (value: unknown) => {
+  p.setFilter('status', typeof value === 'string' && value ? value : undefined);
+  void p.onFilterChange();
+};
+const onClassIdChange = (value: unknown) => {
+  p.setFilter('classId', typeof value === 'number' ? value : undefined);
+  void p.onFilterChange();
+};
+const onDeadlineBucketChange = (value: unknown) => {
+  p.setFilter('deadlineBucket', typeof value === 'string' && value !== 'ALL' ? value : undefined);
+  void p.onFilterChange();
+};
+const clearListFilters = () => {
+  p.setFilter('keyword', '');
+  p.setFilter('status', undefined);
+  p.setFilter('classId', undefined);
+  p.setFilter('deadlineBucket', undefined);
+  void p.onFilterChange();
+};
 const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   status === 'DRAFT' ? 'draft' : status === 'PUBLISHED' ? 'published' : status === 'CLOSED' ? 'closed' : 'warning';
 </script>

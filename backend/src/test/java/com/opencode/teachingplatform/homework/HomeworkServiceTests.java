@@ -2,6 +2,7 @@ package com.opencode.teachingplatform.homework;
 
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.clazz.repository.ClassRoomRepository;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.enums.ActivityStatus;
 import com.opencode.teachingplatform.clazz.ClassStatus;
 import com.opencode.teachingplatform.common.enums.ScoreVisibilityMode;
@@ -116,6 +117,10 @@ class HomeworkServiceTests {
      */
     @MockBean
     private HomeworkSubmissionClaimService homeworkSubmissionClaimService;
+
+    private static ListQuery allItemsQuery() {
+        return ListQuery.of(1, 100, null, null);
+    }
 
     @BeforeEach
     void stubSubmissionClaim() {
@@ -250,7 +255,7 @@ class HomeworkServiceTests {
         createHomework(1L, 99L, "其他班级作业", ActivityStatus.PUBLISHED);
 
         CurrentUser student = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT);
-        List<Map<String, Object>> items = homeworkService.listStudentHomeworks(student);
+        List<Map<String, Object>> items = homeworkService.listStudentHomeworks(student, allItemsQuery(), null, null, null).items();
 
         assertThat(items).isNotEmpty();
         assertThat(items)
@@ -373,7 +378,7 @@ class HomeworkServiceTests {
         homeworkSubmissionRepository.save(submission);
 
         CurrentUser student = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT);
-        List<Map<String, Object>> items = homeworkService.listStudentHomeworks(student);
+        List<Map<String, Object>> items = homeworkService.listStudentHomeworks(student, allItemsQuery(), null, null, null).items();
 
         assertThat(items).anySatisfy(item -> {
             if (homework.getId().equals(item.get("id"))) {
@@ -661,7 +666,7 @@ class HomeworkServiceTests {
 
         CurrentUser student = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT);
         Map<String, Object> detail = homeworkService.getStudentHomeworkDetail(student, homework.getId());
-        List<Map<String, Object>> items = homeworkService.listStudentHomeworks(student);
+        List<Map<String, Object>> items = homeworkService.listStudentHomeworks(student, allItemsQuery(), null, null, null).items();
 
         assertThat(detail.get("totalScore")).isNull();
         assertThat(detail.get("teacherComment")).isNull();

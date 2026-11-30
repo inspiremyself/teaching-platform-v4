@@ -137,9 +137,9 @@ class MaterialControllerTests {
                         .header("Authorization", bearerToken(studentUser(2L, "20260001", "演示学生"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
-                .andExpect(jsonPath("$.data.length()").value(1))
-                .andExpect(jsonPath("$.data[0].id").value(visibleMaterialId))
-                .andExpect(jsonPath("$.data[0].title").value("公共资料"));
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].id").value(visibleMaterialId))
+                .andExpect(jsonPath("$.data.items[0].title").value("公共资料"));
     }
 
     @Test
@@ -200,8 +200,8 @@ class MaterialControllerTests {
                         .header("Authorization", bearerToken(teacherUser(1L, "t9001", "演示教师"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
-                .andExpect(jsonPath("$.data.length()").value(1))
-                .andExpect(jsonPath("$.data[0].id").value(ownMaterialId));
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.items[0].id").value(ownMaterialId));
     }
 
     @Test

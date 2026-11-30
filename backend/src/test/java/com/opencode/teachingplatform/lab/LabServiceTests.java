@@ -3,6 +3,7 @@ package com.opencode.teachingplatform.lab;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.analysis.repository.ScoreRecordRepository;
 import com.opencode.teachingplatform.clazz.repository.ClassRoomRepository;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.enums.ActivityStatus;
 import com.opencode.teachingplatform.common.enums.ScoreVisibilityMode;
@@ -577,11 +578,12 @@ class LabServiceTests {
         seedMembership(classId, studentUser().id());
         labService.saveAnswer(studentUser(), labId, stepId, new LabRequests.SaveStepAnswerRequest("答案", null));
 
-        List<Map<String, Object>> submissions = labService.listStudentLabSubmissions(teacherUser(), studentUser().id());
+        PagedResult<Map<String, Object>> submissions = labService.listStudentLabSubmissions(
+                teacherUser(), studentUser().id(), allItemsQuery());
 
-        assertThat(submissions).hasSize(1);
-        assertThat(submissions.get(0).get("labId")).isEqualTo(labId);
-        assertThat(submissions.get(0).get("submissionId")).isNotNull();
+        assertThat(submissions.items()).hasSize(1);
+        assertThat(submissions.items().get(0).get("labId")).isEqualTo(labId);
+        assertThat(submissions.items().get(0).get("submissionId")).isNotNull();
     }
 
     @Test
@@ -591,7 +593,7 @@ class LabServiceTests {
         CurrentUser outsider = new CurrentUser(888L, "outsider", "外部教师", UserRole.TEACHER);
         seedStudentAccount(outsider);
 
-        assertThatThrownBy(() -> labService.listStudentLabSubmissions(outsider, studentUser().id()))
+        assertThatThrownBy(() -> labService.listStudentLabSubmissions(outsider, studentUser().id(), allItemsQuery()))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("无权限");
     }
@@ -908,11 +910,11 @@ class LabServiceTests {
         seedLab(classId, ActivityStatus.DRAFT, 1L);
         seedLab(otherClassId, ActivityStatus.PUBLISHED, 1L);
 
-        List<Map<String, Object>> labs = labService.listStudentLabs(studentUser());
+        PagedResult<Map<String, Object>> labs = labService.listStudentLabs(studentUser(), allItemsQuery(), null, null);
 
-        assertThat(labs).hasSize(1);
-        assertThat(labs.getFirst().get("id")).isEqualTo(publishedLabId);
-        assertThat(labs.getFirst().get("status")).isEqualTo("PUBLISHED");
+        assertThat(labs.items()).hasSize(1);
+        assertThat(labs.items().getFirst().get("id")).isEqualTo(publishedLabId);
+        assertThat(labs.items().getFirst().get("status")).isEqualTo("PUBLISHED");
     }
 
     @Test
@@ -2295,9 +2297,9 @@ class LabServiceTests {
         seedStep(labId, 2, "TEXT", "{}", "{}", 5);
         seedStep(labId, 3, "SINGLE_CHOICE", "{}", "{\"correctAnswer\":\"A\"}", 5);
 
-        List<Map<String, Object>> result = labService.listBlankItems(teacherUser(), labId);
+        PagedResult<Map<String, Object>> result = labService.listBlankItems(teacherUser(), labId, allItemsQuery(), null);
 
-        assertThat(result).singleElement().satisfies(item -> {
+        assertThat(result.items()).singleElement().satisfies(item -> {
             assertThat(item.get("id")).isEqualTo(blankStepId);
             assertThat(item.get("questionType")).isEqualTo("FILL_BLANK");
         });
@@ -2965,7 +2967,7 @@ class LabServiceTests {
         Long submissionId = ((Number) labService.submitLab(studentUser(), labId, new LabRequests.SubmitLabRequest("建议分待确认小结")).get("submissionId")).longValue();
 
         Map<String, Object> studentDetail = labService.getStudentLabDetail(studentUser(), labId);
-        List<Map<String, Object>> studentLabs = labService.listStudentLabs(studentUser());
+        PagedResult<Map<String, Object>> studentLabs = labService.listStudentLabs(studentUser(), allItemsQuery(), null, null);
         LabSubmission submission = labSubmissionRepository.findById(submissionId).orElseThrow();
         Integer scoreRecordCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM score_record WHERE business_type = 'LAB' AND business_id = ? AND student_id = ?",
@@ -2978,7 +2980,7 @@ class LabServiceTests {
         assertThat(submission.getTotalScore()).isEqualTo(0D);
         assertThat(studentDetail.get("totalScore")).isNull();
         assertThat(studentDetail.get("teacherComment")).isNull();
-        assertThat(studentLabs).anySatisfy(item -> {
+        assertThat(studentLabs.items()).anySatisfy(item -> {
             if (labId.equals(item.get("id"))) {
                 assertThat(item.get("submissionStatus")).isEqualTo("SUBMITTED");
                 assertThat(item.get("totalScore")).isNull();
@@ -3057,12 +3059,12 @@ class LabServiceTests {
         Long submissionId = ((Number) labService.submitLab(studentUser(), labId, new LabRequests.SubmitLabRequest("零分可见小结")).get("submissionId")).longValue();
 
         Map<String, Object> studentDetail = labService.getStudentLabDetail(studentUser(), labId);
-        List<Map<String, Object>> studentLabs = labService.listStudentLabs(studentUser());
+        PagedResult<Map<String, Object>> studentLabs = labService.listStudentLabs(studentUser(), allItemsQuery(), null, null);
         LabSubmission submission = labSubmissionRepository.findById(submissionId).orElseThrow();
 
         assertThat(submission.getTotalScore()).isEqualTo(0D);
         assertThat(studentDetail.get("totalScore")).isEqualTo(0D);
-        assertThat(studentLabs).anySatisfy(item -> {
+        assertThat(studentLabs.items()).anySatisfy(item -> {
             if (labId.equals(item.get("id"))) {
                 assertThat(item.get("totalScore")).isEqualTo(0D);
             }
@@ -3121,17 +3123,17 @@ class LabServiceTests {
         labService.saveAnswer(studentUser(), labId, stepId, new LabRequests.SaveStepAnswerRequest("A", null));
         Long submissionId = ((Number) labService.submitLab(studentUser(), labId, new LabRequests.SubmitLabRequest("需要小结")).get("submissionId")).longValue();
 
-        List<Map<String, Object>> teacherLabs = labService.listTeacherLabs(teacherUser());
-        List<Map<String, Object>> studentLabs = labService.listStudentLabs(studentUser());
+        PagedResult<Map<String, Object>> teacherLabs = labService.listTeacherLabs(teacherUser(), allItemsQuery(), null, null, null, null);
+        PagedResult<Map<String, Object>> studentLabs = labService.listStudentLabs(studentUser(), allItemsQuery(), null, null);
         Map<String, Object> studentDetail = labService.getStudentLabDetail(studentUser(), labId);
         Map<String, Object> teacherDetail = labService.getTeacherReportDetail(teacherUser(), submissionId);
 
-        assertThat(teacherLabs).anySatisfy(item -> {
+        assertThat(teacherLabs.items()).anySatisfy(item -> {
             if (labId.equals(item.get("id"))) {
                 assertThat(item.get("summaryRequired")).isEqualTo(true);
             }
         });
-        assertThat(studentLabs).anySatisfy(item -> {
+        assertThat(studentLabs.items()).anySatisfy(item -> {
             if (labId.equals(item.get("id"))) {
                 assertThat(item.get("summaryRequired")).isEqualTo(true);
             }
@@ -3603,8 +3605,8 @@ class LabServiceTests {
     @Test
     void seededPublishedEditableFillBlankLabSupportsTeacherAndStudentFlows() {
         CurrentUser seededStudent = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT);
-        List<Map<String, Object>> studentLabs = labService.listStudentLabs(seededStudent);
-        Map<String, Object> studentLab = studentLabs.stream()
+        PagedResult<Map<String, Object>> studentLabs = labService.listStudentLabs(seededStudent, allItemsQuery(), null, null);
+        Map<String, Object> studentLab = studentLabs.items().stream()
                 .filter(item -> Long.valueOf(SEEDED_PLAYWRIGHT_LAB_ID).equals(item.get("id")))
                 .findFirst()
                 .orElseThrow();
@@ -3623,9 +3625,10 @@ class LabServiceTests {
             assertThat(item.get("questionType")).isEqualTo("FILL_BLANK");
         });
 
-        List<Map<String, Object>> blankItems = labService.listBlankItems(teacherUser(), SEEDED_PLAYWRIGHT_LAB_ID);
+        PagedResult<Map<String, Object>> blankItems = labService.listBlankItems(
+                teacherUser(), SEEDED_PLAYWRIGHT_LAB_ID, allItemsQuery(), null);
 
-        assertThat(blankItems).singleElement().satisfies(item -> {
+        assertThat(blankItems.items()).singleElement().satisfies(item -> {
             assertThat(item.get("id")).isEqualTo(SEEDED_PLAYWRIGHT_FILL_BLANK_STEP_ID);
             assertThat(item.get("questionType")).isEqualTo("FILL_BLANK");
         });
@@ -3671,9 +3674,9 @@ class LabServiceTests {
     void studentLabListContainsEditableSummaryRequiredSeededExperiment() {
         CurrentUser seededStudent = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT);
 
-        List<Map<String, Object>> studentLabs = labService.listStudentLabs(seededStudent);
+        PagedResult<Map<String, Object>> studentLabs = labService.listStudentLabs(seededStudent, allItemsQuery(), null, null);
 
-        assertThat(studentLabs).anySatisfy(item -> {
+        assertThat(studentLabs.items()).anySatisfy(item -> {
             if (Long.valueOf(SEEDED_PLAYWRIGHT_LAB_ID).equals(item.get("id"))) {
                 assertThat(item.get("title")).isEqualTo("实验模块联调填空实验");
                 assertThat(item.get("status")).isEqualTo("PUBLISHED");
@@ -3776,7 +3779,7 @@ class LabServiceTests {
         jdbcTemplate.update("UPDATE t_experiment SET created_at = TIMESTAMP '2026-11-01 00:00:00' WHERE experiment_id = ?",
                 olderLabWithLargerId);
 
-        List<Long> teacherIds = labService.listTeacherLabs(teacherUser()).stream()
+        List<Long> teacherIds = labService.listTeacherLabs(teacherUser(), allItemsQuery(), null, null, null, null).items().stream()
                 .map(item -> ((Number) item.get("id")).longValue())
                 .toList();
         assertThat(teacherIds).contains(newerLabWithSmallerId, olderLabWithLargerId);
@@ -3784,7 +3787,7 @@ class LabServiceTests {
 
         seedStudentAccount(studentUser());
         seedMembership(classId, studentUser().id());
-        List<Long> studentIds = labService.listStudentLabs(studentUser()).stream()
+        List<Long> studentIds = labService.listStudentLabs(studentUser(), allItemsQuery(), null, null).items().stream()
                 .map(item -> ((Number) item.get("id")).longValue())
                 .toList();
         assertThat(studentIds).contains(newerLabWithSmallerId, olderLabWithLargerId);
@@ -4276,5 +4279,9 @@ class LabServiceTests {
 
     private long longValue(Map<String, Object> source, String key) {
         return ((Number) source.get(key)).longValue();
+    }
+
+    private static ListQuery allItemsQuery() {
+        return ListQuery.of(1, ListQuery.MAX_PAGE_SIZE, null, null);
     }
 }

@@ -3,12 +3,23 @@ package com.opencode.teachingplatform.exam.controller;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.common.api.ApiResponse;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.content.service.TaskSubjectValidator;
 import com.opencode.teachingplatform.exam.dto.ExamRequests;
 import com.opencode.teachingplatform.exam.service.ExamService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -24,9 +35,20 @@ public class ExamController {
 
     @GetMapping("/exams")
     @PreAuthorize("hasAnyRole('TEACHER','STUDENT')")
-    public ApiResponse<?> list() {
+    public ApiResponse<PagedResult<Map<String, Object>>> list(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Long classId,
+            @RequestParam(required = false) String deadlineBucket,
+            @RequestParam(required = false) String stage) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(examService.listExams(currentUser));
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(examService.listExams(
+                currentUser, query, keyword, status, classId, deadlineBucket, stage));
     }
 
     @PostMapping("/exams")
@@ -87,9 +109,17 @@ public class ExamController {
 
     @GetMapping("/teacher/exams/{id}/results")
     @PreAuthorize("hasRole('TEACHER')")
-    public ApiResponse<?> examResults(@PathVariable Long id) {
+    public ApiResponse<PagedResult<Map<String, Object>>> examResults(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(examService.getExamResults(currentUser, id));
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(examService.getExamResults(currentUser, id, query, keyword, status));
     }
 
     @GetMapping("/teacher/exam-submissions/{id}")

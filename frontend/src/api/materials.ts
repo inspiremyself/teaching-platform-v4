@@ -1,8 +1,12 @@
 import request from '@/utils/request';
+import { toListResult } from '@/utils/listQuery';
 import { downloadMaterialBlob } from '@/api/endpoints';
+import type { ListQueryParams } from '@/types/list';
+import type { PagedResult } from '@/types/common';
 import type { MaterialItem, UpdateMaterialPayload, UploadMaterialPayload } from '@/types/material';
 
-export const listMaterials = () => request.get<MaterialItem[]>('/materials');
+export const listMaterials = async (params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<MaterialItem>>('/materials', { params }));
 
 export const uploadMaterial = (data: UploadMaterialPayload) => {
   const formData = new FormData();

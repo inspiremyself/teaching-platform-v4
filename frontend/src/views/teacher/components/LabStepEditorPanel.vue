@@ -19,6 +19,10 @@
         </div>
 
         <div class="lab-steps-console__header-actions">
+          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="题项序号" value="stepNo" />
+            <el-option label="编号" value="id" />
+          </el-select>
           <el-button @click="openCreatePanel">新增题项</el-button>
           <el-button type="primary" :loading="submitting" @click="submitForm">
             {{ currentActionLabel }}
@@ -41,7 +45,7 @@
           <div class="lab-steps-console__panel-body lab-steps-console__panel-body--steps" v-loading="loading">
             <div class="lab-steps-console__step-list">
               <button
-                v-for="row in sortedRows"
+                v-for="row in p.rows.value"
                 :key="row.id"
                 type="button"
                 class="lab-steps-console__step-card"
@@ -91,6 +95,13 @@
                 <span>新增实验题项</span>
               </button>
             </div>
+            <AppListPagination
+              :page="p.page.value"
+              :page-size="p.pageSize.value"
+              :total="p.total.value"
+              @update:page="value => { p.page.value = value; void p.load() }"
+              @size-change="value => p.onPageSizeChange(value)"
+            />
           </div>
         </section>
       </aside>
@@ -407,7 +418,12 @@
 <script setup lang="ts">
 import { inject } from 'vue';
 import { LabStepsKey } from '@/composables/useLabSteps';
-const { ref, QuestionPickerDialog, FillBlankEditor, ObjectiveEditor, SubjectiveEditor, TypedEditorShell, getLabQuestionTypeLabel, normalizeLabQuestionType, loading, submitting, rows, activeExistingStepId, fillBlankEditorRef, fillBlankEditorPromptRef, typedEditor, form, subjectiveKeywords, subjectiveSettings, fillSettings, codeSettings, pickerVisible, copyDialogVisible, copying, copyCode, copyPreview, labSummaryTitle, sortedRows, totalScore, currentQuestionTypeLabel, allowPasteLabel, typedValidationMessages, contentLength, isReadyToSubmit, completionSummary, currentActionLabel, activeStepHeading, completionHint, summarizeText, openCreatePanel, selectStep, handleQuestionTypeChange, updateObjectiveOptionContent, updateBlankAnswer, removeBlank, triggerBlankInsert, insertBlankToken, addKeyword, removeKeyword, updateSubjectiveAnswer, isStepConfigured, submitForm, openCopyDialog, confirmCopyToBank, openQuestionBankPicker, applyPickedQuestion, remove } = inject(LabStepsKey)!;
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+const { ref, QuestionPickerDialog, FillBlankEditor, ObjectiveEditor, SubjectiveEditor, TypedEditorShell, getLabQuestionTypeLabel, normalizeLabQuestionType, loading, submitting, rows, activeExistingStepId, fillBlankEditorRef, fillBlankEditorPromptRef, typedEditor, form, subjectiveKeywords, subjectiveSettings, fillSettings, codeSettings, pickerVisible, copyDialogVisible, copying, copyCode, copyPreview, labSummaryTitle, sortedRows, totalScore, currentQuestionTypeLabel, allowPasteLabel, typedValidationMessages, contentLength, isReadyToSubmit, completionSummary, currentActionLabel, activeStepHeading, completionHint, summarizeText, openCreatePanel, selectStep, handleQuestionTypeChange, updateObjectiveOptionContent, updateBlankAnswer, removeBlank, triggerBlankInsert, insertBlankToken, addKeyword, removeKeyword, updateSubjectiveAnswer, isStepConfigured, submitForm, openCopyDialog, confirmCopyToBank, openQuestionBankPicker, applyPickedQuestion, remove, p } = inject(LabStepsKey)!;
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
+};
 </script>
 
 <style scoped>

@@ -250,7 +250,8 @@ const applyImportFile = async (file: File) => {
   parsing.value = true
   try {
     const text = stripBom(await file.text())
-    const items = await listQuestions().catch(() => null)
+    const questionResult = await listQuestions().catch(() => null)
+    const items = questionResult ? questionResult.list : null
     if (seq !== importFileSeq) return
     if (!items) {
       clearImportFile()

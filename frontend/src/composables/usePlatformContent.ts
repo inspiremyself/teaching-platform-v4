@@ -22,6 +22,8 @@ import {
   uploadCoursewareAsset,
 } from '@/api/platformContent';
 import { listPlatformSchools } from '@/api/admin';
+import { usePagedList } from '@/composables/usePagedList';
+import { fetchAllPages } from '@/utils/listQuery';
 import type {
   CoursewareDetail,
   CoursewareItem,
@@ -44,11 +46,6 @@ export interface GenerateForm {
 }
 
 export const usePlatformContent = () => {
-  const subjects = ref<PlatformSubjectItem[]>([]);
-  const textbooks = ref<TextbookItem[]>([]);
-  const textbookSections = ref<TextbookSectionItem[]>([]);
-  const coursewares = ref<CoursewareItem[]>([]);
-  const grants = ref<ShareGrantItem[]>([]);
   const schools = ref<PlatformSchoolItem[]>([]);
   const current = ref<CoursewareDetail | null>(null);
   const loading = ref(false);
@@ -60,33 +57,76 @@ export const usePlatformContent = () => {
     coursewareId: null,
   });
   const generation = ref(0);
+  const textbookSubjectFilter = ref<number | null>(null);
+  const sectionTextbookId = ref<number | null>(null);
+  const grantCoursewareId = ref<number | null>(null);
+
+  const subjectsList = usePagedList<PlatformSubjectItem>({
+    fetch: query => listPlatformContentSubjects(query),
+    defaultSortBy: 'code',
+    defaultSortDir: 'asc',
+  });
+  const textbooksList = usePagedList<TextbookItem>({
+    fetch: query => listPlatformTextbooks(textbookSubjectFilter.value, query),
+    defaultSortBy: 'id',
+    defaultSortDir: 'desc',
+  });
+  const textbookSectionsList = usePagedList<TextbookSectionItem>({
+    fetch: async query => {
+      if (!sectionTextbookId.value) {
+        return { list: [], total: 0 };
+      }
+      return listPlatformTextbookSections(sectionTextbookId.value, query);
+    },
+    defaultSortBy: 'sortOrder',
+    defaultSortDir: 'asc',
+    pageSize: 20,
+  });
+  const coursewaresList = usePagedList<CoursewareItem>({
+    fetch: query => listPlatformCoursewares(query),
+    defaultSortBy: 'id',
+    defaultSortDir: 'desc',
+  });
+  const grantsList = usePagedList<ShareGrantItem>({
+    fetch: async query => {
+      if (!grantCoursewareId.value) {
+        return { list: [], total: 0 };
+      }
+      return listCoursewareGrants(grantCoursewareId.value, query);
+    },
+    defaultSortBy: 'schoolId',
+    defaultSortDir: 'asc',
+  });
+
+  const subjects = subjectsList.rows;
+  const textbooks = textbooksList.rows;
+  const textbookSections = textbookSectionsList.rows;
+  const coursewares = coursewaresList.rows;
+  const grants = grantsList.rows;
 
   const publishedCoursewares = computed(() =>
     coursewares.value.filter((item) => item.status === 'PUBLISHED'),
   );
 
-  const loadSubjects = async () => {
-    subjects.value = await listPlatformContentSubjects();
-  };
-
-  const loadTextbooks = async (globalSubjectId?: number | null) => {
-    textbooks.value = await listPlatformTextbooks(globalSubjectId ?? null);
-  };
+  const loadSubjects = subjectsList.load;
+  const loadTextbooks = textbooksList.load;
+  const loadCoursewares = coursewaresList.load;
 
   const loadTextbookSections = async (textbookId: number) => {
-    textbookSections.value = await listPlatformTextbookSections(textbookId);
-  };
-
-  const loadCoursewares = async () => {
-    coursewares.value = await listPlatformCoursewares();
-  };
-
-  const loadSchools = async () => {
-    schools.value = await listPlatformSchools();
+    sectionTextbookId.value = textbookId;
+    textbookSectionsList.setFilter('keyword', undefined);
+    await textbookSectionsList.onFilterChange();
   };
 
   const loadGrants = async (coursewareId: number) => {
-    grants.value = await listCoursewareGrants(coursewareId);
+    grantCoursewareId.value = coursewareId;
+    grantsList.setFilter('keyword', undefined);
+    await grantsList.onFilterChange();
+  };
+
+  const loadSchools = async () => {
+    // 授权下拉需要完整学校集合，按分页逐页取回
+    schools.value = await fetchAllPages(query => listPlatformSchools(query));
   };
 
   const loadCurrent = async (coursewareId: number) => {
@@ -101,7 +141,12 @@ export const usePlatformContent = () => {
   const loadAll = async () => {
     loading.value = true;
     try {
-      await Promise.all([loadSubjects(), loadTextbooks(), loadCoursewares(), loadSchools()]);
+      await Promise.all([
+        subjectsList.load(),
+        textbooksList.load(),
+        coursewaresList.load(),
+        loadSchools(),
+      ]);
     } finally {
       loading.value = false;
     }
@@ -110,17 +155,17 @@ export const usePlatformContent = () => {
   const toggleSubjectStatus = async (subject: PlatformSubjectItem) => {
     const next = subject.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE';
     await changePlatformSubjectStatus(subject.id, next);
-    await loadSubjects();
+    await subjectsList.load();
   };
 
   const addSubject = async (code: string, name: string) => {
     await createPlatformSubject({ code, name });
-    await loadSubjects();
+    await subjectsList.onFilterChange();
   };
 
   const addTextbook = async (globalSubjectId: number, code: string, title: string) => {
     await createPlatformTextbook({ globalSubjectId, code, title });
-    await loadTextbooks();
+    await textbooksList.onFilterChange();
   };
 
   const addTextbookSection = async (
@@ -151,23 +196,23 @@ export const usePlatformContent = () => {
       return null;
     }
     current.value = detail;
-    await loadCoursewares();
+    await coursewaresList.onFilterChange();
     return detail;
   };
 
   const saveCourseware = async (coursewareId: number, payload: UpdateCoursewarePayload) => {
     current.value = await updatePlatformCourseware(coursewareId, payload);
-    await loadCoursewares();
+    await coursewaresList.load();
   };
 
   const publish = async (coursewareId: number) => {
     current.value = await publishCourseware(coursewareId);
-    await loadCoursewares();
+    await coursewaresList.load();
   };
 
   const unpublish = async (coursewareId: number) => {
     current.value = await unpublishCourseware(coursewareId);
-    await loadCoursewares();
+    await coursewaresList.load();
   };
 
   const remove = async (coursewareId: number) => {
@@ -175,12 +220,13 @@ export const usePlatformContent = () => {
     if (current.value?.courseware.id === coursewareId) {
       current.value = null;
     }
-    await loadCoursewares();
+    await coursewaresList.load();
   };
 
   const grant = async (coursewareId: number, schoolIds: number[]) => {
-    grants.value = await grantCoursewareSchools(coursewareId, { schoolIds });
-    await loadCoursewares();
+    await grantCoursewareSchools(coursewareId, { schoolIds });
+    await grantsList.onFilterChange();
+    await coursewaresList.load();
   };
 
   const revoke = async (coursewareId: number, schoolId: number) => {
@@ -226,6 +272,14 @@ export const usePlatformContent = () => {
     loading,
     generateForm,
     generation,
+    textbookSubjectFilter,
+    sectionTextbookId,
+    grantCoursewareId,
+    subjectsList,
+    textbooksList,
+    textbookSectionsList,
+    coursewaresList,
+    grantsList,
     loadAll,
     loadSubjects,
     loadTextbooks,

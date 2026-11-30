@@ -15,16 +15,24 @@
       </div>
 
       <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 班级总数</span>
-        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 启用中</span>
-        <span class="workbench-meta__item"><strong>{{ totalStudents }}</strong> 学生总数</span>
+        <span class="workbench-meta__item"><strong>{{ total }}</strong> 班级总数</span>
+        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 当前页</span>
+        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用中</span>
+        <span class="workbench-meta__item"><strong>{{ totalStudents }}</strong> 当前页学生</span>
       </div>
     </section>
 
     <AppToolbarCard>
       <div class="toolbar-row">
-        <el-input v-model="searchQuery" placeholder="搜索班级名称或代码" clearable class="app-search-field" />
-        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field">
+        <el-input
+          v-model="searchQuery"
+          placeholder="搜索班级名称或代码"
+          clearable
+          class="app-search-field"
+          @change="onFilterChange"
+          @clear="onFilterChange"
+        />
+        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
           <el-option label="启用中" value="ACTIVE" />
           <el-option label="已归档" value="ARCHIVED" />
         </el-select>
@@ -32,8 +40,8 @@
     </AppToolbarCard>
 
     <AppTableCard>
-      <el-table :data="filteredRows" v-loading="loading" empty-text="暂无班级数据">
-        <el-table-column label="班级" min-width="220">
+      <el-table :data="rows" v-loading="loading" empty-text="暂无班级数据" @sort-change="onSortChange">
+        <el-table-column prop="name" label="班级" min-width="220" sortable="custom">
           <template #default="{ row }">
             <div class="identity-cell">
               <strong>{{ row.name }}</strong>
@@ -67,6 +75,14 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <AppListPagination
+        :page="page"
+        :page-size="pageSize"
+        :total="total"
+        @update:page="onPageChange"
+        @size-change="onPageSizeChange"
+      />
     </AppTableCard>
 
     <el-dialog v-model="dialogVisible" :title="editingId ? '编辑班级' : '新建班级'" width="640px" destroy-on-close>
@@ -151,6 +167,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import {
@@ -166,6 +183,7 @@ import type { ClassStatus } from '@/types/class';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { useCrudTable, type CrudSubmitHandlers } from '@/composables/useCrudTable';
+import { fetchAllPages } from '@/utils/listQuery';
 
 interface TeacherFormRow {
   teacherUserId: number | undefined;
@@ -207,46 +225,70 @@ const syncSubjectSelectOptions = (assignedTeachers: { subjectId: number | null; 
   subjectSelectOptions.value = Array.from(byId.values());
 };
 
-const { loading, submitting, dialogVisible, editingId, rows, filteredRows, refresh, openCreateDialog, openEditDialog, submit, toggleStatus: runToggleStatus } =
-  useCrudTable<AdminClass, ClassStatus>({
-    fetchRows: async () => {
-      const [classesRes, teachersRes, subjectsRes] = await Promise.all([
-        listAdminClasses(),
-        listTeachers(),
-        listSubjects('ACTIVE'),
-      ]);
-      teachers.value = teachersRes;
-      subjects.value = subjectsRes;
-      return classesRes;
-    },
-    keyword: searchQuery,
-    statusFilter,
-    keywordFieldsOf: row => [row.name, row.code],
-    resetForm: () => {
-      form.name = '';
-      form.code = '';
-      form.status = 'ACTIVE';
-      form.teachers = [createEmptyTeacherRow()];
-      editingId.value = null;
-    },
-    prepareCreate: () => syncSubjectSelectOptions(),
-    fillEditForm: row => {
-      form.name = row.name;
-      form.code = row.code;
-      form.status = row.status;
-      form.teachers = row.teachers.length
-        ? row.teachers.map(item => ({
-            teacherUserId: item.teacherUserId,
-            role: item.role,
-            subjectId: item.subjectId ?? undefined,
-          }))
-        : [createEmptyTeacherRow()];
-      syncSubjectSelectOptions(row.teachers);
-    },
-  });
+const {
+  loading,
+  submitting,
+  dialogVisible,
+  editingId,
+  rows,
+  total,
+  page,
+  pageSize,
+  refresh,
+  openCreateDialog,
+  openEditDialog,
+  submit,
+  toggleStatus: runToggleStatus,
+  onSortChange,
+  onFilterChange,
+  onPageSizeChange,
+} = useCrudTable<AdminClass, ClassStatus>({
+  // 分页请求班级的同时并联拉取弹窗所需的教师/学科下拉（跨页取全量）
+  fetchPage: async query => {
+    const [pageResult, teacherOptions, subjectOptions] = await Promise.all([
+      listAdminClasses(query),
+      fetchAllPages(item => listTeachers(item)),
+      fetchAllPages(item => listSubjects({ ...item, status: 'ACTIVE' })),
+    ]);
+    teachers.value = teacherOptions;
+    subjects.value = subjectOptions;
+    return pageResult;
+  },
+  defaultSortBy: 'id',
+  defaultSortDir: 'desc',
+  keyword: searchQuery,
+  statusFilter,
+  resetForm: () => {
+    form.name = '';
+    form.code = '';
+    form.status = 'ACTIVE';
+    form.teachers = [createEmptyTeacherRow()];
+    editingId.value = null;
+  },
+  prepareCreate: () => syncSubjectSelectOptions(),
+  fillEditForm: row => {
+    form.name = row.name;
+    form.code = row.code;
+    form.status = row.status;
+    form.teachers = row.teachers.length
+      ? row.teachers.map(item => ({
+          teacherUserId: item.teacherUserId,
+          role: item.role,
+          subjectId: item.subjectId ?? undefined,
+        }))
+      : [createEmptyTeacherRow()];
+    syncSubjectSelectOptions(row.teachers);
+  },
+});
 
+// 统计口径为当前页（服务端分页），总数见页头「班级总数」
 const activeCount = computed(() => rows.value.filter(item => item.status === 'ACTIVE').length);
 const totalStudents = computed(() => rows.value.reduce((sum, row) => sum + (row.studentCount || 0), 0));
+
+const onPageChange = (value: number) => {
+  page.value = value;
+  void refresh();
+};
 
 const createEmptyTeacherRow = (): TeacherFormRow => ({
   teacherUserId: undefined,

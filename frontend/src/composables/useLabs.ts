@@ -10,7 +10,10 @@ import { changeTeacherLabStatus, copyTeacherLab, createTeacherLab, listTeacherLa
 import type { TeachingClass } from '@/types/class';
 import type { UploadMaterialPayload } from '@/types/material';
 import { LAB_EXPERIMENT_TYPE_LABELS, type CreateLabPayload, type LabItem, type LabStatus } from '@/types/lab';
-import { useWorkbenchList } from '@/views/teacher/components/workbench/useWorkbench';
+import { usePagedList } from '@/composables/usePagedList';
+import { taskActionStrategyOf } from '@/views/teacher/components/workbench/taskActionStrategies';
+import { taskAdapterOf } from '@/views/teacher/components/workbench/taskAdapters';
+import type { TaskRowVM, WorkbenchMeta } from '@/views/teacher/components/workbench/types';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
 import { formatDateTime } from '@/utils/format';
 import type { InjectionKey } from 'vue';
@@ -86,8 +89,8 @@ const handleSourceLabChange = (id: number) => {
 const fetchData = async () => {
   loading.value = true;
   try {
-    await workbench.refresh();
-    rows.value = workbench.rows.value.map(row => row.raw as LabItem);
+    await p.load();
+    rows.value = p.rows.value.map(row => row.raw as LabItem);
   } finally {
     loading.value = false;
   }
@@ -113,15 +116,16 @@ const resetCreateForm = () => {
 };
 
 const resetFilters = () => {
-  workbench.filters.keyword.value = '';
-  workbench.filters.status.value = '';
-  workbench.filters.classId.value = null;
-  workbench.filters.deadlineBucket.value = 'ALL';
+  p.setFilter('keyword', '');
+  p.setFilter('status', undefined);
+  p.setFilter('classId', undefined);
+  p.setFilter('deadlineBucket', undefined);
+  void p.onFilterChange();
 };
 
 const fetchClasses = async () => {
   const result = await listClasses();
-  classOptions.value = result;
+  classOptions.value = result.list;
 };
 
 const openCreateDialog = () => {
@@ -328,17 +332,47 @@ const updatedLabel = (row: LabItem) => {
   return source ? `更新于 ${formatDateTime(source)}` : '暂无更新时间';
 };
 
-const workbench = useWorkbenchList<LabItem>({
-  domain: 'LAB',
-  fetchRows: () => listTeacherLabs(),
-  handlers: {
-    steps: row => goSteps(Number(row.id)),
-    viewResult: row => goResult(Number(row.id)),
-    edit: row => openEditDialog(row.raw as LabItem),
-    publish: row => toggleStatus(row.raw as LabItem),
-    close: row => toggleStatus(row.raw as LabItem),
+const labAdapter = taskAdapterOf('LAB');
+const workbenchHandlers = {
+  steps: (row: TaskRowVM) => goSteps(Number(row.id)),
+  viewResult: (row: TaskRowVM) => goResult(Number(row.id)),
+  edit: (row: TaskRowVM) => openEditDialog(row.raw as LabItem),
+  publish: (row: TaskRowVM) => toggleStatus(row.raw as LabItem),
+  close: (row: TaskRowVM) => toggleStatus(row.raw as LabItem),
+};
+const p = usePagedList<TaskRowVM>({
+  fetch: async query => {
+    const result = await listTeacherLabs(query);
+    rows.value = result.list;
+    return { list: result.list.map(row => labAdapter.adapt(row)), total: result.total };
   },
+  defaultSortBy: 'createdAt',
 });
+const workbench = {
+  rows: p.rows,
+  classOptions: computed(() => classOptions.value.map(item => ({ id: item.id, label: item.name }))),
+  meta: computed<WorkbenchMeta>(() => {
+    const now = Date.now();
+    const currentRows = p.rows.value;
+    return {
+      total: p.total.value,
+      filtered: p.total.value,
+      draft: currentRows.filter(row => row.status === ACTIVITY_STATUS.DRAFT).length,
+      inProgress: currentRows.filter(row => {
+        if (row.status !== ACTIVITY_STATUS.PUBLISHED) return false;
+        const start = row.startAt ? Date.parse(row.startAt) : NaN;
+        const end = row.endAt ? Date.parse(row.endAt) : NaN;
+        if (Number.isFinite(start) && start > now) return false;
+        if (Number.isFinite(end) && end < now) return false;
+        return true;
+      }).length,
+      submissions: 0,
+      hint: `当前筛选 ${p.total.value} 条 / 共 ${p.total.value} 条`,
+    };
+  }),
+  actionsOf: (row: TaskRowVM) => taskActionStrategyOf('LAB', row.status, workbenchHandlers).actions,
+  refresh: p.load,
+};
 
 onMounted(async () => {
   await Promise.allSettled([fetchClasses(), fetchSubjects()]);
@@ -346,7 +380,7 @@ onMounted(async () => {
   await fetchData();
 });
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, uploadMaterial, changeTeacherLabStatus, copyTeacherLab, createTeacherLab, listTeacherLabs, updateTeacherLab, LAB_EXPERIMENT_TYPE_LABELS, router, loading, submitting, createDialogVisible, editingId, rows, classOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, copyDefaultTitle, sourceLabLabel, handleSourceLabChange, fetchData, resetCreateForm, resetFilters, fetchClasses, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, subjectOptions, fetchSubjects, workbench };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, uploadMaterial, changeTeacherLabStatus, copyTeacherLab, createTeacherLab, listTeacherLabs, updateTeacherLab, LAB_EXPERIMENT_TYPE_LABELS, router, loading, submitting, createDialogVisible, editingId, rows, classOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, copyDefaultTitle, sourceLabLabel, handleSourceLabChange, fetchData, resetCreateForm, resetFilters, fetchClasses, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type LabsState = ReturnType<typeof useLabs>;

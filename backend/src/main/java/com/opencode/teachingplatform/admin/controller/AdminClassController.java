@@ -6,6 +6,7 @@ import com.opencode.teachingplatform.admin.service.AdminClassService;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.common.api.ApiResponse;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -26,9 +27,17 @@ public class AdminClassController {
     }
 
     @GetMapping
-    public ApiResponse<?> list(@RequestParam(required = false) Long teacherUserId) {
+    public ApiResponse<?> list(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Long teacherUserId) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(adminClassService.listClasses(currentUser, teacherUserId));
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(adminClassService.listClasses(currentUser, teacherUserId, query, keyword, status));
     }
 
     @GetMapping("/{id}")

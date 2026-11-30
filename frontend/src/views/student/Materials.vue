@@ -9,8 +9,8 @@
       </div>
 
       <div class="workbench-meta student-materials-meta">
-        <span class="workbench-meta__item"><strong>{{ filteredRows.length }}</strong> 当前筛出</span>
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 全部公开资料</span>
+        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 当前筛出</span>
+        <span class="workbench-meta__item"><strong>{{ p.rows.value.length }}</strong> 当前页资料</span>
         <span class="workbench-meta__item">{{ activeCategoryLabel }}</span>
         <span class="workbench-meta__item">公开资料</span>
       </div>
@@ -62,19 +62,28 @@
       <div class="student-materials-toolbar__main">
         <div class="student-materials-search">
           <span class="material-symbols-outlined">filter_list</span>
-          <el-input v-model="searchQuery" placeholder="按资料名称、类别或说明筛选" clearable />
+          <el-input :model-value="filterText('keyword')" placeholder="按资料名称、类别或说明筛选" clearable @input="onKeywordInput" />
         </div>
 
         <div class="student-materials-toolbar__filters">
-          <el-select v-model="categoryFilter" placeholder="全部类别" clearable>
+          <el-select :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
             <el-option label="全部类别" value="" />
             <el-option v-for="category in categoryOptions" :key="category" :label="category" :value="category" />
+          </el-select>
+          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="编号" value="id" />
+            <el-option label="标题" value="title" />
+            <el-option label="创建时间" value="createdAt" />
           </el-select>
         </div>
       </div>
 
       <div class="student-materials-toolbar__meta">
-        <span>共 {{ rows.length }} 份公开资料</span>
+        <span>共 {{ p.total.value }} 份公开资料</span>
+        <span class="student-materials-toolbar__divider"></span>
+        <span>当前页 {{ p.rows.value.length }} 份</span>
+        <span class="student-materials-toolbar__divider"></span>
+        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
         <span class="student-materials-toolbar__divider"></span>
         <span>{{ currentFilterSummary }}</span>
         <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
@@ -82,8 +91,8 @@
     </section>
 
     <section class="student-materials-list" v-loading="loading">
-      <template v-if="filteredRows.length">
-        <article v-for="row in filteredRows" :key="row.id" class="material-row-card">
+      <template v-if="p.rows.value.length">
+        <article v-for="row in p.rows.value" :key="row.id" class="material-row-card">
           <div :class="['material-row-card__icon', `material-row-card__icon--${fileTone(row)}`]">
             <span class="material-symbols-outlined">{{ fileIcon(row) }}</span>
           </div>
@@ -128,53 +137,48 @@
 
       <AppEmptyState v-else description="暂无匹配资料" />
     </section>
+
+    <AppListPagination
+      :page="p.page.value"
+      :page-size="p.pageSize.value"
+      :total="p.total.value"
+      @update:page="value => { p.page.value = value; void p.load() }"
+      @size-change="value => p.onPageSizeChange(value)"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { ElMessage } from 'element-plus';
 import { downloadMaterial, listMaterials } from '@/api/materials';
 import type { MaterialItem, MaterialVisibility } from '@/types/material';
-import { useKeywordFilter } from '@/composables/useKeywordFilter';
+import { usePagedList } from '@/composables/usePagedList';
 
 const loading = ref(false);
-const materials = ref<MaterialItem[]>([]);
-const searchQuery = ref('');
-const categoryFilter = ref('');
-
-const rows = computed(() => materials.value.filter(item => item.visibility === 'ALL'));
-
-const categoryOptions = computed(() => Array.from(new Set(rows.value.map(item => item.category).filter(Boolean))));
-
-const { keywordMatchedRows } = useKeywordFilter(rows, searchQuery, item => [
-  item.title,
-  item.category,
-  item.description,
-  item.fileName,
-]);
-
-const filteredRows = computed(() =>
-  keywordMatchedRows.value.filter(item => {
-    const matchesCategory = !categoryFilter.value || item.category === categoryFilter.value;
-    return matchesCategory;
-  }),
-);
-
-const highlightedRows = computed(() => filteredRows.value.slice(0, 3));
-
-const activeCategoryLabel = computed(() => categoryFilter.value || '全部类别');
-const keywordSummary = computed(() => {
-  const keyword = searchQuery.value.trim();
-  return keyword ? `关键词“${keyword}”生效中` : '未使用关键词';
+const p = usePagedList<MaterialItem>({
+  fetch: listMaterials,
+  defaultSortBy: 'id',
+  defaultSortDir: 'desc',
 });
+const filterText = (key: string): string => {
+  const value = p.filters.value[key];
+  return typeof value === 'string' ? value : '';
+};
+
+const categoryOptions = computed(() => Array.from(new Set(p.rows.value.map(item => item.category).filter(Boolean))));
+
+const highlightedRows = computed(() => p.rows.value.slice(0, 3));
+
+const activeCategoryLabel = computed(() => filterText('category') || '全部类别');
 const currentFilterSummary = computed(() => {
-  if (!searchQuery.value.trim() && !categoryFilter.value) {
-    return `当前展示 ${filteredRows.value.length} 份资料`;
+  if (!filterText('keyword').trim() && !filterText('category')) {
+    return `当前展示 ${p.total.value} 份资料`;
   }
 
-  return `筛出 ${filteredRows.value.length} 份资料`;
+  return `筛出 ${p.total.value} 份资料`;
 });
 
 const visibilityLabel = (visibility: MaterialVisibility) => (visibility === 'ALL' ? '公开可见' : '教师可见');
@@ -214,15 +218,27 @@ const download = async (id: number, fileName: string) => {
   }
 };
 
+const onFilterInput = (key: string, value: unknown) => {
+  p.setFilter(key, typeof value === 'string' && value ? value : undefined);
+  void p.onFilterChange();
+};
+const onKeywordInput = (value: string) => onFilterInput('keyword', value);
+const onCategoryChange = (value: unknown) => onFilterInput('category', value);
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
+};
+
 const resetFilters = () => {
-  searchQuery.value = '';
-  categoryFilter.value = '';
+  p.setFilter('keyword', '');
+  p.setFilter('category', undefined);
+  void p.onFilterChange();
 };
 
 const fetchData = async () => {
   loading.value = true;
   try {
-    materials.value = await listMaterials();
+    await p.load();
   } finally {
     loading.value = false;
   }
@@ -554,6 +570,7 @@ onMounted(fetchData);
 
 .student-materials-toolbar__filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 

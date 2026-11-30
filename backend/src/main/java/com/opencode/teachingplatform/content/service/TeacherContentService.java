@@ -1,8 +1,12 @@
 package com.opencode.teachingplatform.content.service;
 
 import com.opencode.teachingplatform.auth.security.CurrentUser;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.common.file.LocalFileStorageService;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import com.opencode.teachingplatform.content.dto.ContentRequests.ContentFilterRequest;
 import com.opencode.teachingplatform.content.dto.ContentRequests.ContentRef;
 import com.opencode.teachingplatform.content.dto.ContentViews.ContentBrowseItem;
@@ -42,6 +46,13 @@ public class TeacherContentService {
     private static final String CONTENT_TYPE = "COURSEWARE";
     private static final String FILTER_ALL = "ALL";
 
+    private static final ListSortRegistry.SortSpec<ContentBrowseItem> CONTENT_BROWSE_SORT_SPEC =
+            ListSortRegistry.spec("id", "desc", Map.of(
+                    "id", Comparator.comparing(ContentBrowseItem::id,
+                            Comparator.nullsLast(Comparator.<Long>naturalOrder())),
+                    "title", Comparator.comparing(ContentBrowseItem::title,
+                            Comparator.nullsLast(Comparator.<String>naturalOrder()))));
+
     private final ContentFilterService contentFilterService;
     private final ContentVisibilityService contentVisibilityService;
     private final CoursewareRepository coursewareRepository;
@@ -69,8 +80,12 @@ public class TeacherContentService {
         this.localFileStorageService = localFileStorageService;
     }
 
-    /** 五类筛选浏览：先经 D21 过滤，再只保留课件类内容。 */
-    public List<ContentBrowseItem> list(CurrentUser currentUser, ContentFilterRequest request) {
+    /** 五类筛选浏览：先经 D21 过滤，再只保留课件类内容；关键词与分页统一在 view 层处理。 */
+    public PagedResult<ContentBrowseItem> list(CurrentUser currentUser, ListQuery query, String keyword,
+                                               String filterType, Long textbookId, Long sectionId,
+                                               Long coursewareSectionId, Long subjectId) {
+        ContentFilterRequest request = new ContentFilterRequest(filterType, textbookId, sectionId,
+                coursewareSectionId, subjectId);
         ContentFilterRequest normalized = normalize(request);
         List<ContentRef> refs = contentFilterService.filter(currentUser, normalized);
         List<Long> ids = new ArrayList<>();
@@ -94,8 +109,9 @@ public class TeacherContentService {
             items.add(new ContentBrowseItem(courseware.getId(), courseware.getTitle(), courseware.getSubtitle(),
                     courseware.getGlobalSubjectId(), courseware.getStatus(), sectionCount));
         }
-        items.sort(Comparator.comparing(ContentBrowseItem::id).reversed());
-        return items;
+        return ListQuerySupport.apply(query, items, CONTENT_BROWSE_SORT_SPEC, item ->
+                ListQuerySupport.matches(item.title(), keyword)
+                        || ListQuerySupport.matches(item.subtitle(), keyword));
     }
 
     /** 课件小节列表。 */

@@ -5,13 +5,13 @@
         <div class="workbench-header__main">
           <div class="student-homeworks-header__title-row">
             <h1>我的作业</h1>
-            <span class="student-homeworks-header__summary">{{ filteredRows.length }} 条任务</span>
+            <span class="student-homeworks-header__summary">{{ p.total.value }} 条任务</span>
           </div>
         </div>
       </div>
 
       <div class="workbench-meta student-homeworks-meta">
-        <AppMetaChip :value="String(filteredRows.length)" label="当前可见" />
+        <AppMetaChip :value="String(p.total.value)" label="当前可见" />
         <AppMetaChip :value="String(activeCount)" label="进行中" />
         <AppMetaChip :value="String(upcomingCount)" label="即将截止" />
         <AppMetaChip :value="String(completedCount)" label="已提交/批改" tone="accent" />
@@ -22,28 +22,33 @@
       <div class="student-toolbar-card__main">
         <div class="student-toolbar-search">
           <span class="material-symbols-outlined">search</span>
-          <el-input v-model="searchQuery" placeholder="搜索作业标题或班级" clearable />
+          <el-input :model-value="filterText('keyword')" placeholder="搜索作业标题或班级" clearable @input="onKeywordInput" />
         </div>
         <div class="student-toolbar-filters">
-          <el-select v-model="statusFilter" placeholder="全部作业状态" clearable>
+          <el-select :model-value="filterText('status')" placeholder="全部作业状态" clearable @change="onStatusChange">
             <el-option label="全部作业状态" value="" />
             <el-option label="进行中" :value="ACTIVITY_STATUS.PUBLISHED" />
-            <el-option label="已关闭" :value="ACTIVITY_STATUS.CLOSED" />
-            <el-option label="草稿" :value="ACTIVITY_STATUS.DRAFT" />
           </el-select>
-          <el-select v-model="submissionFilter" placeholder="全部提交状态" clearable>
+          <el-select :model-value="filterText('submissionFilter')" placeholder="全部提交状态" clearable @change="onSubmissionChange">
             <el-option label="全部提交状态" value="" />
             <el-option label="未开始" value="NONE" />
             <el-option label="已保存" :value="SUBMISSION_STATUS.SAVED" />
             <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
             <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
           </el-select>
+          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="编号" value="id" />
+            <el-option label="标题" value="title" />
+            <el-option label="截止时间" value="deadline" />
+          </el-select>
         </div>
       </div>
       <div class="student-toolbar-card__meta">
-        <span>共 {{ rows.length }} 条作业</span>
+        <span>共 {{ p.total.value }} 条作业</span>
         <span class="student-toolbar-divider"></span>
-        <span>当前筛出 {{ filteredRows.length }} 条</span>
+        <span>当前页 {{ p.rows.value.length }} 条</span>
+        <span class="student-toolbar-divider"></span>
+        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
         <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </div>
     </AppToolbarCard>
@@ -56,8 +61,8 @@
           </template>
         </AppEmptyState>
       </div>
-      <template v-else-if="filteredRows.length">
-          <article v-for="row in filteredRows" :key="row.id" class="app-task-card student-homework-card student-homework-card--compact">
+      <template v-else-if="p.rows.value.length">
+          <article v-for="row in p.rows.value" :key="row.id" class="app-task-card student-homework-card student-homework-card--compact">
             <div class="student-homework-card__head">
               <div class="student-homework-card__title-wrap">
                 <div class="student-homework-card__topline">
@@ -100,6 +105,14 @@
 
       <AppEmptyState v-else description="暂无匹配作业" />
     </section>
+
+    <AppListPagination
+      :page="p.page.value"
+      :page-size="p.pageSize.value"
+      :total="p.total.value"
+      @update:page="value => { p.page.value = value; void p.load() }"
+      @size-change="value => p.onPageSizeChange(value)"
+    />
   </div>
 </template>
 
@@ -114,51 +127,52 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 import { formatDateTime } from '@/utils/format';
-import { useKeywordFilter } from '@/composables/useKeywordFilter';
 
 const router = useRouter();
 const loading = ref(false);
 const loadError = ref('');
-const rows = ref<HomeworkListItem[]>([]);
-const searchQuery = ref('');
-const statusFilter = ref<HomeworkStatus | ''>('');
-const submissionFilter = ref<HomeworkSubmissionStatus | 'NONE' | ''>('');
+const p = usePagedList<HomeworkListItem>({
+  fetch: listStudentHomeworks,
+  defaultSortBy: 'id',
+  defaultSortDir: 'desc',
+});
+const filterText = (key: string): string => {
+  const value = p.filters.value[key];
+  return typeof value === 'string' ? value : '';
+};
 
-const { keywordMatchedRows } = useKeywordFilter(rows, searchQuery, row => [
-  row.title,
-  row.className,
-  row.description,
-]);
-
-const filteredRows = computed(() =>
-  keywordMatchedRows.value.filter(row => {
-    const matchesStatus = !statusFilter.value || row.status === statusFilter.value;
-    const matchesSubmission =
-      !submissionFilter.value ||
-      (submissionFilter.value === 'NONE' ? !row.submissionStatus : row.submissionStatus === submissionFilter.value);
-
-    return matchesStatus && matchesSubmission;
-  }),
-);
-
-const activeCount = computed(() => filteredRows.value.filter(row => row.status === ACTIVITY_STATUS.PUBLISHED).length);
-const completedCount = computed(() => filteredRows.value.filter(row => row.submissionStatus === SUBMISSION_STATUS.SUBMITTED || row.submissionStatus === SUBMISSION_STATUS.GRADED).length);
+const activeCount = computed(() => p.rows.value.filter(row => row.status === ACTIVITY_STATUS.PUBLISHED).length);
+const completedCount = computed(() => p.rows.value.filter(row => row.submissionStatus === SUBMISSION_STATUS.SUBMITTED || row.submissionStatus === SUBMISSION_STATUS.GRADED).length);
 const upcomingCount = computed(() => {
   const now = Date.now();
   const nextDay = now + 24 * 60 * 60 * 1000;
-  return filteredRows.value.filter(row => {
+  return p.rows.value.filter(row => {
     if (!row.dueAt) return false;
     const dueTime = new Date(row.dueAt).getTime();
     return !Number.isNaN(dueTime) && dueTime >= now && dueTime <= nextDay;
   }).length;
 });
 
+const onFilterInput = (key: string, value: unknown) => {
+  p.setFilter(key, typeof value === 'string' && value ? value : undefined);
+  void p.onFilterChange();
+};
+const onKeywordInput = (value: string) => onFilterInput('keyword', value);
+const onStatusChange = (value: unknown) => onFilterInput('status', value);
+const onSubmissionChange = (value: unknown) => onFilterInput('submissionFilter', value);
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
+};
+
 const fetchData = async () => {
   loading.value = true;
   loadError.value = '';
   try {
-    rows.value = await listStudentHomeworks();
+    await p.load();
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '作业任务加载失败';
   } finally {
@@ -171,9 +185,10 @@ const goDetail = (id: number) => {
 };
 
 const resetFilters = () => {
-  searchQuery.value = '';
-  statusFilter.value = '';
-  submissionFilter.value = '';
+  p.setFilter('keyword', '');
+  p.setFilter('status', undefined);
+  p.setFilter('submissionFilter', undefined);
+  void p.onFilterChange();
 };
 
 const activityStatusOf = (status: HomeworkStatus) => resolveStatusPresentation({ module: 'homework', kind: 'activity', scene: 'student', status });
@@ -585,7 +600,9 @@ onMounted(fetchData);
 }
 
 .student-toolbar-filters {
+  display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .student-toolbar-filters :deep(.el-select) {

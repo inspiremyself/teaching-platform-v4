@@ -3,6 +3,8 @@ package com.opencode.teachingplatform.content.controller;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.security.SecurityUtils;
 import com.opencode.teachingplatform.common.api.ApiResponse;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.content.dto.ContentRequests.ChangeSubjectStatusRequest;
 import com.opencode.teachingplatform.content.dto.ContentRequests.CreatePlatformSubjectRequest;
 import com.opencode.teachingplatform.content.dto.ContentRequests.CreateTextbookRequest;
@@ -69,8 +71,14 @@ public class PlatformContentController {
     }
 
     @GetMapping("/subjects")
-    public ApiResponse<List<PlatformSubjectItem>> listSubjects() {
-        return ApiResponse.ok(platformCatalogService.listSubjects());
+    public ApiResponse<PagedResult<PlatformSubjectItem>> listSubjects(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword) {
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(platformCatalogService.listSubjects(query, keyword));
     }
 
     @PostMapping("/subjects")
@@ -91,8 +99,15 @@ public class PlatformContentController {
     }
 
     @GetMapping("/textbooks")
-    public ApiResponse<List<TextbookItem>> listTextbooks(@RequestParam(required = false) Long globalSubjectId) {
-        return ApiResponse.ok(platformCatalogService.listTextbooks(globalSubjectId));
+    public ApiResponse<PagedResult<TextbookItem>> listTextbooks(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long globalSubjectId) {
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(platformCatalogService.listTextbooks(query, keyword, globalSubjectId));
     }
 
     @PostMapping("/textbooks")
@@ -107,8 +122,15 @@ public class PlatformContentController {
     }
 
     @GetMapping("/textbooks/{textbookId}/sections")
-    public ApiResponse<List<TextbookSectionItem>> listTextbookSections(@PathVariable Long textbookId) {
-        return ApiResponse.ok(platformCatalogService.listSections(textbookId));
+    public ApiResponse<PagedResult<TextbookSectionItem>> listTextbookSections(
+            @PathVariable Long textbookId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword) {
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(platformCatalogService.listSections(query, keyword, textbookId));
     }
 
     @PostMapping("/textbooks/{textbookId}/sections")
@@ -131,8 +153,14 @@ public class PlatformContentController {
     }
 
     @GetMapping("/coursewares")
-    public ApiResponse<List<CoursewareItem>> listCoursewares() {
-        return ApiResponse.ok(platformContentService.list());
+    public ApiResponse<PagedResult<CoursewareItem>> listCoursewares(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword) {
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(platformContentService.list(query, keyword));
     }
 
     @GetMapping("/coursewares/{coursewareId}")
@@ -165,8 +193,15 @@ public class PlatformContentController {
     }
 
     @GetMapping("/coursewares/{coursewareId}/grants")
-    public ApiResponse<List<ShareGrantItem>> listGrants(@PathVariable Long coursewareId) {
-        return ApiResponse.ok(platformContentService.listGrants(coursewareId));
+    public ApiResponse<PagedResult<ShareGrantItem>> listGrants(
+            @PathVariable Long coursewareId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String keyword) {
+        ListQuery query = ListQuery.of(page, pageSize, sortBy, sortDir);
+        return ApiResponse.ok(platformContentService.listGrants(query, keyword, coursewareId));
     }
 
     @PostMapping("/coursewares/{coursewareId}/grants")

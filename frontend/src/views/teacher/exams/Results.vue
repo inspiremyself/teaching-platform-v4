@@ -2,24 +2,37 @@
   <GradingWorkspace>
     <template #headerActions>
       <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 总提交数</span>
+        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 总提交数</span>
         <span class="workbench-meta__item"><strong>{{ pendingCount }}</strong> 待人工评分</span>
         <span class="workbench-meta__item"><strong>{{ gradedCount }}</strong> 已评分</span>
         <span class="workbench-meta__item workbench-meta__item--accent">{{ activeStudentLabel }}</span>
       </div>
+      <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+        <el-option label="提交时间" value="submittedAt" />
+        <el-option label="编号" value="id" />
+        <el-option label="学生姓名" value="studentName" />
+      </el-select>
       <ActionButton :label="scoreReleased ? '重新发布成绩' : '发布成绩'" tone="warning" :disabled="releasing" @click="releaseScores" />
+      <ActionButton label="清空" tone="ghost" @click="resetFilters" />
       <ActionButton label="刷新" tone="primary" :disabled="loading" @click="refreshResults" />
     </template>
 
     <template #queue>
       <SubmissionQueue
-        :items="workspace.filteredQueue.value"
+        :items="workspace.queue.value"
         :selected-id="workspace.selectedId.value"
-        :keyword="workspace.keyword.value"
-        :status-filter="workspace.statusFilter.value"
-        @update:keyword="workspace.keyword.value = $event"
-        @update:status-filter="workspace.statusFilter.value = $event"
+        :keyword="filterText('keyword')"
+        :status-filter="filterText('status')"
+        @update:keyword="onKeywordInput"
+        @update:status-filter="onStatusChange"
         @select="id => workspace.selectSubmission(id)"
+      />
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="changePage"
+        @size-change="changePageSize"
       />
     </template>
 
@@ -234,6 +247,8 @@ import ActionButton from '../components/workbench/ActionButton.vue'
 import ExamOptionReview from '@/components/exam/ExamOptionReview.vue'
 import type { ExamAnswerDetail, ExamSubmissionDetail, ExamSubmissionListItem, GradeExamPayload } from '@/types/exam'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
+import AppListPagination from '@/components/ui/AppListPagination.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import {
   buildGradePayload,
   canSubmitGrade,
@@ -258,9 +273,15 @@ const scoreReleased = ref(false)
 const rows = ref<ExamSubmissionListItem[]>([])
 const detail = ref<ExamSubmissionDetail | null>(null)
 const examTitle = ref('考试批改工作流')
-const searchQuery = ref('')
-const statusFilter = ref('')
 const activeSubmissionId = ref<number | null>(null)
+const p = usePagedList<ExamSubmissionListItem>({
+  fetch: query => getExamResults(examId.value, query),
+  defaultSortBy: 'submittedAt',
+})
+const filterText = (key: string): string => {
+  const value = p.filters.value[key]
+  return typeof value === 'string' ? value : ''
+}
 const gradeMap = reactive<Record<number, { score: number | null; teacherComment: string }>>({})
 const markedQuestionIds = ref<number[]>([])
 const initialComments = ref<Record<number, string>>({})
@@ -268,20 +289,11 @@ let selectionToken = 0
 
 const examId = computed(() => route.params.id as string)
 
-const filteredRows = computed(() => {
-  const keyword = searchQuery.value.trim().toLowerCase()
-  return rows.value.filter(row => {
-    const matchesKeyword = !keyword || row.studentName.toLowerCase().includes(keyword) || row.studentUsername.toLowerCase().includes(keyword)
-    const matchesStatus = !statusFilter.value || row.status === statusFilter.value
-    return matchesKeyword && matchesStatus
-  })
-})
-
-const pendingCount = computed(() => rows.value.filter(row => row.status === SUBMISSION_STATUS.SUBMITTED || row.status === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED).length)
-const gradedCount = computed(() => rows.value.filter(row => row.status === SUBMISSION_STATUS.GRADED).length)
-const activeRow = computed(() => rows.value.find(row => row.submissionId === activeSubmissionId.value) ?? null)
+const pendingCount = computed(() => p.rows.value.filter(row => row.status === SUBMISSION_STATUS.SUBMITTED || row.status === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED).length)
+const gradedCount = computed(() => p.rows.value.filter(row => row.status === SUBMISSION_STATUS.GRADED).length)
+const activeRow = computed(() => p.rows.value.find(row => row.submissionId === activeSubmissionId.value) ?? null)
 const activeStudentLabel = computed(() => activeRow.value?.studentName ?? '尚未选择')
-const examSummary = computed(() => `共 ${rows.value.length} 份提交记录，其中 ${pendingCount.value} 份待人工评分、${gradedCount.value} 份已评分。`)
+const examSummary = computed(() => `共 ${p.total.value} 份提交记录，其中 ${pendingCount.value} 份待人工评分、${gradedCount.value} 份已评分。`)
 const activeStudentSubline = computed(() => {
   if (!activeRow.value) {
     return '请选择左侧学生答卷进入批改工作流。'
@@ -289,18 +301,18 @@ const activeStudentSubline = computed(() => {
   return `${activeRow.value.studentUsername} · ${submissionStatusLabel(activeRow.value.status)} · ${submissionTimeLabel(activeRow.value)}`
 })
 const activeStudentOrderLabel = computed(() => {
-  const index = filteredRows.value.findIndex(row => row.submissionId === activeSubmissionId.value)
+  const index = p.rows.value.findIndex(row => row.submissionId === activeSubmissionId.value)
   if (index < 0) {
     return '未选中答卷'
   }
-  return `学生 ${index + 1} / ${filteredRows.value.length}`
+  return `学生 ${index + 1} / ${p.rows.value.length}`
 })
 const nextSubmission = computed(() => {
-  const index = filteredRows.value.findIndex(row => row.submissionId === activeSubmissionId.value)
+  const index = p.rows.value.findIndex(row => row.submissionId === activeSubmissionId.value)
   if (index < 0) {
-    return filteredRows.value[0] ?? null
+    return p.rows.value[0] ?? null
   }
-  return filteredRows.value[index + 1] ?? null
+  return p.rows.value[index + 1] ?? null
 })
 const gradingSnapshot = computed<GradingSnapshot>(() => ({
   status: detail.value?.status ?? '',
@@ -356,6 +368,7 @@ const fetchData = async () => {
     const examDetail = await getExamDetail(examId.value)
     examTitle.value = examDetail.title || '考试批改工作流'
     scoreReleased.value = examDetail.scoreReleased === true
+    await p.load()
     await workspace.refresh()
   } finally {
     loading.value = false
@@ -378,6 +391,31 @@ const requestSelectSubmission = async (row: ExamSubmissionListItem) => {
 
 const refreshResults = () => {
   void fetchData()
+}
+
+const resetFilters = () => {
+  p.setFilter('keyword', '')
+  p.setFilter('status', undefined)
+  void p.onFilterChange().then(() => workspace.refresh())
+}
+const onKeywordInput = (value: string) => {
+  p.setFilter('keyword', value)
+  void p.onFilterChange().then(() => workspace.refresh())
+}
+const onStatusChange = (value: unknown) => {
+  p.setFilter('status', typeof value === 'string' && value ? value : undefined)
+  void p.onFilterChange().then(() => workspace.refresh())
+}
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' }).then(() => workspace.refresh())
+}
+const changePage = (value: number) => {
+  p.page.value = value
+  void p.load().then(() => workspace.refresh())
+}
+const changePageSize = (value: number) => {
+  void p.onPageSizeChange(value).then(() => workspace.refresh())
 }
 
 const submitGrade = async () => {
@@ -571,9 +609,8 @@ const examDraftPort: DraftPort<ExamSubmissionDetail, GradingSnapshot> = {
 const workspace = useGradingWorkspace<ExamSubmissionDetail, GradingSnapshot>({
   domain: 'EXAM',
   loadQueue: async () => {
-    const resultRows = await getExamResults(examId.value)
-    rows.value = resultRows
-    return resultRows
+    rows.value = p.rows.value
+    return p.rows.value
   },
   loadDetail: async id => {
     const nextDetail = await getExamSubmissionDetail(id)

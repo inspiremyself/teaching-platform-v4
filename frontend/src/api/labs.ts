@@ -1,4 +1,7 @@
 import request from '@/utils/request';
+import { toListResult } from '@/utils/listQuery';
+import type { ListQueryParams } from '@/types/list';
+import type { PagedResult } from '@/types/common';
 import type {
   ChangeLabStatusPayload,
   ConfirmLabStepScorePayload,
@@ -35,7 +38,8 @@ import type {
 import type { CopyQuestionToBankRequest, CopyQuestionToBankResult } from '@/types/homework';
 import { behaviorEventsPath } from '@/api/endpoints';
 
-export const listTeacherLabs = () => request.get<LabItem[]>('/teacher/labs');
+export const listTeacherLabs = async (params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<LabItem>>('/teacher/labs', { params }));
 
 export const createTeacherLab = (data: CreateLabPayload) => request.post<LabItem>('/teacher/labs', data);
 
@@ -47,11 +51,11 @@ export const updateTeacherLab = (id: number | string, data: UpdateLabPayload) =>
 export const changeTeacherLabStatus = (id: number | string, data: ChangeLabStatusPayload) =>
   request.put<LabItem>(`/teacher/labs/${id}/status`, data);
 
-export const listTeacherLabSteps = (labId: number | string) =>
-  request.get<LabStepItem[]>(`/teacher/labs/${labId}/steps`);
+export const listTeacherLabSteps = async (labId: number | string, params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<LabStepItem>>(`/teacher/labs/${labId}/steps`, { params }));
 
-export const listTeacherLabBlankItems = (labId: number | string) =>
-  request.get<TeacherLabBlankItem[]>(`/teacher/labs/${labId}/blank-items`);
+export const listTeacherLabBlankItems = async (labId: number | string, params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<TeacherLabBlankItem>>(`/teacher/labs/${labId}/blank-items`, { params }));
 
 export const getTeacherLabBlankAnswerDistribution = (labId: number | string, itemId: number | string) =>
   request.get<TeacherLabBlankAnswerDistribution>(`/teacher/labs/${labId}/blank-items/${itemId}/answer-distribution`);
@@ -88,8 +92,8 @@ export const getTeacherLabReportView = (labId: number | string, studentId: numbe
 export const getTeacherLabSubmissionOverview = (labId: number | string) =>
   request.get<LabSubmissionOverview>(`/teacher/labs/${labId}/submission-overview`);
 
-export const listTeacherStudentLabSubmissions = (studentId: number | string) =>
-  request.get<StudentLabSubmissionItem[]>(`/teacher/students/${studentId}/lab-submissions`);
+export const listTeacherStudentLabSubmissions = async (studentId: number | string, params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<StudentLabSubmissionItem>>(`/teacher/students/${studentId}/lab-submissions`, { params }));
 
 export const getTeacherLabItemAnswers = (labId: number | string, itemId: number | string) =>
   request.get<LabItemAnswerWall>(`/teacher/labs/${labId}/items/${itemId}/answers`);
@@ -103,7 +107,8 @@ export const returnTeacherLabReport = (reportId: number | string) =>
 export const confirmTeacherLabStepScore = (reportId: number | string, data: ConfirmLabStepScorePayload) =>
   request.post<void>(`/teacher/lab-reports/${reportId}/confirm-step-score`, data);
 
-export const listStudentLabs = () => request.get<StudentLabListItem[]>('/student/labs');
+export const listStudentLabs = async (params: ListQueryParams = { page: 1, pageSize: 10 }) =>
+  toListResult(await request.get<PagedResult<StudentLabListItem>>('/student/labs', { params }));
 
 export const getStudentLabDetail = (labId: number | string) => request.get<StudentLabDetail>(`/student/labs/${labId}`);
 

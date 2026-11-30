@@ -17,8 +17,8 @@
       </div>
 
       <div class="workbench-meta question-meta">
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 题库总量</span>
-        <span class="workbench-meta__item"><strong>{{ filteredRows.length }}</strong> 筛选结果</span>
+        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 题库总量</span>
+        <span class="workbench-meta__item"><strong>{{ p.rows.value.length }}</strong> 当前页结果</span>
         <span class="workbench-meta__item"><strong>{{ hardQuestionCount }}</strong> 高难度</span>
         <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ incompleteQuestionCount }}</strong> 待完善</span>
       </div>
@@ -31,7 +31,7 @@
           <h2 class="question-console__section-title">题目资产筛选台</h2>
         </div>
         <div class="question-console__filter-summary">
-          <span class="question-console__summary-chip">当前排序：编号升序</span>
+          <span class="question-console__summary-chip">当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
           <span class="question-console__summary-text">{{ filterSummaryText }}</span>
         </div>
       </div>
@@ -39,26 +39,26 @@
       <div class="question-console__filters-grid">
         <label class="question-console__field">
           <span class="question-console__field-label">关键词检索</span>
-          <el-input v-model="filters.keyword" clearable placeholder="按编码、题干、解析内容搜索" />
+          <el-input :model-value="filterText('keyword')" clearable placeholder="按编码、题干、解析内容搜索" @input="onKeywordInput" />
         </label>
 
         <label class="question-console__field">
           <span class="question-console__field-label">题型</span>
-          <el-select v-model="filters.type" clearable placeholder="全部题型">
+          <el-select :model-value="filterText('type')" clearable placeholder="全部题型" @change="onTypeChange">
             <el-option v-for="item in typeOptions" :key="item" :label="typeLabelMap[item]" :value="item" />
           </el-select>
         </label>
 
         <label class="question-console__field">
           <span class="question-console__field-label">难度</span>
-          <el-select v-model="filters.difficulty" clearable placeholder="全部难度">
+          <el-select :model-value="filterText('difficulty')" clearable placeholder="全部难度" @change="onDifficultyChange">
             <el-option v-for="item in difficultyOptions" :key="item" :label="difficultyLabelMap[item]" :value="item" />
           </el-select>
         </label>
 
         <label class="question-console__field">
           <span class="question-console__field-label">来源</span>
-          <el-select v-model="filters.source" clearable placeholder="全部来源">
+          <el-select :model-value="filterText('source')" clearable placeholder="全部来源" @change="onSourceChange">
             <el-option v-for="item in sourceFilterOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </label>
@@ -112,20 +112,21 @@
           <h2 class="question-console__section-title">题目资产目录</h2>
         </div>
         <div class="question-console__table-meta">
-          <span class="question-console__table-count">显示 {{ filteredRows.length }} / {{ rows.length }}</span>
+          <span class="question-console__table-count">显示 {{ p.rows.value.length }} / {{ p.total.value }}</span>
           <span class="question-console__summary-chip">高密度教师视图</span>
           <span class="question-console__summary-chip">保留真实新增/编辑/删除链路</span>
         </div>
       </div>
 
       <el-table
-        :data="filteredRows"
+        :data="p.rows.value"
         v-loading="loading"
         empty-text="暂无题目数据"
         class="question-console__table"
         :header-cell-style="headerCellStyle"
+        @sort-change="p.onSortChange"
       >
-        <el-table-column label="资产标识" min-width="220">
+        <el-table-column prop="code" label="资产标识" min-width="220" sortable="custom">
           <template #default="{ row }">
             <div class="question-row__identity">
               <div class="question-row__identity-main">{{ row.code }}</div>
@@ -208,6 +209,13 @@
           </template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="value => { p.page.value = value; void p.load() }"
+        @size-change="value => p.onPageSizeChange(value)"
+      />
     </AppTableCard>
 
     <QuestionEditorDialog
@@ -240,6 +248,8 @@ import type { AdminSubject } from '@/types/admin';
 import QuestionConfigList from '@/components/question-config/QuestionConfigList.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 import { isQuestionType, type CreateQuestionPayload, type QuestionDifficulty, type QuestionItem, type QuestionType } from '@/types/question';
 import type { ConfiguredQuestionItem } from '@/types/question-config';
 import { buildQuestionPayloadFromDraft, normalizeQuestionType } from '@/components/typed-editor/adapters/questionAdapter';
@@ -305,8 +315,6 @@ const importVisible = ref(false);
 const editingId = ref<number | null>(null);
 const rows = ref<QuestionItem[]>([]);
 const configuredQuestions = ref<ConfiguredQuestionItem[]>([]);
-const activeQuickView = ref<QuickViewKey>('ALL');
-const filters = reactive({ type: '', difficulty: '', keyword: '', source: '' });
 const form = reactive<QuestionFormState>({
   code: '',
   type: 'SINGLE',
@@ -314,6 +322,19 @@ const form = reactive<QuestionFormState>({
   difficulty: 'EASY',
   analysisText: '',
 });
+const p = usePagedList<QuestionItem>({
+  fetch: async query => {
+    const result = await listQuestions(query);
+    rows.value = result.list;
+    return result;
+  },
+  defaultSortBy: 'code',
+  defaultSortDir: 'asc',
+});
+const filterText = (key: string): string => {
+  const value = p.filters.value[key];
+  return typeof value === 'string' ? value : '';
+};
 
 const subjectOptions = ref<AdminSubject[]>([]);
 const subjectId = ref(0);
@@ -390,23 +411,28 @@ const editorDescription = computed(() =>
 
 const filterSummaryText = computed(() => {
   const parts: string[] = [];
-  if (filters.type) {
-    parts.push(`题型 ${getTypeLabel(filters.type)}`);
+  const type = filterText('type');
+  const difficulty = filterText('difficulty');
+  const source = filterText('source');
+  const keyword = filterText('keyword');
+  const quickView = filterText('quickView');
+  if (type) {
+    parts.push(`题型 ${getTypeLabel(type)}`);
   }
-  if (filters.difficulty) {
-    parts.push(`难度 ${getDifficultyLabel(filters.difficulty)}`);
+  if (difficulty) {
+    parts.push(`难度 ${getDifficultyLabel(difficulty)}`);
   }
-  if (filters.source) {
-    const matchedSource = sourceFilterOptions.find(option => option.value === filters.source);
+  if (source) {
+    const matchedSource = sourceFilterOptions.find(option => option.value === source);
     if (matchedSource) {
       parts.push(`来源 ${matchedSource.label}`);
     }
   }
-  if (filters.keyword.trim()) {
-    parts.push(`关键词“${filters.keyword.trim()}”`);
+  if (keyword.trim()) {
+    parts.push(`关键词“${keyword.trim()}”`);
   }
-  if (activeQuickView.value !== 'ALL') {
-    const currentQuickView = quickViews.find(view => view.key === activeQuickView.value);
+  if (quickView && quickView !== 'ALL') {
+    const currentQuickView = quickViews.find(view => view.key === quickView);
     if (currentQuickView) {
       parts.push(currentQuickView.label);
     }
@@ -415,31 +441,9 @@ const filterSummaryText = computed(() => {
   return parts.length ? `已应用：${parts.join(' / ')}` : '未启用附加筛选';
 });
 
-const filteredRows = computed(() => {
-  const keyword = filters.keyword.trim().toLowerCase();
-
-  return [...rows.value]
-    .filter(item => {
-      const matchesType = !filters.type || item.type === filters.type;
-      const matchesDifficulty = !filters.difficulty || item.difficulty === filters.difficulty;
-      const matchesSource =
-        !filters.source ||
-        (filters.source === 'UNKNOWN' ? !item.sourceType : item.sourceType === filters.source);
-      const matchesKeyword =
-        !keyword ||
-        item.code.toLowerCase().includes(keyword) ||
-        item.stem.toLowerCase().includes(keyword) ||
-        item.analysisText.toLowerCase().includes(keyword);
-
-      const matchesQuickView =
-        activeQuickView.value === 'ALL' ||
-        (activeQuickView.value === 'INCOMPLETE' && getHealthStatus(item).progress < 100) ||
-        (activeQuickView.value === 'HARD' && item.difficulty === 'HARD') ||
-        (activeQuickView.value === 'OBJECTIVE' && ['SINGLE', 'MULTI', 'JUDGE'].includes(item.type));
-
-      return matchesType && matchesDifficulty && matchesSource && matchesKeyword && matchesQuickView;
-    })
-    .sort((left, right) => left.code.localeCompare(right.code));
+const activeQuickView = computed<QuickViewKey>(() => {
+  const value = filterText('quickView');
+  return (quickViews.some(view => view.key === value) ? value : 'ALL') as QuickViewKey;
 });
 
 const resetForm = () => {
@@ -454,21 +458,32 @@ const resetForm = () => {
 };
 
 const resetFilters = () => {
-  filters.type = '';
-  filters.difficulty = '';
-  filters.keyword = '';
-  filters.source = '';
-  activeQuickView.value = 'ALL';
+  p.setFilter('type', undefined);
+  p.setFilter('difficulty', undefined);
+  p.setFilter('keyword', '');
+  p.setFilter('source', undefined);
+  p.setFilter('quickView', undefined);
+  void p.onFilterChange();
 };
 
 const fetchData = async () => {
   loading.value = true;
   try {
-    rows.value = await listQuestions();
+    await p.load();
+    rows.value = p.rows.value;
   } finally {
     loading.value = false;
   }
 };
+
+const onFilterInput = (key: string, value: unknown) => {
+  p.setFilter(key, typeof value === 'string' && value ? value : undefined);
+  void p.onFilterChange();
+};
+const onKeywordInput = (value: string) => onFilterInput('keyword', value);
+const onTypeChange = (value: unknown) => onFilterInput('type', value);
+const onDifficultyChange = (value: unknown) => onFilterInput('difficulty', value);
+const onSourceChange = (value: unknown) => onFilterInput('source', value);
 
 const openCreateDialog = () => {
   resetForm();
@@ -571,7 +586,8 @@ const remove = async (id: number) => {
 };
 
 const applyQuickView = (view: QuickViewKey) => {
-  activeQuickView.value = activeQuickView.value === view ? 'ALL' : view;
+  p.setFilter('quickView', activeQuickView.value === view ? undefined : view);
+  void p.onFilterChange();
 };
 
 const copyCode = async (code: string) => {

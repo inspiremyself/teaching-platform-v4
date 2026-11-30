@@ -96,7 +96,7 @@ export function useWorkbenchList<T>(options: {
       const matchesKeyword =
         !key ||
         [row.title, row.description, row.className].some(item =>
-          item.toLowerCase().includes(key),
+          (item ?? '').toLowerCase().includes(key),
         )
       const matchesStatus = !status.value || snapshot.status === status.value
       const matchesClass = classId.value === null || snapshot.classId === classId.value
@@ -201,7 +201,7 @@ export function useGradingWorkspace<TDetail, TDraft>(options: {
   const filteredQueue = computed(() => {
     const key = keyword.value.trim().toLowerCase()
     return queue.value.filter(item => {
-      const matchesKeyword = !key || item.studentName.toLowerCase().includes(key)
+      const matchesKeyword = !key || (item.studentName ?? '').toLowerCase().includes(key)
       const matchesStatus = !statusFilter.value || item.status === statusFilter.value
       return matchesKeyword && matchesStatus
     })

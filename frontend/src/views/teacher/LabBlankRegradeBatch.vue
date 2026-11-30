@@ -22,11 +22,12 @@
     <section class="blank-batch-panel">
       <el-table
         v-loading="loadingItems || loadingOverview"
-        :data="blankItems"
+        :data="p.rows.value"
         :row-key="blankItemKey"
         class="blank-batch-table"
+        @sort-change="onSortChange"
       >
-        <el-table-column label="题项" min-width="280">
+        <el-table-column prop="stepNo" label="题项" min-width="280" sortable="custom">
           <template #default="scope">
             <button type="button" class="blank-batch-question-link" @click="goDetail(scope.row.id)">
               <span>题项 {{ scope.row.stepNo }} / {{ questionTypeLabel(scope.row.questionType) }}</span>
@@ -85,6 +86,13 @@
           </template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="changePage"
+        @size-change="changePageSize"
+      />
     </section>
   </div>
 </template>
@@ -93,6 +101,8 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 import {
   getTeacherLabBlankAnswerDistribution,
   listTeacherLabs,
@@ -117,6 +127,11 @@ const blankItems = ref<TeacherLabBlankItem[]>([]);
 const blankDistributionMap = reactive<Record<number, TeacherLabBlankAnswerDistribution>>({});
 
 const labId = computed(() => Number(route.params.id));
+const p = usePagedList<TeacherLabBlankItem>({
+  fetch: query => listTeacherLabBlankItems(labId.value, query),
+  defaultSortBy: 'stepNo',
+  defaultSortDir: 'asc',
+});
 const loadedDistributionCount = computed(() => blankItems.value.filter((item) => Boolean(blankDistributionMap[item.id])).length);
 const currentLab = computed(() => labs.value.find((item) => item.id === labId.value) || null);
 const relatedLabs = computed(() => sortLabs(labs.value.filter((item) => {
@@ -153,10 +168,31 @@ const questionTypeLabel = (type?: LabQuestionType) => {
 const fetchBlankItems = async () => {
   loadingItems.value = true;
   try {
-    blankItems.value = await listTeacherLabBlankItems(labId.value);
+    await p.load();
+    blankItems.value = p.rows.value;
   } finally {
     loadingItems.value = false;
   }
+};
+
+const onSortChange = (payload: { prop: string; order: 'ascending' | 'descending' | null }) => {
+  void p.onSortChange(payload).then(() => {
+    blankItems.value = p.rows.value;
+    void refreshAllDistributions();
+  });
+};
+const changePage = (value: number) => {
+  p.page.value = value;
+  void p.load().then(() => {
+    blankItems.value = p.rows.value;
+    void refreshAllDistributions();
+  });
+};
+const changePageSize = (value: number) => {
+  void p.onPageSizeChange(value).then(() => {
+    blankItems.value = p.rows.value;
+    void refreshAllDistributions();
+  });
 };
 
 const fetchOverviewDistribution = async (experimentItemId: number) => {
@@ -214,7 +250,7 @@ const goLab = (targetLabId?: number) => {
 
 const initialize = async () => {
   Object.keys(blankDistributionMap).forEach((key) => delete blankDistributionMap[Number(key)]);
-  labs.value = await listTeacherLabs();
+  labs.value = (await listTeacherLabs()).list;
   await fetchBlankItems();
   await refreshAllDistributions();
 };

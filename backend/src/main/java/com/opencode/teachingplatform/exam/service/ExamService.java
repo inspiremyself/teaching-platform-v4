@@ -18,7 +18,11 @@ import com.opencode.teachingplatform.common.enums.EnumValueParser;
 import com.opencode.teachingplatform.grading.service.ScoreReleaseSupport;
 import com.opencode.teachingplatform.common.enums.ScoreVisibilityMode;
 import com.opencode.teachingplatform.auth.UserRole;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import com.opencode.teachingplatform.exam.dto.ExamRequests;
 import com.opencode.teachingplatform.exam.entity.Exam;
 import com.opencode.teachingplatform.exam.entity.ExamAnswer;
@@ -46,8 +50,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.time.format.DateTimeParseException;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class ExamService {
@@ -68,9 +75,39 @@ public class ExamService {
     /** 交卷宽限期（秒）：截止时间后仍允许手动交卷，超时自动交卷同样以此边界判定。 */
     public static final long SUBMIT_GRACE_SECONDS = 120L;
 
+    private static final ListSortRegistry.SortSpec<Map<String, Object>> EXAM_LIST_SORT_SPEC =
+            ListSortRegistry.spec("id", "desc", Map.of(
+                    "id", Comparator.comparing((Map<String, Object> view) -> firstNumber(view, "id")),
+                    "title", textComparator("title"),
+                    "createdAt", textComparator("createdAt")));
 
-    public Object listExams(CurrentUser currentUser) {
-        return examConfigService.listExams(currentUser);
+    private static final ListSortRegistry.SortSpec<Map<String, Object>> EXAM_RESULT_SORT_SPEC =
+            ListSortRegistry.spec("submittedAt", "desc", Map.of(
+                    "submittedAt", textComparator("submittedAt"),
+                    "id", Comparator.comparing((Map<String, Object> view) -> firstNumber(view, "id", "submissionId")),
+                    "studentName", textComparator("studentName")));
+
+
+    public PagedResult<Map<String, Object>> listExams(CurrentUser currentUser,
+                                                       ListQuery query,
+                                                       String keyword,
+                                                       String status,
+                                                       Long classId,
+                                                       String deadlineBucket,
+                                                       String stage) {
+        List<Map<String, Object>> views = castExamViews(examConfigService.listExams(currentUser));
+        boolean teacher = currentUser != null && UserRole.TEACHER == currentUser.role();
+        return ListQuerySupport.apply(query, views, EXAM_LIST_SORT_SPEC, view -> {
+            if (!matchesAny(view, keyword, "title", "description", "className")) {
+                return false;
+            }
+            if (teacher) {
+                return matchesStatus(view, status)
+                        && matchesClassId(view, classId)
+                        && matchesDeadlineBucket(view, deadlineBucket);
+            }
+            return matchesStage(view, stage);
+        });
     }
 
 
@@ -154,8 +191,15 @@ public class ExamService {
     }
 
 
-    public Object getExamResults(CurrentUser currentUser, Long examId) {
-        return examReportService.getExamResults(currentUser, examId);
+    public PagedResult<Map<String, Object>> getExamResults(CurrentUser currentUser,
+                                                            Long examId,
+                                                            ListQuery query,
+                                                            String keyword,
+                                                            String status) {
+        List<Map<String, Object>> views = castExamViews(examReportService.getExamResults(currentUser, examId));
+        return ListQuerySupport.apply(query, views, EXAM_RESULT_SORT_SPEC,
+                view -> matchesAny(view, keyword, "examTitle", "title", "className", "studentName", "studentUsername", "studentNo")
+                        && matchesStatus(view, status));
     }
 
 
@@ -173,5 +217,132 @@ public class ExamService {
     @Transactional
     public Object confirmAnswer(CurrentUser currentUser, Long submissionId, ExamRequests.ConfirmExamAnswerRequest request) {
         return examReportService.confirmAnswer(currentUser, submissionId, request);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> castExamViews(Object source) {
+        return source == null ? List.of() : (List<Map<String, Object>>) source;
+    }
+
+    private static Comparator<Map<String, Object>> textComparator(String... keys) {
+        return Comparator.comparing(
+                (Map<String, Object> view) -> firstText(view, keys),
+                Comparator.nullsLast(String::compareTo));
+    }
+
+    private static long firstNumber(Map<String, Object> view, String... keys) {
+        for (String key : keys) {
+            Object value = view.get(key);
+            if (value instanceof Number number) {
+                return number.longValue();
+            }
+        }
+        return Long.MIN_VALUE;
+    }
+
+    private static String firstText(Map<String, Object> view, String... keys) {
+        for (String key : keys) {
+            String value = text(view, key);
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private static String text(Map<String, Object> view, String key) {
+        Object value = view.get(key);
+        return value == null ? null : value.toString();
+    }
+
+    private static boolean matchesAny(Map<String, Object> view, String keyword, String... keys) {
+        if (keyword == null || keyword.isBlank()) {
+            return true;
+        }
+        for (String key : keys) {
+            if (ListQuerySupport.matches(text(view, key), keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesStatus(Map<String, Object> view, String status) {
+        if (status == null || status.isBlank()) {
+            return true;
+        }
+        String actual = firstText(view, "status", "submitStatus");
+        return actual != null && actual.equalsIgnoreCase(status);
+    }
+
+    private static boolean matchesClassId(Map<String, Object> view, Long classId) {
+        if (classId == null) {
+            return true;
+        }
+        Object value = view.get("classId");
+        return value != null && classId.toString().equals(value.toString());
+    }
+
+    private static boolean matchesDeadlineBucket(Map<String, Object> view, String deadlineBucket) {
+        if (deadlineBucket == null || deadlineBucket.isBlank() || "ALL".equalsIgnoreCase(deadlineBucket)) {
+            return true;
+        }
+        String viewBucket = firstText(view, "deadlineBucket");
+        if (viewBucket != null) {
+            return viewBucket.equalsIgnoreCase(deadlineBucket);
+        }
+        String deadline = firstText(view, "endAt", "deadline", "dueAt");
+        return deadlineBucketOf(deadline).equalsIgnoreCase(deadlineBucket);
+    }
+
+    private static String deadlineBucketOf(String deadline) {
+        if (deadline == null || deadline.isBlank()) {
+            return "UNDATED";
+        }
+        Long millis = parseDeadlineMillis(deadline);
+        if (millis == null) {
+            return "UNDATED";
+        }
+        return millis >= System.currentTimeMillis() ? "UPCOMING" : "OVERDUE";
+    }
+
+    private static Long parseDeadlineMillis(String deadline) {
+        try {
+            return Date.parse(deadline);
+        } catch (IllegalArgumentException ignored) {
+            // 继续尝试标准 ISO 偏移时间格式
+        }
+        try {
+            return OffsetDateTime.parse(deadline).toInstant().toEpochMilli();
+        } catch (DateTimeParseException ignored) {
+            return null;
+        }
+    }
+
+    private static boolean matchesStage(Map<String, Object> view, String stage) {
+        if (stage == null || stage.isBlank()) {
+            return true;
+        }
+        return stageOf(view).equalsIgnoreCase(stage);
+    }
+
+    private static String stageOf(Map<String, Object> view) {
+        if (isTrue(view.get("canResume"))) {
+            return "RESUME";
+        }
+        if (isTrue(view.get("canStart"))) {
+            return "START";
+        }
+        if (isTrue(view.get("canViewResult"))) {
+            return "RESULT";
+        }
+        return "LOCKED";
+    }
+
+    private static boolean isTrue(Object value) {
+        if (value instanceof Boolean bool) {
+            return bool;
+        }
+        return value != null && "true".equalsIgnoreCase(value.toString());
     }
 }

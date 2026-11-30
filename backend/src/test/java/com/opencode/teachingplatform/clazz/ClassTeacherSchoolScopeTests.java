@@ -4,6 +4,7 @@ import com.opencode.teachingplatform.admin.service.AdminTeacherService;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.common.SchoolScopeFixtures;
+import com.opencode.teachingplatform.common.api.ListQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,7 +61,7 @@ class ClassTeacherSchoolScopeTests {
 
     @Test
     void activeClassCountExcludesOtherSchool() {
-        List<Map<String, Object>> teachers = adminTeacherService.listTeachers(admin(SchoolScopeFixtures.SCHOOL_A), null);
+        List<Map<String, Object>> teachers = listTeachers(SchoolScopeFixtures.SCHOOL_A);
 
         Map<String, Object> scoped = teachers.stream()
                 .filter(view -> SCOPED_TEACHER_ID.equals(view.get("id")))
@@ -71,11 +72,17 @@ class ClassTeacherSchoolScopeTests {
 
     @Test
     void teacherListKeepsOwnSchoolOnly() {
-        List<Long> schoolAIds = teacherIds(adminTeacherService.listTeachers(admin(SchoolScopeFixtures.SCHOOL_A), null));
-        List<Long> schoolBIds = teacherIds(adminTeacherService.listTeachers(admin(SchoolScopeFixtures.SCHOOL_B), null));
+        List<Long> schoolAIds = teacherIds(listTeachers(SchoolScopeFixtures.SCHOOL_A));
+        List<Long> schoolBIds = teacherIds(listTeachers(SchoolScopeFixtures.SCHOOL_B));
 
         assertThat(schoolAIds).contains(SCOPED_TEACHER_ID).doesNotContain(SCHOOL_B_TEACHER_ID);
         assertThat(schoolBIds).contains(SCHOOL_B_TEACHER_ID).doesNotContain(SCOPED_TEACHER_ID);
+    }
+
+    private List<Map<String, Object>> listTeachers(Long schoolId) {
+        return adminTeacherService
+                .listTeachers(admin(schoolId), ListQuery.of(1, 100, null, null), null, null)
+                .items();
     }
 
     private List<Long> teacherIds(List<Map<String, Object>> teachers) {

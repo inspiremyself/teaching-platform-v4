@@ -4,14 +4,27 @@
       <div class="admin-platform-content__head">
         <h2 class="admin-platform-content__title">平台学科字典</h2>
         <div class="admin-platform-content__head-actions">
+          <el-input
+            :model-value="platformContent.subjectsList.filters.value.keyword ?? ''"
+            class="admin-platform-content__input"
+            placeholder="搜索编码或名称"
+            clearable
+            @change="onSubjectKeywordChange"
+            @clear="onSubjectKeywordChange('')"
+          />
           <el-input v-model="subjectForm.code" class="admin-platform-content__input" placeholder="编码" />
           <el-input v-model="subjectForm.name" class="admin-platform-content__input" placeholder="名称" />
           <el-button type="primary" @click="onAddSubject">新增学科</el-button>
         </div>
       </div>
-      <el-table :data="platformContent.subjects.value" border stripe>
-        <el-table-column prop="code" label="编码" min-width="140" />
-        <el-table-column prop="name" label="名称" min-width="160" />
+      <el-table
+        :data="platformContent.subjects.value"
+        border
+        stripe
+        @sort-change="platformContent.subjectsList.onSortChange"
+      >
+        <el-table-column prop="code" label="编码" min-width="140" sortable="custom" />
+        <el-table-column prop="name" label="名称" min-width="160" sortable="custom" />
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('platformSubjectStatus', row.status)" />
@@ -25,12 +38,41 @@
           </template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="platformContent.subjectsList.page.value"
+        :page-size="platformContent.subjectsList.pageSize.value"
+        :total="platformContent.subjectsList.total.value"
+        @update:page="value => { platformContent.subjectsList.page.value = value; void platformContent.subjectsList.load() }"
+        @size-change="value => platformContent.subjectsList.onPageSizeChange(value)"
+      />
     </section>
 
     <section class="admin-platform-content__block">
       <div class="admin-platform-content__head">
         <h2 class="admin-platform-content__title">平台教材目录</h2>
         <div class="admin-platform-content__head-actions">
+          <el-select
+            v-model="platformContent.textbookSubjectFilter.value"
+            class="admin-platform-content__input"
+            clearable
+            placeholder="筛选平台学科"
+            @change="onTextbookSubjectFilterChange"
+          >
+            <el-option
+              v-for="subject in platformContent.subjects.value"
+              :key="subject.id"
+              :label="subject.name"
+              :value="subject.id"
+            />
+          </el-select>
+          <el-input
+            :model-value="platformContent.textbooksList.filters.value.keyword ?? ''"
+            class="admin-platform-content__input"
+            placeholder="搜索编码或标题"
+            clearable
+            @change="onTextbookKeywordChange"
+            @clear="onTextbookKeywordChange('')"
+          />
           <el-select v-model="textbookForm.globalSubjectId" class="admin-platform-content__input">
             <el-option label="选择平台学科" :value="null" />
             <el-option
@@ -45,9 +87,14 @@
           <el-button type="primary" @click="onAddTextbook">新增教材</el-button>
         </div>
       </div>
-      <el-table :data="platformContent.textbooks.value" border stripe>
-        <el-table-column prop="code" label="编码" min-width="140" />
-        <el-table-column prop="title" label="标题" min-width="180" />
+      <el-table
+        :data="platformContent.textbooks.value"
+        border
+        stripe
+        @sort-change="platformContent.textbooksList.onSortChange"
+      >
+        <el-table-column prop="code" label="编码" min-width="140" sortable="custom" />
+        <el-table-column prop="title" label="标题" min-width="180" sortable="custom" />
         <el-table-column label="小节数" width="100">
           <template #default="{ row }">{{ row.sectionCount }}</template>
         </el-table-column>
@@ -57,15 +104,37 @@
           </template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="platformContent.textbooksList.page.value"
+        :page-size="platformContent.textbooksList.pageSize.value"
+        :total="platformContent.textbooksList.total.value"
+        @update:page="value => { platformContent.textbooksList.page.value = value; void platformContent.textbooksList.load() }"
+        @size-change="value => platformContent.textbooksList.onPageSizeChange(value)"
+      />
     </section>
 
     <section class="admin-platform-content__block">
       <div class="admin-platform-content__head">
         <h2 class="admin-platform-content__title">平台课件</h2>
-        <el-button type="primary" @click="generateVisible = true">AI 生成</el-button>
+        <div class="admin-platform-content__head-actions">
+          <el-input
+            :model-value="platformContent.coursewaresList.filters.value.keyword ?? ''"
+            class="admin-platform-content__input"
+            placeholder="搜索标题或副标题"
+            clearable
+            @change="onCoursewareKeywordChange"
+            @clear="onCoursewareKeywordChange('')"
+          />
+          <el-button type="primary" @click="generateVisible = true">AI 生成</el-button>
+        </div>
       </div>
-      <el-table :data="platformContent.coursewares.value" border stripe>
-        <el-table-column prop="title" label="标题" min-width="180" />
+      <el-table
+        :data="platformContent.coursewares.value"
+        border
+        stripe
+        @sort-change="platformContent.coursewaresList.onSortChange"
+      >
+        <el-table-column prop="title" label="标题" min-width="180" sortable="custom" />
         <el-table-column label="状态" width="110">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('coursewareStatus', row.status)" />
@@ -105,21 +174,50 @@
           </template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="platformContent.coursewaresList.page.value"
+        :page-size="platformContent.coursewaresList.pageSize.value"
+        :total="platformContent.coursewaresList.total.value"
+        @update:page="value => { platformContent.coursewaresList.page.value = value; void platformContent.coursewaresList.load() }"
+        @size-change="value => platformContent.coursewaresList.onPageSizeChange(value)"
+      />
     </section>
 
     <el-dialog v-model="sectionVisible" title="教材小节" width="640px">
       <div class="admin-platform-content__head-actions">
+        <el-input
+          :model-value="platformContent.textbookSectionsList.filters.value.keyword ?? ''"
+          class="admin-platform-content__input"
+          placeholder="搜索小节"
+          clearable
+          @change="onSectionKeywordChange"
+          @clear="onSectionKeywordChange('')"
+        />
         <el-input v-model="sectionForm.heading" class="admin-platform-content__input" placeholder="小节标题" />
         <el-input-number v-model="sectionForm.sortOrder" :min="1" />
         <el-button type="primary" @click="onAddSection">新增小节</el-button>
       </div>
-      <el-table :data="platformContent.textbookSections.value" border stripe>
-        <el-table-column prop="heading" label="小节" min-width="180" />
-        <el-table-column prop="sortOrder" label="次序" width="90" />
+      <el-table
+        :data="platformContent.textbookSections.value"
+        border
+        stripe
+        @sort-change="platformContent.textbookSectionsList.onSortChange"
+      >
+        <el-table-column prop="title" label="小节" min-width="180" sortable="custom">
+          <template #default="{ row }">{{ row.heading }}</template>
+        </el-table-column>
+        <el-table-column prop="sortOrder" label="次序" width="90" sortable="custom" />
         <el-table-column label="叶子" width="90">
           <template #default="{ row }">{{ row.leaf ? '是' : '否' }}</template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="platformContent.textbookSectionsList.page.value"
+        :page-size="platformContent.textbookSectionsList.pageSize.value"
+        :total="platformContent.textbookSectionsList.total.value"
+        @update:page="value => { platformContent.textbookSectionsList.page.value = value; void platformContent.textbookSectionsList.load() }"
+        @size-change="value => platformContent.textbookSectionsList.onPageSizeChange(value)"
+      />
     </el-dialog>
 
     <el-dialog v-model="editVisible" title="编辑课件" width="860px">
@@ -180,25 +278,49 @@
     </el-dialog>
 
     <el-dialog v-model="grantVisible" title="按学校授权" width="640px">
-      <el-select v-model="grantSchoolIds" multiple class="admin-platform-content__input">
-        <el-option
-          v-for="school in platformContent.schools.value"
-          :key="school.id"
-          :label="school.name"
-          :value="school.id"
+      <div class="admin-platform-content__head-actions">
+        <el-input
+          :model-value="platformContent.grantsList.filters.value.keyword ?? ''"
+          class="admin-platform-content__input"
+          placeholder="搜索学校 id"
+          clearable
+          @change="onGrantKeywordChange"
+          @clear="onGrantKeywordChange('')"
         />
-      </el-select>
-      <el-button type="primary" @click="onGrant">授权</el-button>
-      <el-table :data="platformContent.grants.value" border stripe class="admin-platform-content__grants">
-        <el-table-column label="学校 id" width="120">
+        <el-select v-model="grantSchoolIds" multiple class="admin-platform-content__input">
+          <el-option
+            v-for="school in platformContent.schools.value"
+            :key="school.id"
+            :label="school.name"
+            :value="school.id"
+          />
+        </el-select>
+        <el-button type="primary" @click="onGrant">授权</el-button>
+      </div>
+      <el-table
+        :data="platformContent.grants.value"
+        border
+        stripe
+        class="admin-platform-content__grants"
+        @sort-change="platformContent.grantsList.onSortChange"
+      >
+        <el-table-column prop="schoolId" label="学校 id" width="120" sortable="custom">
           <template #default="{ row }">{{ row.schoolId }}</template>
         </el-table-column>
+        <el-table-column prop="id" label="记录 id" width="120" sortable="custom" />
         <el-table-column label="操作" width="100" align="right" fixed="right">
           <template #default="{ row }">
             <el-button link type="danger" @click="onRevoke(row.schoolId)">取消授权</el-button>
           </template>
         </el-table-column>
       </el-table>
+      <AppListPagination
+        :page="platformContent.grantsList.page.value"
+        :page-size="platformContent.grantsList.pageSize.value"
+        :total="platformContent.grantsList.total.value"
+        @update:page="value => { platformContent.grantsList.page.value = value; void platformContent.grantsList.load() }"
+        @size-change="value => platformContent.grantsList.onPageSizeChange(value)"
+      />
     </el-dialog>
 
     <el-dialog v-model="generateVisible" title="AI 生成课件" width="640px">
@@ -259,6 +381,7 @@
 <script setup lang="ts">
 import { inject, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import ContentPreview from '@/components/content-preview/ContentPreview.vue';
@@ -283,15 +406,44 @@ const editMounts = ref<MountPayload[]>([]);
 const grantSchoolIds = ref<number[]>([]);
 const generateTextbookId = ref<number | null>(null);
 const generateSections = ref<TextbookSectionItem[]>([]);
-const currentTextbookId = ref<number | null>(null);
 const editCoursewareId = ref<number | null>(null);
-const grantCoursewareId = ref<number | null>(null);
 
 const sectionVisible = ref(false);
 const editVisible = ref(false);
 const grantVisible = ref(false);
 const generateVisible = ref(false);
 const previewVisible = ref(false);
+
+const keywordOf = (value: unknown) => String(value ?? '').trim() || undefined;
+
+const onSubjectKeywordChange = (value: unknown) => {
+  platformContent.subjectsList.setFilter('keyword', keywordOf(value));
+  void platformContent.subjectsList.onFilterChange();
+};
+
+const onTextbookSubjectFilterChange = () => {
+  void platformContent.textbooksList.onFilterChange();
+};
+
+const onTextbookKeywordChange = (value: unknown) => {
+  platformContent.textbooksList.setFilter('keyword', keywordOf(value));
+  void platformContent.textbooksList.onFilterChange();
+};
+
+const onCoursewareKeywordChange = (value: unknown) => {
+  platformContent.coursewaresList.setFilter('keyword', keywordOf(value));
+  void platformContent.coursewaresList.onFilterChange();
+};
+
+const onSectionKeywordChange = (value: unknown) => {
+  platformContent.textbookSectionsList.setFilter('keyword', keywordOf(value));
+  void platformContent.textbookSectionsList.onFilterChange();
+};
+
+const onGrantKeywordChange = (value: unknown) => {
+  platformContent.grantsList.setFilter('keyword', keywordOf(value));
+  void platformContent.grantsList.onFilterChange();
+};
 
 const onAddSubject = async () => {
   await platformContent.addSubject(subjectForm.code, subjectForm.name);
@@ -316,17 +468,16 @@ const onAddTextbook = async () => {
 };
 
 const onPickTextbook = async (textbookId: number) => {
-  currentTextbookId.value = textbookId;
   await platformContent.loadTextbookSections(textbookId);
   sectionVisible.value = true;
 };
 
 const onAddSection = async () => {
-  if (!currentTextbookId.value) {
+  if (!platformContent.sectionTextbookId.value) {
     return;
   }
   await platformContent.addTextbookSection(
-    currentTextbookId.value,
+    platformContent.sectionTextbookId.value,
     sectionForm.heading,
     sectionForm.sortOrder,
     null,
@@ -406,26 +557,25 @@ const onRemove = async (coursewareId: number) => {
 };
 
 const onOpenGrant = async (coursewareId: number) => {
-  grantCoursewareId.value = coursewareId;
   await platformContent.loadGrants(coursewareId);
   grantVisible.value = true;
 };
 
 const onGrant = async () => {
-  if (!grantCoursewareId.value || grantSchoolIds.value.length === 0) {
+  if (!platformContent.grantCoursewareId.value || grantSchoolIds.value.length === 0) {
     ElMessage.warning('请选择学校');
     return;
   }
-  await platformContent.grant(grantCoursewareId.value, grantSchoolIds.value);
+  await platformContent.grant(platformContent.grantCoursewareId.value, grantSchoolIds.value);
   grantSchoolIds.value = [];
   ElMessage.success('授权已保存');
 };
 
 const onRevoke = async (schoolId: number) => {
-  if (!grantCoursewareId.value) {
+  if (!platformContent.grantCoursewareId.value) {
     return;
   }
-  await platformContent.revoke(grantCoursewareId.value, schoolId);
+  await platformContent.revoke(platformContent.grantCoursewareId.value, schoolId);
 };
 
 const onLoadGenerateSections = async (textbookId: number | null) => {

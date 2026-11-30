@@ -11,10 +11,14 @@ import com.opencode.teachingplatform.auth.repository.UserLoginSessionRepository;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.clazz.entity.ClassRoom;
 import com.opencode.teachingplatform.clazz.repository.ClassRoomRepository;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.infra.audit.AuditAction;
 import com.opencode.teachingplatform.common.infra.audit.AuditLogService;
 import com.opencode.teachingplatform.common.infra.audit.AuditResourceType;
 import com.opencode.teachingplatform.common.enums.EnumValueParser;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import com.opencode.teachingplatform.auth.LoginSessionStatus;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.auth.UserStatus;
@@ -29,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,6 +42,17 @@ import java.util.Set;
 
 @Service
 public class AdminStudentService {
+
+    private static final ListSortRegistry.SortSpec<Map<String, Object>> LIST_SORT_SPEC = ListSortRegistry.spec(
+            "username",
+            "asc",
+            Map.of(
+                    "username", Comparator.comparing(
+                            view -> nullableStringValue(view.get("username")), Comparator.nullsLast(String::compareTo)),
+                    "displayName", Comparator.comparing(
+                            view -> nullableStringValue(view.get("displayName")), Comparator.nullsLast(String::compareTo)),
+                    "id", AdminStudentService::compareIds
+            ));
 
     private final SysUserRepository sysUserRepository;
     private final ClassRoomRepository classRoomRepository;
@@ -62,19 +78,37 @@ public class AdminStudentService {
     }
 
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> listStudents(CurrentUser currentUser, Long classId) {
+    public PagedResult<Map<String, Object>> listStudents(CurrentUser currentUser, Long classId,
+                                                         ListQuery query, String keyword, String status) {
         Long schoolId = currentUser.schoolId();
+        UserStatus statusFilter = resolveStatusFilter(status);
         List<ClassRoom> classes = classId == null
                 ? classRoomRepository.findBySchoolId(schoolId)
                 : List.of(requireClass(currentUser, classId));
         List<Long> classIds = classes.stream().map(ClassRoom::getId).toList();
-        if (classIds.isEmpty()) {
-            return List.of();
+        List<Map<String, Object>> views = classIds.isEmpty()
+                ? List.of()
+                : classMemberRepository.findByClassIdIn(classIds).stream()
+                        .map(member -> toView(member.getStudentUserId(), member.getClassId()))
+                        .toList();
+        return ListQuerySupport.apply(query, views, LIST_SORT_SPEC,
+                view -> matchesFilters(view, keyword, statusFilter));
+    }
+
+    private boolean matchesFilters(Map<String, Object> view, String keyword, UserStatus status) {
+        if (status != null && !status.name().equals(stringValue(view.get("status")))) {
+            return false;
         }
-        return classMemberRepository.findByClassIdIn(classIds).stream()
-                .map(member -> toView(member.getStudentUserId(), member.getClassId()))
-                .sorted(java.util.Comparator.comparing(m -> (String) m.get("username")))
-                .toList();
+        if (isBlank(keyword)) {
+            return true;
+        }
+        return ListQuerySupport.matches(stringValue(view.get("username")), keyword)
+                || ListQuerySupport.matches(stringValue(view.get("displayName")), keyword)
+                || ListQuerySupport.matches(stringValue(view.get("className")), keyword);
+    }
+
+    private UserStatus resolveStatusFilter(String status) {
+        return isBlank(status) || "ALL".equalsIgnoreCase(status.trim()) ? null : parseStatus(status);
     }
 
     @Transactional
@@ -216,6 +250,50 @@ public class AdminStudentService {
 
     private UserStatus parseStatus(String status) {
         return EnumValueParser.parse(UserStatus.class, status, "学生状态");
+    }
+
+    private static int compareIds(Object left, Object right) {
+        Long leftId = parseLong(left);
+        Long rightId = parseLong(right);
+        if (leftId != null && rightId != null) {
+            return Long.compare(leftId, rightId);
+        }
+        if (left == null && right == null) {
+            return 0;
+        }
+        if (left == null) {
+            return 1;
+        }
+        if (right == null) {
+            return -1;
+        }
+        return String.valueOf(left).compareTo(String.valueOf(right));
+    }
+
+    private static Long parseLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Long.valueOf(String.valueOf(value).trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private static String stringValue(Object value) {
+        return value == null ? "" : String.valueOf(value);
+    }
+
+    private static String nullableStringValue(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private SysUser buildStudent(Long schoolId, String username, String displayName, String password) {

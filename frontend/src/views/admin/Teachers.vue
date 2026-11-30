@@ -15,16 +15,24 @@
       </div>
 
       <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 教师总数</span>
-        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 在职</span>
-        <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 停用</span>
+        <span class="workbench-meta__item"><strong>{{ total }}</strong> 教师总数</span>
+        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 当前页</span>
+        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页在职</span>
+        <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 当前页停用</span>
       </div>
     </section>
 
     <AppToolbarCard>
       <div class="toolbar-row">
-        <el-input v-model="searchQuery" placeholder="搜索账号或姓名" clearable class="app-search-field" />
-        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field">
+        <el-input
+          v-model="searchQuery"
+          placeholder="搜索账号或姓名"
+          clearable
+          class="app-search-field"
+          @change="onFilterChange"
+          @clear="onFilterChange"
+        />
+        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
           <el-option label="在职" value="ACTIVE" />
           <el-option label="停用" value="DISABLED" />
         </el-select>
@@ -32,8 +40,8 @@
     </AppToolbarCard>
 
     <AppTableCard>
-      <el-table :data="filteredRows" v-loading="loading" empty-text="暂无教师数据">
-        <el-table-column label="教师" min-width="240">
+      <el-table :data="rows" v-loading="loading" empty-text="暂无教师数据" @sort-change="onSortChange">
+        <el-table-column prop="displayName" label="教师" min-width="240" sortable="custom">
           <template #default="{ row }">
             <div class="identity-cell">
               <strong>{{ row.displayName }}</strong>
@@ -56,6 +64,14 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <AppListPagination
+        :page="page"
+        :page-size="pageSize"
+        :total="total"
+        @update:page="onPageChange"
+        @size-change="onPageSizeChange"
+      />
     </AppTableCard>
 
     <el-dialog v-model="dialogVisible" :title="editingId ? '编辑教师' : '新增教师'" width="480px">
@@ -81,6 +97,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { ElMessage } from 'element-plus';
 import { changeTeacherStatus, createTeacher, listTeachers, updateTeacher } from '@/api/admin';
@@ -98,25 +115,48 @@ const form = reactive({
   password: '123456',
 });
 
-const { loading, submitting, dialogVisible, editingId, rows, filteredRows, refresh, openCreateDialog, openEditDialog, submit, toggleStatus: runToggleStatus } =
-  useCrudTable<AdminTeacher, TeacherStatus>({
-    fetchRows: () => listTeachers(),
-    keyword: searchQuery,
-    statusFilter,
-    keywordFieldsOf: row => [row.username, row.displayName],
-    resetForm: () => {
-      form.username = '';
-      form.displayName = '';
-      form.password = '123456';
-      editingId.value = null;
-    },
-    fillEditForm: row => {
-      form.displayName = row.displayName;
-    },
-  });
+const {
+  loading,
+  submitting,
+  dialogVisible,
+  editingId,
+  rows,
+  total,
+  page,
+  pageSize,
+  refresh,
+  openCreateDialog,
+  openEditDialog,
+  submit,
+  toggleStatus: runToggleStatus,
+  onSortChange,
+  onFilterChange,
+  onPageSizeChange,
+} = useCrudTable<AdminTeacher, TeacherStatus>({
+  fetchPage: query => listTeachers(query),
+  defaultSortBy: 'username',
+  defaultSortDir: 'asc',
+  keyword: searchQuery,
+  statusFilter,
+  resetForm: () => {
+    form.username = '';
+    form.displayName = '';
+    form.password = '123456';
+    editingId.value = null;
+  },
+  fillEditForm: row => {
+    form.displayName = row.displayName;
+  },
+});
 
+// 统计口径为当前页（服务端分页），总数见页头「教师总数」
 const activeCount = computed(() => rows.value.filter(item => item.status === 'ACTIVE').length);
 const disabledCount = computed(() => rows.value.filter(item => item.status === 'DISABLED').length);
+
+const onPageChange = (value: number) => {
+  page.value = value;
+  void refresh();
+};
 
 const submitHandlers: CrudSubmitHandlers = {
   validate: () => {

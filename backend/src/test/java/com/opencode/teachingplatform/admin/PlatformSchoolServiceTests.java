@@ -9,6 +9,8 @@ import com.opencode.teachingplatform.auth.UserStatus;
 import com.opencode.teachingplatform.auth.entity.SysUser;
 import com.opencode.teachingplatform.auth.repository.SysUserRepository;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.common.infra.audit.AuditAction;
 import com.opencode.teachingplatform.common.infra.audit.AuditLogService;
@@ -22,7 +24,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -160,20 +161,18 @@ class PlatformSchoolServiceTests {
     void listSchoolsUsesDescendingIdOrderAndSmallestAdminId() {
         School first = school(1L, "DEMO-SCHOOL");
         School second = school(9L, "SCH-9");
-        ArgumentCaptor<Sort> sortCaptor = ArgumentCaptor.forClass(Sort.class);
-        when(schoolRepository.findAll(sortCaptor.capture()))
-                .thenReturn(List.of(second, first));
+        when(schoolRepository.findAll()).thenReturn(List.of(first, second));
         when(sysUserRepository.findBySchoolIdAndRole(9L, UserRole.SCHOOL_ADMIN))
                 .thenReturn(List.of(admin(20L, "later"), admin(10L, "first")));
         when(sysUserRepository.findBySchoolIdAndRole(1L, UserRole.SCHOOL_ADMIN)).thenReturn(List.of());
 
-        List<PlatformSchoolItem> items = platformSchoolService.listSchools();
+        PagedResult<PlatformSchoolItem> page =
+                platformSchoolService.listSchools(ListQuery.of(1, 10, null, null), null, null);
 
-        assertThat(items).extracting(PlatformSchoolItem::id).containsExactly(9L, 1L);
-        assertThat(items.get(0).adminUsername()).isEqualTo("first");
-        assertThat(items.get(1).adminUsername()).isEmpty();
-        assertThat(sortCaptor.getValue().getOrderFor("id")).isNotNull();
-        assertThat(sortCaptor.getValue().getOrderFor("id").getDirection()).isEqualTo(Sort.Direction.DESC);
+        assertThat(page.items()).extracting(PlatformSchoolItem::id).containsExactly(9L, 1L);
+        assertThat(page.items().get(0).adminUsername()).isEqualTo("first");
+        assertThat(page.items().get(1).adminUsername()).isEmpty();
+        assertThat(page.total()).isEqualTo(2L);
     }
 
     private School school(Long id, String code) {

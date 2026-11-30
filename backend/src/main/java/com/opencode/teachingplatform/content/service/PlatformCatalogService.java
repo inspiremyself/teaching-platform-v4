@@ -1,6 +1,10 @@
 package com.opencode.teachingplatform.content.service;
 
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import com.opencode.teachingplatform.content.dto.ContentRequests.ChangeSubjectStatusRequest;
 import com.opencode.teachingplatform.content.dto.ContentRequests.CreatePlatformSubjectRequest;
 import com.opencode.teachingplatform.content.dto.ContentRequests.CreateTextbookRequest;
@@ -25,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 平台目录维护：平台学科字典 + 平台教材目录与教材小节树。
@@ -34,6 +39,33 @@ import java.util.List;
  */
 @Service
 public class PlatformCatalogService {
+
+    private static final ListSortRegistry.SortSpec<PlatformSubjectItem> SUBJECT_SORT_SPEC =
+            ListSortRegistry.spec("code", "asc", Map.of(
+                    "code", Comparator.comparing(PlatformSubjectItem::code,
+                            Comparator.nullsLast(Comparator.<String>naturalOrder())),
+                    "name", Comparator.comparing(PlatformSubjectItem::name,
+                            Comparator.nullsLast(Comparator.<String>naturalOrder())),
+                    "id", Comparator.comparing(PlatformSubjectItem::id,
+                            Comparator.nullsLast(Comparator.<Long>naturalOrder()))));
+
+    private static final ListSortRegistry.SortSpec<TextbookItem> TEXTBOOK_SORT_SPEC =
+            ListSortRegistry.spec("id", "desc", Map.of(
+                    "id", Comparator.comparing(TextbookItem::id,
+                            Comparator.nullsLast(Comparator.<Long>naturalOrder())),
+                    "code", Comparator.comparing(TextbookItem::code,
+                            Comparator.nullsLast(Comparator.<String>naturalOrder())),
+                    "title", Comparator.comparing(TextbookItem::title,
+                            Comparator.nullsLast(Comparator.<String>naturalOrder()))));
+
+    private static final ListSortRegistry.SortSpec<TextbookSectionItem> SECTION_SORT_SPEC =
+            ListSortRegistry.spec("sortOrder", "asc", Map.of(
+                    "sortOrder", Comparator.comparing(TextbookSectionItem::sortOrder,
+                            Comparator.nullsLast(Comparator.<Integer>naturalOrder())),
+                    "id", Comparator.comparing(TextbookSectionItem::id,
+                            Comparator.nullsLast(Comparator.<Long>naturalOrder())),
+                    "title", Comparator.comparing(TextbookSectionItem::heading,
+                            Comparator.nullsLast(Comparator.<String>naturalOrder()))));
 
     private final SubjectRepository subjectRepository;
     private final TextbookRepository textbookRepository;
@@ -58,6 +90,13 @@ public class PlatformCatalogService {
         List<Subject> subjects = new ArrayList<>(subjectRepository.findAll());
         subjects.sort(Comparator.comparing(Subject::getCode));
         return subjects.stream().map(this::toSubjectItem).toList();
+    }
+
+    /** 平台学科字典分页视图：keyword 命中编码或名称。 */
+    public PagedResult<PlatformSubjectItem> listSubjects(ListQuery query, String keyword) {
+        return ListQuerySupport.apply(query, listSubjects(), SUBJECT_SORT_SPEC, item ->
+                ListQuerySupport.matches(item.code(), keyword)
+                        || ListQuerySupport.matches(item.name(), keyword));
     }
 
     @Transactional
@@ -95,6 +134,13 @@ public class PlatformCatalogService {
         return textbooks.stream().map(this::toTextbookItem).toList();
     }
 
+    /** 平台教材分页视图：globalSubjectId 下推仓储过滤，keyword 命中编码或标题。 */
+    public PagedResult<TextbookItem> listTextbooks(ListQuery query, String keyword, Long globalSubjectId) {
+        return ListQuerySupport.apply(query, listTextbooks(globalSubjectId), TEXTBOOK_SORT_SPEC, item ->
+                ListQuerySupport.matches(item.code(), keyword)
+                        || ListQuerySupport.matches(item.title(), keyword));
+    }
+
     @Transactional
     public TextbookItem createTextbook(CreateTextbookRequest request) {
         contentSubjectScopeService.validateTextbook(request.globalSubjectId());
@@ -127,6 +173,12 @@ public class PlatformCatalogService {
         sections.sort(Comparator.comparing(TextbookSection::getSortOrder)
                 .thenComparing(TextbookSection::getId));
         return sections.stream().map(this::toSectionItem).toList();
+    }
+
+    /** 教材小节分页视图：textbookId 为路径参数下推，keyword 命中标题（heading）。 */
+    public PagedResult<TextbookSectionItem> listSections(ListQuery query, String keyword, Long textbookId) {
+        return ListQuerySupport.apply(query, listSections(textbookId), SECTION_SORT_SPEC, item ->
+                ListQuerySupport.matches(item.heading(), keyword));
     }
 
     @Transactional

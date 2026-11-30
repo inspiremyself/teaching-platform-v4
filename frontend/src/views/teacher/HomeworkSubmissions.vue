@@ -2,24 +2,36 @@
   <GradingWorkspace>
     <template #headerActions>
       <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 总提交数</span>
+        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 总提交数</span>
         <span class="workbench-meta__item"><strong>{{ pendingCount }}</strong> 待批改</span>
         <span class="workbench-meta__item"><strong>{{ gradedCount }}</strong> 已批改</span>
         <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ averageScoreText }}</strong> 平均得分</span>
       </div>
+      <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+        <el-option label="提交时间" value="createdAt" />
+        <el-option label="编号" value="id" />
+        <el-option label="学生姓名" value="studentName" />
+      </el-select>
       <ActionButton label="发布成绩" tone="warning" @click="releaseScores" />
-      <ActionButton label="清空筛选" tone="ghost" @click="resetFilters" />
+      <ActionButton label="清空" tone="ghost" @click="resetFilters" />
     </template>
 
     <template #queue>
       <SubmissionQueue
-        :items="workspace.filteredQueue.value"
+        :items="workspace.queue.value"
         :selected-id="workspace.selectedId.value"
-        :keyword="workspace.keyword.value"
-        :status-filter="workspace.statusFilter.value"
-        @update:keyword="workspace.keyword.value = $event"
-        @update:status-filter="workspace.statusFilter.value = $event"
+        :keyword="filterText('keyword')"
+        :status-filter="filterText('status')"
+        @update:keyword="onKeywordInput"
+        @update:status-filter="onStatusChange"
         @select="id => workspace.selectSubmission(id)"
+      />
+      <AppListPagination
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.total.value"
+        @update:page="changePage"
+        @size-change="changePageSize"
       />
     </template>
 
@@ -220,6 +232,8 @@ import { useGradingWorkspace, type DraftPort } from './components/workbench/useW
 import GradingWorkspace from './components/workbench/GradingWorkspace.vue';
 import SubmissionQueue from './components/workbench/SubmissionQueue.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 
 const route = useRoute();
 const loading = ref(false);
@@ -228,8 +242,14 @@ const rows = ref<HomeworkSubmissionItem[]>([]);
 const selectedSubmission = ref<HomeworkSubmissionItem | null>(null);
 const draftState = reactive<GradingDraftState>(createGradingDraft([]));
 const activeSubmissionId = ref<number | null>(null);
-const searchQuery = ref('');
-const statusFilter = ref<HomeworkSubmissionStatus | ''>('');
+const p = usePagedList<HomeworkSubmissionItem>({
+  fetch: query => listHomeworkSubmissions(homeworkId.value, query),
+  defaultSortBy: 'createdAt',
+});
+const filterText = (key: string): string => {
+  const value = p.filters.value[key];
+  return typeof value === 'string' ? value : '';
+};
 
 const gradeForm = reactive<GradeHomeworkRequest>({
   totalScore: 0,
@@ -250,22 +270,7 @@ const scoringSummary = computed(() =>
   buildScoringSummary('HOMEWORK', scoringItems.value, draftState),
 );
 
-const filteredRows = computed(() => {
-  const keyword = searchQuery.value.trim().toLowerCase();
-
-  return rows.value.filter(row => {
-    const matchesKeyword =
-      !keyword ||
-      row.studentName.toLowerCase().includes(keyword) ||
-      row.studentUsername.toLowerCase().includes(keyword);
-
-    const matchesStatus = !statusFilter.value || row.submitStatus === statusFilter.value;
-
-    return matchesKeyword && matchesStatus;
-  });
-});
-
-const activeSubmission = computed(() => filteredRows.value.find(item => item.id === activeSubmissionId.value) || filteredRows.value[0] || null);
+const activeSubmission = computed(() => p.rows.value.find(item => item.id === activeSubmissionId.value) || p.rows.value[0] || null);
 /** 计划满分 = Σ 题目分值；附件型作业（无题目）不设上限，返回 undefined 由 el-input-number 回落默认上限 */
 const gradeTotalMax = computed(() => {
   const questions = selectedSubmission.value?.questions ?? [];
@@ -277,11 +282,11 @@ const gradeScoreLabel = computed(() =>
   gradeTotalMax.value === undefined ? '评分' : `评分（0-${gradeTotalMax.value}）`,
 );
 
-const pendingCount = computed(() => filteredRows.value.filter(row => row.submitStatus === SUBMISSION_STATUS.SUBMITTED).length);
-const gradedCount = computed(() => filteredRows.value.filter(row => row.submitStatus === SUBMISSION_STATUS.GRADED).length);
+const pendingCount = computed(() => p.rows.value.filter(row => row.submitStatus === SUBMISSION_STATUS.SUBMITTED).length);
+const gradedCount = computed(() => p.rows.value.filter(row => row.submitStatus === SUBMISSION_STATUS.GRADED).length);
 
 const averageScoreText = computed(() => {
-  const scored = filteredRows.value.filter(row => typeof row.totalScore === 'number');
+  const scored = p.rows.value.filter(row => typeof row.totalScore === 'number');
   if (!scored.length) return '-';
   const avg = scored.reduce((sum, row) => sum + (row.totalScore ?? 0), 0) / scored.length;
   return `${formatScore(avg)} 分`;
@@ -290,6 +295,7 @@ const averageScoreText = computed(() => {
 const fetchData = async () => {
   loading.value = true;
   try {
+    await p.load();
     await workspace.refresh();
   } finally {
     loading.value = false;
@@ -442,8 +448,28 @@ const confirmReturnSubmission = () => {
 };
 
 const resetFilters = () => {
-  searchQuery.value = '';
-  statusFilter.value = '';
+  p.setFilter('keyword', '');
+  p.setFilter('status', undefined);
+  void p.onFilterChange().then(() => workspace.refresh());
+};
+const onKeywordInput = (value: string) => {
+  p.setFilter('keyword', value);
+  void p.onFilterChange().then(() => workspace.refresh());
+};
+const onStatusChange = (value: unknown) => {
+  p.setFilter('status', typeof value === 'string' && value ? value : undefined);
+  void p.onFilterChange().then(() => workspace.refresh());
+};
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' }).then(() => workspace.refresh());
+};
+const changePage = (value: number) => {
+  p.page.value = value;
+  void p.load().then(() => workspace.refresh());
+};
+const changePageSize = (value: number) => {
+  void p.onPageSizeChange(value).then(() => workspace.refresh());
 };
 
 const statusOf = (status: string) => resolveStatusPresentation({ module: 'homework', kind: 'submission', scene: 'teacher', status });
@@ -487,9 +513,8 @@ const homeworkDraftPort: DraftPort<HomeworkSubmissionItem, GradingDraftState> = 
 const workspace = useGradingWorkspace<HomeworkSubmissionItem, GradingDraftState>({
   domain: 'HOMEWORK',
   loadQueue: async () => {
-    const resultRows = await listHomeworkSubmissions(homeworkId.value);
-    rows.value = resultRows;
-    return resultRows;
+    rows.value = p.rows.value;
+    return p.rows.value;
   },
   loadDetail: async id => {
     const nextDetail = await getHomeworkSubmissionDetail(id);
@@ -511,7 +536,7 @@ const workspace = useGradingWorkspace<HomeworkSubmissionItem, GradingDraftState>
   },
 });
 
-watch(filteredRows, value => {
+watch(p.rows, value => {
   if (!value.length) {
     activeSubmissionId.value = null;
     return;

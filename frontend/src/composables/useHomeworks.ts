@@ -44,7 +44,10 @@ import {
   resequenceConfiguredQuestions,
 } from '@/utils/questionConfig';
 import { defaultScoreByType } from '@/constants/questionScoreDefaults';
-import { useWorkbenchList } from '@/views/teacher/components/workbench/useWorkbench';
+import { usePagedList } from '@/composables/usePagedList';
+import { taskActionStrategyOf } from '@/views/teacher/components/workbench/taskActionStrategies';
+import { taskAdapterOf } from '@/views/teacher/components/workbench/taskAdapters';
+import type { TaskRowVM, WorkbenchMeta } from '@/views/teacher/components/workbench/types';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
 import { formatDateTime } from '@/utils/format';
 import type { InjectionKey } from 'vue';
@@ -127,8 +130,8 @@ const questionDialogSubmitText = computed(() => (questionEditorMode.value === 'B
 const fetchHomeworks = async () => {
   loading.value = true;
   try {
-    await workbench.refresh();
-    rows.value = workbench.rows.value.map(row => row.raw as HomeworkListItem);
+    await p.load();
+    rows.value = p.rows.value.map(row => row.raw as HomeworkListItem);
   } finally {
     loading.value = false;
   }
@@ -136,7 +139,7 @@ const fetchHomeworks = async () => {
 
 const fetchClasses = async () => {
   const response = await listClasses();
-  classOptions.value = response;
+  classOptions.value = response.list;
 };
 
 const resetForm = () => {
@@ -159,10 +162,11 @@ const resetForm = () => {
 };
 
 const resetFilters = () => {
-  workbench.filters.keyword.value = '';
-  workbench.filters.status.value = '';
-  workbench.filters.classId.value = null;
-  workbench.filters.deadlineBucket.value = 'ALL';
+  p.setFilter('keyword', '');
+  p.setFilter('status', undefined);
+  p.setFilter('classId', undefined);
+  p.setFilter('deadlineBucket', undefined);
+  void p.onFilterChange();
 };
 
 const buildPayload = (): CreateHomeworkRequest => ({
@@ -586,17 +590,47 @@ const dueHint = (value?: string | null) => {
 /** 计划满分 = Σ 每题配置分值；只做展示，不参与提交 */
 const planTotalScore = computed(() => sumPlanTotalScore(configuredQuestions.value, item => item.score));
 
-const workbench = useWorkbenchList<HomeworkListItem>({
-  domain: 'HOMEWORK',
-  fetchRows: () => listTeacherHomeworks(),
-  handlers: {
-    steps: () => {},
-    viewResult: row => goSubmissions(Number(row.id)),
-    edit: row => openEditDialog(row.raw as HomeworkListItem),
-    publish: row => toggleStatus(row.raw as HomeworkListItem),
-    close: row => toggleStatus(row.raw as HomeworkListItem),
+const homeworkAdapter = taskAdapterOf('HOMEWORK');
+const workbenchHandlers = {
+  steps: () => {},
+  viewResult: (row: TaskRowVM) => goSubmissions(Number(row.id)),
+  edit: (row: TaskRowVM) => openEditDialog(row.raw as HomeworkListItem),
+  publish: (row: TaskRowVM) => toggleStatus(row.raw as HomeworkListItem),
+  close: (row: TaskRowVM) => toggleStatus(row.raw as HomeworkListItem),
+};
+const p = usePagedList<TaskRowVM>({
+  fetch: async query => {
+    const result = await listTeacherHomeworks(query);
+    rows.value = result.list;
+    return { list: result.list.map(row => homeworkAdapter.adapt(row)), total: result.total };
   },
+  defaultSortBy: 'id',
 });
+const workbench = {
+  rows: p.rows,
+  classOptions: computed(() => classOptions.value.map(item => ({ id: item.id, label: item.name }))),
+  meta: computed<WorkbenchMeta>(() => {
+    const now = Date.now();
+    const currentRows = p.rows.value;
+    return {
+      total: p.total.value,
+      filtered: p.total.value,
+      draft: currentRows.filter(row => row.status === ACTIVITY_STATUS.DRAFT).length,
+      inProgress: currentRows.filter(row => {
+        if (row.status !== ACTIVITY_STATUS.PUBLISHED) return false;
+        const start = row.startAt ? Date.parse(row.startAt) : NaN;
+        const end = row.endAt ? Date.parse(row.endAt) : NaN;
+        if (Number.isFinite(start) && start > now) return false;
+        if (Number.isFinite(end) && end < now) return false;
+        return true;
+      }).length,
+      submissions: currentRows.reduce((sum, row) => sum + (row.submissionCount ?? 0), 0),
+      hint: `当前筛选 ${p.total.value} 条 / 共 ${p.total.value} 条`,
+    };
+  }),
+  actionsOf: (row: TaskRowVM) => taskActionStrategyOf('HOMEWORK', row.status, workbenchHandlers).actions,
+  refresh: p.load,
+};
 
 onMounted(async () => {
   await Promise.allSettled([fetchClasses(), fetchSubjects()]);
@@ -604,7 +638,7 @@ onMounted(async () => {
   await fetchHomeworks();
 });
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, addHomeworkQuestionFromBank, addInlineHomeworkQuestion, changeHomeworkStatus, copyHomeworkQuestionToBank, createHomework, deleteHomeworkQuestion, getTeacherHomeworkDetail, listTeacherHomeworks, releaseHomeworkScores, updateHomework, updateHomeworkQuestion, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, ApiError, buildQuestionPayloadFromDraft, normalizeQuestionType, router, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, configuredQuestions, planTotalScore, originalQuestionIds, saveToQuestionBank, questionEditorMode, activeConfiguredQuestionLocalId, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, fetchHomeworks, fetchClasses, resetForm, resetFilters, buildPayload, openCreateDialog, openEditDialog, buildConfiguredInlineQuestion, buildConfiguredBankQuestion, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, buildQuestionSavePayload, persistConfiguredQuestions, copyInlineQuestionsAfterSave, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, dueHint, subjectOptions, fetchSubjects, workbench };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, addHomeworkQuestionFromBank, addInlineHomeworkQuestion, changeHomeworkStatus, copyHomeworkQuestionToBank, createHomework, deleteHomeworkQuestion, getTeacherHomeworkDetail, listTeacherHomeworks, releaseHomeworkScores, updateHomework, updateHomeworkQuestion, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, ApiError, buildQuestionPayloadFromDraft, normalizeQuestionType, router, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, configuredQuestions, planTotalScore, originalQuestionIds, saveToQuestionBank, questionEditorMode, activeConfiguredQuestionLocalId, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, fetchHomeworks, fetchClasses, resetForm, resetFilters, buildPayload, openCreateDialog, openEditDialog, buildConfiguredInlineQuestion, buildConfiguredBankQuestion, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, buildQuestionSavePayload, persistConfiguredQuestions, copyInlineQuestionsAfterSave, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, dueHint, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type HomeworksState = ReturnType<typeof useHomeworks>;

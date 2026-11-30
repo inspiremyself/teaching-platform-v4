@@ -322,7 +322,7 @@ const queueItems = computed(() => {
       draftFlag: String(row.id) === String(reportId.value) && hasDraftChanges(currentDraft()),
     }))
     .filter(item =>
-      (!key || item.studentName.toLowerCase().includes(key)) &&
+      (!key || (item.studentName ?? '').toLowerCase().includes(key)) &&
       (!queueStatusFilter.value || item.status === queueStatusFilter.value),
     );
 });

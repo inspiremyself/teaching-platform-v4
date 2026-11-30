@@ -31,13 +31,18 @@
               <div class="blank-regrade-section-kicker">题项列表</div>
               <h2>填空题项列表</h2>
             </div>
-            <span class="blank-regrade-chip">{{ blankItems.length }} 个题项</span>
+            <div class="blank-regrade-toolbar">
+              <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+                <el-option label="题项序号" value="stepNo" />
+                <el-option label="编号" value="id" />
+              </el-select>
+            </div>
           </div>
 
           <div v-loading="loadingItems" class="blank-regrade-item-list">
-            <template v-if="blankItems.length">
+            <template v-if="p.rows.value.length">
               <button
-                v-for="item in blankItems"
+                v-for="item in p.rows.value"
                 :key="item.id"
                 type="button"
                 class="blank-regrade-item-card"
@@ -66,6 +71,13 @@
               <p>返回实验步骤配置后新增填空题项，再回到这里执行批量重判。</p>
             </div>
           </div>
+          <AppListPagination
+            :page="p.page.value"
+            :page-size="p.pageSize.value"
+            :total="p.total.value"
+            @update:page="changePage"
+            @size-change="changePageSize"
+          />
         </section>
       </aside>
 
@@ -142,6 +154,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { usePagedList } from '@/composables/usePagedList';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
@@ -175,6 +189,11 @@ const lastRegradedCount = ref<number | null>(null);
 const distributionTableRef = ref<InstanceType<typeof ElTable> | null>(null);
 
 const labId = computed(() => Number(route.params.id));
+const p = usePagedList<TeacherLabBlankItem>({
+  fetch: query => listTeacherLabBlankItems(labId.value, query),
+  defaultSortBy: 'stepNo',
+  defaultSortDir: 'asc',
+});
 const currentLab = computed(() => labs.value.find((item) => item.id === labId.value) || null);
 const relatedLabs = computed(() => sortLabs(labs.value));
 const currentLabIndex = computed(() => relatedLabs.value.findIndex((item) => item.id === labId.value));
@@ -224,7 +243,8 @@ const syncSelectedRows = async () => {
 const fetchBlankItems = async () => {
   loadingItems.value = true;
   try {
-    blankItems.value = await listTeacherLabBlankItems(labId.value);
+    await p.load();
+    blankItems.value = p.rows.value;
     if (!blankItems.value.length) {
       selectedExperimentItemId.value = null;
       answerDistributionState.value = null;
@@ -294,6 +314,24 @@ const handleSelectionChange = (rows: TeacherLabBlankAnswerDistributionItem[]) =>
   selectedDistributionRows.value = rows;
 };
 
+const onSortByChange = (value: unknown) => {
+  if (typeof value !== 'string') return;
+  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' }).then(() => {
+    blankItems.value = p.rows.value;
+  });
+};
+const changePage = (value: number) => {
+  p.page.value = value;
+  void p.load().then(() => {
+    blankItems.value = p.rows.value;
+  });
+};
+const changePageSize = (value: number) => {
+  void p.onPageSizeChange(value).then(() => {
+    blankItems.value = p.rows.value;
+  });
+};
+
 const saveAcceptedAnswers = async () => {
   if (!selectedExperimentItemId.value) {
     ElMessage.warning('请先选择一个填空题项');
@@ -314,7 +352,7 @@ const saveAcceptedAnswers = async () => {
 };
 
 const initialize = async () => {
-  labs.value = await listTeacherLabs();
+  labs.value = (await listTeacherLabs()).list;
   await fetchBlankItems();
   const selectedFromQuery = await selectQueryItem();
   if (!selectedFromQuery && selectedExperimentItemId.value) {

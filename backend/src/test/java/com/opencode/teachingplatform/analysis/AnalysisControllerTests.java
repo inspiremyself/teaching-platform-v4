@@ -163,7 +163,7 @@ class AnalysisControllerTests {
     void myScoreOverviewReturnsSummaryAndGroupedData() throws Exception {
         ensureGradedExamSubmissionExists();
 
-        mockMvc.perform(get("/api/v1/analysis/my-score-overview")
+        MvcResult result = mockMvc.perform(get("/api/v1/analysis/my-score-overview")
                         .header("Authorization", bearerToken(studentUser(2L, "20260001", "演示学生"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
@@ -187,8 +187,8 @@ class AnalysisControllerTests {
                 .andExpect(jsonPath("$.data.recentRecords").isArray())
                 .andExpect(jsonPath("$.data.recentRecords.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
                 .andExpect(jsonPath("$.data.recentRecords[0].id").isNumber())
-                .andExpect(jsonPath("$.data.recentRecords[0].businessType").value("EXAM"))
-                .andExpect(jsonPath("$.data.recentRecords[0].businessName").value(org.hamcrest.Matchers.containsString("测验")))
+                .andExpect(jsonPath("$.data.recentRecords[0].businessType").isString())
+                .andExpect(jsonPath("$.data.recentRecords[0].businessName").isString())
                 .andExpect(jsonPath("$.data.recentRecords[0].score").isNumber())
                 .andExpect(jsonPath("$.data.recentRecords[0].gradedAt").exists())
                 .andExpect(jsonPath("$.data.feedbackNotes").isArray())
@@ -198,7 +198,18 @@ class AnalysisControllerTests {
                 .andExpect(jsonPath("$.data.feedbackNotes[0].description").value(org.hamcrest.Matchers.containsString("表现最佳")))
                 .andExpect(jsonPath("$.data.feedbackNotes[1].tone").value("warning"))
                 .andExpect(jsonPath("$.data.feedbackNotes[1].title").value("待提升项"))
-                .andExpect(jsonPath("$.data.feedbackNotes[1].description").value(org.hamcrest.Matchers.containsString("建议优先安排复盘")));
+                .andExpect(jsonPath("$.data.feedbackNotes[1].description").value(org.hamcrest.Matchers.containsString("建议优先安排复盘")))
+                .andReturn();
+
+        // 缺陷修复守护：最近评分动态必须按评分时间倒序，而不是取最早的 8 条
+        List<java.util.Map<String, Object>> recentRecords = com.jayway.jsonpath.JsonPath.read(
+                result.getResponse().getContentAsString(), "$.data.recentRecords");
+        for (int index = 1; index < recentRecords.size(); index++) {
+            String previous = String.valueOf(recentRecords.get(index - 1).get("gradedAt"));
+            String current = String.valueOf(recentRecords.get(index).get("gradedAt"));
+            org.junit.jupiter.api.Assertions.assertTrue(previous.compareTo(current) >= 0,
+                    "recentRecords 应按 gradedAt 倒序排列");
+        }
     }
 
     @Test
@@ -288,14 +299,14 @@ class AnalysisControllerTests {
     private void ensureGradedExamSubmissionExists() throws Exception {
         MvcResult initialResults = teacherExamResults();
         com.jayway.jsonpath.DocumentContext initialContext = com.jayway.jsonpath.JsonPath.parse(initialResults.getResponse().getContentAsString());
-        List<?> submissions = initialContext.read("$.data");
+        List<?> submissions = initialContext.read("$.data.items");
 
         if (submissions.isEmpty()) {
             startAndSubmitExam();
             initialResults = teacherExamResults();
             initialContext = com.jayway.jsonpath.JsonPath.parse(initialResults.getResponse().getContentAsString());
         } else {
-            String status = initialContext.read("$.data[0].status", String.class);
+            String status = initialContext.read("$.data.items[0].status", String.class);
             if ("IN_PROGRESS".equals(status)) {
                 submitExamAnswers();
                 initialResults = teacherExamResults();
@@ -303,8 +314,8 @@ class AnalysisControllerTests {
             }
         }
 
-        Integer submissionId = initialContext.read("$.data[0].submissionId");
-        String latestStatus = initialContext.read("$.data[0].status", String.class);
+        Integer submissionId = initialContext.read("$.data.items[0].submissionId");
+        String latestStatus = initialContext.read("$.data.items[0].status", String.class);
         if (!"GRADED".equals(latestStatus)) {
             gradeSubmission(submissionId);
         }

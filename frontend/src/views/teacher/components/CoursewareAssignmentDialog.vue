@@ -217,7 +217,7 @@ watch(
     if (snapshot !== loadGeneration.value) {
       return;
     }
-    classes.value = classList;
+    classes.value = classList.list;
     sections.value = sectionList;
   },
 );

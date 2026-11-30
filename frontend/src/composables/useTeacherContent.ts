@@ -26,6 +26,7 @@ import type {
   TextbookItem,
   TextbookSectionItem,
 } from '@/types/platformContent';
+import type { ListQueryParams, ListResult } from '@/types/list';
 
 export const useTeacherContent = () => {
   const filterType = ref<ContentFilterType>('ALL');
@@ -59,22 +60,24 @@ export const useTeacherContent = () => {
     }
   });
 
-  const loadCoursewares = async () => {
+  const loadCoursewares = async (
+    query: ListQueryParams = { page: 1, pageSize: 10 },
+  ): Promise<ListResult<ContentBrowseItem>> => {
     loading.value = true;
     const snapshot = ++generation.value;
     try {
-      const params = {
+      const result = await listTeacherCoursewares({
+        ...query,
         filterType: filterType.value,
         textbookId: textbookId.value,
         sectionId: sectionId.value,
         coursewareSectionId: coursewareSectionId.value,
         subjectId: subjectId.value,
-      };
-      const list = await listTeacherCoursewares(params);
-      if (snapshot !== generation.value) {
-        return;
+      });
+      if (snapshot === generation.value) {
+        coursewares.value = result.list;
       }
-      coursewares.value = list;
+      return result;
     } finally {
       loading.value = false;
     }

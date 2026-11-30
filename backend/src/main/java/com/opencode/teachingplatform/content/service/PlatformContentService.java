@@ -1,8 +1,12 @@
 package com.opencode.teachingplatform.content.service;
 
 import com.opencode.teachingplatform.auth.security.CurrentUser;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.common.file.LocalFileStorageService;
+import com.opencode.teachingplatform.common.util.ListQuerySupport;
+import com.opencode.teachingplatform.common.util.ListSortRegistry;
 import com.opencode.teachingplatform.content.dto.ContentRequests.ContentRef;
 import com.opencode.teachingplatform.content.dto.ContentRequests.GenerateCoursewareRequest;
 import com.opencode.teachingplatform.content.dto.ContentRequests.GrantSchoolsRequest;
@@ -38,7 +42,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -65,6 +68,20 @@ public class PlatformContentService {
     private static final String MOUNT_TYPE_TEXTBOOK_SECTION = "TEXTBOOK_SECTION";
     private static final Set<String> ASSET_SUFFIXES = Set.of(".png", ".jpg", ".webp", ".mp3");
     private static final long MAX_ASSET_BYTES = 50L * 1024 * 1024;
+
+    private static final ListSortRegistry.SortSpec<CoursewareItem> COURSEWARE_SORT_SPEC =
+            ListSortRegistry.spec("id", "desc", Map.of(
+                    "id", Comparator.comparing(CoursewareItem::id,
+                            Comparator.nullsLast(Comparator.<Long>naturalOrder())),
+                    "title", Comparator.comparing(CoursewareItem::title,
+                            Comparator.nullsLast(Comparator.<String>naturalOrder()))));
+
+    private static final ListSortRegistry.SortSpec<ShareGrantItem> GRANT_SORT_SPEC =
+            ListSortRegistry.spec("schoolId", "asc", Map.of(
+                    "schoolId", Comparator.comparing(ShareGrantItem::schoolId,
+                            Comparator.nullsLast(Comparator.<Long>naturalOrder())),
+                    "id", Comparator.comparing(ShareGrantItem::id,
+                            Comparator.nullsLast(Comparator.<Long>naturalOrder()))));
 
     private final CoursewareRepository coursewareRepository;
     private final CoursewareSectionRepository coursewareSectionRepository;
@@ -111,11 +128,13 @@ public class PlatformContentService {
         this.localFileStorageService = localFileStorageService;
     }
 
-    /** 平台课件列表：只列 owner_scope = PLATFORM，按 id 倒序。 */
-    public List<CoursewareItem> list() {
-        List<Courseware> coursewares = new ArrayList<>(coursewareRepository.findByOwnerScope(OWNER_SCOPE));
-        coursewares.sort(Comparator.comparing(Courseware::getId).reversed());
-        return coursewares.stream().map(this::toItem).toList();
+    /** 平台课件分页列表：只列 owner_scope = PLATFORM，默认 id 倒序，keyword 命中标题或副标题。 */
+    public PagedResult<CoursewareItem> list(ListQuery query, String keyword) {
+        List<CoursewareItem> items = coursewareRepository.findByOwnerScope(OWNER_SCOPE).stream()
+                .map(this::toItem).toList();
+        return ListQuerySupport.apply(query, items, COURSEWARE_SORT_SPEC, item ->
+                ListQuerySupport.matches(item.title(), keyword)
+                        || ListQuerySupport.matches(item.subtitle(), keyword));
     }
 
     /** 课件详情：含小节、挂载与素材。 */
@@ -189,7 +208,7 @@ public class PlatformContentService {
         return toDetail(courseware);
     }
 
-    /** 已授权学校列表。 */
+    /** 已授权学校列表（供授权写入结果复用）。 */
     public List<ShareGrantItem> listGrants(Long coursewareId) {
         requireCourseware(coursewareId);
         return contentShareGrantRepository.findByContentTypeAndContentId(CONTENT_TYPE, coursewareId).stream()
@@ -198,6 +217,18 @@ public class PlatformContentService {
                         .comparing(ShareGrantItem::schoolId, Comparator.nullsLast(Comparator.<Long>naturalOrder()))
                         .thenComparing(ShareGrantItem::id, Comparator.nullsLast(Comparator.<Long>naturalOrder())))
                 .toList();
+    }
+
+    /** 已授权学校分页视图：coursewareId 为路径参数下推，keyword 命中 id / 学校 id / 授权人 id 文本。 */
+    public PagedResult<ShareGrantItem> listGrants(ListQuery query, String keyword, Long coursewareId) {
+        return ListQuerySupport.apply(query, listGrants(coursewareId), GRANT_SORT_SPEC, item ->
+                ListQuerySupport.matches(textOf(item.id()), keyword)
+                        || ListQuerySupport.matches(textOf(item.schoolId()), keyword)
+                        || ListQuerySupport.matches(textOf(item.grantedBy()), keyword));
+    }
+
+    private static String textOf(Long value) {
+        return value == null ? "" : value.toString();
     }
 
     /** 按学校集合授权：发布后另一次操作，可多次增删。 */
