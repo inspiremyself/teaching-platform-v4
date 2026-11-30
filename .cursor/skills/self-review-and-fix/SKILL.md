@@ -64,7 +64,7 @@ description: >-
 
 1. **决策清单逐行**：入口、API、鉴权、边界、验收、非目标 — 每行能在正文找到唯一展开，且与 §测试计划 / §验收标准 / §实施顺序 可互指。
 2. **现网对照**（§2.2）：验证方案「现状/迁移/删除」假设与仓库一致；发现矛盾优先改方案。
-3. **五透镜扫漏**（§2.3）：专抓「写得像定了、实现仍会猜」的缺口。
+3. **六透镜扫漏**（§2.3）：专抓「写得像定了、实现仍会猜」的缺口。
 4. **歧义词搜索**（§2.4）：全文扫未写死的实现路径。
 5. 列出**本轮新发现问题点**（编号，阻塞项标注）。
 6. **当场修文档**；开放项写进「待确认」或「非目标」；同步 §修订记录。
@@ -72,7 +72,7 @@ description: >-
 
 ### 2.2 现网对照（方案模式必做）
 
-用 **codegraph**（架构/调用链/符号定义）或 **grep**（精确符号、迁移文件名）核对，至少覆盖方案中**会被删改**的项：
+用 **codegraph**（架构/调用链/符号定义，若当前客户端无此工具则用 `LspTool` 或 `Grep`）或 **grep**（精确符号、迁移文件名）核对，至少覆盖方案中**会被删改**的项：
 
 | 对照项 | 做法 |
 |--------|------|
@@ -81,10 +81,11 @@ description: >-
 | 鉴权与数据范围 | 读相关 Service/Filter；核对方案写的校验点是否覆盖 **create 与 update**、私有方法（如 `ownedXxx`） |
 | 种子与演示账号 | 对照 `V*__seed*.sql`、README、`healthcheck-login.sh`；新增账号是否需同步文档 |
 | 前端壳层 | 区分 `authStore.homePath` 与 `router/index.ts` 内 **`redirectToRoleHome`** 等**同名不同文件**的入口 |
+| **硬规范对齐** | 按 `code-conventions.mdc` §2 路由表，把方案涉及的分层 / 落包 / 注入 / 响应形态 / 错误码逐条对照所辖 `.mdc`（如 `backend-code-style.mdc`、`backend-package-layout.mdc`、`frontend-api-contract.mdc`）。**冲突一律改方案，不改规范**——方案自身自洽但违反强规范，编码时必然返工 |
 
 **汇报**：收敛轮可在模板下附 3～5 条「现网核对结论」（方案假设与仓库一致/已修正）。
 
-### 2.3 五透镜扫漏（方案模式高频漏项）
+### 2.3 六透镜扫漏（方案模式高频漏项）
 
 每轮至少快速过一遍；命中则计为问题点：
 
@@ -95,6 +96,7 @@ description: >-
 | **测试连带** | schema/契约/Filter/删除类 变更后，**哪些现有测试类**必须删/迁/改 SQL？ | 漏 `StudentServiceTests`、`ClassServiceTests`、`JwtAuthenticationFilterTests`；`HomeworkServiceTests`/`LabServiceTests` 仍 `INSERT teacher_user_id` |
 | **横表对齐** | 决策清单 #N ↔ §测试计划 ↔ §验收 ↔ §实施顺序 ↔ README/运维 是否同一口径？ | 演示账号进了种子却未进 README；测试只写 Controller 未写 ServiceTests |
 | **破坏性契约** | record/DTO/JWT claim 变更后，**测试构造与便捷 API** 是否写死？ | `CurrentUser` 增 `schoolId` 未写便捷构造默认值；「可删或留空壳」类二选一 |
+| **规范合规** | 方案的实现路径是否违反 `.cursor/rules` 强规范（分层职责、落包、注入方式、错误码段位、响应形态）？逐条对照 `code-conventions.mdc` §2 路由表 | 方案把分页/筛选/排序写在 Controller、由 Controller 构造 `PagedResult`，违反 `backend-code-style.mdc` §3.5「Controller 只取参转发、分页结果由 service 构造」，连带落包（`ListQuerySupport` 应在 `common/util/`）与泛型强转全部返工 |
 
 ### 2.4 歧义词搜索
 
@@ -171,10 +173,12 @@ description: >-
 - ❌ 实现模式发现方案错误却直接改代码不改方案
 - ❌ 把上轮已修问题重复计入本轮 K
 - ❌ 未 Read 本 SKILL、仅凭 `feature-dev-workflow.mdc` 摘要执行自查
-- ❌ 只做歧义词 grep、不做现网对照与五透镜
+- ❌ 只做歧义词 grep、不做现网对照与六透镜
 - ❌ 方案只写 Controller 测试迁移，漏 ServiceTests / FilterTests / 集成 SQL
 - ❌ 鉴权只补 `create` 路径，漏 `update` 改关联 id 或 `ownedXxx` 私有方法
 - ❌ permissions 写「去掉 X」却不给改后的完整列表
+- ❌ 方案内部自洽但违反 `.cursor/rules` 强规范（分层职责 / 落包 / 注入 / 错误码），留到编码阶段才撞墙返工
+- ❌ 方案改了实现路径却沿用旧 §修订记录轮次，或分期改写后不重跑方案自查
 
 ## 5. 仓库配套
 
