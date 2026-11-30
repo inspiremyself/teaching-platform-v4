@@ -150,6 +150,7 @@ import { ElMessage } from 'element-plus'
 import type { UploadFile } from 'element-plus'
 import { createQuestion, listQuestions } from '@/api/questions'
 import { ApiError } from '@/utils/request'
+import { fetchAllPages } from '@/utils/listQuery'
 import { normalizeImportCode, parseImportDocument } from '@/utils/questionImport'
 import {
   buildFailedItemsDocument,
@@ -250,8 +251,7 @@ const applyImportFile = async (file: File) => {
   parsing.value = true
   try {
     const text = stripBom(await file.text())
-    const questionResult = await listQuestions().catch(() => null)
-    const items = questionResult ? questionResult.list : null
+    const items = await fetchAllPages(listQuestions).catch(() => null)
     if (seq !== importFileSeq) return
     if (!items) {
       clearImportFile()

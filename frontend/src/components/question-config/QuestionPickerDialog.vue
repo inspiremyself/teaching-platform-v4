@@ -16,19 +16,19 @@
         <div class="question-picker-dialog__filters-grid">
           <label class="question-picker-dialog__field">
             <span class="question-picker-dialog__field-label">关键词</span>
-            <el-input v-model="filters.keyword" clearable placeholder="按编码、题干、解析内容搜索" />
+            <el-input :model-value="filterText('keyword')" clearable placeholder="按编码、题干、解析内容搜索" @input="onKeywordInput" />
           </label>
 
           <label class="question-picker-dialog__field">
             <span class="question-picker-dialog__field-label">题型</span>
-            <el-select v-model="filters.type" clearable placeholder="全部题型">
+            <el-select :model-value="filterText('type')" clearable placeholder="全部题型" @change="onTypeChange">
               <el-option v-for="item in typeOptions" :key="item" :label="typeLabelMap[item]" :value="item" />
             </el-select>
           </label>
 
           <label class="question-picker-dialog__field">
             <span class="question-picker-dialog__field-label">难度</span>
-            <el-select v-model="filters.difficulty" clearable placeholder="全部难度">
+            <el-select :model-value="filterText('difficulty')" clearable placeholder="全部难度" @change="onDifficultyChange">
               <el-option v-for="item in difficultyOptions" :key="item" :label="difficultyLabelMap[item]" :value="item" />
             </el-select>
           </label>
@@ -36,8 +36,8 @@
 
         <el-table
           ref="tableRef"
-          :data="filteredRows"
-          v-loading="loading"
+          :data="p.rows.value"
+          v-loading="p.loading.value"
           row-key="id"
           empty-text="暂无可选题目"
           class="question-picker-dialog__table"
@@ -59,6 +59,13 @@
             <template #default="{ row }">{{ getDifficultyLabel(row.difficulty) }}</template>
           </el-table-column>
         </el-table>
+        <AppListPagination
+          :page="p.page.value"
+          :page-size="p.pageSize.value"
+          :total="p.total.value"
+          @update:page="value => { p.page.value = value; void p.load() }"
+          @size-change="value => { void p.onPageSizeChange(value) }"
+        />
       </section>
 
       <section class="question-picker-dialog__selected-panel">
@@ -90,11 +97,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { listQuestions } from '@/api/questions'
 import type { ConfiguredQuestionItem } from '@/types/question-config'
 import type { QuestionDifficulty, QuestionItem, QuestionType } from '@/types/question'
+import { usePagedList } from '@/composables/usePagedList'
+import AppListPagination from '@/components/ui/AppListPagination.vue'
 import { QUESTION_TYPED_EDITOR_KIND_OPTIONS, TYPED_EDITOR_LABELS } from '@/components/typed-editor/constants'
 import { parseQuestionAnswerArray } from '@/components/typed-editor/hydrators/fromQuestion'
 import { defaultScoreByType } from '@/constants/questionScoreDefaults'
@@ -128,31 +137,27 @@ const dialogVisible = computed({
 })
 
 const tableRef = ref<TableLike | null>(null)
-const loading = ref(false)
-const rows = ref<QuestionItem[]>([])
 const selectedRows = ref<QuestionItem[]>([])
 const selectedConfigs = ref<ConfiguredQuestionItem[]>([])
-const filters = reactive({
-  keyword: '',
-  type: '',
-  difficulty: '',
+const p = usePagedList<QuestionItem>({
+  fetch: query => listQuestions(query),
+  defaultSortBy: 'code',
+  defaultSortDir: 'asc',
 })
 
-const filteredRows = computed(() => {
-  const keyword = filters.keyword.trim().toLowerCase()
+const filterText = (key: string): string => {
+  const value = p.filters.value[key]
+  return typeof value === 'string' ? value : ''
+}
 
-  return rows.value.filter(item => {
-    const matchesType = !filters.type || item.type === filters.type
-    const matchesDifficulty = !filters.difficulty || item.difficulty === filters.difficulty
-    const matchesKeyword =
-      !keyword ||
-      item.code.toLowerCase().includes(keyword) ||
-      item.stem.toLowerCase().includes(keyword) ||
-      item.analysisText.toLowerCase().includes(keyword)
+const onFilterInput = (key: string, value: unknown) => {
+  p.setFilter(key, typeof value === 'string' && value ? value : undefined)
+  void p.onFilterChange()
+}
 
-    return matchesType && matchesDifficulty && matchesKeyword
-  })
-})
+const onKeywordInput = (value: string) => onFilterInput('keyword', value)
+const onTypeChange = (value: unknown) => onFilterInput('type', value)
+const onDifficultyChange = (value: unknown) => onFilterInput('difficulty', value)
 
 const getDifficultyLabel = (difficulty: QuestionItem['difficulty']) =>
   typeof difficulty === 'string' && difficulty in difficultyLabelMap
@@ -195,15 +200,6 @@ const syncSelectedConfigs = (selection: QuestionItem[]) => {
       sortOrder: index + 1,
     }
   })
-}
-
-const fetchData = async () => {
-  loading.value = true
-  try {
-    rows.value = (await listQuestions()).list
-  } finally {
-    loading.value = false
-  }
 }
 
 /**
@@ -256,13 +252,10 @@ const updateSelectedScore = ({ localId, score }: { localId: string; score: numbe
 }
 
 const removeSelected = (localId: string) => {
-  const row = rows.value.find(item => `bank-${item.id}` === localId)
+  const row = selectedRows.value.find(item => `bank-${item.id}` === localId)
   if (row) {
     tableRef.value?.toggleRowSelection?.(row, false)
   }
-
-  selectedRows.value = selectedRows.value.filter(item => `bank-${item.id}` !== localId)
-  syncSelectedConfigs(selectedRows.value)
 }
 
 const noopEdit = () => {
@@ -278,8 +271,15 @@ watch(
   () => props.visible,
   value => {
     if (value) {
-      void fetchData()
+      p.page.value = 1
+      void p.load()
+      return
     }
+    selectedRows.value = []
+    selectedConfigs.value = []
+    p.setFilter('keyword', undefined)
+    p.setFilter('type', undefined)
+    p.setFilter('difficulty', undefined)
   },
 )
 </script>

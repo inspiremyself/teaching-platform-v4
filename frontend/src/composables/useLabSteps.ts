@@ -3,6 +3,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { copyLabStepToBank, createTeacherLabStep, deleteTeacherLabStep, listTeacherLabs, listTeacherLabSteps, updateTeacherLabStep } from '@/api/labs';
 import { listQuestions } from '@/api/questions';
+import { fetchAllPages } from '@/utils/listQuery';
 import { usePagedList } from '@/composables/usePagedList';
 import type { LabItem, LabQuestionType, LabStepItem } from '@/types/lab';
 import type { ConfiguredQuestionItem } from '@/types/question-config';
@@ -416,7 +417,7 @@ const applyPickedQuestion = async (items: ConfiguredQuestionItem[]) => {
   }
 
   try {
-    const bank = (await listQuestions()).list;
+    const bank = await fetchAllPages(listQuestions);
     const question = bank.find(row => row.id === item.questionBankId);
     if (!question) {
       ElMessage.warning('题库题目不存在或已被删除');

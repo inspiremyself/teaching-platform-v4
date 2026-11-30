@@ -6,6 +6,7 @@ import { listClasses } from '@/api/classes'
 import { listSubjects } from '@/api/admin'
 import type { AdminSubject } from '@/types/admin'
 import { listQuestions, updateQuestion } from '@/api/questions'
+import { fetchAllPages } from '@/utils/listQuery'
 import { changeExamStatus, createExam, getExamDetail, listExams, updateExam } from '@/api/exams'
 import QuestionConfigList from '@/components/question-config/QuestionConfigList.vue'
 import QuestionEditorDialog, {
@@ -153,8 +154,7 @@ const fetchClasses = async () => {
 }
 
 const fetchQuestions = async () => {
-  const result = await listQuestions()
-  questionPool.value = result.list
+  questionPool.value = await fetchAllPages(listQuestions)
 }
 
 const resetForm = () => {
