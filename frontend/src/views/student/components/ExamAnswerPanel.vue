@@ -229,27 +229,28 @@
         </div>
       </header>
 
-      <section class="result-summary-grid">
-        <article class="result-summary-card result-summary-card--status">
-          <div class="result-summary-card__label">状态</div>
-          <div class="result-summary-card__value">{{ statusLabel(detail.submissionStatus) }}</div>
-          <div v-if="resultMode === 'result' && questions.length" class="result-summary-card__desc">答对 {{ correctCount }} / 共 {{ questions.length }} 题</div>
-          </article>
+      <section class="result-summary-strip">
+        <div class="result-summary-strip__item result-summary-card--status">
+          <span class="result-summary-strip__label">状态</span>
+          <strong class="result-summary-strip__value">{{ statusLabel(detail.submissionStatus) }}</strong>
+        </div>
         <template v-if="resultMode === 'result'">
-          <article class="result-summary-card">
-            <div class="result-summary-card__label">自动评分</div>
-            <div class="result-summary-card__value">{{ canShowResult ? displayScore(detail.autoScore) : '-' }}</div>
-            </article>
-          <article class="result-summary-card">
-            <div class="result-summary-card__label">教师评分</div>
-            <div class="result-summary-card__value">{{ canShowResult ? displayScore(detail.manualScore) : '-' }}</div>
-            </article>
-          <article class="result-summary-card result-summary-card--accent">
-            <div class="result-summary-card__label">总分</div>
-            <div class="result-summary-card__value">
-              {{ totalScoreText }}<template v-if="canShowResult && planTotalScore > 0"> / 计划满分 {{ planTotalScore }}</template>
-            </div>
-            </article>
+          <div class="result-summary-strip__item">
+            <span class="result-summary-strip__label">自动评分</span>
+            <strong class="result-summary-strip__value">{{ canShowResult ? displayScore(detail.autoScore) : '-' }}</strong>
+          </div>
+          <div class="result-summary-strip__item">
+            <span class="result-summary-strip__label">教师评分</span>
+            <strong class="result-summary-strip__value">{{ canShowResult ? displayScore(detail.manualScore) : '-' }}</strong>
+          </div>
+          <div class="result-summary-strip__item result-summary-card--accent">
+            <span class="result-summary-strip__label">总分</span>
+            <strong class="result-summary-strip__value">{{ totalScoreText }}<template v-if="canShowResult && planTotalScore > 0"> / 计划满分 {{ planTotalScore }}</template></strong>
+          </div>
+          <div v-if="questions.length" class="result-summary-strip__item">
+            <span class="result-summary-strip__label">答题情况</span>
+            <strong class="result-summary-strip__value">答对 {{ correctCount }} / 共 {{ questions.length }} 题</strong>
+          </div>
         </template>
       </section>
 
@@ -329,44 +330,51 @@
           </article>
         </main>
 
-        <aside class="result-side">
-          <section v-if="questions.length" class="map-card">
-            <div class="map-card__header">
-              <h3>对错速览</h3>
-            </div>
-            <div class="question-map-grid">
-              <button
-                v-for="(question, index) in questions"
-                :key="question.questionId"
-                type="button"
-                :class="['question-map-item', resultMapItemClass(question)]"
-                @click="scrollToResultQuestion(question.questionId)"
-              >
-                {{ index + 1 }}
-              </button>
-            </div>
-            <div class="map-legend">
-              <span><i class="dot dot--correct"></i>答对</span>
-              <span><i class="dot dot--wrong"></i>答错</span>
-              <span><i class="dot dot--manual"></i>教师评分题</span>
-            </div>
-          </section>
-          <article class="side-card side-card--mini">
-            <div class="side-card__title">结果说明</div>
-            <ul class="bullet-list">
-              <li>自动题立即展示结果。</li>
-              <li>主观题批改后更新。</li>
-              <li>若仍为“已提交”，请稍后再查看。</li>
-            </ul>
-          </article>
-        </aside>
       </div>
+
+      <template v-if="resultMode === 'result' && questions.length">
+        <button
+          type="button"
+          class="result-map-fab"
+          :aria-expanded="resultMapOpen ? 'true' : 'false'"
+          @click="resultMapOpen = !resultMapOpen"
+        >
+          <span class="material-symbols-outlined">grid_view</span>对错速览
+        </button>
+        <section v-if="resultMapOpen" class="result-map-drawer" aria-label="对错速览">
+          <header class="result-map-drawer__header">
+            <h3>对错速览</h3>
+            <button type="button" class="result-map-drawer__close" @click="resultMapOpen = false">关闭</button>
+          </header>
+          <div class="question-map-grid">
+            <button
+              v-for="(question, index) in questions"
+              :key="question.questionId"
+              type="button"
+              :class="['question-map-item', resultMapItemClass(question)]"
+              @click="scrollToResultQuestion(question.questionId); resultMapOpen = false"
+            >
+              {{ index + 1 }}
+            </button>
+          </div>
+          <div class="map-legend">
+            <span><i class="dot dot--correct"></i>答对</span>
+            <span><i class="dot dot--wrong"></i>答错</span>
+            <span><i class="dot dot--manual"></i>教师评分题</span>
+          </div>
+          <ul class="bullet-list">
+            <li>自动题立即展示结果。</li>
+            <li>主观题批改后更新。</li>
+            <li>若仍为“已提交”，请稍后再查看。</li>
+          </ul>
+        </section>
+      </template>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue';
+import { inject, onUnmounted, ref, watch } from 'vue';
 import { ExamDetailKey } from '@/composables/useExamDetail';
 import ExamOptionReview from '@/components/exam/ExamOptionReview.vue';
 import { formatShortDateTime } from '@/utils/format';
@@ -374,6 +382,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 
 /** 结果态三态展示映射：tone 由 composable 判定，此处只做图标/文案/导航类名的呈现转换 */
 type ResultTone = 'correct' | 'wrong' | 'manual' | 'none';
+const resultMapOpen = ref(false);
 const toneOf = (question: { questionId: number }): ResultTone => resultTone(question.questionId);
 const toneBadge: Record<ResultTone, { icon: string; text: string }> = {
   correct: { icon: 'check_circle', text: '回答正确' },
@@ -385,6 +394,21 @@ function resultMapItemClass(question: { questionId: number }): string {
   const tone = toneOf(question);
   return tone === 'none' ? '' : `is-${tone}`;
 }
+function closeResultMapOnEscape(event: KeyboardEvent) {
+  if (event.key === 'Escape') resultMapOpen.value = false;
+}
+watch(resultMode, (mode) => {
+  if (mode !== 'result') resultMapOpen.value = false;
+});
+function syncResultMapKeydown() {
+  if (resultMapOpen.value) {
+    document.addEventListener('keydown', closeResultMapOnEscape);
+  } else {
+    document.removeEventListener('keydown', closeResultMapOnEscape);
+  }
+}
+watch(resultMapOpen, syncResultMapKeydown);
+onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape));
 </script>
 
 <style scoped>
@@ -394,11 +418,14 @@ function resultMapItemClass(question: { questionId: number }): string {
   gap: 12px;
 }
 
-.taking-grid,
-.result-grid {
+.taking-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.56fr) minmax(220px, 0.58fr);
   gap: 10px;
+}
+
+.result-grid {
+  display: block;
 }
 
 .intro-card,
@@ -406,8 +433,8 @@ function resultMapItemClass(question: { questionId: number }): string {
 .taking-header,
 .question-card,
 .map-card,
-.result-summary-card,
-.result-question-card {
+.result-question-card,
+.result-map-drawer {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(193, 198, 214, 0.45);
@@ -490,28 +517,68 @@ function resultMapItemClass(question: { questionId: number }): string {
   margin: 0 0 12px;
 }
 
-.intro-metrics,
-.result-summary-grid {
+.intro-metrics {
   margin-top: 10px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
+.result-summary-strip {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.result-summary-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
+  flex: 1 1 120px;
+}
+.result-summary-strip__label {
+  color: #727785;
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-caps);
+}
+.result-summary-strip__value {
+  color: #191c22;
+  font-size: var(--font-size-lg);
+}
+.result-summary-strip__item.result-summary-card--status {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--color-brand-teacher-border), var(--color-brand-teacher-accent));
+  color: var(--color-text-inverse);
+}
+.result-summary-strip__item.result-summary-card--status .result-summary-strip__label,
+.result-summary-strip__item.result-summary-card--status .result-summary-strip__value {
+  color: inherit;
+}
+.result-summary-strip__item.result-summary-card--accent {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--color-brand-student-soft), var(--color-bg-app));
+}
+
 .intro-metric--wide {
   grid-column: span 2;
 }
 
-.intro-metric,
-.result-summary-card {
+.intro-metric {
   border-radius: 12px;
   background: var(--color-surface);
   padding: 7px 9px;
   border: 1px solid var(--color-border);
 }
 
-.intro-metric span,
-.result-summary-card__label {
+.intro-metric span {
   display: block;
   font-size: var(--font-size-sm);
   color: #727785;
@@ -519,34 +586,11 @@ function resultMapItemClass(question: { questionId: number }): string {
   letter-spacing: var(--letter-spacing-caps);
 }
 
-.intro-metric strong,
-.result-summary-card__value {
+.intro-metric strong {
   display: block;
   margin-top: 3px;
   font-size: var(--font-size-lg);
   color: #191c22;
-}
-
-.result-summary-card__desc {
-  margin-top: 4px;
-  color: #727785;
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-heading);
-}
-
-.result-summary-card--status {
-  background: linear-gradient(135deg, var(--color-brand-teacher-border), var(--color-brand-teacher-accent));
-  color: var(--color-text-inverse);
-}
-
-.result-summary-card--status .result-summary-card__label,
-.result-summary-card--status .result-summary-card__value,
-.result-summary-card--status .result-summary-card__desc {
-  color: inherit;
-}
-
-.result-summary-card--accent {
-  background: linear-gradient(135deg, var(--color-brand-student-soft), var(--color-bg-app));
 }
 
 .intro-actions,
@@ -597,8 +641,7 @@ function resultMapItemClass(question: { questionId: number }): string {
   color: #334155;
 }
 
-.map-column,
-.result-side {
+.map-column {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1121,12 +1164,50 @@ function resultMapItemClass(question: { questionId: number }): string {
 .dot--manual {
   background: var(--color-text-muted);
 }
+.result-map-fab {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: var(--z-mobile-nav);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+.result-map-drawer {
+  position: fixed;
+  right: var(--space-6);
+  bottom: calc(var(--space-6) + var(--control-height-md));
+  z-index: var(--z-mobile-nav);
+  width: 320px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+.result-map-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.result-map-drawer__close {
+  border: 0;
+  background: transparent;
+  color: var(--color-action-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
 
 @media (max-width: 1024px) {
   .taking-grid,
-  .result-grid,
   .intro-metrics,
-  .result-summary-grid,
   .result-answer-grid {
     grid-template-columns: 1fr;
   }

@@ -32,6 +32,17 @@
             </div>
           </div>
 
+          <div class="detail-hero__summary" aria-label="任务状态摘要">
+            <span class="detail-chip">
+              <span class="material-symbols-outlined">schedule</span>
+              {{ countdownLabel }}
+            </span>
+            <span class="detail-chip detail-chip--status">
+              <span class="material-symbols-outlined">task_alt</span>
+              {{ submissionStatusLabel(detail.submissionStatus) }}
+            </span>
+          </div>
+
           <div class="detail-hero__actions">
             <el-button
               round
@@ -248,12 +259,6 @@
         </div>
 
         <aside class="detail-side-column">
-          <article class="detail-card detail-card--dark">
-            <span class="detail-card__eyebrow detail-card__eyebrow--light">剩余时间</span>
-            <h2>{{ countdownLabel }}</h2>
-            <p>{{ isNotStarted ? '作业尚未开始' : isOverdue ? '作业已截止' : readonly ? '当前为结果查看状态。' : '截止前确认作答后提交。' }}</p>
-          </article>
-
           <article class="detail-card">
             <div class="detail-card__header">
               <div>
@@ -306,7 +311,7 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
 .student-homework-detail {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
 }
 
 .detail-hero {
@@ -321,6 +326,12 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
 .detail-hero__actions {
   display: flex;
   gap: 6px;
+}
+
+.detail-hero__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .detail-hero__actions :deep(.el-button) {
@@ -392,14 +403,10 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   color: var(--color-text-placeholder);
 }
 
-.detail-card__eyebrow--light {
-  color: rgba(191, 219, 254, 0.78);
-}
-
 .detail-workspace {
   display: grid;
-  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.48fr) minmax(220px, 0.62fr);
-  gap: 10px;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1fr) minmax(240px, 0.62fr);
+  gap: var(--space-4);
 }
 
 .detail-nav-column,
@@ -407,14 +414,14 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
 .detail-side-column {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-4);
 }
 
 .detail-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
+  padding: var(--space-4);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(226, 232, 240, 0.9);
@@ -426,27 +433,11 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   top: 12px;
 }
 
-.detail-card--dark {
-  background: linear-gradient(135deg, var(--color-text-primary), #1e3a8a);
-  color: var(--color-text-inverse);
-}
-
-.detail-card--dark h2,
-.detail-card--dark p {
-  color: var(--color-text-inverse);
-}
-
 .detail-card__header {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   align-items: flex-start;
-}
-
-.detail-card__header h2,
-.detail-card--dark h2 {
-  margin: 0;
-  color: #191c22;
 }
 
 .detail-card__tip {

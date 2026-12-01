@@ -268,7 +268,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .scores-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4);
 }
 .scores-header {
   padding: 10px 12px 6px;
@@ -515,13 +515,13 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.46fr) minmax(320px, 0.9fr);
-  gap: 22px;
+  gap: var(--space-4);
 }
 .workspace-main,
 .workspace-side {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-4);
 }
 .scores-card {
   border: 1px solid rgba(193, 198, 214, 0.45);
@@ -1067,6 +1067,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overview-grid--flat {
   grid-template-columns: minmax(0, 1fr) minmax(260px, 0.82fr);
+  gap: var(--space-3);
   align-items: start;
 }
 .overall-card--flat {
@@ -1120,7 +1121,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .metric-stack--flat {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--space-3);
   align-items: start;
 }
 .metric-card {
@@ -1154,7 +1155,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .workspace-main,
 .workspace-side {
-  gap: 10px;
+  gap: var(--space-4);
 }
 .scores-card {
   border-radius: 12px;

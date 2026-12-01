@@ -65,4 +65,33 @@ describe('学生端三域进入层级', () => {
     expect(homework).not.toContain('题已填写')
     expect(homework).not.toContain('detail-card__header--stacked')
   })
+
+  it('三域详情/结果页横铺空间、合并摘要与伸缩抽屉落地', () => {
+    const lab = source('../components/LabStepAnswerPanel.vue')
+    const labStyles = lab.slice(lab.indexOf('<style scoped>'))
+    expect(labStyles).toContain('grid-template-columns: 280px minmax(0, 1fr)')
+    expect(labStyles).toContain('gap: var(--space-4)')
+
+    const homework = source('../components/HomeworkAnswerPanel.vue')
+    const homeworkTemplate = homework.slice(0, homework.indexOf('<script setup'))
+    expect(homeworkTemplate).toContain('detail-hero__summary')
+    expect(homeworkTemplate).toContain('countdownLabel')
+    expect(homeworkTemplate).not.toContain('detail-card--dark')
+    expect(homework).toContain('minmax(240px, 0.62fr)')
+
+    const exam = source('../components/ExamAnswerPanel.vue')
+    const examTemplate = exam.slice(0, exam.indexOf('<script setup'))
+    expect(examTemplate).toContain('result-summary-strip')
+    expect(examTemplate).toContain('result-map-fab')
+    expect(examTemplate).toContain('result-map-drawer')
+    expect(examTemplate).not.toContain('class="result-side"')
+    expect(exam).toContain('resultMapOpen')
+
+    const scores = source('../components/ScoresPanel.vue')
+    expect(scores).toContain('gap: var(--space-4)')
+
+    for (const page of [lab, homework, exam, scores]) {
+      expect(page).not.toContain('@media (max-width: 1440px)')
+    }
+  })
 })
