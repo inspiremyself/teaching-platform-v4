@@ -23,6 +23,15 @@ describe('壳层去顶栏与账户区合并', () => {
     expect(layout).toContain('mobile-nav__item--button');
   });
 
+  it('锁定工作台页在 flex 壳层内撑满宽度，不再按 max-content 收缩', () => {
+    const layout = read('layout/index.vue');
+    const anchor = '.main-content__shell :deep(.workbench-page--locked)';
+    const rule = layout.slice(layout.indexOf(anchor), layout.indexOf('}', layout.indexOf(anchor)));
+    expect(rule).toContain('height: 100%');
+    expect(rule).toContain('width: 100%');
+    expect(layout).toContain('.main-content__shell:has(.workbench-page--locked)');
+  });
+
   it('登录页不再有固定首部，品牌与辅助入口分别落在登录卡和页脚', () => {
     const login = read('views/auth/Login.vue');
     expect(login).not.toContain('login-header');

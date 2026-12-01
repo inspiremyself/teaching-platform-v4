@@ -1167,24 +1167,39 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 .result-map-fab {
   position: fixed;
   right: var(--space-6);
-  bottom: var(--space-6);
+  bottom: calc(var(--space-7) + var(--space-4) + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-mobile-nav);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-  box-shadow: var(--shadow-md);
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-action-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-lg), 0 0 0 4px var(--color-brand-student-soft);
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.result-map-fab:hover {
+  background: var(--color-action-hover);
+  transform: translateY(-1px);
+}
+.result-map-fab:active {
+  transform: translateY(0);
 }
 .result-map-drawer {
   position: fixed;
   right: var(--space-6);
-  bottom: calc(var(--space-6) + var(--control-height-md));
+  bottom: calc(
+    var(--space-7) + var(--space-4) + var(--control-height-lg) + var(--space-2) +
+      env(safe-area-inset-bottom, 0px)
+  );
   z-index: var(--z-mobile-nav);
   width: 320px;
   max-height: 60vh;

@@ -56,7 +56,7 @@
         </div>
       </section>
 
-      <section class="detail-workspace">
+      <section class="detail-workspace" :class="{ 'detail-workspace--with-nav': hasQuestionItems }">
         <div v-if="hasQuestionItems" class="detail-nav-column">
           <article class="detail-card detail-card--nav">
             <div class="detail-card__header">
@@ -118,6 +118,17 @@
                 <strong>教师提供的附件信息</strong>
                 <p>{{ detail.attachmentPath }}</p>
               </div>
+            </div>
+
+            <div class="attachment-entry">
+              <span class="attachment-entry__label">提交附件</span>
+              <el-input
+                v-model="form.attachmentPath"
+                :disabled="readonly"
+                aria-label="提交附件"
+                placeholder="如需补充附件，请填写附件位置或说明后再提交"
+              />
+              <p class="detail-card__muted">可选：需要附件时再补充附件位置或说明，提交后随作业一并提交。</p>
             </div>
           </article>
 
@@ -256,27 +267,8 @@
               </article>
             </div>
           </article>
-        </div>
 
-        <aside class="detail-side-column">
-          <article class="detail-card">
-            <div class="detail-card__header">
-              <div>
-                <span class="detail-card__eyebrow">提交附件</span>
-                <h2>提交附件</h2>
-              </div>
-            </div>
-
-            <el-input
-              v-model="form.attachmentPath"
-              :disabled="readonly"
-                placeholder="如需补充附件，请填写附件位置或说明后再提交"
-              />
-
-            <p class="detail-card__muted">需要附件时再补充说明。</p>
-          </article>
-
-          <article class="detail-card" v-if="showHomeworkResult">
+          <article v-if="showHomeworkResult" class="detail-card">
             <div class="detail-card__header">
               <div>
                 <span class="detail-card__eyebrow">反馈回看</span>
@@ -293,7 +285,7 @@
 
             <p class="detail-card__paragraph detail-card__paragraph--compact">{{ detail.teacherComment || '当前尚无教师评语。' }}</p>
           </article>
-        </aside>
+        </div>
       </section>
     </template>
   </div>
@@ -405,13 +397,16 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
 
 .detail-workspace {
   display: grid;
-  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1fr) minmax(240px, 0.62fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
+.detail-workspace--with-nav {
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+
 .detail-nav-column,
-.detail-main-column,
-.detail-side-column {
+.detail-main-column {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -478,6 +473,22 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   margin: 4px 0 0;
   color: #334155;
   font-size: var(--font-size-sm);
+}
+
+.attachment-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.attachment-entry__label {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-placeholder);
 }
 
 .answer-form :deep(.el-form-item) {
@@ -741,7 +752,7 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
 }
 
 @media (max-width: 1280px) {
-  .detail-workspace {
+  .detail-workspace--with-nav {
     grid-template-columns: 1fr;
   }
 

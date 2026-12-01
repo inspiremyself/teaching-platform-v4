@@ -77,7 +77,10 @@ describe('学生端三域进入层级', () => {
     expect(homeworkTemplate).toContain('detail-hero__summary')
     expect(homeworkTemplate).toContain('countdownLabel')
     expect(homeworkTemplate).not.toContain('detail-card--dark')
-    expect(homework).toContain('minmax(240px, 0.62fr)')
+    expect(homeworkTemplate).toContain('attachment-entry')
+    expect(homeworkTemplate).not.toContain('detail-side-column')
+    expect(homeworkTemplate).toContain('detail-workspace--with-nav')
+    expect(homework).toContain('grid-template-columns: 280px minmax(0, 1fr)')
 
     const exam = source('../components/ExamAnswerPanel.vue')
     const examTemplate = exam.slice(0, exam.indexOf('<script setup'))

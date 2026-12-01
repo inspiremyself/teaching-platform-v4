@@ -367,6 +367,8 @@ const logout = async () => {
 .main-content__shell :deep(.workbench-page--locked) {
   height: 100%;
   min-height: 0;
+  /* 锁定页在 ≥900px 时是本壳层的 flex 子项，width:auto 会按 max-content 收缩，右侧因此留白；显式撑满 */
+  width: 100%;
 }
 
 @media (min-width: 900px) {
