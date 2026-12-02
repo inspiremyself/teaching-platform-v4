@@ -11,7 +11,7 @@ defineSlots<{
 
 <template>
   <div class="workbench-page grading-workspace workbench-page--locked">
-    <header class="workbench-header">
+    <header class="workbench-header sticky-page-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main"></div>
         <div class="workbench-header__actions">

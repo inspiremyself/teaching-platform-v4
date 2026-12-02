@@ -28,7 +28,7 @@
       />
       <main v-else v-loading="loading" class="submission-panel">
         <template v-if="workspace.detail.value">
-          <section class="lab-context-card">
+          <section class="lab-context-card sticky-page-header">
             <strong>{{ workspace.detail.value.studentName || '未知学生' }}</strong>
             <span>{{ workspace.detail.value.studentNo || workspace.detail.value.studentUsername || '' }}</span>
             <span>{{ statusLabel(workspace.detail.value.submitStatus) }}</span>

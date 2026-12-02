@@ -1,6 +1,6 @@
 <template>
   <div class="blank-batch-page">
-    <section class="blank-batch-header">
+    <section class="blank-batch-header sticky-page-header">
       <div class="blank-batch-header__top">
         <div>
           <h1>填空题重判总览</h1>

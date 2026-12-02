@@ -198,6 +198,21 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-brand-teacher);
 }
 
+/* 详情页顶部汇总头：≥900px 整块固定；<900px 保持静态 */
+.sticky-page-header {
+  position: static;
+}
+
+@media (min-width: 900px) {
+  .sticky-page-header {
+    position: sticky;
+    top: var(--space-3);
+    z-index: var(--z-sticky-header);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+}
+
 .workbench-toolbar {
   display: flex;
   flex-direction: column;

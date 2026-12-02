@@ -40,7 +40,7 @@
         <AppEmptyState v-if="!selectedSubmission" description="请选择左侧提交记录查看详情" />
         <div v-else class="grade-dialog">
           <section class="grade-dialog__main">
-            <div class="grade-dialog__identity-grid">
+            <div class="grade-dialog__identity-grid sticky-page-header">
               <div class="identity-box identity-box--wide">
                 <span class="identity-box__label">学生</span>
                 <strong>{{ selectedSubmission.studentName }}</strong>

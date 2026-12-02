@@ -10,37 +10,39 @@
 
     <section v-if="state === 'A' && detail">
       <article class="intro-card intro-card--hero">
-        <div class="intro-card__topline">
-          <div>
-            <div class="intro-card__eyebrow">考试概览</div>
-            <h1>{{ detail.title }}</h1>
-            <p>{{ detail.description || '确认时间与规则后即可开始。' }}</p>
+        <div class="sticky-page-header intro-sticky-head">
+          <div class="intro-card__topline">
+            <div>
+              <div class="intro-card__eyebrow">考试概览</div>
+              <h1>{{ detail.title }}</h1>
+              <p>{{ detail.description || '确认时间与规则后即可开始。' }}</p>
+            </div>
+            <div class="intro-actions">
+              <button class="primary-action" type="button" :loading="false" :disabled="starting || notStarted" @click="doStart">
+                <span class="material-symbols-outlined">play_circle</span>
+                {{ starting ? '正在开始考试' : '开始考试' }}
+              </button>
+            </div>
           </div>
-          <div class="intro-actions">
-            <button class="primary-action" type="button" :loading="false" :disabled="starting || notStarted" @click="doStart">
-              <span class="material-symbols-outlined">play_circle</span>
-              {{ starting ? '正在开始考试' : '开始考试' }}
-            </button>
+
+          <div v-if="notStarted" class="intro-notice">
+            <span class="material-symbols-outlined">schedule</span>
+            <span>考试尚未开始，开始时间 {{ formatShortDateTime(detail.startAt, { fallback: '未设置' }) }}</span>
           </div>
-        </div>
 
-        <div v-if="notStarted" class="intro-notice">
-          <span class="material-symbols-outlined">schedule</span>
-          <span>考试尚未开始，开始时间 {{ formatShortDateTime(detail.startAt, { fallback: '未设置' }) }}</span>
-        </div>
-
-        <div class="intro-metrics">
+          <div class="intro-metrics">
             <div class="intro-metric intro-metric--wide">
               <span>考试窗口</span>
               <strong>{{ formatWindow(detail.startAt, detail.endAt) }}</strong>
             </div>
-          <div class="intro-metric">
-            <span>时长</span>
-            <strong>{{ detail.durationMinutes }} 分钟</strong>
-          </div>
-          <div class="intro-metric">
-            <span>题目数</span>
-            <strong>{{ notStarted ? '待开始' : `${questions.length} 题` }}</strong>
+            <div class="intro-metric">
+              <span>时长</span>
+              <strong>{{ detail.durationMinutes }} 分钟</strong>
+            </div>
+            <div class="intro-metric">
+              <span>题目数</span>
+              <strong>{{ notStarted ? '待开始' : `${questions.length} 题` }}</strong>
+            </div>
           </div>
         </div>
 
@@ -56,7 +58,7 @@
     </section>
 
     <section v-else-if="state === 'B'" class="taking-layout">
-      <header class="taking-header">
+      <header class="taking-header sticky-page-header">
         <div>
           <div class="taking-header__eyebrow">进行中</div>
           <h1>{{ detail?.title }}</h1>
@@ -221,38 +223,40 @@
     </section>
 
     <section v-else-if="state === 'C' && detail" class="result-layout">
-      <header class="result-header">
-        <div>
-          <div class="result-header__eyebrow">结果</div>
-          <h1>{{ detail.title }}</h1>
-          <p>{{ resultStatusDescription }}</p>
-        </div>
-      </header>
+      <div class="sticky-page-header result-sticky-head">
+        <header class="result-header">
+          <div>
+            <div class="result-header__eyebrow">结果</div>
+            <h1>{{ detail.title }}</h1>
+            <p>{{ resultStatusDescription }}</p>
+          </div>
+        </header>
 
-      <section class="result-summary-strip">
-        <div class="result-summary-strip__item result-summary-card--status">
-          <span class="result-summary-strip__label">状态</span>
-          <strong class="result-summary-strip__value">{{ statusLabel(detail.submissionStatus) }}</strong>
-        </div>
-        <template v-if="resultMode === 'result'">
-          <div class="result-summary-strip__item">
-            <span class="result-summary-strip__label">自动评分</span>
-            <strong class="result-summary-strip__value">{{ canShowResult ? displayScore(detail.autoScore) : '-' }}</strong>
+        <section class="result-summary-strip">
+          <div class="result-summary-strip__item result-summary-card--status">
+            <span class="result-summary-strip__label">状态</span>
+            <strong class="result-summary-strip__value">{{ statusLabel(detail.submissionStatus) }}</strong>
           </div>
-          <div class="result-summary-strip__item">
-            <span class="result-summary-strip__label">教师评分</span>
-            <strong class="result-summary-strip__value">{{ canShowResult ? displayScore(detail.manualScore) : '-' }}</strong>
-          </div>
-          <div class="result-summary-strip__item result-summary-card--accent">
-            <span class="result-summary-strip__label">总分</span>
-            <strong class="result-summary-strip__value">{{ totalScoreText }}<template v-if="canShowResult && planTotalScore > 0"> / 计划满分 {{ planTotalScore }}</template></strong>
-          </div>
-          <div v-if="questions.length" class="result-summary-strip__item">
-            <span class="result-summary-strip__label">答题情况</span>
-            <strong class="result-summary-strip__value">答对 {{ correctCount }} / 共 {{ questions.length }} 题</strong>
-          </div>
-        </template>
-      </section>
+          <template v-if="resultMode === 'result'">
+            <div class="result-summary-strip__item">
+              <span class="result-summary-strip__label">自动评分</span>
+              <strong class="result-summary-strip__value">{{ canShowResult ? displayScore(detail.autoScore) : '-' }}</strong>
+            </div>
+            <div class="result-summary-strip__item">
+              <span class="result-summary-strip__label">教师评分</span>
+              <strong class="result-summary-strip__value">{{ canShowResult ? displayScore(detail.manualScore) : '-' }}</strong>
+            </div>
+            <div class="result-summary-strip__item result-summary-card--accent">
+              <span class="result-summary-strip__label">总分</span>
+              <strong class="result-summary-strip__value">{{ totalScoreText }}<template v-if="canShowResult && planTotalScore > 0"> / 计划满分 {{ planTotalScore }}</template></strong>
+            </div>
+            <div v-if="questions.length" class="result-summary-strip__item">
+              <span class="result-summary-strip__label">答题情况</span>
+              <strong class="result-summary-strip__value">答对 {{ correctCount }} / 共 {{ questions.length }} 题</strong>
+            </div>
+          </template>
+        </section>
+      </div>
 
       <el-alert
         v-if="resultMode === 'grading'"
@@ -415,13 +419,29 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 .exam-detail-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
 }
 
 .taking-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.56fr) minmax(220px, 0.58fr);
-  gap: 10px;
+  gap: var(--space-3);
+}
+
+/* 结果态：页头 / 摘要带 / 题目列表按统一区块间距（16px）纵向排列 */
+.result-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.intro-sticky-head,
+.result-sticky-head {
+  display: flex;
+  flex-direction: column;
+}
+.result-sticky-head {
+  gap: var(--space-4);
 }
 
 .result-grid {
@@ -447,7 +467,7 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 .question-card,
 .map-card,
 .result-question-card {
-  padding: 12px;
+  padding: var(--space-4);
 }
 
 .side-card--mini {
@@ -525,7 +545,6 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 }
 
 .result-summary-strip {
-  margin-top: var(--space-4);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
@@ -644,7 +663,7 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 .map-column {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
 }
 
 .side-card--accent {
@@ -989,14 +1008,10 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
   color: var(--color-text-primary);
 }
 
-.result-alert {
-  margin-top: 6px;
-}
-
 .result-main {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
 }
 
 .result-question-card__header {

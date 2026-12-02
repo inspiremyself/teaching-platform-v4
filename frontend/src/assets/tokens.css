@@ -126,6 +126,7 @@
 
   /* 层级 / 动效 */
   --z-sidebar: 40;
+  --z-sticky-header: 10; /* 页头 sticky：高于页内卡片 1/2，低于 sidebar 40 与 mobile-nav 45 */
   --z-mobile-nav: 45;
   --duration-fast: 150ms;
   --duration-base: 200ms;

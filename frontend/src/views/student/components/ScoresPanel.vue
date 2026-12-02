@@ -1,6 +1,6 @@
 <template>
   <div class="scores-page workbench-page">
-    <section class="workbench-header scores-header">
+    <section class="workbench-header scores-header sticky-page-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <div class="scores-header__title-row">

@@ -1,6 +1,6 @@
 <template>
   <div class="lab-steps-page workbench-page workbench-page--locked" v-loading="loading">
-    <div class="workbench-header">
+    <div class="workbench-header sticky-page-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h2>{{ detail?.title || '实验作答' }}</h2>

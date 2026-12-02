@@ -1,5 +1,6 @@
 <template>
   <WorkbenchShell
+    sticky-header
     title="实验班级总览"
     description="班级全员 × 子题矩阵。点击学生名查看历次提交，点击题列查看全班答案。"
   >

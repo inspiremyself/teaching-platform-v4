@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import './workbench.css'
 
-defineProps<{ title: string; description: string }>()
+withDefaults(
+  defineProps<{ title: string; description: string; stickyHeader?: boolean }>(),
+  { stickyHeader: false },
+)
 defineSlots<{
   actions(): any
   meta(): any
@@ -12,7 +15,7 @@ defineSlots<{
 
 <template>
   <div class="workbench-page workbench-shell">
-    <header class="workbench-header">
+    <header class="workbench-header" :class="{ 'sticky-page-header': stickyHeader }">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>{{ title }}</h1>

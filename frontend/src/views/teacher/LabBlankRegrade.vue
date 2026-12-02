@@ -1,6 +1,6 @@
 <template>
   <div class="blank-regrade-page">
-    <section class="blank-regrade-header">
+    <section class="blank-regrade-header sticky-page-header">
       <div class="blank-regrade-header__top">
         <div class="blank-regrade-header__main">
           <h1>实验填空批量重判台</h1>

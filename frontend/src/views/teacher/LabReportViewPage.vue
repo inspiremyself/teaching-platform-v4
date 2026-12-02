@@ -3,8 +3,8 @@
     <AppBreadcrumb />
     <AppEmptyState v-if="!loading && !detail" description="未获取到实验报告" />
 
-    <article v-else-if="detail" class="lab-report-sheet workbench-panel">
-      <div class="lab-report-sheet__body">
+    <template v-else-if="detail">
+      <section class="lab-report-head sticky-page-header">
         <header class="lab-report-header">
           <h1>{{ detail.reportTitle }}</h1>
           <p>{{ detail.reportDate }}</p>
@@ -28,37 +28,41 @@
             <span v-else class="workbench-meta__item"><strong>指导教师评定</strong>—</span>
           </div>
         </section>
+      </section>
 
-        <section class="lab-report-section">
-          <h2>一、实验目的</h2>
-          <div class="lab-report-block">{{ detail.purpose || '' }}</div>
-        </section>
+      <article class="lab-report-sheet workbench-panel">
+        <div class="lab-report-sheet__body">
+          <section class="lab-report-section">
+            <h2>一、实验目的</h2>
+            <div class="lab-report-block">{{ detail.purpose || '' }}</div>
+          </section>
 
-        <section class="lab-report-section">
-          <h2>二、实验内容</h2>
-          <div class="lab-report-block">{{ detail.experimentContent || '' }}</div>
-        </section>
+          <section class="lab-report-section">
+            <h2>二、实验内容</h2>
+            <div class="lab-report-block">{{ detail.experimentContent || '' }}</div>
+          </section>
 
-        <section class="lab-report-section">
-          <h2>三、实验步骤</h2>
-          <article v-for="step in detail.steps" :key="step.stepId" class="lab-report-step">
-            <h3><span class="lab-report-step__badge">第{{ step.stepNo }}步</span>{{ step.stepTitle }}</h3>
-            <p class="lab-report-prompt">{{ step.content }}</p>
-            <p class="lab-report-label">解答</p>
-            <div class="lab-report-answer-pane">{{ step.answerText || '' }}</div>
-            <LabAnswerImageGallery
-              v-if="step.images?.length"
-              :images="step.images"
-            />
-          </article>
-        </section>
+          <section class="lab-report-section">
+            <h2>三、实验步骤</h2>
+            <article v-for="step in detail.steps" :key="step.stepId" class="lab-report-step">
+              <h3><span class="lab-report-step__badge">第{{ step.stepNo }}步</span>{{ step.stepTitle }}</h3>
+              <p class="lab-report-prompt">{{ step.content }}</p>
+              <p class="lab-report-label">解答</p>
+              <div class="lab-report-answer-pane">{{ step.answerText || '' }}</div>
+              <LabAnswerImageGallery
+                v-if="step.images?.length"
+                :images="step.images"
+              />
+            </article>
+          </section>
 
-        <section class="lab-report-section">
-          <h2>四、实验小结</h2>
-          <div class="lab-report-block lab-report-block--summary">{{ detail.summaryText || '' }}</div>
-        </section>
-      </div>
-    </article>
+          <section class="lab-report-section">
+            <h2>四、实验小结</h2>
+            <div class="lab-report-block lab-report-block--summary">{{ detail.summaryText || '' }}</div>
+          </section>
+        </div>
+      </article>
+    </template>
   </div>
 </template>
 
@@ -107,9 +111,23 @@ onMounted(fetchDetail);
   max-width: 880px;
 }
 
+.lab-report-head,
 .lab-report-sheet {
   max-width: 880px;
   margin: 0 auto;
+}
+
+.lab-report-head {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  box-sizing: border-box;
+}
+
+.lab-report-head .lab-report-meta {
+  margin-bottom: 0;
 }
 
 .lab-report-sheet__body {

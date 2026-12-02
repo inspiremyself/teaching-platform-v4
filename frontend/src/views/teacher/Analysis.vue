@@ -1,6 +1,6 @@
 <template>
   <div class="analysis-page workbench-page">
-    <section class="workbench-header analysis-header analysis-header--refactored">
+    <section class="workbench-header analysis-header analysis-header--refactored sticky-page-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>成绩分析与统计</h1>

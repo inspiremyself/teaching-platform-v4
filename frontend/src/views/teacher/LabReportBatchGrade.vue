@@ -29,7 +29,7 @@
       <BehaviorSummaryCard v-if="detail" :submission-id="reportId" :step-list="stepList" />
 
       <section class="batch-grade-panel">
-      <div class="batch-grade-panel__header">
+      <div class="batch-grade-panel__header sticky-page-header">
         <div>
           <h2>{{ detail?.labTitle || '实验报告' }}</h2>
           <p>{{ detail?.className || '未标注班级' }} · {{ detail?.submitStatus || '未知状态' }}</p>

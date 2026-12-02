@@ -3,7 +3,7 @@
     <AppEmptyState v-if="!loading && !detail" description="未获取到作业详情" />
 
     <template v-else-if="detail">
-      <section class="detail-hero">
+      <section ref="heroRef" class="detail-hero sticky-page-header">
         <div class="detail-hero__body">
           <div class="detail-hero__title-block">
             <h1>{{ detail.title }}</h1>
@@ -58,7 +58,7 @@
 
       <section class="detail-workspace" :class="{ 'detail-workspace--with-nav': hasQuestionItems }">
         <div v-if="hasQuestionItems" class="detail-nav-column">
-          <article class="detail-card detail-card--nav">
+          <article class="detail-card detail-card--nav" :style="navStickyStyle">
             <div class="detail-card__header">
               <div>
                 <span class="detail-card__eyebrow">题目导航</span>
@@ -292,11 +292,37 @@
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue';
+import { computed, inject, onUnmounted, ref, watch } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { HomeworkDetailKey } from '@/composables/useHomeworkDetail';
 import { formatDateTime } from '@/utils/format';
 const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, loading, submitting, detail, currentQuestionIndex, form, autoSaveStatus, lastSavedDraft, isOverdue, isNotStarted, readonly, hasQuestionItems, currentQuestion, currentQuestionDraft, currentQuestionType, currentQuestionOptions, textHomeworkDraft, homeworkProgressPercent, showHomeworkResult, planTotalScore, countdownLabel, submitForm, restoreSavedDraft, submissionStatusLabel, isQuestionAnswered, updateCurrentQuestionDraft, updateTextHomeworkDraft, showQuestionFeedback, answerHint, questionTypeLabel } = inject(HomeworkDetailKey)!;
+
+// 页头吸顶后高度会变（多行/窄屏换行），题目导航卡需要实时避让，否则会被页头遮住
+const heroRef = ref<HTMLElement | null>(null);
+const heroHeight = ref(0);
+let heroObserver: ResizeObserver | null = null;
+
+watch(
+  heroRef,
+  el => {
+    heroObserver?.disconnect();
+    heroObserver = null;
+    heroHeight.value = el?.offsetHeight ?? 0;
+    if (!el) return;
+    heroObserver = new ResizeObserver(() => {
+      heroHeight.value = el.offsetHeight;
+    });
+    heroObserver.observe(el);
+  },
+  { flush: 'post' }
+);
+
+onUnmounted(() => heroObserver?.disconnect());
+
+const navStickyStyle = computed(() =>
+  heroHeight.value > 0 ? { top: `calc(var(--space-3) + ${heroHeight.value}px + var(--space-3))` } : {}
+);
 </script>
 
 <style scoped>
@@ -311,6 +337,8 @@ const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInl
   border-radius: 16px;
   background: radial-gradient(circle at top right, rgba(191, 219, 254, 0.28), transparent 24%),
     linear-gradient(135deg, rgba(255,255,255,0.96), rgba(248,250,252,0.96));
+  /* 吸顶时卡片下方内容会滚动经过，渐变本身半透明，补一层不透明底色避免透字 */
+  background-color: var(--color-surface);
   border: 1px solid rgba(191, 219, 254, 0.72);
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
 }

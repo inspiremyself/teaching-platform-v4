@@ -39,7 +39,7 @@
     <template #detail>
       <main class="submission-panel" v-loading="loading">
         <div v-if="detail" class="submission-panel__inner">
-          <section class="submission-context-card">
+          <section class="submission-context-card sticky-page-header">
             <div class="submission-context-card__lead">
               <div class="submission-context-card__avatar">{{ getAvatarText(detail.studentName, detail.studentName) }}</div>
               <div>

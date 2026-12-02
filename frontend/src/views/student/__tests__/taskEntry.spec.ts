@@ -90,6 +90,12 @@ describe('学生端三域进入层级', () => {
     expect(examTemplate).not.toContain('class="result-side"')
     expect(exam).toContain('resultMapOpen')
 
+    const examStyles = exam.slice(exam.indexOf('<style scoped>'))
+    expect(examStyles).toMatch(/\.result-layout \{[\s\S]*?gap: var\(--space-4\);/)
+    expect(examStyles).toMatch(/\.result-main \{[\s\S]*?gap: var\(--space-3\);/)
+    const stripRule = examStyles.match(/\.result-summary-strip \{[\s\S]*?\}/)?.[0] ?? ''
+    expect(stripRule).not.toContain('margin-top')
+
     const scores = source('../components/ScoresPanel.vue')
     expect(scores).toContain('gap: var(--space-4)')
 

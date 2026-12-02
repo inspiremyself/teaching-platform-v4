@@ -1,6 +1,6 @@
 <template>
   <div class="page admin-dashboard workbench-page">
-    <section class="workbench-header">
+    <section class="workbench-header sticky-page-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>校管工作台</h1>

@@ -36,7 +36,7 @@
         <p>学生尚未提交，当前为只读预览</p>
       </div>
 
-      <section class="summary-grid detail-summary-grid">
+      <section class="summary-grid detail-summary-grid sticky-page-header">
         <article class="summary-tile summary-tile--primary">
           <span class="summary-tile__label">实验</span>
           <strong>{{ detail.labTitle || '-' }}</strong>

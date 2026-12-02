@@ -1,6 +1,6 @@
 <template>
   <div class="page admin-school workbench-page">
-    <section class="workbench-header">
+    <section class="workbench-header sticky-page-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>学校信息</h1>
