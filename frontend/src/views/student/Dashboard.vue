@@ -36,7 +36,6 @@
               <div class="card-head-row">
                 <div>
                   <span class="section-title">待办任务</span>
-                  <p>{{ upcomingTasks.length }} 个待完成任务，按最近截止时间排序。</p>
                 </div>
               </div>
             </template>

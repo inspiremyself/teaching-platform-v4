@@ -1,33 +1,34 @@
 <template>
   <div class="page admin-audit-logs workbench-page">
-    <section class="workbench-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>操作日志</h1>
-          <p>本校组织与账号相关操作审计记录（只读）。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>操作日志</h1>
+          </div>
+          <div class="workbench-header__actions">
+            <el-button type="primary" :loading="loading" @click="loadLogs">刷新</el-button>
+          </div>
         </div>
-        <div class="workbench-header__actions">
-          <el-button type="primary" :loading="loading" @click="loadLogs">刷新</el-button>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <AppToolbarCard>
-      <div class="toolbar-row">
-        <el-select v-model="actionFilter" clearable placeholder="操作类型" class="app-filter-field--wide" @change="onFilterChange">
-          <el-option v-for="item in actionOptions" :key="item" :label="item" :value="item" />
-        </el-select>
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="YYYY-MM-DD"
-          @change="onFilterChange"
-        />
-      </div>
-    </AppToolbarCard>
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <el-select v-model="actionFilter" clearable placeholder="操作类型" class="app-filter-field--wide" @change="onFilterChange">
+            <el-option v-for="item in actionOptions" :key="item" :label="item" :value="item" />
+          </el-select>
+          <el-date-picker
+            v-model="dateRange"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            value-format="YYYY-MM-DD"
+            @change="onFilterChange"
+          />
+        </div>
+      </AppToolbarCard>
+    </div>
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无操作日志">

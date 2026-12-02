@@ -41,7 +41,6 @@
                 <h2>关键指标</h2>
                 <p>用更紧凑的指标排布快速判断当前工作量、风险与近期评分节奏。</p>
               </div>
-              <span class="dashboard-inline-note">{{ taskPressureText }}</span>
             </div>
             <div class="dashboard-summary-strip">
               <article v-for="(card, index) in localizedSummaryCards" :key="card.key" class="dashboard-kpi-row">
@@ -243,14 +242,6 @@ const { router, loading, loaded, loadError, trend, recentTasks, quickLinks, summ
   background: var(--color-surface);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
   overflow: hidden;
-}
-
-.dashboard-inline-note {
-  max-width: 20rem;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
-  text-align: right;
 }
 
 .dashboard-summary-strip {
@@ -663,11 +654,6 @@ const { router, loading, loaded, loadError, trend, recentTasks, quickLinks, summ
 }
 
 @media (max-width: 900px) {
-  .dashboard-inline-note {
-    max-width: none;
-    text-align: left;
-  }
-
   .dashboard-card__header,
   .dashboard-card__header--stacked {
     flex-direction: column;

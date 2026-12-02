@@ -45,7 +45,7 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     expect(layout).not.toMatch(/\.app-task-card\s*\{[^}]*box-sizing/)
     expect(labs()).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))')
     expect(homeworks()).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))')
-    expect(exams()).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
+    expect(exams()).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
     for (const page of [labs(), homeworks(), exams()]) {
       expect(page).not.toMatch(/--task-[a-z-]+:\s*(?!var\()/)
     }

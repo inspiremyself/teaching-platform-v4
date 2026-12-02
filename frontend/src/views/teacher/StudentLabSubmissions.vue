@@ -1,10 +1,9 @@
 <template>
   <div class="student-submissions-page">
-    <section class="student-submissions-header">
+    <section class="student-submissions-header sticky-page-header">
       <div class="student-submissions-header__top">
         <div>
           <h1>{{ pageTitle }}</h1>
-          <p>查看该学生在可见实验中的提交记录，点击进入报告详情。</p>
         </div>
         <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
           <el-option label="编号" value="id" />

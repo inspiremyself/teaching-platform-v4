@@ -2,6 +2,7 @@
   <WorkbenchShell
     title="考试管理"
     description="围绕发布、进行、收卷和批改入口维护考试闭环。"
+    sticky-header
   >
     <template #actions>
       <ActionButton label="刷新" tone="ghost" size="roomy" :disabled="loading" @click="fetchExams" />
@@ -13,7 +14,6 @@
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.draft }}</strong> 草稿</span>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.inProgress }}</strong> 进行中</span>
       <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ workbench.meta.value.submissions }}</strong> 累计提交</span>
-      <span class="workbench-meta__item">{{ workbench.meta.value.hint }}</span>
     </template>
 
     <template #toolbar>
@@ -66,13 +66,7 @@
         </div>
       </div>
       <div class="workbench-toolbar__meta">
-        <span>{{ workbench.meta.value.hint }}</span>
-        <span>·</span>
-        <span>{{ p.filters.value.status ? '已锁定状态' : '未锁定状态' }}</span>
-        <span>·</span>
-        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-        <span>·</span>
-        <el-button link type="primary" @click="clearListFilters">清空</el-button>
+        <el-button link type="primary" @click="clearListFilters">清空筛选</el-button>
       </div>
     </template>
 
@@ -80,7 +74,6 @@
       <div class="workbench-table-card__header">
         <div>
           <h2>考试清单</h2>
-          <p>发布节奏、时间窗、收卷量与批改入口在同一层级维护。</p>
         </div>
       </div>
       <el-table

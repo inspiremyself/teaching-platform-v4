@@ -1,44 +1,45 @@
 <template>
   <div class="page admin-subjects workbench-page">
-    <section class="workbench-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>学科管理</h1>
-          <p>维护本校学科字典，供班级指派学科教师时使用。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>学科管理</h1>
+            <p>维护本校学科字典，供班级指派学科教师时使用。</p>
+          </div>
+          <div class="workbench-header__actions">
+            <el-button @click="openPlatformDialog">从平台启用</el-button>
+            <el-button type="primary" @click="openCreateDialog">
+              <span class="material-symbols-outlined app-icon--sm app-icon--leading">add</span>
+              新增学科
+            </el-button>
+          </div>
         </div>
-        <div class="workbench-header__actions">
-          <el-button @click="openPlatformDialog">从平台启用</el-button>
-          <el-button type="primary" @click="openCreateDialog">
-            <span class="material-symbols-outlined app-icon--sm app-icon--leading">add</span>
-            新增学科
-          </el-button>
+
+        <div class="workbench-meta">
+          <span class="workbench-meta__item"><strong>{{ total }}</strong> 学科总数</span>
+          <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用中</span>
+          <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 当前页已停用</span>
         </div>
-      </div>
+      </section>
 
-      <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ total }}</strong> 学科总数</span>
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 当前页</span>
-        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用中</span>
-        <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 当前页已停用</span>
-      </div>
-    </section>
-
-    <AppToolbarCard>
-      <div class="toolbar-row">
-        <el-input
-          v-model="searchQuery"
-          placeholder="搜索学科名称或编码"
-          clearable
-          class="app-search-field"
-          @change="onFilterChange"
-          @clear="onFilterChange"
-        />
-        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
-          <el-option label="启用中" value="ACTIVE" />
-          <el-option label="已停用" value="DISABLED" />
-        </el-select>
-      </div>
-    </AppToolbarCard>
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <el-input
+            v-model="searchQuery"
+            placeholder="搜索学科名称或编码"
+            clearable
+            class="app-search-field"
+            @change="onFilterChange"
+            @clear="onFilterChange"
+          />
+          <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
+            <el-option label="启用中" value="ACTIVE" />
+            <el-option label="已停用" value="DISABLED" />
+          </el-select>
+        </div>
+      </AppToolbarCard>
+    </div>
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无学科数据" @sort-change="onSortChange">

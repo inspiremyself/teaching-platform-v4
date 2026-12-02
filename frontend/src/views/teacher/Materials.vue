@@ -1,62 +1,63 @@
 <template>
   <div class="page materials-page workbench-page">
-    <section class="workbench-header materials-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>教学资料</h1>
-          <p>集中管理上传、可见范围、下载和资料信息维护。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header materials-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>教学资料</h1>
+            <p>集中管理上传、可见范围、下载和资料信息维护。</p>
+          </div>
+          <div class="workbench-header__actions">
+            <el-button type="primary" @click="openUploadDialog">上传资料</el-button>
+          </div>
         </div>
-        <div class="workbench-header__actions">
-          <el-button type="primary" @click="openUploadDialog">上传资料</el-button>
-        </div>
-      </div>
 
-      <div class="workbench-meta materials-meta">
-        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 总资料</span>
-        <span class="workbench-meta__item"><strong>{{ publicCount }}</strong> 全体可见</span>
-        <span class="workbench-meta__item"><strong>{{ teacherOnlyCount }}</strong> 教师内部</span>
-        <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ p.rows.value.length }}</strong> 当前页命中</span>
-        <span class="workbench-meta__item">{{ activeVisibilityLabel }}</span>
-        <span class="workbench-meta__item">{{ activeCategoryLabel }}</span>
-      </div>
-    </section>
+        <div class="workbench-meta materials-meta">
+          <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 总资料</span>
+          <span class="workbench-meta__item"><strong>{{ publicCount }}</strong> 全体可见</span>
+          <span class="workbench-meta__item"><strong>{{ teacherOnlyCount }}</strong> 教师内部</span>
+          <span class="workbench-meta__item">{{ activeVisibilityLabel }}</span>
+          <span class="workbench-meta__item">{{ activeCategoryLabel }}</span>
+        </div>
+      </section>
 
-    <AppToolbarCard class="materials-toolbar-card">
-      <div class="materials-toolbar-card__main">
-        <div class="toolbar-search">
-          <span class="material-symbols-outlined">search</span>
-          <el-input :model-value="filterText('keyword')" placeholder="搜索标题、文件名、类别或说明" clearable @input="onKeywordInput" />
+      <AppToolbarCard class="materials-toolbar-card">
+        <div class="materials-toolbar-card__main">
+          <div class="toolbar-search">
+            <span class="material-symbols-outlined">search</span>
+            <el-input :model-value="filterText('keyword')" placeholder="搜索标题、文件名、类别或说明" clearable @input="onKeywordInput" />
+          </div>
+          <div class="toolbar-filters">
+            <el-select :model-value="filterText('visibility')" placeholder="全部可见范围" clearable @change="onVisibilityChange">
+              <el-option label="全部可见范围" value="" />
+              <el-option label="全体可见" value="ALL" />
+              <el-option label="仅教师" value="TEACHER" />
+            </el-select>
+            <el-select :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
+              <el-option label="全部类别" value="" />
+              <el-option v-for="category in categoryOptions" :key="category" :label="categoryLabel(category)" :value="category" />
+            </el-select>
+            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+              <el-option label="编号" value="id" />
+              <el-option label="标题" value="title" />
+              <el-option label="创建时间" value="createdAt" />
+            </el-select>
+          </div>
         </div>
-        <div class="toolbar-filters">
-          <el-select :model-value="filterText('visibility')" placeholder="全部可见范围" clearable @change="onVisibilityChange">
-            <el-option label="全部可见范围" value="" />
-            <el-option label="全体可见" value="ALL" />
-            <el-option label="仅教师" value="TEACHER" />
-          </el-select>
-          <el-select :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
-            <el-option label="全部类别" value="" />
-            <el-option v-for="category in categoryOptions" :key="category" :label="categoryLabel(category)" :value="category" />
-          </el-select>
-          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-            <el-option label="编号" value="id" />
-            <el-option label="标题" value="title" />
-            <el-option label="创建时间" value="createdAt" />
-          </el-select>
-        </div>
-      </div>
-        <div class="materials-toolbar-card__meta">
-          <span>共 {{ p.total.value }} 条资料</span>
-          <span class="toolbar-divider"></span>
-          <span>当前页 {{ p.rows.value.length }} 条</span>
-          <span class="toolbar-divider"></span>
-          <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-          <span class="toolbar-divider"></span>
-          <span>{{ activeVisibilityLabel }} · {{ activeCategoryLabel }}</span>
-          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-        </div>
+          <div class="materials-toolbar-card__meta">
+            <span>共 {{ p.total.value }} 条资料</span>
+            <span class="toolbar-divider"></span>
+            <span>当前页 {{ p.rows.value.length }} 条</span>
+            <span class="toolbar-divider"></span>
+            <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
+            <span class="toolbar-divider"></span>
+            <span>{{ activeVisibilityLabel }} · {{ activeCategoryLabel }}</span>
+            <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
+          </div>
       </AppToolbarCard>
+    </div>
 
-      <section class="materials-console">
+    <section class="materials-console">
         <header class="materials-console__header">
           <div>
             <h2>资料明细</h2>

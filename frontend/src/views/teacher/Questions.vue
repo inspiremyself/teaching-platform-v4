@@ -1,85 +1,85 @@
 <template>
   <div class="page question-console workbench-page">
-    <section class="workbench-header question-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1 class="question-console__title">题库管理台</h1>
-          <p class="question-console__subtitle">统一检索、维护和校验题库资产。</p>
-        </div>
-        <div class="workbench-header__actions question-console__hero-actions">
-          <el-button class="question-console__ghost-button" @click="openPickerDialog">挑选题目配置</el-button>
-          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-          <el-button class="question-console__ghost-button" @click="importVisible = true">批量导入</el-button>
-          <el-button type="primary" class="question-console__primary-button" @click="openCreateDialog">
-            新增题目
-          </el-button>
-        </div>
-      </div>
-
-      <div class="workbench-meta question-meta">
-        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 题库总量</span>
-        <span class="workbench-meta__item"><strong>{{ p.rows.value.length }}</strong> 当前页结果</span>
-        <span class="workbench-meta__item"><strong>{{ hardQuestionCount }}</strong> 高难度</span>
-        <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ incompleteQuestionCount }}</strong> 待完善</span>
-      </div>
-    </section>
-
-    <AppToolbarCard>
-      <div class="question-console__filter-header">
-        <div>
-          <p class="question-console__section-kicker">高级筛选</p>
-          <h2 class="question-console__section-title">题目资产筛选台</h2>
-        </div>
-        <div class="question-console__filter-summary">
-          <span class="question-console__summary-chip">当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-          <span class="question-console__summary-text">{{ filterSummaryText }}</span>
-        </div>
-      </div>
-
-      <div class="question-console__filters-grid">
-        <label class="question-console__field">
-          <span class="question-console__field-label">关键词检索</span>
-          <el-input :model-value="filterText('keyword')" clearable placeholder="按编码、题干、解析内容搜索" @input="onKeywordInput" />
-        </label>
-
-        <label class="question-console__field">
-          <span class="question-console__field-label">题型</span>
-          <el-select :model-value="filterText('type')" clearable placeholder="全部题型" @change="onTypeChange">
-            <el-option v-for="item in typeOptions" :key="item" :label="typeLabelMap[item]" :value="item" />
-          </el-select>
-        </label>
-
-        <label class="question-console__field">
-          <span class="question-console__field-label">难度</span>
-          <el-select :model-value="filterText('difficulty')" clearable placeholder="全部难度" @change="onDifficultyChange">
-            <el-option v-for="item in difficultyOptions" :key="item" :label="difficultyLabelMap[item]" :value="item" />
-          </el-select>
-        </label>
-
-        <label class="question-console__field">
-          <span class="question-console__field-label">来源</span>
-          <el-select :model-value="filterText('source')" clearable placeholder="全部来源" @change="onSourceChange">
-            <el-option v-for="item in sourceFilterOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </label>
-
-        <div class="question-console__quick-tags">
-          <span class="question-console__field-label">快捷视图</span>
-          <div class="question-console__quick-tag-list">
-            <button
-              v-for="view in quickViews"
-              :key="view.key"
-              type="button"
-              class="question-console__quick-tag"
-              :class="{ 'is-active': activeQuickView === view.key }"
-              @click="applyQuickView(view.key)"
-            >
-              {{ view.label }}
-            </button>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header question-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1 class="question-console__title">题库管理台</h1>
+            <p class="question-console__subtitle">统一检索、维护和校验题库资产。</p>
+          </div>
+          <div class="workbench-header__actions question-console__hero-actions">
+            <el-button class="question-console__ghost-button" @click="openPickerDialog">挑选题目配置</el-button>
+            <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
+            <el-button class="question-console__ghost-button" @click="importVisible = true">批量导入</el-button>
+            <el-button type="primary" class="question-console__primary-button" @click="openCreateDialog">
+              新增题目
+            </el-button>
           </div>
         </div>
-      </div>
-    </AppToolbarCard>
+
+        <div class="workbench-meta question-meta">
+          <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 题库总量</span>
+          <span class="workbench-meta__item"><strong>{{ hardQuestionCount }}</strong> 高难度</span>
+          <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ incompleteQuestionCount }}</strong> 待完善</span>
+        </div>
+      </section>
+
+      <AppToolbarCard>
+        <div class="question-console__filter-header">
+          <div>
+            <p class="question-console__section-kicker">高级筛选</p>
+            <h2 class="question-console__section-title">题目资产筛选台</h2>
+          </div>
+          <div class="question-console__filter-summary">
+            <span class="question-console__summary-text">{{ filterSummaryText }}</span>
+          </div>
+        </div>
+
+        <div class="question-console__filters-grid">
+          <label class="question-console__field">
+            <span class="question-console__field-label">关键词检索</span>
+            <el-input :model-value="filterText('keyword')" clearable placeholder="按编码、题干、解析内容搜索" @input="onKeywordInput" />
+          </label>
+
+          <label class="question-console__field">
+            <span class="question-console__field-label">题型</span>
+            <el-select :model-value="filterText('type')" clearable placeholder="全部题型" @change="onTypeChange">
+              <el-option v-for="item in typeOptions" :key="item" :label="typeLabelMap[item]" :value="item" />
+            </el-select>
+          </label>
+
+          <label class="question-console__field">
+            <span class="question-console__field-label">难度</span>
+            <el-select :model-value="filterText('difficulty')" clearable placeholder="全部难度" @change="onDifficultyChange">
+              <el-option v-for="item in difficultyOptions" :key="item" :label="difficultyLabelMap[item]" :value="item" />
+            </el-select>
+          </label>
+
+          <label class="question-console__field">
+            <span class="question-console__field-label">来源</span>
+            <el-select :model-value="filterText('source')" clearable placeholder="全部来源" @change="onSourceChange">
+              <el-option v-for="item in sourceFilterOptions" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
+          </label>
+
+          <div class="question-console__quick-tags">
+            <span class="question-console__field-label">快捷视图</span>
+            <div class="question-console__quick-tag-list">
+              <button
+                v-for="view in quickViews"
+                :key="view.key"
+                type="button"
+                class="question-console__quick-tag"
+                :class="{ 'is-active': activeQuickView === view.key }"
+                @click="applyQuickView(view.key)"
+              >
+                {{ view.label }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </AppToolbarCard>
+    </div>
 
     <section class="question-console__config-shell">
       <div class="question-console__config-header">

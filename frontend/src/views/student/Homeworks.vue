@@ -1,57 +1,55 @@
 <template>
   <div class="student-homeworks-page workbench-page">
-    <section class="workbench-header student-homeworks-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <div class="student-homeworks-header__title-row">
-            <h1>我的作业</h1>
-            <span class="student-homeworks-header__summary">{{ p.total.value }} 条任务</span>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header student-homeworks-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <div class="student-homeworks-header__title-row">
+              <h1>我的作业</h1>
+              <span class="student-homeworks-header__summary">{{ p.total.value }} 条任务</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="workbench-meta student-homeworks-meta">
-        <AppMetaChip :value="String(p.total.value)" label="当前可见" />
-        <AppMetaChip :value="String(activeCount)" label="进行中" />
-        <AppMetaChip :value="String(upcomingCount)" label="即将截止" />
-        <AppMetaChip :value="String(completedCount)" label="已提交/批改" tone="accent" />
-      </div>
-    </section>
+        <div class="workbench-meta student-homeworks-meta">
+          <AppMetaChip :value="String(p.total.value)" label="当前可见" />
+          <AppMetaChip :value="String(activeCount)" label="进行中" />
+          <AppMetaChip :value="String(upcomingCount)" label="即将截止" />
+          <AppMetaChip :value="String(completedCount)" label="已提交/批改" tone="accent" />
+        </div>
+      </section>
 
-    <AppToolbarCard class="student-toolbar-card">
-      <div class="student-toolbar-card__main">
-        <div class="student-toolbar-search">
-          <span class="material-symbols-outlined">search</span>
-          <el-input :model-value="filterText('keyword')" placeholder="搜索作业标题或班级" clearable @input="onKeywordInput" />
+      <AppToolbarCard class="student-toolbar-card">
+        <div class="student-toolbar-card__main">
+          <div class="student-toolbar-search">
+            <span class="material-symbols-outlined">search</span>
+            <el-input :model-value="filterText('keyword')" placeholder="搜索作业标题或班级" clearable @input="onKeywordInput" />
+          </div>
+          <div class="student-toolbar-filters">
+            <el-select :model-value="filterText('status')" placeholder="全部作业状态" clearable @change="onStatusChange">
+              <el-option label="全部作业状态" value="" />
+              <el-option label="进行中" :value="ACTIVITY_STATUS.PUBLISHED" />
+            </el-select>
+            <el-select :model-value="filterText('submissionFilter')" placeholder="全部提交状态" clearable @change="onSubmissionChange">
+              <el-option label="全部提交状态" value="" />
+              <el-option label="未开始" value="NONE" />
+              <el-option label="已保存" :value="SUBMISSION_STATUS.SAVED" />
+              <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
+              <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
+            </el-select>
+            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+              <el-option label="编号" value="id" />
+              <el-option label="标题" value="title" />
+              <el-option label="截止时间" value="deadline" />
+            </el-select>
+          </div>
         </div>
-        <div class="student-toolbar-filters">
-          <el-select :model-value="filterText('status')" placeholder="全部作业状态" clearable @change="onStatusChange">
-            <el-option label="全部作业状态" value="" />
-            <el-option label="进行中" :value="ACTIVITY_STATUS.PUBLISHED" />
-          </el-select>
-          <el-select :model-value="filterText('submissionFilter')" placeholder="全部提交状态" clearable @change="onSubmissionChange">
-            <el-option label="全部提交状态" value="" />
-            <el-option label="未开始" value="NONE" />
-            <el-option label="已保存" :value="SUBMISSION_STATUS.SAVED" />
-            <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
-            <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
-          </el-select>
-          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-            <el-option label="编号" value="id" />
-            <el-option label="标题" value="title" />
-            <el-option label="截止时间" value="deadline" />
-          </el-select>
+        <div class="student-toolbar-card__meta">
+          <span>共 {{ p.total.value }} 条作业</span>
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
-      </div>
-      <div class="student-toolbar-card__meta">
-        <span>共 {{ p.total.value }} 条作业</span>
-        <span class="student-toolbar-divider"></span>
-        <span>当前页 {{ p.rows.value.length }} 条</span>
-        <span class="student-toolbar-divider"></span>
-        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-      </div>
-    </AppToolbarCard>
+      </AppToolbarCard>
+    </div>
 
     <section class="student-homework-list" v-loading="loading">
       <div v-if="loadError" class="state-card">
@@ -416,12 +414,6 @@ onMounted(fetchData);
   gap: 12px;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
-}
-
-.student-toolbar-divider {
-  width: 1px;
-  height: 14px;
-  background: var(--color-border-strong);
 }
 
 .student-homework-list {

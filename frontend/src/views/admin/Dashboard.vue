@@ -15,8 +15,6 @@
         <span class="workbench-meta__item"><strong>{{ teacherCount }}</strong> 教师</span>
         <span class="workbench-meta__item"><strong>{{ classCount }}</strong> 班级</span>
         <span class="workbench-meta__item"><strong>{{ studentCount }}</strong> 学生</span>
-        <span class="workbench-meta__item"><strong>{{ activeTeacherCount }}</strong> 在职教师</span>
-        <span class="workbench-meta__item"><strong>{{ activeClassCount }}</strong> 启用班级</span>
       </div>
     </section>
 

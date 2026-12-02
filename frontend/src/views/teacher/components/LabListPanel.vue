@@ -2,6 +2,7 @@
   <WorkbenchShell
     title="实验台账"
     description="按班级维护实验、题项与发布状态。"
+    sticky-header
   >
     <template #actions>
       <ActionButton label="新建实验" tone="primary" @click="openCreateDialog" />
@@ -12,7 +13,6 @@
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.draft }}</strong> 草稿</span>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.inProgress }}</strong> 进行中</span>
       <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ workbench.meta.value.submissions }}</strong> 累计提交</span>
-      <span class="workbench-meta__item">{{ workbench.meta.value.hint }}</span>
     </template>
     <template #toolbar>
       <div class="workbench-toolbar__main">
@@ -64,10 +64,6 @@
         </div>
       </div>
       <div class="workbench-toolbar__meta">
-        <span>{{ workbench.meta.value.hint }}</span>
-        <span>·</span>
-        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-        <span>·</span>
         <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </div>
     </template>
@@ -76,7 +72,6 @@
       <div class="workbench-table-card__header">
         <div>
           <h2>实验台账</h2>
-          <p>核对题项数量、时间窗与发布动作。</p>
         </div>
       </div>
       <el-table

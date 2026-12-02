@@ -84,9 +84,6 @@
           :value="subject.id"
         />
       </el-select>
-      <el-select :model-value="p.sortBy.value" class="filter-toolbar__item" @change="onSortByChange">
-        <el-option label="标题升序" value="title" />
-      </el-select>
       <el-button type="primary" @click="onSearch">筛选</el-button>
       <el-button @click="onOpenAssignments">布置记录</el-button>
     </section>
@@ -221,11 +218,6 @@ const readAssetFor = async (path: string): Promise<string> => {
 
 const onSearch = async () => {
   await p.onFilterChange();
-};
-
-const onSortByChange = (value: unknown) => {
-  if (typeof value !== 'string') return;
-  void p.onSortChange({ prop: value, order: p.sortDir.value === 'asc' ? 'ascending' : 'descending' });
 };
 
 onMounted(() => {

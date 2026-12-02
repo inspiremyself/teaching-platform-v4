@@ -1,93 +1,53 @@
 <template>
   <div class="student-materials-page workbench-page">
-    <section class="workbench-header student-materials-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>课程资料工作区</h1>
-          <p>优先查看最新更新、按类别快速筛选，并在同一页面完成资料判断与下载。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header student-materials-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>课程资料工作区</h1>
+            <p>优先查看最新更新、按类别快速筛选，并在同一页面完成资料判断与下载。</p>
+          </div>
         </div>
-      </div>
 
-      <div class="workbench-meta student-materials-meta">
-        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 当前筛出</span>
-        <span class="workbench-meta__item"><strong>{{ p.rows.value.length }}</strong> 当前页资料</span>
-        <span class="workbench-meta__item">{{ activeCategoryLabel }}</span>
-        <span class="workbench-meta__item">公开资料</span>
-      </div>
-    </section>
+        <div class="workbench-meta student-materials-meta">
+          <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 当前筛出</span>
+          <span class="workbench-meta__item"><strong>{{ p.rows.value.length }}</strong> 当前页资料</span>
+          <span class="workbench-meta__item">{{ activeCategoryLabel }}</span>
+          <span class="workbench-meta__item">公开资料</span>
+        </div>
+      </section>
+
+      <section class="student-materials-toolbar">
+        <div class="student-materials-toolbar__main">
+          <div class="student-materials-search">
+            <span class="material-symbols-outlined">filter_list</span>
+            <el-input :model-value="filterText('keyword')" placeholder="按资料名称、类别或说明筛选" clearable @input="onKeywordInput" />
+          </div>
+
+          <div class="student-materials-toolbar__filters">
+            <el-select :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
+              <el-option label="全部类别" value="" />
+              <el-option v-for="category in categoryOptions" :key="category" :label="category" :value="category" />
+            </el-select>
+            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+              <el-option label="编号" value="id" />
+              <el-option label="标题" value="title" />
+              <el-option label="创建时间" value="createdAt" />
+            </el-select>
+          </div>
+        </div>
+
+        <div class="student-materials-toolbar__meta">
+          <span>共 {{ p.total.value }} 份公开资料</span>
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
+        </div>
+      </section>
+    </div>
 
     <section class="student-materials-updates">
-      <div class="student-materials-section-head">
-        <div class="student-materials-section-head__title-block">
-          <div class="student-materials-section-head__eyebrow">最近更新</div>
-          <div class="student-materials-section-head__headline">
-            <h2>最近更新</h2>
-            <span class="student-materials-section-head__count">{{ highlightedRows.length }} 份</span>
-          </div>
-          <p class="student-materials-section-head__desc">优先展示最新可见资料，并保留一键下载入口。</p>
-        </div>
-        <span class="student-materials-section-head__hint">压缩展示，避免挤占资料列表区域</span>
-      </div>
-
-      <div class="student-materials-updates__grid">
-        <article v-for="row in highlightedRows" :key="row.id" class="update-card">
-          <div class="update-card__leading">
-            <div :class="['update-card__icon', `update-card__icon--${fileTone(row)}`]">
-              <span class="material-symbols-outlined">{{ fileIcon(row) }}</span>
-            </div>
-
-            <div class="update-card__body">
-              <div class="update-card__topline">
-                <h3>{{ row.title }}</h3>
-                <span class="update-card__badge">最新</span>
-              </div>
-              <p>{{ row.description || '可直接下载查看的课程资料。' }}</p>
-              <div class="update-card__meta">
-                <span>{{ row.category || '未分类资料' }}</span>
-                <span>{{ fileExtensionLabel(row.fileName) }}</span>
-                <span>{{ visibilityLabel(row.visibility) }}</span>
-              </div>
-            </div>
-          </div>
-
-          <el-button class="update-card__button" type="primary" plain @click="download(row.id, row.fileName)">
-            <span class="material-symbols-outlined">download</span>
-            下载资料
-          </el-button>
-        </article>
-      </div>
-    </section>
-
-    <section class="student-materials-toolbar">
-      <div class="student-materials-toolbar__main">
-        <div class="student-materials-search">
-          <span class="material-symbols-outlined">filter_list</span>
-          <el-input :model-value="filterText('keyword')" placeholder="按资料名称、类别或说明筛选" clearable @input="onKeywordInput" />
-        </div>
-
-        <div class="student-materials-toolbar__filters">
-          <el-select :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
-            <el-option label="全部类别" value="" />
-            <el-option v-for="category in categoryOptions" :key="category" :label="category" :value="category" />
-          </el-select>
-          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-            <el-option label="编号" value="id" />
-            <el-option label="标题" value="title" />
-            <el-option label="创建时间" value="createdAt" />
-          </el-select>
-        </div>
-      </div>
-
-      <div class="student-materials-toolbar__meta">
-        <span>共 {{ p.total.value }} 份公开资料</span>
-        <span class="student-materials-toolbar__divider"></span>
-        <span>当前页 {{ p.rows.value.length }} 份</span>
-        <span class="student-materials-toolbar__divider"></span>
-        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-        <span class="student-materials-toolbar__divider"></span>
-        <span>{{ currentFilterSummary }}</span>
-        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-      </div>
+      <span class="student-materials-updates__label">最近更新</span>
+      <strong>{{ highlightedRows.length }} 份</strong>
+      <span class="student-materials-updates__latest">{{ highlightedRows[0]?.title ?? '暂无资料' }}</span>
     </section>
 
     <section class="student-materials-list" v-loading="loading">
@@ -173,14 +133,6 @@ const categoryOptions = computed(() => Array.from(new Set(p.rows.value.map(item 
 const highlightedRows = computed(() => p.rows.value.slice(0, 3));
 
 const activeCategoryLabel = computed(() => filterText('category') || '全部类别');
-const currentFilterSummary = computed(() => {
-  if (!filterText('keyword').trim() && !filterText('category')) {
-    return `当前展示 ${p.total.value} 份资料`;
-  }
-
-  return `筛出 ${p.total.value} 份资料`;
-});
-
 const visibilityLabel = (visibility: MaterialVisibility) => (visibility === 'ALL' ? '公开可见' : '教师可见');
 
 const fileExtensionLabel = (fileName: string) => {
@@ -257,8 +209,7 @@ onMounted(fetchData);
 .student-materials-hero,
 .student-materials-toolbar,
 .materials-summary-card,
-.material-row-card,
-.update-card {
+.material-row-card {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
@@ -275,7 +226,6 @@ onMounted(fetchData);
 }
 
 .student-materials-hero__eyebrow,
-.student-materials-section-head__eyebrow,
 .materials-summary-card__label {
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -288,8 +238,6 @@ onMounted(fetchData);
 }
 
 .student-materials-hero h1,
-.student-materials-section-head h2,
-.update-card h3,
 .material-row-card h3 {
   margin: 0;
   font-family: 'DM Sans', sans-serif;
@@ -301,10 +249,8 @@ onMounted(fetchData);
 
 .student-materials-hero p,
 .student-materials-hero__panel p,
-.update-card p,
 .material-row-card p,
-.materials-summary-card__desc,
-.student-materials-section-head__hint {
+.materials-summary-card__desc {
   color: var(--color-text-muted);
   line-height: var(--line-height-body);
 }
@@ -377,85 +323,22 @@ onMounted(fetchData);
 
 .student-materials-updates {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.student-materials-section-head {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
 }
-
-.student-materials-section-head__title-block {
-  min-width: 0;
-}
-
-.student-materials-section-head__eyebrow {
-  color: var(--color-text-placeholder);
-}
-
-.student-materials-section-head__headline {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-}
-.student-materials-section-head__count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--color-status-active-soft);
-  color: var(--color-brand-teacher);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-}
-
-.student-materials-section-head__desc {
-  margin: 6px 0 0;
-  font-size: var(--font-size-base);
+.student-materials-updates__label {
   color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.student-materials-updates__latest {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
-.student-materials-section-head__hint {
-  font-size: var(--font-size-base);
-  white-space: nowrap;
-}
-
-.student-materials-updates__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.update-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 0;
-  padding: 16px 18px;
-  border-radius: 16px;
-}
-
-.update-card__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: #d1fae5;
-  color: #047857;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-}
-
-.update-card__icon,
 .material-row-card__icon {
   display: grid;
   place-items: center;
@@ -465,71 +348,8 @@ onMounted(fetchData);
   flex-shrink: 0;
 }
 
-.update-card__icon .material-symbols-outlined,
 .material-row-card__icon .material-symbols-outlined {
   font-size: var(--font-size-3xl);
-}
-
-.update-card__leading {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  min-width: 0;
-  flex: 1;
-}
-
-.update-card__body {
-  flex: 1;
-  min-width: 0;
-}
-
-.update-card__topline {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.update-card p {
-  margin: 6px 0 0;
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-body);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.update-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.update-card__meta span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--color-bg-app);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
-.update-card__button {
-  flex-shrink: 0;
-  justify-content: center;
-  min-height: 38px;
-  padding-inline: 14px;
-  border-radius: 999px;
-  color: var(--color-brand-teacher);
-  font-weight: 700;
-}
-
-.update-card__button :deep(span) {
-  margin-right: 6px;
 }
 
 .student-materials-toolbar {
@@ -585,12 +405,6 @@ onMounted(fetchData);
   gap: 12px;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
-}
-
-.student-materials-toolbar__divider {
-  width: 1px;
-  height: 14px;
-  background: var(--color-border-strong);
 }
 
 .student-materials-summary-grid {
@@ -789,37 +603,31 @@ onMounted(fetchData);
   margin-right: 4px;
 }
 
-.update-card__icon--red,
 .material-row-card__icon--red {
   background: var(--color-danger-soft);
   color: var(--color-danger-strong);
 }
 
-.update-card__icon--blue,
 .material-row-card__icon--blue {
   background: var(--color-brand-student-soft);
   color: var(--color-brand-student-border);
 }
 
-.update-card__icon--indigo,
 .material-row-card__icon--indigo {
   background: #eef2ff;
   color: #4f46e5;
 }
 
-.update-card__icon--amber,
 .material-row-card__icon--amber {
   background: #fffbeb;
   color: #d97706;
 }
 
-.update-card__icon--slate,
 .material-row-card__icon--slate {
   background: var(--color-bg-subtle);
   color: var(--color-text-secondary);
 }
 
-.update-card__icon--teal,
 .material-row-card__icon--teal {
   background: var(--color-status-active-soft);
   color: var(--color-brand-teacher);
@@ -827,7 +635,6 @@ onMounted(fetchData);
 
 @media (max-width: 1280px) {
   .student-materials-hero,
-  .student-materials-updates__grid,
   .student-materials-summary-grid,
   .material-row-card {
     grid-template-columns: 1fr;
@@ -836,16 +643,9 @@ onMounted(fetchData);
   .student-materials-toolbar__main,
   .student-materials-toolbar__filters,
   .material-row-card__title-line,
-  .material-row-card__actions,
-   .student-materials-section-head,
-   .update-card,
-   .update-card__topline {
+  .material-row-card__actions {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .update-card__button {
-    width: 100%;
   }
 }
 
@@ -853,8 +653,7 @@ onMounted(fetchData);
   .student-materials-hero,
   .student-materials-toolbar,
   .materials-summary-card,
-  .material-row-card,
-  .update-card {
+  .material-row-card {
     padding: 18px;
     border-radius: 16px;
   }

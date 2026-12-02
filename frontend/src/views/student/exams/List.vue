@@ -1,51 +1,49 @@
 <template>
   <div class="student-exams-page workbench-page">
-    <section class="workbench-header student-exams-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>考试任务流</h1>
-          <p>将可参加、进行中和已出结果的考试按任务节奏收拢到同一页面。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header student-exams-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>考试任务流</h1>
+            <p>将可参加、进行中和已出结果的考试按任务节奏收拢到同一页面。</p>
+          </div>
+          <div class="workbench-header__actions">
+            <el-button type="primary" @click="loadExams" :loading="loading">刷新</el-button>
+          </div>
         </div>
-        <div class="workbench-header__actions">
-          <el-button type="primary" @click="loadExams" :loading="loading">刷新</el-button>
+
+        <div class="workbench-meta student-exams-meta">
+          <AppMetaChip :value="String(startableCount)" label="可参加" />
+          <AppMetaChip :value="String(resumableCount)" label="进行中" />
+          <AppMetaChip :value="String(resultCount)" label="已出结果" />
+          <AppMetaChip :label="activeFilterLabel" tone="accent" />
         </div>
-      </div>
+      </section>
 
-      <div class="workbench-meta student-exams-meta">
-        <AppMetaChip :value="String(startableCount)" label="可参加" />
-        <AppMetaChip :value="String(resumableCount)" label="进行中" />
-        <AppMetaChip :value="String(resultCount)" label="已出结果" />
-        <AppMetaChip :label="activeFilterLabel" tone="accent" />
-      </div>
-    </section>
-
-    <AppToolbarCard class="exams-toolbar-card">
-      <div class="toolbar-search">
-        <span class="material-symbols-outlined">search</span>
-        <el-input :model-value="filterText('keyword')" placeholder="搜索考试标题或班级" clearable @input="onKeywordInput" />
-      </div>
-      <div class="toolbar-filters">
-        <el-select :model-value="filterText('stage')" clearable placeholder="全部阶段" @change="onStageChange">
-          <el-option label="可参加" value="start" />
-          <el-option label="进行中" value="resume" />
-          <el-option label="已出结果" value="result" />
-          <el-option label="暂不可用" value="locked" />
-        </el-select>
-        <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-          <el-option label="编号" value="id" />
-          <el-option label="标题" value="title" />
-          <el-option label="创建时间" value="createdAt" />
-        </el-select>
-      </div>
-      <div class="exams-toolbar-meta">
-        <span>共 {{ p.total.value }} 条考试</span>
-        <span class="exams-toolbar-divider"></span>
-        <span>当前页 {{ p.rows.value.length }} 条</span>
-        <span class="exams-toolbar-divider"></span>
-        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-      </div>
-    </AppToolbarCard>
+      <AppToolbarCard class="exams-toolbar-card">
+        <div class="toolbar-search">
+          <span class="material-symbols-outlined">search</span>
+          <el-input :model-value="filterText('keyword')" placeholder="搜索考试标题或班级" clearable @input="onKeywordInput" />
+        </div>
+        <div class="toolbar-filters">
+          <el-select :model-value="filterText('stage')" clearable placeholder="全部阶段" @change="onStageChange">
+            <el-option label="可参加" value="start" />
+            <el-option label="进行中" value="resume" />
+            <el-option label="已出结果" value="result" />
+            <el-option label="暂不可用" value="locked" />
+          </el-select>
+          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="编号" value="id" />
+            <el-option label="标题" value="title" />
+            <el-option label="创建时间" value="createdAt" />
+          </el-select>
+        </div>
+        <div class="exams-toolbar-meta">
+          <span>共 {{ p.total.value }} 条考试</span>
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
+        </div>
+      </AppToolbarCard>
+    </div>
 
     <section class="exam-grid" v-loading="loading">
       <div v-if="loadError" class="state-card">
@@ -80,14 +78,9 @@
             <span>时长</span>
             <strong>{{ row.durationMinutes }} 分钟</strong>
           </div>
-          <div class="exam-info-chip exam-info-chip--wide">
-            <span>操作提示</span>
-            <strong>{{ actionHint(row) }}</strong>
-          </div>
         </div>
 
         <div class="exam-card__footer exam-card__footer--compact">
-          <span class="exam-inline-hint">{{ stageLabel(row) }} · {{ statusLabel(row.status) }}</span>
           <el-button type="primary" @click="handleCardAction(row)">
             {{ actionText(row) }}
             <span class="material-symbols-outlined">arrow_forward</span>
@@ -266,14 +259,6 @@ const availabilityHint = (row: ExamListItem) => {
   return row.status === ACTIVITY_STATUS.DRAFT ? '教师仍在准备试卷，学生端尚不可见。' : '当前不在可参加或可查看结果的状态。'
 }
 
-const actionHint = (row: ExamListItem) => {
-  if (row.canResume) return '进入后直接回到当前答题界面。'
-  if (row.canStart) return '确认考试信息后进入答题，开始后连续计时。'
-  if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED || row.submissionStatus === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED) return '可查看自动评分与当前批改进度。'
-  if (row.canViewResult) return '可查看总分、题目反馈和状态。'
-  return '当前仅展示考试信息。'
-}
-
 const actionText = (row: ExamListItem) => {
   if (row.canResume) return '继续考试'
   if (row.canStart) return '开始考试'
@@ -395,12 +380,6 @@ onMounted(loadExams)
   font-size: var(--font-size-sm);
 }
 
-.exams-toolbar-divider {
-  width: 1px;
-  height: 12px;
-  background: var(--color-border-strong);
-}
-
 .exam-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -498,7 +477,7 @@ onMounted(loadExams)
 
 .exam-card__info-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -532,11 +511,6 @@ onMounted(loadExams)
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-}
-
-.exam-inline-hint {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
 }
 
 .empty-state {

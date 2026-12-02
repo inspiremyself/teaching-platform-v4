@@ -15,23 +15,25 @@ defineSlots<{
 
 <template>
   <div class="workbench-page workbench-shell">
-    <header class="workbench-header" :class="{ 'sticky-page-header': stickyHeader }">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>{{ title }}</h1>
-          <p>{{ description }}</p>
+    <div class="sticky-page-head" :class="{ 'sticky-page-header': stickyHeader }">
+      <header class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>{{ title }}</h1>
+            <p>{{ description }}</p>
+          </div>
+          <div class="workbench-header__actions">
+            <slot name="actions" />
+          </div>
         </div>
-        <div class="workbench-header__actions">
-          <slot name="actions" />
+        <div class="workbench-meta">
+          <slot name="meta" />
         </div>
-      </div>
-      <div class="workbench-meta">
-        <slot name="meta" />
-      </div>
-    </header>
-    <section class="workbench-toolbar">
-      <slot name="toolbar" />
-    </section>
+      </header>
+      <section v-if="$slots.toolbar" class="workbench-toolbar">
+        <slot name="toolbar" />
+      </section>
+    </div>
     <section class="workbench-panel workbench-shell__content">
       <slot />
     </section>

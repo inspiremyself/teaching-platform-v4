@@ -1,44 +1,45 @@
 <template>
   <div class="page admin-schools workbench-page">
-    <section class="workbench-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>学校管理</h1>
-          <p>开通学校并创建首位校管；停用后该校账号将无法登录。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>学校管理</h1>
+            <p>开通学校并创建首位校管；停用后该校账号将无法登录。</p>
+          </div>
+          <div class="workbench-header__actions">
+            <el-button type="primary" @click="openCreate">开通学校</el-button>
+          </div>
         </div>
-        <div class="workbench-header__actions">
-          <el-button type="primary" @click="openCreate">开通学校</el-button>
+
+        <div class="workbench-meta">
+          <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 学校总数</span>
         </div>
-      </div>
+      </section>
 
-      <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 学校总数</span>
-        <span class="workbench-meta__item"><strong>{{ p.rows.value.length }}</strong> 当前页</span>
-      </div>
-    </section>
-
-    <AppToolbarCard>
-      <div class="toolbar-row">
-        <el-input
-          :model-value="filterText('keyword')"
-          placeholder="搜索学校名称或编码"
-          clearable
-          class="app-search-field"
-          @change="onKeywordChange"
-          @clear="onKeywordChange('')"
-        />
-        <el-select
-          :model-value="filterText('status')"
-          clearable
-          placeholder="全部状态"
-          class="app-filter-field"
-          @change="onStatusChange"
-        >
-          <el-option label="启用中" value="ACTIVE" />
-          <el-option label="已停用" value="DISABLED" />
-        </el-select>
-      </div>
-    </AppToolbarCard>
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <el-input
+            :model-value="filterText('keyword')"
+            placeholder="搜索学校名称或编码"
+            clearable
+            class="app-search-field"
+            @change="onKeywordChange"
+            @clear="onKeywordChange('')"
+          />
+          <el-select
+            :model-value="filterText('status')"
+            clearable
+            placeholder="全部状态"
+            class="app-filter-field"
+            @change="onStatusChange"
+          >
+            <el-option label="启用中" value="ACTIVE" />
+            <el-option label="已停用" value="DISABLED" />
+          </el-select>
+        </div>
+      </AppToolbarCard>
+    </div>
 
     <AppTableCard v-loading="loading">
       <el-table :data="p.rows.value" border stripe @sort-change="p.onSortChange">

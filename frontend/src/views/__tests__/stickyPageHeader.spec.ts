@@ -19,6 +19,7 @@ describe('详情页顶部汇总头统一 sticky', () => {
     expect(css.match(/position: sticky/g) ?? []).toHaveLength(1)
     expect(css.match(/\.sticky-page-header \{/g) ?? []).toHaveLength(2)
     expect(tokens).toContain('--z-sticky-header: 10')
+    expect(css).toContain('.sticky-page-head {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-4);')
   })
 
   it('学生端 4 页挂载统一类并保留 12-01 间距契约', () => {
@@ -73,5 +74,108 @@ describe('详情页顶部汇总头统一 sticky', () => {
   it('校管端 2 页挂载统一类', () => {
     expect(source('../admin/Dashboard.vue')).toContain('workbench-header sticky-page-header')
     expect(source('../admin/School.vue')).toContain('workbench-header sticky-page-header')
+  })
+})
+
+describe('列表页顶部头与冗余收敛', () => {
+  it('学生 4 页页头与筛选框整块固定且考试卡只保留一处状态', () => {
+    for (const [file, header] of [
+      ['../student/Homeworks.vue', 'student-homeworks-header'],
+      ['../student/Labs.vue', 'labs-header-card'],
+      ['../student/exams/List.vue', 'student-exams-header'],
+      ['../student/Materials.vue', 'student-materials-header'],
+    ]) {
+      const text = source(file)
+      expect(text).toContain('class="sticky-page-head sticky-page-header"')
+      expect(text).not.toContain(`${header} sticky-page-header`)
+      expect(text.indexOf('sticky-page-head')).toBeLessThan(text.indexOf('AppToolbarCard') >= 0 ? text.indexOf('AppToolbarCard') : text.indexOf('student-materials-toolbar'))
+    }
+    const exams = source('../student/exams/List.vue')
+    expect(exams).not.toContain('exam-inline-hint')
+    expect(exams).not.toContain('actionHint(row)')
+    expect(exams).not.toContain('当前排序：')
+    expect(exams).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+    const materials = source('../student/Materials.vue')
+    expect(materials.indexOf('student-materials-toolbar')).toBeLessThan(materials.indexOf('student-materials-updates'))
+    expect(materials.indexOf('student-materials-updates')).toBeLessThan(materials.indexOf('student-materials-list'))
+  })
+
+  it('教师 6 页挂类且 2 个无页头页不新增', () => {
+    for (const file of [
+      '../teacher/components/HomeworkListPanel.vue',
+      '../teacher/components/LabListPanel.vue',
+      '../teacher/components/ExamListPanel.vue',
+    ]) {
+      expect(source(file)).toContain('sticky-header')
+    }
+    const shell = source('../teacher/components/workbench/WorkbenchShell.vue')
+    expect(shell).toContain('class="sticky-page-head" :class="{ \'sticky-page-header\': stickyHeader }"')
+    expect(shell).toContain('v-if="$slots.toolbar"')
+    for (const [file, header] of [
+      ['../teacher/Questions.vue', 'question-header'],
+      ['../teacher/Materials.vue', 'materials-header'],
+    ]) {
+      const text = source(file)
+      expect(text).toContain('class="sticky-page-head sticky-page-header"')
+      expect(text).not.toContain(`${header} sticky-page-header`)
+      expect(text.indexOf('sticky-page-head')).toBeLessThan(text.indexOf('AppToolbarCard'))
+    }
+    expect(source('../teacher/StudentLabSubmissions.vue')).toContain('student-submissions-header sticky-page-header')
+    expect(source('../teacher/components/ContentBrowsePanel.vue')).not.toContain('sticky-page-header')
+    expect(source('../admin/components/PlatformContentPanel.vue')).not.toContain('sticky-page-header')
+  })
+
+  it('校管 6 页挂类且 5 个列表页删除当前页计数', () => {
+    for (const file of [
+      '../admin/Schools.vue',
+      '../admin/Teachers.vue',
+      '../admin/Students.vue',
+      '../admin/Classes.vue',
+      '../admin/Subjects.vue',
+      '../admin/AuditLogs.vue',
+    ]) {
+      const text = source(file)
+      expect(text).toContain('class="sticky-page-head sticky-page-header"')
+      expect(text).not.toContain('workbench-header sticky-page-header')
+      expect(text.indexOf('sticky-page-head')).toBeLessThan(text.indexOf('AppToolbarCard'))
+    }
+    for (const file of [
+      '../admin/Schools.vue',
+      '../admin/Teachers.vue',
+      '../admin/Students.vue',
+      '../admin/Classes.vue',
+      '../admin/Subjects.vue',
+    ]) {
+      expect(source(file)).not.toMatch(/<\/strong> 当前页<\/span>/)
+    }
+    expect(source('../admin/AuditLogs.vue')).not.toContain('本校组织与账号相关操作审计记录')
+  })
+
+  it('汇总页只去重：4 页不新增 sticky，3 页保持 sticky', () => {
+    expect(source('../student/Dashboard.vue')).not.toContain('sticky-page-header')
+    expect(source('../teacher/components/DashboardOverviewPanel.vue')).not.toContain('sticky-page-header')
+    expect(source('../student/components/ScoresPanel.vue')).toContain('scores-header sticky-page-header')
+    expect(source('../admin/Dashboard.vue')).toContain('workbench-header sticky-page-header')
+    expect(source('../admin/School.vue')).toContain('workbench-header sticky-page-header')
+    const scores = source('../student/components/ScoresPanel.vue')
+    expect(scores.match(/completionRateDisplay/g) ?? []).toHaveLength(2)
+    expect(scores).not.toContain('完成进度')
+    expect(scores).not.toContain('scores-header__summary')
+  })
+
+  it('8 个排除页不新增 sticky 整块', () => {
+    for (const file of [
+      '../teacher/StudentLabSubmissions.vue',
+      '../teacher/components/ContentBrowsePanel.vue',
+      '../admin/components/PlatformContentPanel.vue',
+      '../student/Dashboard.vue',
+      '../student/components/ScoresPanel.vue',
+      '../teacher/components/DashboardOverviewPanel.vue',
+      '../admin/Dashboard.vue',
+      '../admin/School.vue',
+    ]) {
+      expect(source(file)).not.toMatch(/sticky-page-head(?!er)/)
+    }
+    expect(source('../teacher/StudentLabSubmissions.vue')).toContain('student-submissions-header sticky-page-header')
   })
 })

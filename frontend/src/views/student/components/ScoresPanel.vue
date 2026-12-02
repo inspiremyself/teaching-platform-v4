@@ -5,7 +5,6 @@
         <div class="workbench-header__main">
           <div class="scores-header__title-row">
             <h1 class="scores-hero__title">我的成绩</h1>
-            <span class="scores-header__summary">{{ recentRecords.length }} 条记录</span>
           </div>
         </div>
         <div class="workbench-header__actions scores-hero__actions">
@@ -54,10 +53,6 @@
                   <strong>{{ completedItemsDisplay }}</strong>
                 </div>
                 <div class="overall-stat overall-stat--compact">
-                  <span>完成进度</span>
-                  <strong>{{ completionRateDisplay }}</strong>
-                </div>
-                <div class="overall-stat overall-stat--compact">
                   <span>当前最强板块</span>
                   <strong>{{ strongestGroup?.label ?? '待形成判断' }}</strong>
                 </div>
@@ -87,7 +82,6 @@
                 <span class="metric-card__pill">{{ groupedScores.length }} 个成绩分组</span>
               </div>
               <el-progress :percentage="completionRateNumeric" :stroke-width="10" :show-text="false" color="#0d9488" />
-              <p class="metric-card__desc metric-card__desc--spacious">{{ completionRateDisplay }} · {{ completedItemsDisplay }}</p>
             </article>
           </div>
         </section>
@@ -278,19 +272,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-.scores-header__summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: var(--color-bg-app);
-  border: 1px solid var(--color-border-soft);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  white-space: nowrap;
 }
 .scores-hero {
   display: flex;
@@ -501,9 +482,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 700;
-}
-.metric-card__desc--spacious {
-  margin-bottom: 0;
 }
 .metric-card__bullets {
   margin: 14px 0 0;
@@ -1109,7 +1087,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overall-card__flat-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 .overall-card__desc--flat {

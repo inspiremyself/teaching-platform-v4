@@ -1,47 +1,46 @@
 <template>
   <div class="student-labs-page">
-    <section class="workbench-header labs-header-card">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>实验任务</h1>
-          <p>查看实验状态、题项数量、截止时间和实验小结要求后，直接进入作答。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header labs-header-card">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>实验任务</h1>
+            <p>查看实验状态、题项数量、截止时间和实验小结要求后，直接进入作答。</p>
+          </div>
+          <div class="labs-header-card__stats">
+            <AppMetaChip :value="String(p.total.value)" label="全部实验" />
+            <AppMetaChip :value="String(activeCount)" label="进行中" tone="accent" />
+            <AppMetaChip :label="`${activeFilterLabel} · ${p.total.value} 项`" />
+          </div>
         </div>
-        <div class="labs-header-card__stats">
-          <AppMetaChip :value="String(p.total.value)" label="全部实验" />
-          <AppMetaChip :value="String(activeCount)" label="进行中" tone="accent" />
-          <AppMetaChip :label="`${activeFilterLabel} · ${p.total.value} 项`" />
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <AppToolbarCard>
-      <div class="toolbar-row">
-        <div class="toolbar-search">
-          <span class="material-symbols-outlined">search</span>
-          <el-input :model-value="filterText('keyword')" placeholder="搜索实验名称、说明或班级" clearable @input="onKeywordInput" />
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <div class="toolbar-search">
+            <span class="material-symbols-outlined">search</span>
+            <el-input :model-value="filterText('keyword')" placeholder="搜索实验名称、说明或班级" clearable @input="onKeywordInput" />
+          </div>
+          <div class="toolbar-filters">
+            <el-select :model-value="filterText('status')" placeholder="全部任务" clearable @change="onStatusChange">
+              <el-option label="全部任务" value="" />
+              <el-option label="待开始" value="NOT_STARTED" />
+              <el-option label="进行中" :value="SUBMISSION_STATUS.SAVED" />
+              <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
+              <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
+            </el-select>
+            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+              <el-option label="创建时间" value="createdAt" />
+              <el-option label="编号" value="id" />
+              <el-option label="标题" value="title" />
+            </el-select>
+          </div>
         </div>
-        <div class="toolbar-filters">
-          <el-select :model-value="filterText('status')" placeholder="全部任务" clearable @change="onStatusChange">
-            <el-option label="全部任务" value="" />
-            <el-option label="待开始" value="NOT_STARTED" />
-            <el-option label="进行中" :value="SUBMISSION_STATUS.SAVED" />
-            <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
-            <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
-          </el-select>
-          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-            <el-option label="创建时间" value="createdAt" />
-            <el-option label="编号" value="id" />
-            <el-option label="标题" value="title" />
-          </el-select>
+        <div class="labs-toolbar-meta">
+          <span>共 {{ p.total.value }} 条</span>
         </div>
-      </div>
-      <div class="labs-toolbar-meta">
-        <span>{{ keywordLabel }}</span>
-        <span>当前聚焦：{{ activeFilterDescription }}</span>
-        <span>共 {{ p.total.value }} 条</span>
-        <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-      </div>
-    </AppToolbarCard>
+      </AppToolbarCard>
+    </div>
 
     <section class="lab-list-shell" v-loading="loading">
       <div v-if="loadError" class="state-card">
@@ -146,8 +145,6 @@ const filterText = (key: string): string => {
 
 const activeCount = computed(() => p.rows.value.filter((row) => taskFilterOf(row) === 'ACTIVE').length);
 const activeFilterLabel = computed(() => statusFilterLabel(filterText('status')));
-const activeFilterDescription = computed(() => (filterText('status') ? statusFilterLabel(filterText('status')) : '全部实验任务'));
-const keywordLabel = computed(() => (filterText('keyword').trim() ? `关键词“${filterText('keyword').trim()}”` : '未使用关键词'));
 
 const onFilterInput = (key: string, value: unknown) => {
   p.setFilter(key, typeof value === 'string' && value ? value : undefined);

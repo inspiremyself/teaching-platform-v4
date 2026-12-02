@@ -1,43 +1,44 @@
 <template>
   <div class="page admin-classes workbench-page">
-    <section class="workbench-header">
-      <div class="workbench-header__top">
-        <div class="workbench-header__main">
-          <h1>班级管理</h1>
-          <p>维护班级信息，并为每班指派班主任与学科教师。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>班级管理</h1>
+            <p>维护班级信息，并为每班指派班主任与学科教师。</p>
+          </div>
+          <div class="workbench-header__actions">
+            <el-button type="primary" @click="openCreateDialog">
+              <span class="material-symbols-outlined app-icon--sm app-icon--leading">add</span>
+              新建班级
+            </el-button>
+          </div>
         </div>
-        <div class="workbench-header__actions">
-          <el-button type="primary" @click="openCreateDialog">
-            <span class="material-symbols-outlined app-icon--sm app-icon--leading">add</span>
-            新建班级
-          </el-button>
+
+        <div class="workbench-meta">
+          <span class="workbench-meta__item"><strong>{{ total }}</strong> 班级总数</span>
+          <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用中</span>
+          <span class="workbench-meta__item"><strong>{{ totalStudents }}</strong> 当前页学生</span>
         </div>
-      </div>
+      </section>
 
-      <div class="workbench-meta">
-        <span class="workbench-meta__item"><strong>{{ total }}</strong> 班级总数</span>
-        <span class="workbench-meta__item"><strong>{{ rows.length }}</strong> 当前页</span>
-        <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用中</span>
-        <span class="workbench-meta__item"><strong>{{ totalStudents }}</strong> 当前页学生</span>
-      </div>
-    </section>
-
-    <AppToolbarCard>
-      <div class="toolbar-row">
-        <el-input
-          v-model="searchQuery"
-          placeholder="搜索班级名称或代码"
-          clearable
-          class="app-search-field"
-          @change="onFilterChange"
-          @clear="onFilterChange"
-        />
-        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
-          <el-option label="启用中" value="ACTIVE" />
-          <el-option label="已归档" value="ARCHIVED" />
-        </el-select>
-      </div>
-    </AppToolbarCard>
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <el-input
+            v-model="searchQuery"
+            placeholder="搜索班级名称或代码"
+            clearable
+            class="app-search-field"
+            @change="onFilterChange"
+            @clear="onFilterChange"
+          />
+          <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
+            <el-option label="启用中" value="ACTIVE" />
+            <el-option label="已归档" value="ARCHIVED" />
+          </el-select>
+        </div>
+      </AppToolbarCard>
+    </div>
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无班级数据" @sort-change="onSortChange">
