@@ -103,4 +103,20 @@ describe('学生端三域进入层级', () => {
       expect(page).not.toContain('@media (max-width: 1440px)')
     }
   })
+
+  it('考试作答页交卷上移页头且题号导航改为可折叠抽屉', () => {
+    const exam = source('../components/ExamAnswerPanel.vue')
+    const template = exam.slice(0, exam.indexOf('<script setup'))
+    const headerStart = template.indexOf('<header class="taking-header')
+    const header = template.slice(headerStart, template.indexOf('</header>', headerStart))
+    const footerStart = template.indexOf('class="question-card__footer"')
+    const footer = template.slice(footerStart, template.indexOf('</article>', footerStart))
+
+    expect(header).toMatch(/>\s*交卷\s*</)
+    expect(footer).not.toMatch(/>\s*交卷\s*</)
+    expect(template).toContain('taking-map-fab')
+    expect(template).toContain('taking-map-drawer')
+    expect(template).toContain('takingMapOpen')
+    expect(exam).toContain('grid-template-columns: minmax(0, 1fr)')
+  })
 })

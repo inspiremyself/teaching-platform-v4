@@ -85,13 +85,18 @@
           <div class="taking-header__eyebrow">进行中</div>
           <h1>{{ detail?.title }}</h1>
         </div>
-        <div class="timer-shell" :class="{ 'timer-shell--urgent': isTimerUrgent }">
-          <span class="material-symbols-outlined">timer</span>
-          <div class="timer-shell__body">
-            <strong>{{ formatTime(remainingSeconds) }}</strong>
-            <small>{{ deadlineText }}</small>
-            <small>{{ limitText }} · 到点自动交卷</small>
+        <div class="taking-header__actions">
+          <div class="timer-shell" :class="{ 'timer-shell--urgent': isTimerUrgent }">
+            <span class="material-symbols-outlined">timer</span>
+            <div class="timer-shell__body">
+              <strong>{{ formatTime(remainingSeconds) }}</strong>
+              <small>{{ deadlineText }}</small>
+              <small>{{ limitText }} · 到点自动交卷</small>
+            </div>
           </div>
+          <button class="primary-action primary-action--danger" type="button" :disabled="submitting || deadlineReached" @click="confirmSubmit">
+            交卷
+          </button>
         </div>
       </header>
 
@@ -207,46 +212,53 @@
               <button class="secondary-action" type="button" :disabled="currentIndex === 0" @click="currentIndex -= 1">上一题</button>
               <div class="question-card__footer-actions">
                 <button class="secondary-action" type="button" :disabled="currentIndex >= questions.length - 1" @click="currentIndex += 1">下一题</button>
-                <button class="primary-action primary-action--danger" type="button" :disabled="submitting || deadlineReached" @click="confirmSubmit">
-                  交卷
-                </button>
               </div>
             </div>
           </article>
         </main>
 
-        <aside class="map-column">
-          <section class="map-card">
-            <div class="map-card__header">
-              <h3>题号导航</h3>
-              <span>{{ progressPercent }}%</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-track__fill" :style="{ width: `${progressPercent}%` }"></div><!-- 动态值：按作答进度计算宽度 -->
-            </div>
-            <div class="question-map-grid">
-              <button
-                v-for="(question, index) in questions"
-                :key="question.questionId"
-                type="button"
-                :class="['question-map-item', questionMapTone(question.questionId, index)]"
-                @click="currentIndex = index"
-              >
-                {{ index + 1 }}
-              </button>
-            </div>
-            <div class="map-legend">
-              <span><i class="dot dot--done"></i>已作答</span>
-              <span><i class="dot dot--current"></i>当前题</span>
-            </div>
-            <div class="map-stats">
-              <div><span>总题数</span><strong>{{ questions.length }}</strong></div>
-              <div><span>未作答</span><strong>{{ unansweredCount }}</strong></div>
-              <div><span>已作答</span><strong>{{ answeredCount }}</strong></div>
-            </div>
-          </section>
-        </aside>
       </div>
+
+      <button
+        type="button"
+        class="taking-map-fab"
+        :aria-expanded="takingMapOpen ? 'true' : 'false'"
+        @click="takingMapOpen = !takingMapOpen"
+      >
+        <span class="material-symbols-outlined">grid_view</span>题号导航
+      </button>
+      <section v-if="takingMapOpen" class="taking-map-drawer" aria-label="题号导航">
+        <header class="taking-map-drawer__header">
+          <h3>题号导航</h3>
+          <div class="taking-map-drawer__tools">
+            <span>{{ progressPercent }}%</span>
+            <button type="button" class="taking-map-drawer__close" @click="takingMapOpen = false">关闭</button>
+          </div>
+        </header>
+        <div class="progress-track">
+          <div class="progress-track__fill" :style="{ width: `${progressPercent}%` }"></div><!-- 动态值：按作答进度计算宽度 -->
+        </div>
+        <div class="question-map-grid">
+          <button
+            v-for="(question, index) in questions"
+            :key="question.questionId"
+            type="button"
+            :class="['question-map-item', questionMapTone(question.questionId, index)]"
+            @click="currentIndex = index; takingMapOpen = false"
+          >
+            {{ index + 1 }}
+          </button>
+        </div>
+        <div class="map-legend">
+          <span><i class="dot dot--done"></i>已作答</span>
+          <span><i class="dot dot--current"></i>当前题</span>
+        </div>
+        <div class="map-stats">
+          <div><span>总题数</span><strong>{{ questions.length }}</strong></div>
+          <div><span>未作答</span><strong>{{ unansweredCount }}</strong></div>
+          <div><span>已作答</span><strong>{{ answeredCount }}</strong></div>
+        </div>
+      </section>
     </section>
 
     <section v-else-if="state === 'C' && detail" class="result-layout">
@@ -414,6 +426,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 /** 结果态三态展示映射：tone 由 composable 判定，此处只做图标/文案/导航类名的呈现转换 */
 type ResultTone = 'correct' | 'wrong' | 'manual' | 'none';
 const resultMapOpen = ref(false);
+const takingMapOpen = ref(false);
 const toneOf = (question: { questionId: number }): ResultTone => resultTone(question.questionId);
 const toneBadge: Record<ResultTone, { icon: string; text: string }> = {
   correct: { icon: 'check_circle', text: '回答正确' },
@@ -425,21 +438,27 @@ function resultMapItemClass(question: { questionId: number }): string {
   const tone = toneOf(question);
   return tone === 'none' ? '' : `is-${tone}`;
 }
-function closeResultMapOnEscape(event: KeyboardEvent) {
-  if (event.key === 'Escape') resultMapOpen.value = false;
+function closeMapOnEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape') return;
+  resultMapOpen.value = false;
+  takingMapOpen.value = false;
 }
 watch(resultMode, (mode) => {
   if (mode !== 'result') resultMapOpen.value = false;
 });
-function syncResultMapKeydown() {
-  if (resultMapOpen.value) {
-    document.addEventListener('keydown', closeResultMapOnEscape);
+watch(state, (next) => {
+  if (next !== 'B') takingMapOpen.value = false;
+});
+function syncMapKeydown() {
+  if (resultMapOpen.value || takingMapOpen.value) {
+    document.addEventListener('keydown', closeMapOnEscape);
   } else {
-    document.removeEventListener('keydown', closeResultMapOnEscape);
+    document.removeEventListener('keydown', closeMapOnEscape);
   }
 }
-watch(resultMapOpen, syncResultMapKeydown);
-onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape));
+watch(resultMapOpen, syncMapKeydown);
+watch(takingMapOpen, syncMapKeydown);
+onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
 </script>
 
 <style scoped>
@@ -501,7 +520,7 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 
 .taking-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.56fr) minmax(220px, 0.58fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
@@ -529,7 +548,6 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 .side-card,
 .taking-header,
 .question-card,
-.map-card,
 .result-question-card,
 .result-map-drawer {
   border-radius: 12px;
@@ -542,7 +560,6 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 .side-card,
 .taking-header,
 .question-card,
-.map-card,
 .result-question-card {
   padding: var(--space-4);
 }
@@ -737,18 +754,12 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
   color: #334155;
 }
 
-.map-column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
 .side-card--accent {
   background: linear-gradient(135deg, var(--color-brand-student-soft), #ecfeff);
 }
 
 .side-card__title,
-.map-card h3 {
+.taking-map-drawer__header h3 {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   color: #191c22;
@@ -773,6 +784,16 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
   justify-content: space-between;
   gap: 10px;
   align-items: center;
+  position: sticky;
+  top: var(--space-3);
+  z-index: var(--z-sticky-header);
+  background: var(--color-surface);
+}
+
+.taking-header__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
 .timer-shell {
@@ -960,13 +981,6 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: #334155;
-}
-
-.map-card__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
 }
 
 .progress-track {
@@ -1312,8 +1326,66 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
   font-weight: 700;
 }
 
+.taking-map-fab {
+  position: fixed;
+  right: var(--space-6);
+  bottom: calc(var(--space-7) + var(--space-4) + var(--control-height-lg) + var(--space-2) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-mobile-nav);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-action-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-lg), 0 0 0 4px var(--color-brand-student-soft);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.taking-map-fab:hover {
+  background: var(--color-action-hover);
+  transform: translateY(-1px);
+}
+.taking-map-fab:active {
+  transform: translateY(0);
+}
+.taking-map-drawer {
+  position: fixed;
+  right: var(--space-6);
+  bottom: calc(var(--space-7) + var(--space-4) + var(--control-height-lg) + var(--space-2) + var(--control-height-lg) + var(--space-2) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-mobile-nav);
+  width: 320px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(193, 198, 214, 0.45);
+  box-shadow: 0 10px 26px rgba(25, 28, 34, 0.05);
+}
+.taking-map-drawer__header,
+.taking-map-drawer__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.taking-map-drawer__close {
+  border: 0;
+  background: transparent;
+  color: var(--color-action-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (max-width: 1024px) {
-  .taking-grid,
   .intro-metrics,
   .result-answer-grid {
     grid-template-columns: 1fr;
