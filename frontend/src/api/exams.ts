@@ -3,7 +3,7 @@ import request from '@/utils/request'
 import { toListResult } from '@/utils/listQuery'
 import type { ListQueryParams } from '@/types/list'
 import type { PagedResult } from '@/types/common'
-import type { ExamListItem, ExamDetail, ExamQuestionView, CreateExamPayload, UpdateExamPayload, SubmitExamPayload, ExamSubmissionListItem, ExamSubmissionDetail, GradeExamPayload } from '@/types/exam'
+import type { ExamListItem, ExamDetail, ExamQuestionView, CreateExamPayload, UpdateExamPayload, SubmitExamPayload, ExamSubmissionListItem, ExamSubmissionDetail, GradeExamPayload, ExamIntegrityEventItem, ExamIntegrityIngestResult, ExamIntegrityTimeline } from '@/types/exam'
 
 type MutationResult = Record<string, unknown>
 type StartExamResult = { deadlineAt?: string; remainingSeconds?: number }
@@ -36,3 +36,7 @@ export const getExamResults = async (id: string | number, params: ListQueryParam
 export const getExamSubmissionDetail = (id: string | number) => request.get<ExamSubmissionDetail>(`/teacher/exam-submissions/${id}`)
 export const gradeExamSubmission = (id: string | number, data: GradeExamPayload) => request.post<MutationResult>(`/teacher/exam-submissions/${id}/grade`, data)
 export const releaseExamScores = (id: string | number) => request.post<MutationResult>(`/teacher/exams/${id}/release-scores`)
+export const reportExamIntegrityEvents = (id: string | number, events: ExamIntegrityEventItem[]) =>
+  request.post<ExamIntegrityIngestResult>(`/student/exams/${id}/integrity-events`, { events }, { silent: true })
+export const getExamSubmissionIntegrity = (submissionId: string | number) =>
+  request.get<ExamIntegrityTimeline>(`/teacher/exam-submissions/${submissionId}/integrity`)

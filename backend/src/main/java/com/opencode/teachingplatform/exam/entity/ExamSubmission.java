@@ -23,6 +23,9 @@ public class ExamSubmission extends BaseEntity {
     private OffsetDateTime submittedAt;
     @Column(name = "deadline_at")
     private OffsetDateTime deadlineAt;
+    /** 绑定的登录会话 key；历史答卷为空时不参与校验（V34）。 */
+    @Column(name = "session_key", length = 64)
+    private String sessionKey;
     @Column(name = "auto_score")
     private Double autoScore;
     @Column(name = "manual_score")
@@ -43,6 +46,8 @@ public class ExamSubmission extends BaseEntity {
     public void setSubmittedAt(OffsetDateTime submittedAt) { this.submittedAt = submittedAt; }
     public OffsetDateTime getDeadlineAt() { return deadlineAt; }
     public void setDeadlineAt(OffsetDateTime deadlineAt) { this.deadlineAt = deadlineAt; }
+    public String getSessionKey() { return sessionKey; }
+    public void setSessionKey(String sessionKey) { this.sessionKey = sessionKey; }
     public Double getAutoScore() { return autoScore; }
     public void setAutoScore(Double autoScore) { this.autoScore = autoScore; }
     public Double getManualScore() { return manualScore; }

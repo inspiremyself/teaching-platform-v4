@@ -13,6 +13,7 @@ import { getExamDetail, startExam, submitExam, saveExamDraft } from '@/api/exams
 import { ApiError } from '@/utils/request'
 import { useAuthStore } from '@/stores/auth'
 import { shuffleExamQuestions } from '@/utils/examShuffle'
+import { useExamLockdown } from '@/composables/useExamLockdown'
 import { parseQuestionOptions } from '@/utils/examAnswer'
 import { formatShortDateTime } from '@/utils/format'
 import { planTotalScore as sumPlanTotalScore } from '@/utils/questionConfig'
@@ -28,6 +29,15 @@ const examId = route.params.id as string
 
 const state = ref<'A' | 'B' | 'C'>('A')
 const detail = ref<ExamDetail | null>(null)
+const lockdown = useExamLockdown({
+  examId,
+  state,
+  detail,
+  onAutoSubmitted: () => {
+    ElMessage.warning('违规次数达到上限，系统已自动交卷')
+    void loadExam()
+  },
+})
 const questions = ref<ExamQuestionView[]>([])
 const currentIndex = ref(0)
 const answers = ref<Record<number, LabAnswerDraft>>({})
@@ -542,6 +552,8 @@ async function doStart() {
     return
   }
   starting.value = true
+  // 全屏必须由用户点击手势触发；失败由 useExamLockdown 降级为仅记录，不影响 startExam。
+  void lockdown.enterFullscreen()
   try {
     const response = await startExam(examId) as { deadlineAt?: string; remainingSeconds?: number }
     if (response?.deadlineAt) {
@@ -555,6 +567,7 @@ async function doStart() {
       await loadExam()
     }
   } catch (error) {
+    void lockdown.exitFullscreen()
     ElMessage.error(error instanceof Error ? error.message : '开始考试失败')
   } finally {
     starting.value = false
@@ -746,7 +759,7 @@ onUnmounted(() => {
   stopTimer()
 })
 
-  return { EXAM_SUBMISSION_STATUS, SUBMISSION_STATUS, computed, onMounted, onUnmounted, ref, watch, useRoute, useRouter, ElMessage, ElMessageBox, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, buildAnswerPayloadJson, buildCompatibilityAnswerText, hydrateDraftFromAnswerText, isDraftAnswered, normalizeStudentAnswerQuestionType, getExamDetail, startExam, submitExam, saveExamDraft, ApiError, useAuthStore, shuffleExamQuestions, route, authStore, examId, state, detail, questions, currentIndex, answers, remainingSeconds, starting, submitting, resultAnswerMap, timer, baselineSeconds, baselineAt, lastRemainingSeconds, deadlineAt, deadlineReached,
+  return { EXAM_SUBMISSION_STATUS, SUBMISSION_STATUS, computed, onMounted, onUnmounted, ref, watch, useRoute, useRouter, ElMessage, ElMessageBox, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, buildAnswerPayloadJson, buildCompatibilityAnswerText, hydrateDraftFromAnswerText, isDraftAnswered, normalizeStudentAnswerQuestionType, getExamDetail, startExam, submitExam, saveExamDraft, ApiError, useAuthStore, shuffleExamQuestions, route, authStore, examId, state, detail, lockdown, questions, currentIndex, answers, remainingSeconds, starting, submitting, resultAnswerMap, timer, baselineSeconds, baselineAt, lastRemainingSeconds, deadlineAt, deadlineReached,
   isTimerUrgent, limitMinutes, limitText, deadlineText, isLegacyNoEndAt, windowTruncated, MAX_AUTO_RETRIES, RETRY_INTERVAL_MS, retryTimer, retryCount, deadlineSubmitFailed, DRAFT_DEBOUNCE_MS, draftTimer, draftQueue, draftErrorNotified, currentQuestion, notStarted, currentQuestionDraft, currentQuestionType, currentQuestionOptions, answeredCount, unansweredCount, progressPercent, canShowResult, resultMode, totalScoreText, planTotalScore, resultStatusDescription, qType, orderedQuestions, normalizeType, toStudentLabStepItem, resolveQuestionOptions, normalizeJudgeSavedValue, normalizeSavedAnswer, ensureDraft, updateCurrentQuestionDraft, buildSubmitPayload, flushDraft, scheduleDraftSave, selectedOptionsOf, hasAnswer, questionTypeLabel, answerHint, formatDraftAnswer, formatTime, startTimer, secondsUntil, stopTimer, statusLabel, formatDisplayAnswer, loadSavedAnswers, formatWindow, questionMapTone, displayScore, questionScoreText, referenceAnswerText, resultMetaText, analysisTextOf, resultTone, correctCount, scrollToResultQuestion, doStart, clearRetryTimer, resetSubmitFailure, isAlreadySubmittedError, isRetryableFailure, scheduleAutoRetry, doSubmit, confirmSubmit, autoSubmit, loadExam, onVisibilityChange };
 }
 

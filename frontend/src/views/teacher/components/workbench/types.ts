@@ -50,4 +50,5 @@ export interface QueueItemVM {
   manualScore: number | null
   totalScore: number | null
   draftFlag: boolean
+  integrityCount: number | null
 }

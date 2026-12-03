@@ -249,6 +249,13 @@
 | `score_visibility_mode` | `VARCHAR(32)` | 否 | `AFTER_TEACHER_CONFIRM` | 成绩可见模式 |
 | `score_released` | `BOOLEAN` | 否 | `FALSE` | 是否已发布成绩 |
 | `shuffle_questions` | `BOOLEAN` | 否 | `FALSE` | 是否按学生维度乱序展示题目 |
+| `lockdown_enabled` | `BOOLEAN` | 否 | `FALSE` | 是否启用考试模式（V34） |
+| `lockdown_require_fullscreen` | `BOOLEAN` | 否 | `TRUE` | 启用时是否强制全屏（V34） |
+| `lockdown_block_copy_paste` | `BOOLEAN` | 否 | `TRUE` | 是否禁止复制/剪切/粘贴/右键/拖拽（V34） |
+| `lockdown_max_leave_count` | `INT` | 否 | `0` | 最大离开次数，0 为不限制（V34） |
+| `lockdown_auto_submit` | `BOOLEAN` | 否 | `FALSE` | 达到上限是否服务端自动交卷（V34） |
+| `lockdown_allow_session_change` | `BOOLEAN` | 否 | `TRUE` | 是否允许换会话续答（V34） |
+| `lockdown_show_watermark` | `BOOLEAN` | 否 | `TRUE` | 是否显示学生水印（V34） |
 | `created_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 创建时间 |
 | `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 更新时间 |
 | `school_id` | `BIGINT` | 否 |  | 所属学校 id；1B V26 回填，五表唯一租户隔离列 |
@@ -287,6 +294,7 @@
 | `manual_score` | `DOUBLE` | 是 |  | 人工得分 |
 | `total_score` | `DOUBLE` | 是 |  | 总分 |
 | `status` | `VARCHAR(16)` | 否 |  | 状态 |
+| `session_key` | `VARCHAR(64)` | 是 |  | 绑定的登录会话 key（V34） |
 | `created_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 创建时间 |
 | `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 更新时间 |
 
@@ -315,6 +323,29 @@
 
 **约束**
 - 主键：`PRIMARY KEY (id)`
+
+#### `exam_integrity_event`（V34）
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `event_uuid` | `VARCHAR(36)` | 否 |  | 客户端/服务端生成的幂等键，全表唯一 |
+| `exam_id` | `BIGINT` | 否 |  | 考试 ID |
+| `student_id` | `BIGINT` | 否 |  | 学生 ID |
+| `submission_id` | `BIGINT` | 是 |  | 提交 ID（冗余） |
+| `session_key` | `VARCHAR(64)` | 是 |  | 事件发生时的登录会话 |
+| `event_type` | `VARCHAR(32)` | 否 |  | 事件类型字符串 |
+| `occurred_at` | `TIMESTAMP` | 否 |  | 客户端/服务端发生时间 |
+| `received_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 服务端接收时间 |
+| `payload_json` | `TEXT` | 是 |  | 扩展字段 JSON |
+| `school_id` | `BIGINT` | 是 |  | 学校 ID |
+| `client_ip` | `VARCHAR(64)` | 是 |  | 客户端 IP |
+| `user_agent` | `VARCHAR(255)` | 是 |  | User-Agent（截断） |
+| `trace_id` | `VARCHAR(36)` | 是 |  | 请求链 ID |
+
+**约束**
+- 主键：`PRIMARY KEY (id)`
+- 唯一约束：`uk_exam_integrity_event_uuid UNIQUE (event_uuid)`
 
 ### 5. 实验模块最终表
 
@@ -703,6 +734,7 @@
 - `courseware_assignment (assignment_group_id, target_type, target_id, display_order)`（`uk_assignment_target_order`）
 - `content_mount (content_type, content_id, mount_type, mount_target_id)`（`uk_content_mount`）
 - `content_share_grant (content_type, content_id, school_id)`（`uk_content_share_grant`）
+- `exam_integrity_event.event_uuid`（`uk_exam_integrity_event_uuid`，V34）
 
 ### 显式索引
 
@@ -721,6 +753,9 @@
 - `idx_assignment_courseware ON courseware_assignment (courseware_id)`
 - `idx_content_mount_target ON content_mount (mount_type, mount_target_id)`
 - `idx_content_share_grant_school ON content_share_grant (school_id, content_type)`
+- `idx_exam_integrity_exam_student ON exam_integrity_event (exam_id, student_id, id)`
+- `idx_exam_integrity_submission ON exam_integrity_event (submission_id, id)`
+- `idx_exam_integrity_type_time ON exam_integrity_event (event_type, occurred_at)`
 
 ---
 
@@ -762,3 +797,4 @@
 | 2026-11-10 | V29 归属维度唯一键收敛；按 2026-11-10 PRD V1.5 与技术方案修订 §一字段表、§二约束汇总 |
 | 2026-11-10 | V30 新增平台学科字典 subject 表与 school_subject.global_subject_id 映射列；按阶段 2 技术方案补 §一 两段表结构与 §二 3 行唯一约束 |
 | 2026-11-11 | V31 内容目录与三层归属：新增 9 张内容表、7 个显式唯一约束（含 `uk_question_bank_scope_creator_code` 换键）、10 个显式索引；`question_bank` 加 3 列，`t_experiment` / `homework` / `exam` / `course_material` 各加 `subject_id` 1 列；按阶段 2 主方案补 §一 §7 段与存量表加列说明、§二 约束 / 索引清单 |
+| 2026-12-03 | V34 考试防作弊：`exam` 加 7 个考试模式配置列，`exam_submission` 加 `session_key`，新增 `exam_integrity_event` 表与 3 个索引、1 个唯一约束 |

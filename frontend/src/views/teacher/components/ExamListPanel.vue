@@ -223,6 +223,43 @@
                 <el-switch v-model="form.shuffleQuestions" />
                 <p class="exam-dialog__hint">开启后，题目顺序按学生生成；同一学生刷新后顺序保持不变。</p>
               </el-form-item>
+              <el-form-item label="考试模式">
+                <el-switch v-model="form.lockdownEnabled" />
+                <p class="exam-dialog__hint">
+                  系统会记录切屏、离开、复制粘贴等行为；浏览器无法阻止切换到其他应用或使用其他设备。
+                </p>
+              </el-form-item>
+              <el-form-item v-if="form.lockdownEnabled" label="锁定选项">
+                <div class="exam-dialog__lockdown-grid">
+                  <div class="exam-dialog__lockdown-row">
+                    <span>强制全屏</span>
+                    <el-switch v-model="form.lockdownRequireFullscreen" />
+                  </div>
+                  <div class="exam-dialog__lockdown-row">
+                    <span>禁止复制粘贴</span>
+                    <el-switch v-model="form.lockdownBlockCopyPaste" />
+                  </div>
+                  <div class="exam-dialog__lockdown-row">
+                    <span>显示水印</span>
+                    <el-switch v-model="form.lockdownShowWatermark" />
+                  </div>
+                  <div class="exam-dialog__lockdown-row">
+                    <span>允许换会话续考</span>
+                    <el-switch v-model="form.lockdownAllowSessionChange" />
+                  </div>
+                  <div class="exam-dialog__lockdown-row">
+                    <span>最大离开次数</span>
+                    <el-input-number v-model="form.lockdownMaxLeaveCount" :min="0" :max="99" />
+                  </div>
+                  <div class="exam-dialog__lockdown-row">
+                    <span>达到上限自动交卷</span>
+                    <el-switch v-model="form.lockdownAutoSubmit" />
+                  </div>
+                </div>
+                <p v-if="form.lockdownAutoSubmit && form.lockdownMaxLeaveCount === 0" class="exam-dialog__hint exam-dialog__hint--danger">
+                  开启自动交卷前请先设置最大离开次数。
+                </p>
+              </el-form-item>
               <el-form-item label="成绩可见性">
                 <el-select v-model="form.scoreVisibilityMode" class="app-control-full">
                   <el-option label="交卷后立即可见" :value="SCORE_VISIBILITY_MODE.IMMEDIATE" />
@@ -989,6 +1026,25 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.exam-dialog__lockdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.exam-dialog__lockdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-app);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .exam-dialog__form :deep(.el-form-item) {

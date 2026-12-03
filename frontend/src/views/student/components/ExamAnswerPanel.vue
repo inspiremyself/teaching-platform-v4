@@ -1,5 +1,19 @@
 <template>
   <div class="exam-detail-page">
+    <div v-if="lockdown.active && lockdown.showWatermark" class="exam-watermark" aria-hidden="true">
+      <span>{{ lockdown.watermarkText }}</span>
+      <span>{{ lockdown.watermarkText }}</span>
+      <span>{{ lockdown.watermarkText }}</span>
+    </div>
+    <div v-if="lockdown.maskVisible" class="exam-lockdown-mask">
+      <div class="exam-lockdown-mask__card">
+        <span class="material-symbols-outlined">fullscreen</span>
+        <h2>请返回全屏继续作答</h2>
+        <p>已记录退出全屏 {{ lockdown.fullscreenExitCount }} 次，剩余离开次数 {{ lockdown.remainingLeaveCount ?? '不限' }}。</p>
+        <button class="primary-action" type="button" @click="lockdown.continueExam">返回全屏</button>
+      </div>
+    </div>
+
     <div
       v-if="isLegacyNoEndAt && (state === 'A' || state === 'B')"
       class="intro-notice intro-notice--info legacy-notice"
@@ -57,7 +71,15 @@
       </article>
     </section>
 
-    <section v-else-if="state === 'B'" class="taking-layout">
+    <section
+      v-else-if="state === 'B'"
+      class="taking-layout"
+      @copy="lockdown.onCopy"
+      @cut="lockdown.onCut"
+      @paste="lockdown.onPaste"
+      @contextmenu="lockdown.onContextMenu"
+      @dragstart="lockdown.onDragStart"
+    >
       <header class="taking-header sticky-page-header">
         <div>
           <div class="taking-header__eyebrow">进行中</div>
@@ -72,6 +94,11 @@
           </div>
         </div>
       </header>
+
+      <div v-if="lockdown.active" class="integrity-notice-bar">
+        <span class="material-symbols-outlined">visibility_off</span>
+        <span>已记录离开 {{ lockdown.leaveCount }} 次<template v-if="lockdown.remainingLeaveCount !== null">，剩余 {{ lockdown.remainingLeaveCount }} 次</template>。</span>
+      </div>
 
       <div v-if="deadlineSubmitFailed" class="submit-failure-bar">
         <span class="material-symbols-outlined">error</span>
@@ -382,7 +409,7 @@ import { inject, onUnmounted, ref, watch } from 'vue';
 import { ExamDetailKey } from '@/composables/useExamDetail';
 import ExamOptionReview from '@/components/exam/ExamOptionReview.vue';
 import { formatShortDateTime } from '@/utils/format';
-const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, state, detail, questions, currentIndex, remainingSeconds, starting, submitting, resultAnswerMap, timer, deadlineReached, deadlineSubmitFailed, isTimerUrgent, deadlineText, limitText, isLegacyNoEndAt, currentQuestion, notStarted, currentQuestionDraft, currentQuestionType, currentQuestionOptions, answeredCount, unansweredCount, progressPercent, canShowResult, resultMode, totalScoreText, planTotalScore, resultStatusDescription, updateCurrentQuestionDraft, questionTypeLabel, answerHint, formatTime, statusLabel, formatDisplayAnswer, formatWindow, questionMapTone, displayScore, questionScoreText, referenceAnswerText, resultMetaText, analysisTextOf, resultTone, correctCount, scrollToResultQuestion, qType, doStart, doSubmit, confirmSubmit } = inject(ExamDetailKey)!;
+const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, state, detail, lockdown, questions, currentIndex, remainingSeconds, starting, submitting, resultAnswerMap, timer, deadlineReached, deadlineSubmitFailed, isTimerUrgent, deadlineText, limitText, isLegacyNoEndAt, currentQuestion, notStarted, currentQuestionDraft, currentQuestionType, currentQuestionOptions, answeredCount, unansweredCount, progressPercent, canShowResult, resultMode, totalScoreText, planTotalScore, resultStatusDescription, updateCurrentQuestionDraft, questionTypeLabel, answerHint, formatTime, statusLabel, formatDisplayAnswer, formatWindow, questionMapTone, displayScore, questionScoreText, referenceAnswerText, resultMetaText, analysisTextOf, resultTone, correctCount, scrollToResultQuestion, qType, doStart, doSubmit, confirmSubmit } = inject(ExamDetailKey)!;
 
 /** 结果态三态展示映射：tone 由 composable 判定，此处只做图标/文案/导航类名的呈现转换 */
 type ResultTone = 'correct' | 'wrong' | 'manual' | 'none';
@@ -420,6 +447,56 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.exam-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  color: var(--color-text-muted);
+  opacity: 0.12;
+  display: grid;
+  place-items: center;
+  gap: 25vh;
+  font-size: var(--font-size-2xl);
+}
+
+.exam-lockdown-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  display: grid;
+  place-items: center;
+}
+
+.exam-lockdown-mask__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  padding: var(--space-6);
+}
+
+.exam-lockdown-mask__card p {
+  margin: 0;
+  color: var(--color-text-inverse);
+}
+
+.integrity-notice-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
 }
 
 .taking-grid {
@@ -1263,6 +1340,17 @@ onUnmounted(() => document.removeEventListener('keydown', closeResultMapOnEscape
 
   .question-map-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .taking-layout,
+  .intro-card {
+    display: none;
+  }
+
+  .exam-watermark {
+    display: grid;
   }
 }
 </style>

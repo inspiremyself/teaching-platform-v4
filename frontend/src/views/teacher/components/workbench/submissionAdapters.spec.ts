@@ -10,6 +10,15 @@ describe('submissionAdapters', () => {
     )
     expect([item.objectiveScore, item.manualScore, item.totalScore]).toEqual([20, 30, 50])
     expect(item.statusLabel).toBe('已评分')
+    expect(item.integrityCount).toBeNull()
+  })
+
+  it('maps exam leaveCount to integrityCount', () => {
+    const item = submissionAdapterOf('EXAM').adapt(
+      { submissionId: 4, studentName: '学生D', status: 'SUBMITTED', leaveCount: 3 },
+      {},
+    )
+    expect(item.integrityCount).toBe(3)
   })
 
   it('aggregates homework scores by scoring strategy kind and ignores references', () => {
@@ -26,6 +35,7 @@ describe('submissionAdapters', () => {
     }, {})
     expect(item.objectiveScore).toBe(5)
     expect(item.manualScore).toBe(8)
+    expect(item.integrityCount).toBeNull()
   })
 
   it('keeps lab breakdown null until backfilled and injects draftFlag', () => {
@@ -34,6 +44,7 @@ describe('submissionAdapters', () => {
     expect(item.objectiveScore).toBeNull()
     expect(item.manualScore).toBeNull()
     expect(item.draftFlag).toBe(true)
+    expect(item.integrityCount).toBeNull()
     const summary = {
       autoScore: 4,
       manualScore: 5,

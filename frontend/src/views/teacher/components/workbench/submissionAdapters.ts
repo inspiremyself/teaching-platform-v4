@@ -54,6 +54,7 @@ function adaptBase(raw: AdapterRecord, domain: WorkbenchDomain, draftFlag: boole
       domain === 'EXAM' ? numberOrNull(raw.manualScore) : scores.manual,
     totalScore: numberOrNull(raw.totalScore),
     draftFlag,
+    integrityCount: domain === 'EXAM' ? numberOrNull(raw.leaveCount) : null,
   }
 }
 
@@ -70,6 +71,7 @@ export function submissionAdapterOf(domain: WorkbenchDomain): SubmissionAdapter 
           manualScore: null,
           totalScore: null,
           draftFlag: false,
+          integrityCount: null,
         }
       }
       return adaptBase(raw as AdapterRecord, domain, options.draftFlag ?? false)

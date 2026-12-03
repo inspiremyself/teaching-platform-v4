@@ -47,6 +47,13 @@ interface ExamFormState {
   scoreVisibilityMode: ScoreVisibilityMode
   shuffleQuestions: boolean
   subjectId: number
+  lockdownEnabled: boolean
+  lockdownRequireFullscreen: boolean
+  lockdownBlockCopyPaste: boolean
+  lockdownMaxLeaveCount: number
+  lockdownAutoSubmit: boolean
+  lockdownAllowSessionChange: boolean
+  lockdownShowWatermark: boolean
 }
 
 const router = useRouter()
@@ -79,6 +86,13 @@ const form = ref<ExamFormState>({
   scoreVisibilityMode: SCORE_VISIBILITY_MODE.IMMEDIATE,
   shuffleQuestions: false,
   subjectId: subjectOptions.value[0]?.id ?? 0,
+  lockdownEnabled: false,
+  lockdownRequireFullscreen: true,
+  lockdownBlockCopyPaste: true,
+  lockdownMaxLeaveCount: 0,
+  lockdownAutoSubmit: false,
+  lockdownAllowSessionChange: true,
+  lockdownShowWatermark: true,
   })
 
 const headerCellStyle = () => ({
@@ -168,6 +182,13 @@ const resetForm = () => {
     scoreVisibilityMode: SCORE_VISIBILITY_MODE.IMMEDIATE,
     shuffleQuestions: false,
     subjectId: subjectOptions.value[0]?.id ?? 0,
+    lockdownEnabled: false,
+    lockdownRequireFullscreen: true,
+    lockdownBlockCopyPaste: true,
+    lockdownMaxLeaveCount: 0,
+    lockdownAutoSubmit: false,
+    lockdownAllowSessionChange: true,
+    lockdownShowWatermark: true,
   }
   configuredQuestions.value = []
   legacyInlineQuestions.value = []
@@ -193,6 +214,13 @@ const openEditDialog = async (row: ExamListItem) => {
     shuffleQuestions: detail.shuffleQuestions === true,
     // 详情不含 subjectId；编辑态默认「保持原值」，用户主动改选才提交新值
     subjectId: 0,
+    lockdownEnabled: detail.lockdownEnabled === true,
+    lockdownRequireFullscreen: detail.lockdownRequireFullscreen !== false,
+    lockdownBlockCopyPaste: detail.lockdownBlockCopyPaste !== false,
+    lockdownMaxLeaveCount: detail.lockdownMaxLeaveCount ?? 0,
+    lockdownAutoSubmit: detail.lockdownAutoSubmit === true,
+    lockdownAllowSessionChange: detail.lockdownAllowSessionChange !== false,
+    lockdownShowWatermark: detail.lockdownShowWatermark !== false,
   }
 
   // 历史内联题（questionId 为 null）不能进入组卷提交，只做只读分流提示
@@ -377,6 +405,10 @@ const submitForm = async () => {
     ElMessage.error('请先将成绩可见性改为「交卷后立即可见」或「教师确认后可见」')
     return
   }
+  if (form.value.lockdownAutoSubmit && form.value.lockdownMaxLeaveCount === 0) {
+    ElMessage.warning('开启自动交卷前请先设置最大离开次数')
+    return
+  }
   if (!validateTimeWindow(form.value.startAt, form.value.endAt, form.value.durationMinutes, false)) {
     return
   }
@@ -411,6 +443,13 @@ const submitForm = async () => {
       scoreVisibilityMode: form.value.scoreVisibilityMode,
       shuffleQuestions: form.value.shuffleQuestions,
       subjectId: form.value.subjectId,
+      lockdownEnabled: form.value.lockdownEnabled,
+      lockdownRequireFullscreen: form.value.lockdownRequireFullscreen,
+      lockdownBlockCopyPaste: form.value.lockdownBlockCopyPaste,
+      lockdownMaxLeaveCount: form.value.lockdownMaxLeaveCount,
+      lockdownAutoSubmit: form.value.lockdownAutoSubmit,
+      lockdownAllowSessionChange: form.value.lockdownAllowSessionChange,
+      lockdownShowWatermark: form.value.lockdownShowWatermark,
       questions,
     }
 

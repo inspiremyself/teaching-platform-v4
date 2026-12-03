@@ -58,4 +58,24 @@ public class ExamAutoSubmitService {
                 .orElseThrow(() -> new BusinessException(40400, "考试不存在"));
         examService.finalizeExamSubmission(submission, exam, Map.of());
     }
+
+    /**
+     * 违规阈值触发的自动交卷：不检查截止时间，直接以空 payload 回退已存草稿结算。
+     *
+     * <p>调用方在独立事务中判定阈值；本方法再次加锁复查状态，避免与手动交卷并发重复结算。</p>
+     *
+     * @param submissionId 提交 id
+     * @return 是否由本次调用完成结算
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean submitForIntegrity(Long submissionId) {
+        ExamSubmission submission = submissionRepository.findByIdForUpdate(submissionId).orElse(null);
+        if (submission == null || submission.getStatus() != ExamSubmissionStatus.IN_PROGRESS) {
+            return false;
+        }
+        Exam exam = examRepository.findById(submission.getExamId())
+                .orElseThrow(() -> new BusinessException(40400, "考试不存在"));
+        examService.finalizeExamSubmission(submission, exam, Map.of(), true);
+        return true;
+    }
 }

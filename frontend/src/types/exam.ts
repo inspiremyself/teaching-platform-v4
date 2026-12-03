@@ -1,5 +1,5 @@
 import type { UnifiedQuestionAnswerPayload } from './question-answer'
-import type { ActivityStatus, ExamSubmissionStatus, ScoreVisibilityMode, SubmissionStatus } from './enums'
+import type { ActivityStatus, ExamIntegrityEventType, ExamSubmissionStatus, ScoreVisibilityMode, SubmissionStatus } from './enums'
 
 export type { ScoreVisibilityMode } from './enums'
 
@@ -60,6 +60,13 @@ interface ExamDetailBase {
   durationMinutes: number
   scoreVisibilityMode?: ScoreVisibilityMode | null
   shuffleQuestions?: boolean
+  lockdownEnabled?: boolean | null
+  lockdownRequireFullscreen?: boolean | null
+  lockdownBlockCopyPaste?: boolean | null
+  lockdownMaxLeaveCount?: number | null
+  lockdownAutoSubmit?: boolean | null
+  lockdownAllowSessionChange?: boolean | null
+  lockdownShowWatermark?: boolean | null
   questions: ExamQuestionView[]
 }
 
@@ -97,6 +104,13 @@ export interface CreateExamPayload {
   status?: ActivityStatus
   scoreVisibilityMode?: ScoreVisibilityMode
   shuffleQuestions?: boolean
+  lockdownEnabled?: boolean | null
+  lockdownRequireFullscreen?: boolean | null
+  lockdownBlockCopyPaste?: boolean | null
+  lockdownMaxLeaveCount?: number | null
+  lockdownAutoSubmit?: boolean | null
+  lockdownAllowSessionChange?: boolean | null
+  lockdownShowWatermark?: boolean | null
   questions?: Array<{
     questionId: number
     sourceType?: 'BANK'
@@ -116,6 +130,13 @@ export interface UpdateExamPayload {
   durationMinutes: number
   scoreVisibilityMode?: ScoreVisibilityMode
   shuffleQuestions?: boolean
+  lockdownEnabled?: boolean | null
+  lockdownRequireFullscreen?: boolean | null
+  lockdownBlockCopyPaste?: boolean | null
+  lockdownMaxLeaveCount?: number | null
+  lockdownAutoSubmit?: boolean | null
+  lockdownAllowSessionChange?: boolean | null
+  lockdownShowWatermark?: boolean | null
   questions: Array<{
     questionId: number
     sourceType?: 'BANK'
@@ -146,6 +167,60 @@ export interface ExamSubmissionListItem {
   totalScore: number | null
   startedAt: string | null
   submittedAt: string | null
+  leaveCount?: number
+  blurCount?: number
+  copyBlockedCount?: number
+  pasteBlockedCount?: number
+  fullscreenExitCount?: number
+  sessionChangeCount?: number
+  autoSubmitted?: boolean
+  autoSubmittedAt?: string | null
+  lastIntegrityAt?: string | null
+}
+
+export interface ExamIntegrityEventItem {
+  eventUuid: string
+  eventType: ExamIntegrityEventType
+  occurredAt: string
+  payload?: Record<string, unknown>
+}
+
+export interface ExamIntegrityIngestResult {
+  accepted: number
+  dropped: number
+  leaveCount: number
+  limitReached: boolean
+  autoSubmitted: boolean
+  autoSubmitFailed?: boolean
+  closed?: boolean
+  disabled?: boolean
+}
+
+export interface ExamIntegritySummary {
+  leaveCount: number
+  blurCount: number
+  copyBlockedCount: number
+  pasteBlockedCount: number
+  fullscreenExitCount: number
+  sessionChangeCount: number
+  autoSubmitted: boolean
+  autoSubmittedAt: string | null
+  lastIntegrityAt: string | null
+}
+
+export interface ExamIntegrityTimelineEvent {
+  eventType: ExamIntegrityEventType
+  occurredAt: string
+  receivedAt: string
+  clientIp: string | null
+  userAgent: string | null
+  payload: Record<string, unknown>
+}
+
+export interface ExamIntegrityTimeline {
+  summary: ExamIntegritySummary
+  events: ExamIntegrityTimelineEvent[]
+  timelineTotal: number
 }
 
 export interface ExamAnswerDetail {

@@ -52,6 +52,13 @@
             </div>
           </section>
 
+          <ExamIntegrityPanel
+            :summary="integrity?.summary ?? null"
+            :events="integrity?.events ?? []"
+            :total="integrity?.timelineTotal ?? 0"
+            :loading="integrityLoading"
+          />
+
           <section class="question-stack">
             <article
               v-for="(answer, index) in detail.answers"
@@ -239,13 +246,14 @@ import { scoringStrategyOf } from '../components/scoringStrategies'
 import { useGradingWorkspace, type DraftPort } from '../components/workbench/useWorkbench'
 import GradingWorkspace from '../components/workbench/GradingWorkspace.vue'
 import SubmissionQueue from '../components/workbench/SubmissionQueue.vue'
-import { getExamDetail, getExamResults, getExamSubmissionDetail, gradeExamSubmission, releaseExamScores } from '@/api/exams'
+import ExamIntegrityPanel from '../components/ExamIntegrityPanel.vue'
+import { getExamDetail, getExamResults, getExamSubmissionDetail, getExamSubmissionIntegrity, gradeExamSubmission, releaseExamScores } from '@/api/exams'
 import { formatShortDateTime } from '@/utils/format'
 import { resolveStatusOf, resolveStatusPresentation } from '@/components/ui/statusPresentation'
 import AppStatusTag from '@/components/ui/AppStatusTag.vue'
 import ActionButton from '../components/workbench/ActionButton.vue'
 import ExamOptionReview from '@/components/exam/ExamOptionReview.vue'
-import type { ExamAnswerDetail, ExamSubmissionDetail, ExamSubmissionListItem, GradeExamPayload } from '@/types/exam'
+import type { ExamAnswerDetail, ExamIntegrityTimeline, ExamSubmissionDetail, ExamSubmissionListItem, GradeExamPayload } from '@/types/exam'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import AppListPagination from '@/components/ui/AppListPagination.vue'
 import { usePagedList } from '@/composables/usePagedList'
@@ -272,6 +280,8 @@ const releasing = ref(false)
 const scoreReleased = ref(false)
 const rows = ref<ExamSubmissionListItem[]>([])
 const detail = ref<ExamSubmissionDetail | null>(null)
+const integrity = ref<ExamIntegrityTimeline | null>(null)
+const integrityLoading = ref(false)
 const examTitle = ref('考试批改工作流')
 const activeSubmissionId = ref<number | null>(null)
 const p = usePagedList<ExamSubmissionListItem>({
@@ -286,6 +296,19 @@ const gradeMap = reactive<Record<number, { score: number | null; teacherComment:
 const markedQuestionIds = ref<number[]>([])
 const initialComments = ref<Record<number, string>>({})
 let selectionToken = 0
+let integrityToken = 0
+
+const loadIntegrity = async (id: number | string, token: number) => {
+  integrityLoading.value = true
+  try {
+    const result = await getExamSubmissionIntegrity(id)
+    if (token === integrityToken) integrity.value = result
+  } catch {
+    if (token === integrityToken) integrity.value = null
+  } finally {
+    if (token === integrityToken) integrityLoading.value = false
+  }
+}
 
 const examId = computed(() => route.params.id as string)
 
@@ -377,11 +400,15 @@ const fetchData = async () => {
 
 const selectSubmission = async (row: ExamSubmissionListItem) => {
   const token = ++selectionToken
+  const integrityRequest = ++integrityToken
+  integrity.value = null
+  integrityLoading.value = false
   const nextDetail = await getExamSubmissionDetail(row.submissionId)
   if (token !== selectionToken) return
   activeSubmissionId.value = row.submissionId
   detail.value = nextDetail
   initGradeMap()
+  void loadIntegrity(row.submissionId, integrityRequest)
 }
 
 const requestSelectSubmission = async (row: ExamSubmissionListItem) => {
@@ -613,10 +640,14 @@ const workspace = useGradingWorkspace<ExamSubmissionDetail, GradingSnapshot>({
     return p.rows.value
   },
   loadDetail: async id => {
+    const integrityRequest = ++integrityToken
+    integrity.value = null
+    integrityLoading.value = false
     const nextDetail = await getExamSubmissionDetail(id)
     activeSubmissionId.value = Number(id)
     detail.value = nextDetail
     initGradeMap(nextDetail)
+    void loadIntegrity(id, integrityRequest)
     return nextDetail
   },
   scoreLinesOf: detail => detail.answers.map(answer => scoringStrategyOf('EXAM').adapt(answer)),

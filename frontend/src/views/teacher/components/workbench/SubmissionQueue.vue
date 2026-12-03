@@ -53,8 +53,22 @@ const scoreText = (value: number | null): string => (value === null ? '—' : St
           客观 {{ scoreText(item.objectiveScore) }} · 主观 {{ scoreText(item.manualScore) }} · 总分 {{ scoreText(item.totalScore) }}
         </span>
         <span v-if="item.draftFlag" class="submission-queue__draft">有未保存的评分</span>
+        <span v-if="item.integrityCount" class="submission-queue__integrity">违规 {{ item.integrityCount }} 次</span>
       </button>
       <p v-if="items.length === 0" class="submission-queue__empty">暂无提交记录</p>
     </div>
   </section>
 </template>
+
+<style scoped>
+.submission-queue__integrity {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+</style>

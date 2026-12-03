@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 
 public final class ExamRequests {
 
@@ -58,7 +59,14 @@ public final class ExamRequests {
             ScoreVisibilityMode scoreVisibilityMode,
             @Valid List<ExamQuestionItem> questions,
             Boolean shuffleQuestions,
-            Long subjectId
+            Long subjectId,
+            Boolean lockdownEnabled,
+            Boolean lockdownRequireFullscreen,
+            Boolean lockdownBlockCopyPaste,
+            Integer lockdownMaxLeaveCount,
+            Boolean lockdownAutoSubmit,
+            Boolean lockdownAllowSessionChange,
+            Boolean lockdownShowWatermark
     ) {
         /** 兼容历史调用方：未携带学科时由入口校验层按新建必填规则拦截。 */
         public CreateExamRequest(String title, String description, Long classId,
@@ -66,7 +74,18 @@ public final class ExamRequests {
                                  String status, ScoreVisibilityMode scoreVisibilityMode,
                                  List<ExamQuestionItem> questions, Boolean shuffleQuestions) {
             this(title, description, classId, startAt, endAt, durationMinutes, status,
-                    scoreVisibilityMode, questions, shuffleQuestions, null);
+                    scoreVisibilityMode, questions, shuffleQuestions, null,
+                    null, null, null, null, null, null, null);
+        }
+
+        /** 兼容携带学科但未携带考试模式配置的调用方。 */
+        public CreateExamRequest(String title, String description, Long classId,
+                                 OffsetDateTime startAt, OffsetDateTime endAt, Integer durationMinutes,
+                                 String status, ScoreVisibilityMode scoreVisibilityMode,
+                                 List<ExamQuestionItem> questions, Boolean shuffleQuestions, Long subjectId) {
+            this(title, description, classId, startAt, endAt, durationMinutes, status,
+                    scoreVisibilityMode, questions, shuffleQuestions, subjectId,
+                    null, null, null, null, null, null, null);
         }
     }
 
@@ -83,7 +102,14 @@ public final class ExamRequests {
             ScoreVisibilityMode scoreVisibilityMode,
             @Valid List<ExamQuestionItem> questions,
             Boolean shuffleQuestions,
-            Long subjectId
+            Long subjectId,
+            Boolean lockdownEnabled,
+            Boolean lockdownRequireFullscreen,
+            Boolean lockdownBlockCopyPaste,
+            Integer lockdownMaxLeaveCount,
+            Boolean lockdownAutoSubmit,
+            Boolean lockdownAllowSessionChange,
+            Boolean lockdownShowWatermark
     ) {
         /** 兼容历史调用方：省略表示保持原值。 */
         public UpdateExamRequest(String title, String description, Long classId,
@@ -91,7 +117,18 @@ public final class ExamRequests {
                                  ScoreVisibilityMode scoreVisibilityMode,
                                  List<ExamQuestionItem> questions, Boolean shuffleQuestions) {
             this(title, description, classId, startAt, endAt, durationMinutes,
-                    scoreVisibilityMode, questions, shuffleQuestions, null);
+                    scoreVisibilityMode, questions, shuffleQuestions, null,
+                    null, null, null, null, null, null, null);
+        }
+
+        /** 兼容携带学科但未携带考试模式配置的调用方。 */
+        public UpdateExamRequest(String title, String description, Long classId,
+                                 OffsetDateTime startAt, OffsetDateTime endAt, Integer durationMinutes,
+                                 ScoreVisibilityMode scoreVisibilityMode,
+                                 List<ExamQuestionItem> questions, Boolean shuffleQuestions, Long subjectId) {
+            this(title, description, classId, startAt, endAt, durationMinutes,
+                    scoreVisibilityMode, questions, shuffleQuestions, subjectId,
+                    null, null, null, null, null, null, null);
         }
     }
 
@@ -131,5 +168,18 @@ public final class ExamRequests {
             String teacherComment,
             Double score,
             boolean acceptSuggested
+    ) {}
+
+    /** 学生端单条考试完整性事件：eventUuid 由客户端生成，服务端按全表唯一键去重。 */
+    public record IntegrityEventItem(
+            String eventUuid,
+            @NotBlank String eventType,
+            @NotBlank String occurredAt,
+            Map<String, Object> payload
+    ) {}
+
+    /** 学生端批量上报请求；批量上限由服务层校验，避免不同入口给出不同错误文案。 */
+    public record IngestIntegrityEventsRequest(
+            @NotNull @Valid List<IntegrityEventItem> events
     ) {}
 }

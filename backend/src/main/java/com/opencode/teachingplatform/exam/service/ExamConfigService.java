@@ -192,6 +192,8 @@ public class ExamConfigService {
         }
         exam.setSchoolId(currentUser.schoolId());
         exam.setSubjectId(request.subjectId());
+        applyLockdownDefaults(exam, request);
+        validateLockdown(exam.getLockdownMaxLeaveCount(), exam.isLockdownAutoSubmit());
         assertBankQuestions(request.questions());
         assertNoDuplicateQuestions(request.questions());
         Map<Long, QuestionBank> bankQuestions = loadOwnedBankQuestions(request.questions(), currentUser.id(), currentUser.schoolId());
@@ -250,6 +252,8 @@ public class ExamConfigService {
         if (request.subjectId() != null) {
             exam.setSubjectId(request.subjectId());
         }
+        applyLockdownUpdate(exam, request);
+        validateLockdown(exam.getLockdownMaxLeaveCount(), exam.isLockdownAutoSubmit());
         examRepository.save(exam);
 
         if (request.questions() != null) {
@@ -497,9 +501,61 @@ public class ExamConfigService {
         result.put("status", exam.getStatus().name());
         result.put("scoreVisibilityMode", exam.getScoreVisibilityMode().name());
         result.put("shuffleQuestions", exam.isShuffleQuestions());
+        result.put("lockdownEnabled", exam.isLockdownEnabled());
+        result.put("lockdownRequireFullscreen", exam.isLockdownRequireFullscreen());
+        result.put("lockdownBlockCopyPaste", exam.isLockdownBlockCopyPaste());
+        result.put("lockdownMaxLeaveCount", exam.getLockdownMaxLeaveCount());
+        result.put("lockdownAutoSubmit", exam.isLockdownAutoSubmit());
+        result.put("lockdownAllowSessionChange", exam.isLockdownAllowSessionChange());
+        result.put("lockdownShowWatermark", exam.isLockdownShowWatermark());
         return result;
     }
 
+    /** 新建考试：缺省值与实体字段默认值一致，避免旧客户端调用后行为漂移。 */
+    private void applyLockdownDefaults(Exam exam, ExamRequests.CreateExamRequest request) {
+        exam.setLockdownEnabled(Boolean.TRUE.equals(request.lockdownEnabled()));
+        exam.setLockdownRequireFullscreen(request.lockdownRequireFullscreen() == null || request.lockdownRequireFullscreen());
+        exam.setLockdownBlockCopyPaste(request.lockdownBlockCopyPaste() == null || request.lockdownBlockCopyPaste());
+        exam.setLockdownMaxLeaveCount(request.lockdownMaxLeaveCount() == null ? 0 : request.lockdownMaxLeaveCount());
+        exam.setLockdownAutoSubmit(Boolean.TRUE.equals(request.lockdownAutoSubmit()));
+        exam.setLockdownAllowSessionChange(request.lockdownAllowSessionChange() == null || request.lockdownAllowSessionChange());
+        exam.setLockdownShowWatermark(request.lockdownShowWatermark() == null || request.lockdownShowWatermark());
+    }
+
+    /** 更新考试：null 表示保持原值，与 shuffleQuestions / subjectId 的现网语义一致。 */
+    private void applyLockdownUpdate(Exam exam, ExamRequests.UpdateExamRequest request) {
+        if (request.lockdownEnabled() != null) {
+            exam.setLockdownEnabled(request.lockdownEnabled());
+        }
+        if (request.lockdownRequireFullscreen() != null) {
+            exam.setLockdownRequireFullscreen(request.lockdownRequireFullscreen());
+        }
+        if (request.lockdownBlockCopyPaste() != null) {
+            exam.setLockdownBlockCopyPaste(request.lockdownBlockCopyPaste());
+        }
+        if (request.lockdownMaxLeaveCount() != null) {
+            exam.setLockdownMaxLeaveCount(request.lockdownMaxLeaveCount());
+        }
+        if (request.lockdownAutoSubmit() != null) {
+            exam.setLockdownAutoSubmit(request.lockdownAutoSubmit());
+        }
+        if (request.lockdownAllowSessionChange() != null) {
+            exam.setLockdownAllowSessionChange(request.lockdownAllowSessionChange());
+        }
+        if (request.lockdownShowWatermark() != null) {
+            exam.setLockdownShowWatermark(request.lockdownShowWatermark());
+        }
+    }
+
+    /** 阈值必须自洽：上限为 0 表示不统计阈值，不能同时开启自动交卷。 */
+    private void validateLockdown(int maxLeaveCount, boolean autoSubmit) {
+        if (maxLeaveCount < 0 || maxLeaveCount > 99) {
+            throw new BusinessException(40000, "最大离开次数必须为 0–99");
+        }
+        if (autoSubmit && maxLeaveCount <= 0) {
+            throw new BusinessException(40000, "开启自动交卷前请先设置最大离开次数");
+        }
+    }
 
 
     private ExamQuestion buildExamQuestion(Long examId, ExamRequests.ExamQuestionItem item, QuestionBank questionBank) {

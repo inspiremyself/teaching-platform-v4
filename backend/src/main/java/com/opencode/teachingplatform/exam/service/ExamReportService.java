@@ -24,6 +24,7 @@ import com.opencode.teachingplatform.exam.entity.ExamAnswer;
 import com.opencode.teachingplatform.exam.entity.ExamQuestion;
 import com.opencode.teachingplatform.exam.entity.ExamSubmission;
 import com.opencode.teachingplatform.exam.enums.ExamSubmissionStatus;
+import com.opencode.teachingplatform.exam.integrity.service.ExamIntegrityQueryService;
 import com.opencode.teachingplatform.exam.repository.ExamAnswerRepository;
 import com.opencode.teachingplatform.exam.repository.ExamQuestionRepository;
 import com.opencode.teachingplatform.exam.repository.ExamRepository;
@@ -63,6 +64,7 @@ public class ExamReportService {
     private final ScoreRecordWriter scoreRecordWriter;
     private final TransactionTemplate transactionTemplate;
     private final GradingAdapter gradingAdapter;
+    private final ExamIntegrityQueryService integrityQueryService;
 
     private final ExamServiceSupport support;
 
@@ -79,7 +81,8 @@ public class ExamReportService {
                        ScoreRecordWriter scoreRecordWriter,
                        PlatformTransactionManager transactionManager,
                        GradingAdapter gradingAdapter,
-                       ExamServiceSupport support) {
+                       ExamServiceSupport support,
+                       ExamIntegrityQueryService integrityQueryService) {
         this.examRepository = examRepository;
         this.examQuestionRepository = examQuestionRepository;
         this.examSubmissionRepository = examSubmissionRepository;
@@ -96,6 +99,7 @@ public class ExamReportService {
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.gradingAdapter = gradingAdapter;
         this.support = support;
+        this.integrityQueryService = integrityQueryService;
     }
 
 
@@ -114,6 +118,7 @@ public class ExamReportService {
                         .thenComparing(ExamSubmission::getId, Comparator.reverseOrder()))
                 .toList();
         List<Map<String, Object>> resultList = new ArrayList<>();
+        Map<Long, Map<String, Object>> integritySummaries = integrityQueryService.summariesByExam(examId);
         var classRoom = classRoomRepository.findById(exam.getClassId()).orElse(null);
         for (ExamSubmission sub : submissions) {
             Map<String, Object> map = new LinkedHashMap<>();
@@ -136,9 +141,37 @@ public class ExamReportService {
             map.put("totalScore", sub.getTotalScore());
             map.put("startedAt", sub.getStartedAt());
             map.put("submittedAt", sub.getSubmittedAt());
+            applyIntegritySummary(map, integritySummaries.get(sub.getStudentId()));
             resultList.add(map);
         }
         return resultList;
+    }
+
+    /** 无事件学生也返回完整的零值字段，保证前端结果行结构稳定。 */
+    private void applyIntegritySummary(Map<String, Object> row, Map<String, Object> summary) {
+        Map<String, Object> effective = summary;
+        if (effective == null) {
+            // Map.of 不接受 null，时间字段必须显式保留为空值而非缺失。
+            effective = new LinkedHashMap<>();
+            effective.put("leaveCount", 0L);
+            effective.put("blurCount", 0L);
+            effective.put("copyBlockedCount", 0L);
+            effective.put("pasteBlockedCount", 0L);
+            effective.put("fullscreenExitCount", 0L);
+            effective.put("sessionChangeCount", 0L);
+            effective.put("autoSubmitted", false);
+            effective.put("autoSubmittedAt", null);
+            effective.put("lastIntegrityAt", null);
+        }
+        row.put("leaveCount", effective.get("leaveCount"));
+        row.put("blurCount", effective.get("blurCount"));
+        row.put("copyBlockedCount", effective.get("copyBlockedCount"));
+        row.put("pasteBlockedCount", effective.get("pasteBlockedCount"));
+        row.put("fullscreenExitCount", effective.get("fullscreenExitCount"));
+        row.put("sessionChangeCount", effective.get("sessionChangeCount"));
+        row.put("autoSubmitted", effective.get("autoSubmitted"));
+        row.put("autoSubmittedAt", effective.get("autoSubmittedAt"));
+        row.put("lastIntegrityAt", effective.get("lastIntegrityAt"));
     }
 
 

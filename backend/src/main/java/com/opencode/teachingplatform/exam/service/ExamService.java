@@ -166,11 +166,19 @@ public class ExamService {
      * @param submitItems 请求体作答条目（按 questionId 索引），自动交卷传空 Map
      * @return 与学生交卷接口一致的响应体
      */
-    @Transactional(propagation = Propagation.MANDATORY)
     public Map<String, Object> finalizeExamSubmission(ExamSubmission submission,
                                                       Exam exam,
                                                       Map<Long, ExamRequests.SubmitAnswerItem> submitItems) {
-        return examAnswerService.finalizeExamSubmission(submission, exam, submitItems);
+        return finalizeExamSubmission(submission, exam, submitItems, false);
+    }
+
+    /** 违规自动交卷与普通结算共用同一事务契约，仅状态判定不同。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<String, Object> finalizeExamSubmission(ExamSubmission submission,
+                                                      Exam exam,
+                                                      Map<Long, ExamRequests.SubmitAnswerItem> submitItems,
+                                                      boolean forcedAutoSubmitted) {
+        return examAnswerService.finalizeExamSubmission(submission, exam, submitItems, forcedAutoSubmitted);
     }
 
 

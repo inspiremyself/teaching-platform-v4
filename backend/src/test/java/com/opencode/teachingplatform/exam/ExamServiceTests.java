@@ -48,6 +48,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         com.opencode.teachingplatform.exam.service.ExamAnswerService.class,
         com.opencode.teachingplatform.exam.service.ExamReportService.class,
         com.opencode.teachingplatform.exam.service.ExamServiceSupport.class,
+        com.opencode.teachingplatform.exam.integrity.service.ExamIntegrityEventWriter.class,
+        com.opencode.teachingplatform.exam.integrity.service.ExamIntegrityQueryService.class,
         ExamScoringService.class,
         com.opencode.teachingplatform.assessment.service.GradingAdapter.class,
         com.opencode.teachingplatform.clazz.service.ClassAccessService.class,
@@ -110,6 +112,55 @@ class ExamServiceTests {
                 )
         );
         return ((Number) created.get("id")).longValue();
+    }
+
+    @SuppressWarnings("unchecked")
+    private Long createExamWithLockdown(int maxLeaveCount, boolean autoSubmit) {
+        Map<String, Object> created = (Map<String, Object>) examService.createExam(teacher,
+                new ExamRequests.CreateExamRequest(
+                        "考试模式配置-" + System.nanoTime(),
+                        "考试配置读写验证",
+                        1L,
+                        OffsetDateTime.now().plusHours(1),
+                        OffsetDateTime.now().plusHours(2),
+                        30,
+                        "DRAFT",
+                        ScoreVisibilityMode.IMMEDIATE,
+                        List.of(new ExamRequests.ExamQuestionItem(1L, 1, 5.0)),
+                        false,
+                        null,
+                        true,
+                        true,
+                        true,
+                        maxLeaveCount,
+                        autoSubmit,
+                        false,
+                        true
+                ));
+        return ((Number) created.get("id")).longValue();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void lockdownConfigPersistsAndAppearsInDetail() {
+        Long examId = createExamWithLockdown(3, true);
+
+        Map<String, Object> detail = (Map<String, Object>) examService.getExamDetail(teacher, examId);
+
+        assertThat(detail.get("lockdownEnabled")).isEqualTo(true);
+        assertThat(detail.get("lockdownRequireFullscreen")).isEqualTo(true);
+        assertThat(detail.get("lockdownBlockCopyPaste")).isEqualTo(true);
+        assertThat(detail.get("lockdownMaxLeaveCount")).isEqualTo(3);
+        assertThat(detail.get("lockdownAutoSubmit")).isEqualTo(true);
+        assertThat(detail.get("lockdownAllowSessionChange")).isEqualTo(false);
+        assertThat(detail.get("lockdownShowWatermark")).isEqualTo(true);
+    }
+
+    @Test
+    void lockdownAutoSubmitRequiresPositiveMaxLeaveCount() {
+        assertThatThrownBy(() -> createExamWithLockdown(0, true))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("开启自动交卷前请先设置最大离开次数");
     }
 
     @Test

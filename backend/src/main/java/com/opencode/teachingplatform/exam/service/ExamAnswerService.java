@@ -24,6 +24,7 @@ import com.opencode.teachingplatform.exam.entity.ExamAnswer;
 import com.opencode.teachingplatform.exam.entity.ExamQuestion;
 import com.opencode.teachingplatform.exam.entity.ExamSubmission;
 import com.opencode.teachingplatform.exam.enums.ExamSubmissionStatus;
+import com.opencode.teachingplatform.exam.integrity.service.ExamIntegrityEventWriter;
 import com.opencode.teachingplatform.exam.repository.ExamAnswerRepository;
 import com.opencode.teachingplatform.exam.repository.ExamQuestionRepository;
 import com.opencode.teachingplatform.exam.repository.ExamRepository;
@@ -63,6 +64,7 @@ public class ExamAnswerService {
     private final ScoreRecordWriter scoreRecordWriter;
     private final TransactionTemplate transactionTemplate;
     private final GradingAdapter gradingAdapter;
+    private final ExamIntegrityEventWriter integrityEventWriter;
 
     private final ExamServiceSupport support;
 
@@ -79,7 +81,8 @@ public class ExamAnswerService {
                        ScoreRecordWriter scoreRecordWriter,
                        PlatformTransactionManager transactionManager,
                        GradingAdapter gradingAdapter,
-                       ExamServiceSupport support) {
+                       ExamServiceSupport support,
+                       ExamIntegrityEventWriter integrityEventWriter) {
         this.examRepository = examRepository;
         this.examQuestionRepository = examQuestionRepository;
         this.examSubmissionRepository = examSubmissionRepository;
@@ -96,6 +99,7 @@ public class ExamAnswerService {
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.gradingAdapter = gradingAdapter;
         this.support = support;
+        this.integrityEventWriter = integrityEventWriter;
     }
 
 
@@ -159,6 +163,10 @@ public class ExamAnswerService {
                 submission.setStartedAt(now);
                 submission.setDeadlineAt(deadlineAt);
                 submission.setStatus(ExamSubmissionStatus.IN_PROGRESS);
+                String sessionKey = currentUser.sessionKey();
+                if (sessionKey != null && !sessionKey.isBlank()) {
+                    submission.setSessionKey(sessionKey.length() > 64 ? sessionKey.substring(0, 64) : sessionKey);
+                }
                 return examSubmissionRepository.saveAndFlush(submission);
             }));
             return buildStartResult(created, now);
@@ -229,9 +237,23 @@ public class ExamAnswerService {
     public Map<String, Object> finalizeExamSubmission(ExamSubmission submission,
                                                       Exam exam,
                                                       Map<Long, ExamRequests.SubmitAnswerItem> submitItems) {
+        return finalizeExamSubmission(submission, exam, submitItems, false);
+    }
+
+    /**
+     * 强制自动交卷入口：违规达到上限时跳过截止时间判定，直接标记 {@code AUTO_SUBMITTED}。
+     *
+     * <p>仍复用同一套结算逻辑与草稿回退，不产生空白卷；普通交卷通过三参方法委托 {@code false}。</p>
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<String, Object> finalizeExamSubmission(ExamSubmission submission,
+                                                      Exam exam,
+                                                      Map<Long, ExamRequests.SubmitAnswerItem> submitItems,
+                                                      boolean forcedAutoSubmitted) {
         OffsetDateTime now = OffsetDateTime.now();
-        // 1. 状态判定：deadline 之后 → AUTO_SUBMITTED，否则 SUBMITTED
-        if (submission.getDeadlineAt() != null && now.isAfter(submission.getDeadlineAt())) {
+        // 1. 状态判定：强制自动交卷或 deadline 之后 → AUTO_SUBMITTED，否则 SUBMITTED
+        if (forcedAutoSubmitted
+                || (submission.getDeadlineAt() != null && now.isAfter(submission.getDeadlineAt()))) {
             submission.setStatus(ExamSubmissionStatus.AUTO_SUBMITTED);
         } else {
             submission.setStatus(ExamSubmissionStatus.SUBMITTED);
@@ -306,13 +328,14 @@ public class ExamAnswerService {
         submission.setManualScore(0.0);
         submission.setTotalScore(autoScore);
         submission.setSubmittedAt(now);
-        if (!hasManualGrading) {
+        boolean fullyAutoGraded = !hasManualGrading;
+        if (fullyAutoGraded && !forcedAutoSubmitted) {
             submission.setStatus(ExamSubmissionStatus.GRADED);
         }
         examSubmissionRepository.save(submission);
 
-        // 6. 成绩记录在成绩结案（GRADED）时写入，不再依赖可见性；可见性只在读取端收敛。
-        if (submission.getStatus() == ExamSubmissionStatus.GRADED) {
+        // 6. 全客观题写入成绩记录；违规强制交卷保留 AUTO_SUBMITTED 供教师复核，但分数仍可入账。
+        if (fullyAutoGraded) {
             Double finalScore = submission.getTotalScore();
             support.upsertScoreRecord(exam, submission, finalScore == null ? 0D : finalScore);
         }
@@ -365,6 +388,7 @@ public class ExamAnswerService {
         if (submission.getDeadlineAt() != null && now.isAfter(submission.getDeadlineAt().plusSeconds(SUBMIT_GRACE_SECONDS))) {
             throw new BusinessException(40000, "考试已结束，无法保存草稿");
         }
+        checkSessionBinding(currentUser, exam, submission);
 
         Set<Long> examQuestionIds = examQuestionRepository.findByExamIdOrderBySortOrder(examId).stream()
                 .map(ExamQuestion::getQuestionId)
@@ -398,6 +422,39 @@ public class ExamAnswerService {
     }
 
 
+
+    /**
+     * 校验草稿保存的登录会话绑定。
+     *
+     * <p>考试模式关闭或当前令牌缺失时不改变旧行为；首次保存会补齐空绑定；
+     * 禁止换会话时先以独立事务落 {@code SESSION_CHANGED}，再拒绝草稿写入。</p>
+     */
+    private void checkSessionBinding(CurrentUser currentUser, Exam exam, ExamSubmission submission) {
+        if (!exam.isLockdownEnabled()) {
+            return;
+        }
+        String currentSessionKey = currentUser.sessionKey();
+        if (currentSessionKey == null || currentSessionKey.isBlank()) {
+            return;
+        }
+        if (currentSessionKey.length() > 64) {
+            currentSessionKey = currentSessionKey.substring(0, 64);
+        }
+        String boundSessionKey = submission.getSessionKey();
+        if (boundSessionKey == null || boundSessionKey.isBlank()) {
+            submission.setSessionKey(currentSessionKey);
+            return;
+        }
+        if (boundSessionKey.equals(currentSessionKey)) {
+            return;
+        }
+        boolean blocked = !exam.isLockdownAllowSessionChange();
+        integrityEventWriter.writeSessionChanged(exam, submission, currentSessionKey, blocked);
+        if (blocked) {
+            throw new BusinessException(40000, "本场考试已绑定其他登录会话，不能继续保存草稿");
+        }
+        submission.setSessionKey(currentSessionKey);
+    }
 
     /**
      * 构造开始考试响应体：统一计算剩余秒数，剩余时间不允许为负。
