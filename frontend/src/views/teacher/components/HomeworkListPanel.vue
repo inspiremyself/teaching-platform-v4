@@ -524,6 +524,7 @@ const formatWindow = (start?: string | null, end?: string | null) =>
   flex: 0 0 260px;
   width: 260px;
   min-width: 0;
+  box-sizing: border-box;
   padding: 0 var(--space-3);
   min-height: var(--space-7);
   border-radius: var(--radius-lg);

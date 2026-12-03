@@ -371,6 +371,7 @@ onMounted(fetchData);
   flex: 0 0 260px;
   width: 260px;
   min-width: 0;
+  box-sizing: border-box;
   min-height: var(--space-7);
   padding: 0 var(--space-4);
   border: 1px solid var(--color-border);

@@ -261,6 +261,7 @@ h1, h2, h3, h4, h5, h6 {
   flex: 0 0 260px;
   width: 260px;
   min-width: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-3);

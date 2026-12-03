@@ -349,6 +349,7 @@ onMounted(loadExams)
   flex: 0 0 260px;
   width: 260px;
   min-width: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-3);
