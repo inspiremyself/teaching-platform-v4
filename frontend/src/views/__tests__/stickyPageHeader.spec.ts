@@ -20,6 +20,7 @@ describe('详情页顶部汇总头统一 sticky', () => {
     expect(css.match(/\.sticky-page-header \{/g) ?? []).toHaveLength(2)
     expect(tokens).toContain('--z-sticky-header: 10')
     expect(css).toContain('.sticky-page-head {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-4);')
+    expect(css).toMatch(/\.sticky-page-header::before \{[\s\S]*?top: calc\(-1 \* var\(--space-3\)\);[\s\S]*?background: var\(--color-bg-app\);/)
   })
 
   it('学生端 4 页挂载统一类并保留 12-01 间距契约', () => {

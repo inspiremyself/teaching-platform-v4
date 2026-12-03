@@ -43,9 +43,6 @@
               <el-option label="截止时间" value="deadline" />
             </el-select>
           </div>
-        </div>
-        <div class="student-toolbar-card__meta">
-          <span>共 {{ p.total.value }} 条作业</span>
           <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
       </AppToolbarCard>
@@ -377,6 +374,7 @@ onMounted(fetchData);
 
 .student-toolbar-card__main {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   justify-content: space-between;
   align-items: center;
@@ -385,11 +383,13 @@ onMounted(fetchData);
 .student-toolbar-search {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 1;
-  padding: 0 16px;
-  min-height: 52px;
-  border-radius: 16px;
+  gap: var(--space-3);
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  min-height: var(--space-7);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -401,19 +401,13 @@ onMounted(fetchData);
 
 .student-toolbar-filters {
   display: flex;
-  gap: 12px;
+  flex: 0 1 auto;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
 }
 
 .student-toolbar-filters :deep(.el-select) {
-  width: 180px;
-}
-
-.student-toolbar-card__meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
+  width: 140px;
 }
 
 .student-homework-list {
@@ -524,14 +518,19 @@ onMounted(fetchData);
   }
 
   .student-homeworks-hero,
-  .student-toolbar-card__main,
-  .student-toolbar-filters,
   .student-homework-card__header,
   .student-homework-card__footer,
   .student-homework-card__meta-grid {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .student-toolbar-card__main,
+  .student-toolbar-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
   }
 }
 
@@ -586,24 +585,19 @@ onMounted(fetchData);
 }
 
 .student-toolbar-search {
-  min-height: 36px;
-  border-radius: 12px;
-  padding: 0 9px;
+  min-height: var(--space-7);
+  border-radius: var(--radius-lg);
+  padding: 0 var(--space-3);
 }
 
 .student-toolbar-filters {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
 }
 
 .student-toolbar-filters :deep(.el-select) {
-  width: 148px;
-}
-
-.student-toolbar-card__meta {
-  font-size: var(--font-size-sm);
-  gap: 8px;
+  width: 140px;
 }
 
 .student-homework-list {

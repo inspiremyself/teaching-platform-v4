@@ -180,13 +180,14 @@
   width: 100%;
 }
 
-/* 工具栏筛选控件固定宽度（替代内联静态尺寸） */
+/* 工具栏筛选控件统一宽度：搜索 260px / 下拉 140px */
 .app-search-field {
-  max-width: 320px;
+  width: 260px;
+  max-width: none;
 }
 
 .app-filter-field {
-  width: 160px;
+  width: 140px;
 }
 
 .app-filter-field--md {

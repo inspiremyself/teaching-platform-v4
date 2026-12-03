@@ -64,8 +64,6 @@
             </el-select>
           </div>
         </div>
-      </div>
-      <div class="workbench-toolbar__meta">
         <el-button link type="primary" @click="clearListFilters">清空筛选</el-button>
       </div>
     </template>
@@ -622,20 +620,22 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
 
 .toolbar-card__main {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px;
   align-items: center;
 }
 
 .toolbar-search {
-  flex: 1;
-  min-width: 260px;
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-  border-radius: 16px;
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
-  padding: 0 16px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
 }
 
@@ -651,30 +651,26 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
 
 .toolbar-filters {
   display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
+  flex: 0 1 auto;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
 }
 
 .toolbar-filter {
-  min-width: 170px;
+  min-width: 140px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
+}
+
+.toolbar-filter .el-select {
+  width: 140px;
 }
 
 .toolbar-filter label {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   font-weight: 700;
-}
-
-.toolbar-card__meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: var(--font-size-base);
-  color: var(--color-text-muted);
 }
 
 .toolbar-card__dot {
@@ -1157,12 +1153,17 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
     grid-template-columns: 1fr;
   }
 
-  .toolbar-card__main,
   .table-card__header,
   .context-strip,
   .console-title-row {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .toolbar-card__main,
+  .toolbar-filters {
+    flex-wrap: wrap;
+    align-items: center;
   }
 }
 

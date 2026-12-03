@@ -62,8 +62,6 @@
             </el-select>
           </div>
         </div>
-      </div>
-      <div class="workbench-toolbar__meta">
         <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </div>
     </template>
@@ -582,14 +580,16 @@ const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWe
 
 .toolbar-card__main {
   display: flex;
-  gap: 10px;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   align-items: center;
 }
 
 .toolbar-search {
   position: relative;
-  flex: 1;
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
 }
 
 .toolbar-search .material-symbols-outlined {
@@ -608,20 +608,13 @@ const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWe
 
 .toolbar-filters {
   display: flex;
-  gap: 8px;
+  flex: 0 1 auto;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
 }
 
 .toolbar-filters .el-select {
-  width: 150px;
-}
-
-.toolbar-card__meta {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 6px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  width: 140px;
 }
 
 .toolbar-divider {
@@ -841,19 +834,19 @@ const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWe
   }
 
   .labs-header__top,
-  .toolbar-card__main,
   .labs-console__header {
     flex-direction: column;
     align-items: flex-start;
   }
 
+  .toolbar-card__main,
   .toolbar-filters {
-    width: 100%;
     flex-wrap: wrap;
+    align-items: center;
   }
 
   .toolbar-filters .el-select {
-    width: 100%;
+    width: 140px;
   }
 
   .lab-row__actions,

@@ -62,8 +62,6 @@
             </el-select>
           </div>
         </div>
-      </div>
-      <div class="workbench-toolbar__meta">
         <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </div>
     </template>
@@ -514,19 +512,21 @@ const formatWindow = (start?: string | null, end?: string | null) =>
 
 .toolbar-card__main {
   display: flex;
-  gap: 16px;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   align-items: center;
 }
 
 .toolbar-search {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 1;
-  padding: 0 16px;
-  min-height: 52px;
-  border-radius: 16px;
+  gap: var(--space-3);
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  min-height: var(--space-7);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -542,25 +542,13 @@ const formatWindow = (start?: string | null, end?: string | null) =>
 
 .toolbar-filters {
   display: flex;
-  gap: 12px;
+  flex: 0 1 auto;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
 }
 
 .toolbar-filters :deep(.el-select) {
-  width: 168px;
-}
-
-.toolbar-card__meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
-}
-
-.toolbar-divider {
-  width: 1px;
-  height: 14px;
-  background: var(--color-border-strong);
+  width: 140px;
 }
 
 .homeworks-console {
@@ -897,16 +885,21 @@ const formatWindow = (start?: string | null, end?: string | null) =>
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .toolbar-card__main,
   .homework-row {
     grid-template-columns: 1fr;
     display: grid;
   }
 
-  .toolbar-filters,
   .homework-row__actions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     display: grid;
+  }
+
+  .toolbar-card__main,
+  .toolbar-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
   }
 }
 
@@ -919,13 +912,18 @@ const formatWindow = (start?: string | null, end?: string | null) =>
   }
 
   .homeworks-hero__heading,
-  .toolbar-card__main,
-  .toolbar-filters,
   .homework-row__title-line,
   .homework-row__actions {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .toolbar-card__main,
+  .toolbar-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
   }
 
   .homeworks-context-strip,

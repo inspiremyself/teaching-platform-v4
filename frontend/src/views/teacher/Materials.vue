@@ -43,17 +43,8 @@
               <el-option label="创建时间" value="createdAt" />
             </el-select>
           </div>
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
-          <div class="materials-toolbar-card__meta">
-            <span>共 {{ p.total.value }} 条资料</span>
-            <span class="toolbar-divider"></span>
-            <span>当前页 {{ p.rows.value.length }} 条</span>
-            <span class="toolbar-divider"></span>
-            <span>当前排序：{{ p.sortBy.value }}（{{ p.sortDir.value === 'asc' ? '升序' : '降序' }}）</span>
-            <span class="toolbar-divider"></span>
-            <span>{{ activeVisibilityLabel }} · {{ activeCategoryLabel }}</span>
-            <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-          </div>
       </AppToolbarCard>
     </div>
 
@@ -549,8 +540,9 @@ onMounted(() => {
 .toolbar-search {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 1;
+  gap: var(--space-3);
+  flex: 0 0 260px;
+  width: 260px;
   min-width: 0;
 }
 
@@ -575,12 +567,13 @@ onMounted(() => {
 
 .toolbar-filters {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  flex: 0 1 auto;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
 }
 
 .toolbar-filters :deep(.el-select) {
-  width: 172px;
+  width: 140px;
 }
 
 .toolbar-filters :deep(.el-select__wrapper) {
@@ -588,14 +581,6 @@ onMounted(() => {
   border-radius: var(--radius-lg);
   box-shadow: none;
   background: var(--color-surface-muted);
-}
-
-.materials-toolbar-card__meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
 }
 
 .toolbar-divider {
@@ -959,19 +944,22 @@ onMounted(() => {
 }
 
 @media (max-width: 900px) {
-  .materials-toolbar-card__main,
   .materials-console__header {
     flex-direction: column;
     align-items: flex-start;
   }
 
+  .materials-toolbar-card__main {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
   .toolbar-filters {
-    width: 100%;
-    flex-direction: column;
+    flex-wrap: wrap;
   }
 
   .toolbar-filters :deep(.el-select) {
-    width: 100%;
+    width: 140px;
   }
 }
 

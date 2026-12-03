@@ -38,10 +38,7 @@
             <el-option label="创建时间" value="createdAt" />
           </el-select>
         </div>
-        <div class="exams-toolbar-meta">
-          <span>共 {{ p.total.value }} 条考试</span>
-          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-        </div>
+        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </AppToolbarCard>
     </div>
 
@@ -349,13 +346,15 @@ onMounted(loadExams)
 }
 
 .toolbar-search {
-  flex: 1;
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
-  padding: 0 14px;
+  padding: 0 var(--space-3);
 }
 
 .toolbar-search :deep(.el-input__wrapper) {
@@ -365,19 +364,13 @@ onMounted(loadExams)
 
 .toolbar-filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  min-width: 220px;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
 }
 
-.exams-toolbar-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+.toolbar-filters :deep(.el-select) {
+  width: 140px;
 }
 
 .exam-grid {
@@ -591,11 +584,15 @@ onMounted(loadExams)
 }
 
 @media (max-width: 768px) {
-  .exams-toolbar-card,
   .exam-card__head,
   .exam-card__footer--compact {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .exams-toolbar-card {
+    flex-wrap: wrap;
+    align-items: center;
   }
 }
 </style>

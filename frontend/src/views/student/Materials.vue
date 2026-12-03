@@ -35,10 +35,6 @@
               <el-option label="创建时间" value="createdAt" />
             </el-select>
           </div>
-        </div>
-
-        <div class="student-materials-toolbar__meta">
-          <span>共 {{ p.total.value }} 份公开资料</span>
           <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
       </section>
@@ -364,18 +360,21 @@ onMounted(fetchData);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
 .student-materials-search {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-height: 52px;
-  padding: 0 16px;
+  gap: var(--space-3);
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
+  min-height: var(--space-7);
+  padding: 0 var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
 }
 
@@ -390,21 +389,13 @@ onMounted(fetchData);
 
 .student-materials-toolbar__filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
 }
 
 .student-materials-toolbar__filters :deep(.el-select) {
-  width: 180px;
-}
-
-.student-materials-toolbar__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
+  width: 140px;
 }
 
 .student-materials-summary-grid {
@@ -640,12 +631,16 @@ onMounted(fetchData);
     grid-template-columns: 1fr;
   }
 
-  .student-materials-toolbar__main,
-  .student-materials-toolbar__filters,
   .material-row-card__title-line,
   .material-row-card__actions {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .student-materials-toolbar__main,
+  .student-materials-toolbar__filters {
+    flex-wrap: wrap;
+    align-items: center;
   }
 }
 

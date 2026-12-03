@@ -1,7 +1,7 @@
 <template>
   <div class="page teacher-content">
     <section class="filter-toolbar">
-      <el-select v-model="teacherContent.filterType.value" class="filter-toolbar__item">
+      <el-select v-model="teacherContent.filterType.value" class="filter-toolbar__item" @change="onSearch">
         <el-option label="全部" value="ALL" />
         <el-option label="未挂载" value="UNMOUNTED" />
         <el-option label="按教材" value="TEXTBOOK" />
@@ -12,6 +12,7 @@
         v-if="teacherContent.filterType.value === 'TEXTBOOK'"
         v-model="teacherContent.textbookId.value"
         class="filter-toolbar__item"
+        @change="onSearch"
       >
         <el-option label="请选择教材" :value="null" />
         <el-option
@@ -39,6 +40,7 @@
         v-if="teacherContent.filterType.value === 'TEXTBOOK_SECTION'"
         v-model="teacherContent.sectionId.value"
         class="filter-toolbar__item"
+        @change="onSearch"
       >
         <el-option label="请选择教材小节" :value="null" />
         <el-option
@@ -66,6 +68,7 @@
         v-if="teacherContent.filterType.value === 'COURSEWARE_SECTION'"
         v-model="teacherContent.coursewareSectionId.value"
         class="filter-toolbar__item"
+        @change="onSearch"
       >
         <el-option label="请选择课件小节" :value="null" />
         <el-option
@@ -75,7 +78,7 @@
           :value="section.id"
         />
       </el-select>
-      <el-select v-model="teacherContent.subjectId.value" class="filter-toolbar__item">
+      <el-select v-model="teacherContent.subjectId.value" class="filter-toolbar__item" @change="onSearch">
         <el-option label="全部学科" :value="null" />
         <el-option
           v-for="subject in teacherContent.subjects.value"
@@ -84,7 +87,6 @@
           :value="subject.id"
         />
       </el-select>
-      <el-button type="primary" @click="onSearch">筛选</el-button>
       <el-button @click="onOpenAssignments">布置记录</el-button>
     </section>
 
@@ -202,6 +204,7 @@ const p = usePagedList<ContentBrowseItem>({
 const onTextbookChange = async (textbookId: number | null) => {
   teacherContent.sectionId.value = null;
   await teacherContent.loadTextbookSections(textbookId);
+  await onSearch();
 };
 
 const onCoursewareChange = async (coursewareId: number | null) => {
@@ -209,6 +212,7 @@ const onCoursewareChange = async (coursewareId: number | null) => {
   if (coursewareId) {
     await teacherContent.loadSections(coursewareId);
   }
+  await onSearch();
 };
 
 const readAssetFor = async (path: string): Promise<string> => {

@@ -36,9 +36,6 @@
             </el-select>
           </div>
         </div>
-        <div class="labs-toolbar-meta">
-          <span>共 {{ p.total.value }} 条</span>
-        </div>
       </AppToolbarCard>
     </div>
 
@@ -255,8 +252,7 @@ onMounted(fetchData);
 }
 
 .student-lab-card p,
-.student-lab-card small,
-.labs-toolbar-meta {
+.student-lab-card small {
   color: var(--color-text-muted);
   line-height: var(--line-height-body);
 }
@@ -273,21 +269,14 @@ onMounted(fetchData);
   max-width: 460px;
 }
 
-.labs-toolbar-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  margin-top: 10px;
-  font-size: var(--font-size-sm);
-}
-
 .toolbar-search {
-  flex: 1;
-  min-width: 280px;
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
@@ -304,9 +293,14 @@ onMounted(fetchData);
 
 .toolbar-filters {
   display: flex;
-  gap: 10px;
+  flex: 0 1 auto;
+  gap: var(--space-3);
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+.toolbar-filters :deep(.el-select) {
+  width: 140px;
 }
 
 .lab-list-shell {
