@@ -1,8 +1,8 @@
-import { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE } from '@/types/enums';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { ACTIVITY_STATUS, ASSIGNMENT_TARGET_TYPE, SCORE_VISIBILITY_MODE, type AssignmentTargetType } from '@/types/enums';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import { listClasses } from '@/api/classes';
+import { listClasses, listClassStudents } from '@/api/classes';
 import { listSubjects } from '@/api/admin';
 import type { AdminSubject } from '@/types/admin';
 import {
@@ -24,7 +24,7 @@ import QuestionEditorDialog, {
   type QuestionEditorDialogValue,
 } from '@/components/question-config/QuestionEditorDialog.vue';
 import QuestionPickerDialog from '@/components/question-config/QuestionPickerDialog.vue';
-import type { TeachingClass } from '@/types/class';
+import type { ClassStudentOption, TeachingClass } from '@/types/class';
 import type { ConfiguredQuestionItem } from '@/types/question-config';
 import type {
   AddHomeworkQuestionFromBankRequest,
@@ -65,6 +65,12 @@ const editingId = ref<number | null>(null);
 const originalStatus = ref<HomeworkStatus>(ACTIVITY_STATUS.DRAFT);
 const rows = ref<HomeworkListItem[]>([]);
 const classOptions = ref<TeachingClass[]>([]);
+const classStudents = ref<ClassStudentOption[]>([]);
+const classStudentsLoading = ref(false);
+const classStudentsError = ref<string | null>(null);
+const targetLocked = ref(false);
+const classStudentsGeneration = ref(0);
+const hydratingTarget = ref(false);
 const subjectOptions = ref<AdminSubject[]>([]);
 
 const fetchSubjects = async () => {
@@ -78,7 +84,7 @@ const saveToQuestionBank = ref(false);
 const questionEditorMode = ref<'BANK' | 'INLINE'>('INLINE');
 const activeConfiguredQuestionLocalId = ref<string | null>(null);
 
-const form = reactive<CreateHomeworkRequest>({
+const form = reactive<CreateHomeworkRequest & { targetType: AssignmentTargetType; studentIds: number[] }>({
   title: '',
   description: '',
   classId: 0,
@@ -88,7 +94,67 @@ const form = reactive<CreateHomeworkRequest>({
   startAt: null,
   dueAt: null,
   subjectId: 0,
+  targetType: ASSIGNMENT_TARGET_TYPE.CLASS,
+  studentIds: [],
 });
+
+const clearClassStudents = () => {
+  classStudentsGeneration.value += 1;
+  classStudents.value = [];
+  classStudentsLoading.value = false;
+  classStudentsError.value = null;
+};
+
+const loadClassStudents = async (classId: number | null | undefined) => {
+  if (!classId || form.targetType !== ASSIGNMENT_TARGET_TYPE.STUDENT) {
+    clearClassStudents();
+    return;
+  }
+  const generation = ++classStudentsGeneration.value;
+  classStudentsLoading.value = true;
+  classStudentsError.value = null;
+  try {
+    const students = await listClassStudents(classId);
+    if (generation !== classStudentsGeneration.value) return;
+    classStudents.value = students;
+  } catch (error) {
+    if (generation !== classStudentsGeneration.value) return;
+    classStudents.value = [];
+    const message = error instanceof Error ? error.message : '';
+    classStudentsError.value = message ? `学生列表加载失败：${message}` : '学生列表加载失败，请重试';
+  } finally {
+    if (generation === classStudentsGeneration.value) {
+      classStudentsLoading.value = false;
+    }
+  }
+};
+
+watch(
+  () => [form.classId, form.targetType] as const,
+  ([classId, targetType]) => {
+    if (hydratingTarget.value) return;
+    form.studentIds = [];
+    clearClassStudents();
+    if (typeof classId === 'number' && targetType === ASSIGNMENT_TARGET_TYPE.STUDENT) {
+      void loadClassStudents(classId);
+    }
+  },
+  { immediate: true, flush: 'sync' },
+);
+
+const targetFieldsOf = () => ({
+  targetType: form.targetType,
+  studentIds: form.targetType === ASSIGNMENT_TARGET_TYPE.CLASS ? [] : [...form.studentIds],
+});
+
+/** 点名布置没有学生时不能静默按整班保存。 */
+const rejectEmptyNamedTarget = () => {
+  if (form.targetType !== ASSIGNMENT_TARGET_TYPE.STUDENT || form.studentIds.length > 0) {
+    return false;
+  }
+  ElMessage.warning(classStudentsError.value || '请至少选择 1 名学生');
+  return true;
+};
 
 /** 编辑态已存在的提交数量：>0 时锁定班级与“回退草稿”，与后端状态机保持一致。 */
 const editingSubmissionCount = ref(0);
@@ -145,6 +211,8 @@ const fetchClasses = async () => {
 const resetForm = () => {
   form.title = '';
   form.description = '';
+  form.targetType = ASSIGNMENT_TARGET_TYPE.CLASS;
+  form.studentIds = [];
   form.classId = classOptions.value[0]?.id ?? 0;
   form.status = ACTIVITY_STATUS.DRAFT;
   form.attachmentPath = '';
@@ -152,6 +220,8 @@ const resetForm = () => {
   form.dueAt = null;
   form.scoreVisibilityMode = SCORE_VISIBILITY_MODE.AFTER_TEACHER_CONFIRM;
   form.subjectId = subjectOptions.value[0]?.id ?? 0;
+  targetLocked.value = false;
+  clearClassStudents();
   editingSubmissionCount.value = 0;
   editingId.value = null;
   originalStatus.value = ACTIVITY_STATUS.DRAFT;
@@ -179,6 +249,7 @@ const buildPayload = (): CreateHomeworkRequest => ({
   startAt: form.startAt || null,
   dueAt: form.dueAt || null,
   subjectId: form.subjectId,
+  ...targetFieldsOf(),
 });
 
 /** 编辑态选中「保持原值」时省略 subjectId，避免覆盖历史 NULL / 原学科 */
@@ -205,7 +276,20 @@ const openEditDialog = async (row: HomeworkListItem) => {
     originalStatus.value = detail.status;
     form.title = detail.title;
     form.description = detail.description;
-    form.classId = detail.classId;
+    hydratingTarget.value = true;
+    try {
+      form.classId = detail.classId;
+      form.targetType = detail.targetType ?? ASSIGNMENT_TARGET_TYPE.CLASS;
+      form.studentIds = [...(detail.studentIds ?? [])];
+      targetLocked.value = Boolean(row.targetLocked);
+      if (form.targetType === ASSIGNMENT_TARGET_TYPE.STUDENT && form.classId) {
+        void loadClassStudents(form.classId);
+      } else {
+        clearClassStudents();
+      }
+    } finally {
+      hydratingTarget.value = false;
+    }
     form.status = detail.status;
     form.attachmentPath = detail.attachmentPath || '';
     form.startAt = detail.startAt || null;
@@ -505,6 +589,9 @@ const submitForm = async () => {
     ElMessage.warning('请先在学科管理中启用至少一个 ACTIVE 学科');
     return;
   }
+  if (rejectEmptyNamedTarget()) {
+    return;
+  }
 
   submitting.value = true;
   try {
@@ -638,7 +725,7 @@ onMounted(async () => {
   await fetchHomeworks();
 });
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, addHomeworkQuestionFromBank, addInlineHomeworkQuestion, changeHomeworkStatus, copyHomeworkQuestionToBank, createHomework, deleteHomeworkQuestion, getTeacherHomeworkDetail, listTeacherHomeworks, releaseHomeworkScores, updateHomework, updateHomeworkQuestion, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, ApiError, buildQuestionPayloadFromDraft, normalizeQuestionType, router, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, configuredQuestions, planTotalScore, originalQuestionIds, saveToQuestionBank, questionEditorMode, activeConfiguredQuestionLocalId, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, fetchHomeworks, fetchClasses, resetForm, resetFilters, buildPayload, openCreateDialog, openEditDialog, buildConfiguredInlineQuestion, buildConfiguredBankQuestion, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, buildQuestionSavePayload, persistConfiguredQuestions, copyInlineQuestionsAfterSave, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, dueHint, subjectOptions, fetchSubjects, workbench, p };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, addHomeworkQuestionFromBank, addInlineHomeworkQuestion, changeHomeworkStatus, copyHomeworkQuestionToBank, createHomework, deleteHomeworkQuestion, getTeacherHomeworkDetail, listTeacherHomeworks, releaseHomeworkScores, updateHomework, updateHomeworkQuestion, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, ApiError, buildQuestionPayloadFromDraft, normalizeQuestionType, router, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, configuredQuestions, planTotalScore, originalQuestionIds, saveToQuestionBank, questionEditorMode, activeConfiguredQuestionLocalId, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, fetchHomeworks, fetchClasses, resetForm, resetFilters, buildPayload, openCreateDialog, openEditDialog, buildConfiguredInlineQuestion, buildConfiguredBankQuestion, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, buildQuestionSavePayload, persistConfiguredQuestions, copyInlineQuestionsAfterSave, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, dueHint, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type HomeworksState = ReturnType<typeof useHomeworks>;

@@ -27,13 +27,24 @@ public final class HomeworkRequests {
             String attachmentPath,
             OffsetDateTime startAt,
             OffsetDateTime dueAt,
-            Long subjectId
+            Long subjectId,
+            String targetType,
+            List<Long> studentIds
     ) {
-        /** 兼容历史调用方：未携带学科时由入口校验层按新建必填规则拦截。 */
+        /** 兼容历史调用方：未携带学科时由入口校验层按新建必填规则拦截；未携带目标字段等价于整班。 */
         public CreateHomeworkRequest(String title, String description, Long classId, String status,
                                      ScoreVisibilityMode scoreVisibilityMode, String attachmentPath,
                                      OffsetDateTime startAt, OffsetDateTime dueAt) {
-            this(title, description, classId, status, scoreVisibilityMode, attachmentPath, startAt, dueAt, null);
+            this(title, description, classId, status, scoreVisibilityMode, attachmentPath, startAt, dueAt,
+                    null, null, null);
+        }
+
+        /** 兼容未携带布置目标字段的旧完整构造器。 */
+        public CreateHomeworkRequest(String title, String description, Long classId, String status,
+                                     ScoreVisibilityMode scoreVisibilityMode, String attachmentPath,
+                                     OffsetDateTime startAt, OffsetDateTime dueAt, Long subjectId) {
+            this(title, description, classId, status, scoreVisibilityMode, attachmentPath, startAt, dueAt,
+                    subjectId, null, null);
         }
     }
 
@@ -46,13 +57,24 @@ public final class HomeworkRequests {
             String attachmentPath,
             OffsetDateTime startAt,
             OffsetDateTime dueAt,
-            Long subjectId
+            Long subjectId,
+            String targetType,
+            List<Long> studentIds
     ) {
         /** 兼容历史调用方：省略表示保持原值。 */
         public UpdateHomeworkRequest(String title, String description, Long classId, String status,
                                      ScoreVisibilityMode scoreVisibilityMode, String attachmentPath,
                                      OffsetDateTime startAt, OffsetDateTime dueAt) {
-            this(title, description, classId, status, scoreVisibilityMode, attachmentPath, startAt, dueAt, null);
+            this(title, description, classId, status, scoreVisibilityMode, attachmentPath, startAt, dueAt,
+                    null, null, null);
+        }
+
+        /** 兼容未携带布置目标字段的旧完整构造器。 */
+        public UpdateHomeworkRequest(String title, String description, Long classId, String status,
+                                     ScoreVisibilityMode scoreVisibilityMode, String attachmentPath,
+                                     OffsetDateTime startAt, OffsetDateTime dueAt, Long subjectId) {
+            this(title, description, classId, status, scoreVisibilityMode, attachmentPath, startAt, dueAt,
+                    subjectId, null, null);
         }
     }
 

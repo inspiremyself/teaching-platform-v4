@@ -3,6 +3,7 @@ package com.opencode.teachingplatform.exam;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.SchoolScopeFixtures;
 import com.opencode.teachingplatform.common.enums.ScoreVisibilityMode;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.common.exception.BusinessException;
@@ -52,6 +53,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         com.opencode.teachingplatform.exam.integrity.service.ExamIntegrityQueryService.class,
         ExamScoringService.class,
         com.opencode.teachingplatform.assessment.service.GradingAdapter.class,
+        com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService.class,
         com.opencode.teachingplatform.clazz.service.ClassAccessService.class,
         com.opencode.teachingplatform.grading.service.ScoreRecordWriter.class,
         ScoringEngine.class,
@@ -135,7 +137,9 @@ class ExamServiceTests {
                         maxLeaveCount,
                         autoSubmit,
                         false,
-                        true
+                        true,
+                        null,
+                        null
                 ));
         return ((Number) created.get("id")).longValue();
     }
@@ -663,7 +667,9 @@ class ExamServiceTests {
                         "PUBLISHED",
                         null,
                         List.of(new ExamRequests.ExamQuestionItem(1L, 1, 5.0)),
-                        null
+                        null,
+                        null, null, null, null, null, null, null, null,
+                        "STUDENT", List.of(student.id())
                 )
         );
 
@@ -686,7 +692,17 @@ class ExamServiceTests {
                     assertThat(item.get("startAt")).isNotNull();
                     assertThat(item.get("endAt")).isNotNull();
                     assertThat(((Number) item.get("questionCount")).longValue()).isEqualTo(1L);
+                    assertThat(item.get("targetType")).isEqualTo("STUDENT");
+                    assertThat(item.get("targetCount")).isEqualTo(1);
+                    assertThat(item.get("targetLocked")).isEqualTo(true);
                 });
+
+        Map<String, Object> teacherDetail = (Map<String, Object>) examService.getExamDetail(teacher, examId);
+        assertThat(teacherDetail)
+                .containsEntry("targetType", "STUDENT")
+                .containsEntry("targetCount", 1)
+                .containsEntry("targetLocked", true)
+                .containsEntry("studentIds", List.of(student.id()));
 
         assertThat(teacherResults).singleElement().satisfies(item -> {
             assertThat(item.get("examTitle")).isEqualTo("期末考试");
@@ -736,6 +752,44 @@ class ExamServiceTests {
             assertThat(item.get("submissionStatus")).isEqualTo("GRADED");
             assertThat(item.get("canViewResult")).isEqualTo(true);
         });
+
+        // 同班点名任务只对被点名者可见，且学生详情不得回显点名名单。
+        long namedStudentId = 930091L;
+        insertClassStudent(namedStudentId, "examNamedStudent");
+        CurrentUser namedStudent = new CurrentUser(namedStudentId, "examNamedStudent", "点名学生", UserRole.STUDENT);
+        Map<String, Object> namedCreated = (Map<String, Object>) examService.createExam(
+                teacher,
+                new ExamRequests.CreateExamRequest(
+                        "点名考试-" + System.nanoTime(),
+                        "只面向点名学生",
+                        1L,
+                        OffsetDateTime.now().minusHours(1),
+                        OffsetDateTime.now().plusHours(2),
+                        30,
+                        "PUBLISHED",
+                        null,
+                        List.of(new ExamRequests.ExamQuestionItem(1L, 1, 5.0)),
+                        null,
+                        null, null, null, null, null, null, null, null,
+                        "STUDENT", List.of(namedStudentId)
+                )
+        );
+        Long namedExamId = ((Number) namedCreated.get("id")).longValue();
+
+        assertThat(examService.listExams(student, allItemsQuery(), null, null, null, null, null).items())
+                .extracting(item -> ((Number) item.get("id")).longValue())
+                .doesNotContain(namedExamId);
+        assertThat(examService.listExams(namedStudent, allItemsQuery(), null, null, null, null, null).items())
+                .extracting(item -> ((Number) item.get("id")).longValue())
+                .contains(namedExamId);
+        assertThatThrownBy(() -> examService.getExamDetail(student, namedExamId))
+                .isInstanceOf(BusinessException.class)
+                .extracting(ex -> ((BusinessException) ex).getCode())
+                .isEqualTo(40300);
+        Map<String, Object> namedDetail = (Map<String, Object>) examService.getExamDetail(namedStudent, namedExamId);
+        assertThat(namedDetail)
+                .containsEntry("id", namedExamId)
+                .doesNotContainKey("studentIds");
     }
 
     @Test
@@ -1291,6 +1345,28 @@ class ExamServiceTests {
                 items,
                 shuffleQuestions
         );
+    }
+
+    /** 同班第二名学生在 test 事务内插入，验证点名可见性不需要改动演示 seed。 */
+    private void insertClassStudent(long studentId, String username) {
+        jdbcTemplate.update("""
+                INSERT INTO sys_user (id, username, password_hash, role, display_name, status,
+                                      must_change_password, school_id, created_at, updated_at)
+                VALUES (?, ?, '{noop}123456', 'STUDENT', ?, 'ACTIVE', FALSE, 1,
+                        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, studentId, username, "点名学生");
+        jdbcTemplate.update("""
+                INSERT INTO class_member (id, class_id, student_user_id, joined_at, created_at, updated_at)
+                VALUES (?, 1, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, studentId + 1, studentId);
+    }
+
+    /** 跨校班级 fixture：当前教师学校为 1，该班级属于第二所学校。 */
+    private void insertCrossSchoolClass() {
+        jdbcTemplate.update("""
+                INSERT INTO class_room (id, name, code, status, school_id, created_at, updated_at)
+                VALUES (?, '跨校班级', ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, SchoolScopeFixtures.CLASS_B, "CROSS-" + System.nanoTime(), SchoolScopeFixtures.SCHOOL_B);
     }
 
     private Long createExamWithVisibility(com.opencode.teachingplatform.common.enums.ScoreVisibilityMode mode) {
@@ -2053,6 +2129,26 @@ class ExamServiceTests {
                 .isInstanceOf(BusinessException.class)
                 .extracting(ex -> ((BusinessException) ex).getCode())
                 .isEqualTo(40300);
+
+        insertCrossSchoolClass();
+        assertThatThrownBy(() -> examService.createExam(
+                teacher,
+                new ExamRequests.CreateExamRequest(
+                        "跨校班级考试",
+                        "应先按班级归属拒绝",
+                        SchoolScopeFixtures.CLASS_B,
+                        OffsetDateTime.now().minusHours(1),
+                        OffsetDateTime.now().plusHours(1),
+                        30,
+                        "DRAFT",
+                        null,
+                        List.of(new ExamRequests.ExamQuestionItem(1L, 1, 5.0)),
+                        null
+                )
+        ))
+                .isInstanceOf(BusinessException.class)
+                .extracting(ex -> ((BusinessException) ex).getCode())
+                .isEqualTo(40400);
     }
 
     @Test
@@ -2078,6 +2174,53 @@ class ExamServiceTests {
                 .isInstanceOf(BusinessException.class)
                 .extracting(ex -> ((BusinessException) ex).getCode())
                 .isEqualTo(40300);
+
+        insertCrossSchoolClass();
+        assertThatThrownBy(() -> examService.updateExam(
+                teacher,
+                examId,
+                new ExamRequests.UpdateExamRequest(
+                        "跨校班级更新",
+                        "应先按班级归属拒绝",
+                        SchoolScopeFixtures.CLASS_B,
+                        OffsetDateTime.now().minusHours(1),
+                        OffsetDateTime.now().plusHours(1),
+                        30,
+                        null,
+                        List.of(new ExamRequests.ExamQuestionItem(1L, 1, 5.0)),
+                        null
+                )
+        ))
+                .isInstanceOf(BusinessException.class)
+                .extracting(ex -> ((BusinessException) ex).getCode())
+                .isEqualTo(40400);
+    }
+
+    @Test
+    void updatePublishedExamRejectsTargetChange() {
+        Long examId = createPublishedExamForStudent();
+
+        assertThatThrownBy(() -> examService.updateExam(
+                teacher,
+                examId,
+                new ExamRequests.UpdateExamRequest(
+                        "试图改点名对象",
+                        "",
+                        1L,
+                        OffsetDateTime.now().minusHours(1),
+                        OffsetDateTime.now().plusHours(1),
+                        30,
+                        null,
+                        List.of(new ExamRequests.ExamQuestionItem(1L, 1, 5.0)),
+                        null,
+                        null, null, null, null, null, null, null, null,
+                        "STUDENT", List.of(student.id())
+                )
+        ))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(ex).hasMessageContaining("已有作答或提交，不能修改布置对象"))
+                .extracting(ex -> ((BusinessException) ex).getCode())
+                .isEqualTo(40000);
     }
 
     // ------------------------------------------------------------------

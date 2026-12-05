@@ -1,8 +1,8 @@
-import { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE } from '@/types/enums';
-import { computed, onMounted, ref } from 'vue'
+import { ACTIVITY_STATUS, ASSIGNMENT_TARGET_TYPE, SCORE_VISIBILITY_MODE, type AssignmentTargetType } from '@/types/enums';
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { listClasses } from '@/api/classes'
+import { listClasses, listClassStudents } from '@/api/classes'
 import { listSubjects } from '@/api/admin'
 import type { AdminSubject } from '@/types/admin'
 import { listQuestions, updateQuestion } from '@/api/questions'
@@ -14,7 +14,7 @@ import QuestionEditorDialog, {
   type QuestionEditorDialogValue,
 } from '@/components/question-config/QuestionEditorDialog.vue'
 import QuestionPickerDialog from '@/components/question-config/QuestionPickerDialog.vue'
-import type { TeachingClass } from '@/types/class'
+import type { ClassStudentOption, TeachingClass } from '@/types/class'
 import type { ConfiguredQuestionItem } from '@/types/question-config'
 import type { CreateExamPayload, ExamListItem, ExamQuestionView, ScoreVisibilityMode, UpdateExamPayload } from '@/types/exam'
 import type { QuestionItem } from '@/types/question'
@@ -41,6 +41,8 @@ interface ExamFormState {
   title: string
   description: string
   classId: number
+  targetType: AssignmentTargetType
+  studentIds: number[]
   startAt: string | null
   endAt: string | null
   durationMinutes: number
@@ -66,6 +68,12 @@ const questionDialogVisible = ref(false)
 const editingId = ref<number | null>(null)
 const rows = ref<ExamListItem[]>([])
 const classOptions = ref<TeachingClass[]>([])
+const classStudents = ref<ClassStudentOption[]>([])
+const classStudentsLoading = ref(false)
+const classStudentsError = ref<string | null>(null)
+const targetLocked = ref(false)
+const classStudentsGeneration = ref(0)
+const hydratingTarget = ref(false)
 const subjectOptions = ref<AdminSubject[]>([])
 const fetchSubjects = async () => {
   subjectOptions.value = await listSubjects('ACTIVE')
@@ -80,6 +88,8 @@ const form = ref<ExamFormState>({
   title: '',
   description: '',
   classId: 0 as number,
+  targetType: ASSIGNMENT_TARGET_TYPE.CLASS,
+  studentIds: [],
   startAt: null as string | null,
   endAt: null as string | null,
   durationMinutes: 60,
@@ -94,6 +104,64 @@ const form = ref<ExamFormState>({
   lockdownAllowSessionChange: true,
   lockdownShowWatermark: true,
   })
+
+const clearClassStudents = () => {
+  classStudentsGeneration.value += 1
+  classStudents.value = []
+  classStudentsLoading.value = false
+  classStudentsError.value = null
+}
+
+const loadClassStudents = async (classId: number | null | undefined) => {
+  if (!classId || form.value.targetType !== ASSIGNMENT_TARGET_TYPE.STUDENT) {
+    clearClassStudents()
+    return
+  }
+  const generation = ++classStudentsGeneration.value
+  classStudentsLoading.value = true
+  classStudentsError.value = null
+  try {
+    const students = await listClassStudents(classId)
+    if (generation !== classStudentsGeneration.value) return
+    classStudents.value = students
+  } catch (error) {
+    if (generation !== classStudentsGeneration.value) return
+    classStudents.value = []
+    const message = error instanceof Error ? error.message : ''
+    classStudentsError.value = message ? `学生列表加载失败：${message}` : '学生列表加载失败，请重试'
+  } finally {
+    if (generation === classStudentsGeneration.value) {
+      classStudentsLoading.value = false
+    }
+  }
+}
+
+watch(
+  () => [form.value.classId, form.value.targetType] as const,
+  ([classId, targetType]) => {
+    if (hydratingTarget.value) return
+    form.value.studentIds = []
+    clearClassStudents()
+    if (typeof classId === 'number' && targetType === ASSIGNMENT_TARGET_TYPE.STUDENT) {
+      void loadClassStudents(classId)
+    }
+  },
+  { immediate: true, flush: 'sync' },
+)
+
+const targetFieldsOf = () => ({
+  targetType: form.value.targetType,
+  studentIds: form.value.targetType === ASSIGNMENT_TARGET_TYPE.CLASS ? [] : [...form.value.studentIds],
+})
+
+/** 点名布置没有学生时不能静默按整班保存。 */
+const rejectEmptyNamedTarget = () => {
+  if (form.value.targetType !== ASSIGNMENT_TARGET_TYPE.STUDENT || form.value.studentIds.length > 0) {
+    return false
+  }
+  ElMessage.warning(classStudentsError.value || '请至少选择 1 名学生')
+  return true
+}
 
 const headerCellStyle = () => ({
   background: '#f8fafc',
@@ -176,6 +244,8 @@ const resetForm = () => {
     title: '',
     description: '',
     classId: classOptions.value[0]?.id ?? 0,
+    targetType: ASSIGNMENT_TARGET_TYPE.CLASS,
+    studentIds: [],
     startAt: null,
     endAt: null,
     durationMinutes: 60,
@@ -190,6 +260,8 @@ const resetForm = () => {
     lockdownAllowSessionChange: true,
     lockdownShowWatermark: true,
   }
+  targetLocked.value = false
+  clearClassStudents()
   configuredQuestions.value = []
   legacyInlineQuestions.value = []
   editingId.value = null
@@ -203,24 +275,37 @@ const openCreateDialog = () => {
 const openEditDialog = async (row: ExamListItem) => {
   editingId.value = row.id
   const detail = await getExamDetail(row.id)
-  form.value = {
-    title: detail.title,
-    description: detail.description || '',
-    classId: detail.classId,
-    startAt: detail.startAt,
-    endAt: detail.endAt,
-    durationMinutes: detail.durationMinutes,
-    scoreVisibilityMode: detail.scoreVisibilityMode ?? SCORE_VISIBILITY_MODE.IMMEDIATE,
-    shuffleQuestions: detail.shuffleQuestions === true,
-    // 详情不含 subjectId；编辑态默认「保持原值」，用户主动改选才提交新值
-    subjectId: 0,
-    lockdownEnabled: detail.lockdownEnabled === true,
-    lockdownRequireFullscreen: detail.lockdownRequireFullscreen !== false,
-    lockdownBlockCopyPaste: detail.lockdownBlockCopyPaste !== false,
-    lockdownMaxLeaveCount: detail.lockdownMaxLeaveCount ?? 0,
-    lockdownAutoSubmit: detail.lockdownAutoSubmit === true,
-    lockdownAllowSessionChange: detail.lockdownAllowSessionChange !== false,
-    lockdownShowWatermark: detail.lockdownShowWatermark !== false,
+  hydratingTarget.value = true
+  try {
+    form.value = {
+      title: detail.title,
+      description: detail.description || '',
+      classId: detail.classId,
+      targetType: detail.targetType ?? ASSIGNMENT_TARGET_TYPE.CLASS,
+      studentIds: [...(detail.studentIds ?? [])],
+      startAt: detail.startAt,
+      endAt: detail.endAt,
+      durationMinutes: detail.durationMinutes,
+      scoreVisibilityMode: detail.scoreVisibilityMode ?? SCORE_VISIBILITY_MODE.IMMEDIATE,
+      shuffleQuestions: detail.shuffleQuestions === true,
+      // 详情不含 subjectId；编辑态默认「保持原值」，用户主动改选才提交新值
+      subjectId: 0,
+      lockdownEnabled: detail.lockdownEnabled === true,
+      lockdownRequireFullscreen: detail.lockdownRequireFullscreen !== false,
+      lockdownBlockCopyPaste: detail.lockdownBlockCopyPaste !== false,
+      lockdownMaxLeaveCount: detail.lockdownMaxLeaveCount ?? 0,
+      lockdownAutoSubmit: detail.lockdownAutoSubmit === true,
+      lockdownAllowSessionChange: detail.lockdownAllowSessionChange !== false,
+      lockdownShowWatermark: detail.lockdownShowWatermark !== false,
+    }
+    targetLocked.value = Boolean(row.targetLocked)
+    if (form.value.targetType === ASSIGNMENT_TARGET_TYPE.STUDENT && form.value.classId) {
+      void loadClassStudents(form.value.classId)
+    } else {
+      clearClassStudents()
+    }
+  } finally {
+    hydratingTarget.value = false
   }
 
   // 历史内联题（questionId 为 null）不能进入组卷提交，只做只读分流提示
@@ -417,6 +502,9 @@ const submitForm = async () => {
     ElMessage.warning('请先在学科管理中启用至少一个 ACTIVE 学科')
     return
   }
+  if (rejectEmptyNamedTarget()) {
+    return
+  }
   if (form.value.scoreVisibilityMode === SCORE_VISIBILITY_MODE.IMMEDIATE && hasSubjectiveQuestion.value) {
     await ElMessageBox.alert('主观题需人工批改，交卷后不会立即出成绩', '提示', {
       confirmButtonText: '继续保存',
@@ -439,6 +527,7 @@ const submitForm = async () => {
       title: form.value.title.trim(),
       description: form.value.description.trim(),
       classId: form.value.classId,
+      ...targetFieldsOf(),
       durationMinutes: form.value.durationMinutes,
       scoreVisibilityMode: form.value.scoreVisibilityMode,
       shuffleQuestions: form.value.shuffleQuestions,
@@ -579,7 +668,7 @@ onMounted(async () => {
   await fetchExams()
 })
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, ref, useRouter, ElMessage, ElMessageBox, listClasses, listQuestions, updateQuestion, changeExamStatus, createExam, getExamDetail, listExams, updateExam, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, buildQuestionPayloadFromDraft, router, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, questionPool, configuredQuestions, planTotalScore, legacyInlineQuestions, activeConfiguredQuestionLocalId, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, hasSubjectiveQuestion, durationExceedsWindow, windowTruncationHint, fetchExams, fetchClasses, fetchQuestions, resetForm, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, syncConfiguredBankQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, subjectOptions, fetchSubjects, workbench, p };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, ref, useRouter, ElMessage, ElMessageBox, listClasses, listQuestions, updateQuestion, changeExamStatus, createExam, getExamDetail, listExams, updateExam, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, buildQuestionPayloadFromDraft, router, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, questionPool, configuredQuestions, planTotalScore, legacyInlineQuestions, activeConfiguredQuestionLocalId, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, hasSubjectiveQuestion, durationExceedsWindow, windowTruncationHint, fetchExams, fetchClasses, fetchQuestions, resetForm, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, syncConfiguredBankQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type ExamListState = ReturnType<typeof useExamList>;

@@ -4,6 +4,7 @@ import type {
   ScoreVisibilityMode,
   SubmissionStatus,
 } from './enums';
+import type { AssignmentTargetFields } from './assignment';
 
 export type { ScoreVisibilityMode };
 
@@ -92,11 +93,15 @@ export interface LabItem {
   stepCount?: number;
   startAt?: string | null;
   dueAt?: string | null;
+  targetType?: AssignmentTargetFields['targetType'];
+  targetCount?: number;
+  targetLocked?: boolean;
+  studentIds?: number[];
   createdAt?: string;
   updatedAt?: string;
 }
 
-export interface CreateLabPayload {
+export interface CreateLabPayload extends AssignmentTargetFields {
   title: string;
   description: string;
   experimentContent: string;
@@ -128,7 +133,7 @@ export interface ChangeLabStatusPayload {
  * 从已有实验深度拷贝的请求体。
  * 仅承载目标班级 / 新名称 / 发布状态；题项、填空答案、实验指导引用等由服务端从源实验复制。
  */
-export interface CopyLabPayload {
+export interface CopyLabPayload extends AssignmentTargetFields {
   classId: number;
   title?: string;
   status?: LabStatus;

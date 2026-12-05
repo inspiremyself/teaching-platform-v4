@@ -1,13 +1,13 @@
-import { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE } from '@/types/enums';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { ACTIVITY_STATUS, ASSIGNMENT_TARGET_TYPE, SCORE_VISIBILITY_MODE, type AssignmentTargetType } from '@/types/enums';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import { listClasses } from '@/api/classes';
+import { listClasses, listClassStudents } from '@/api/classes';
 import { listSubjects } from '@/api/admin';
 import type { AdminSubject } from '@/types/admin';
 import { uploadMaterial } from '@/api/materials';
 import { changeTeacherLabStatus, copyTeacherLab, createTeacherLab, listTeacherLabs, updateTeacherLab } from '@/api/labs';
-import type { TeachingClass } from '@/types/class';
+import type { ClassStudentOption, TeachingClass } from '@/types/class';
 import type { UploadMaterialPayload } from '@/types/material';
 import { LAB_EXPERIMENT_TYPE_LABELS, type CreateLabPayload, type LabItem, type LabStatus } from '@/types/lab';
 import { usePagedList } from '@/composables/usePagedList';
@@ -26,6 +26,12 @@ const createDialogVisible = ref(false);
 const editingId = ref<number | null>(null);
 const rows = ref<LabItem[]>([]);
 const classOptions = ref<TeachingClass[]>([]);
+const classStudents = ref<ClassStudentOption[]>([]);
+const classStudentsLoading = ref(false);
+const classStudentsError = ref<string | null>(null);
+const targetLocked = ref(false);
+const classStudentsGeneration = ref(0);
+const hydratingTarget = ref(false);
 const subjectOptions = ref<AdminSubject[]>([]);
 const fetchSubjects = async () => {
   subjectOptions.value = await listSubjects('ACTIVE');
@@ -42,7 +48,13 @@ const experimentTypeOptions = Object.entries(LAB_EXPERIMENT_TYPE_LABELS).map(([v
   label,
 }));
 
-const createForm = reactive<Omit<CreateLabPayload, 'classId'> & { classId?: number }>({
+type LabCreateForm = Omit<CreateLabPayload, 'classId' | 'targetType' | 'studentIds'> & {
+  classId?: number;
+  targetType: AssignmentTargetType;
+  studentIds: number[];
+};
+
+const createForm = reactive<LabCreateForm>({
   title: '',
   description: '',
   experimentContent: '',
@@ -58,7 +70,67 @@ const createForm = reactive<Omit<CreateLabPayload, 'classId'> & { classId?: numb
   dueAt: undefined,
   scoreVisibilityMode: SCORE_VISIBILITY_MODE.AFTER_TEACHER_CONFIRM,
   subjectId: 0,
+  targetType: ASSIGNMENT_TARGET_TYPE.CLASS,
+  studentIds: [],
 });
+
+const clearClassStudents = () => {
+  classStudentsGeneration.value += 1;
+  classStudents.value = [];
+  classStudentsLoading.value = false;
+  classStudentsError.value = null;
+};
+
+const loadClassStudents = async (classId: number | null | undefined) => {
+  if (!classId || createForm.targetType !== ASSIGNMENT_TARGET_TYPE.STUDENT) {
+    clearClassStudents();
+    return;
+  }
+  const generation = ++classStudentsGeneration.value;
+  classStudentsLoading.value = true;
+  classStudentsError.value = null;
+  try {
+    const students = await listClassStudents(classId);
+    if (generation !== classStudentsGeneration.value) return;
+    classStudents.value = students;
+  } catch (error) {
+    if (generation !== classStudentsGeneration.value) return;
+    classStudents.value = [];
+    const message = error instanceof Error ? error.message : '';
+    classStudentsError.value = message ? `学生列表加载失败：${message}` : '学生列表加载失败，请重试';
+  } finally {
+    if (generation === classStudentsGeneration.value) {
+      classStudentsLoading.value = false;
+    }
+  }
+};
+
+watch(
+  () => [createForm.classId, createForm.targetType] as const,
+  ([classId, targetType]) => {
+    if (hydratingTarget.value) return;
+    createForm.studentIds = [];
+    clearClassStudents();
+    if (typeof classId === 'number' && targetType === ASSIGNMENT_TARGET_TYPE.STUDENT) {
+      void loadClassStudents(classId);
+    }
+  },
+  { immediate: true, flush: 'sync' },
+);
+
+const targetFieldsOf = () => ({
+  targetType: createForm.targetType,
+  studentIds: createForm.targetType === ASSIGNMENT_TARGET_TYPE.CLASS ? [] : [...createForm.studentIds],
+});
+
+/** 点名布置没有学生时不能静默按整班保存。 */
+const rejectEmptyNamedTarget = () => {
+  if (createForm.targetType !== ASSIGNMENT_TARGET_TYPE.STUDENT || createForm.studentIds.length > 0) {
+    return false;
+  }
+  ElMessage.warning(classStudentsError.value || '请至少选择 1 名学生');
+  return true;
+};
 
 // 复制模式：源实验从当前台账行直接取（stepCount/materialId/summaryRequired 等预览字段均在行内），不额外请求
 const sourceLab = computed(() => rows.value.find(row => row.id === sourceLabId.value) ?? null);
@@ -101,6 +173,8 @@ const resetCreateForm = () => {
   createForm.description = '';
   createForm.experimentContent = '';
   createForm.experimentType = 1;
+  createForm.targetType = ASSIGNMENT_TARGET_TYPE.CLASS;
+  createForm.studentIds = [];
   createForm.classId = classOptions.value[0]?.id;
   createForm.status = ACTIVITY_STATUS.DRAFT;
   createForm.materialId = null;
@@ -112,6 +186,8 @@ const resetCreateForm = () => {
   createForm.dueAt = undefined;
   createForm.scoreVisibilityMode = SCORE_VISIBILITY_MODE.AFTER_TEACHER_CONFIRM;
   createForm.subjectId = subjectOptions.value[0]?.id ?? 0;
+  targetLocked.value = false;
+  clearClassStudents();
   editingId.value = null;
 };
 
@@ -144,7 +220,20 @@ const openEditDialog = (row: LabItem) => {
   createForm.description = row.description;
   createForm.experimentContent = row.experimentContent || '';
   createForm.experimentType = row.experimentType || 1;
-  createForm.classId = row.classId;
+  hydratingTarget.value = true;
+  try {
+    createForm.classId = row.classId;
+    createForm.targetType = row.targetType ?? ASSIGNMENT_TARGET_TYPE.CLASS;
+    createForm.studentIds = [...(row.studentIds ?? [])];
+    targetLocked.value = Boolean(row.targetLocked);
+    if (createForm.targetType === ASSIGNMENT_TARGET_TYPE.STUDENT && createForm.classId) {
+      void loadClassStudents(createForm.classId);
+    } else {
+      clearClassStudents();
+    }
+  } finally {
+    hydratingTarget.value = false;
+  }
   createForm.status = row.status;
   createForm.materialId = row.materialId || null;
   createForm.materialTitle = row.materialTitle || '';
@@ -220,6 +309,9 @@ const submitCreate = async () => {
       ElMessage.warning('源实验没有题项，不能直接发布');
       return;
     }
+    if (rejectEmptyNamedTarget()) {
+      return;
+    }
 
     submitting.value = true;
     try {
@@ -227,6 +319,7 @@ const submitCreate = async () => {
         classId: createForm.classId,
         title: createForm.title.trim(),
         status: createForm.status,
+        ...targetFieldsOf(),
       });
       ElMessage.success(`实验复制成功，共 ${copied.stepCount ?? 0} 个题项`);
       createDialogVisible.value = false;
@@ -258,6 +351,9 @@ const submitCreate = async () => {
     ElMessage.warning('请先在学科管理中启用至少一个 ACTIVE 学科');
     return;
   }
+  if (rejectEmptyNamedTarget()) {
+    return;
+  }
 
   submitting.value = true;
   try {
@@ -274,6 +370,7 @@ const submitCreate = async () => {
       dueAt: createForm.dueAt,
       scoreVisibilityMode: createForm.scoreVisibilityMode,
       subjectId: createForm.subjectId,
+      ...targetFieldsOf(),
     };
 
     if (editingId.value) {
@@ -380,7 +477,7 @@ onMounted(async () => {
   await fetchData();
 });
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, uploadMaterial, changeTeacherLabStatus, copyTeacherLab, createTeacherLab, listTeacherLabs, updateTeacherLab, LAB_EXPERIMENT_TYPE_LABELS, router, loading, submitting, createDialogVisible, editingId, rows, classOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, copyDefaultTitle, sourceLabLabel, handleSourceLabChange, fetchData, resetCreateForm, resetFilters, fetchClasses, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, subjectOptions, fetchSubjects, workbench, p };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, uploadMaterial, changeTeacherLabStatus, copyTeacherLab, createTeacherLab, listTeacherLabs, updateTeacherLab, LAB_EXPERIMENT_TYPE_LABELS, router, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, copyDefaultTitle, sourceLabLabel, handleSourceLabChange, fetchData, resetCreateForm, resetFilters, fetchClasses, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type LabsState = ReturnType<typeof useLabs>;

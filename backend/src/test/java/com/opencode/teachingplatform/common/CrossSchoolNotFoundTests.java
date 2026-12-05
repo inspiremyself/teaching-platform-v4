@@ -3,6 +3,8 @@ package com.opencode.teachingplatform.common;
 import com.opencode.teachingplatform.admin.service.AdminSubjectService;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
+import com.opencode.teachingplatform.assignment.enums.TaskType;
+import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.content.dto.ContentRequests.ContentRef;
 import com.opencode.teachingplatform.content.service.ContentVisibilityService;
@@ -22,6 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -67,6 +71,9 @@ class CrossSchoolNotFoundTests {
     private LabConfigService labConfigService;
 
     @Autowired
+    private TaskAssignmentTargetService taskAssignmentTargetService;
+
+    @Autowired
     private MaterialService materialService;
 
     @Autowired
@@ -76,6 +83,7 @@ class CrossSchoolNotFoundTests {
 
     @AfterEach
     void tearDown() {
+        jdbc.update("DELETE FROM task_assignment_target WHERE task_id = ?", 9201L);
         jdbc.update("DELETE FROM school_subject WHERE school_id = ? AND code = ?",
                 SchoolScopeFixtures.SCHOOL_B, "B-SUBJECT");
     }
@@ -171,6 +179,24 @@ class CrossSchoolNotFoundTests {
     }
 
     @Test
+    void assignmentTargetsAreFilteredBySchool() {
+        jdbc.update("DELETE FROM task_assignment_target WHERE task_id = ?", 9201L);
+        jdbc.update("INSERT INTO task_assignment_target "
+                        + "(school_id, task_type, task_id, class_id, target_type, target_id, created_by) "
+                        + "VALUES (?, 'LAB', 9201, ?, 'STUDENT', 3, 1)",
+                SchoolScopeFixtures.SCHOOL_A, classA);
+        jdbc.update("INSERT INTO task_assignment_target "
+                        + "(school_id, task_type, task_id, class_id, target_type, target_id, created_by) "
+                        + "VALUES (?, 'LAB', 9201, ?, 'STUDENT', ?, 1)",
+                SchoolScopeFixtures.SCHOOL_B, SchoolScopeFixtures.CLASS_B, SchoolScopeFixtures.STUDENT_ID);
+
+        assertThat(taskAssignmentTargetService.visibleTaskIds(SchoolScopeFixtures.SCHOOL_A, TaskType.LAB,
+                List.of(9201L), SchoolScopeFixtures.STUDENT_ID)).isEmpty();
+        assertThat(taskAssignmentTargetService.visibleTaskIds(SchoolScopeFixtures.SCHOOL_B, TaskType.LAB,
+                List.of(9201L), SchoolScopeFixtures.STUDENT_ID)).containsExactly(9201L);
+    }
+
+    @Test
     void materialDownloadAndManageCrossSchoolReturn40400() {
         UpdateMaterialRequest request = new UpdateMaterialRequest();
         request.setTitle("改名");
@@ -200,12 +226,10 @@ class CrossSchoolNotFoundTests {
     void enablePlatformSubjectForOtherSchoolReturns40400() {
         jdbc.update("DELETE FROM school_subject WHERE school_id = ? AND code = ?",
                 SchoolScopeFixtures.SCHOOL_B, "B-SUBJECT");
-        jdbc.update("INSERT INTO school_subject (school_id, name, code, status, created_at, updated_at) "
-                        + "VALUES (?, 'B校学科', 'B-SUBJECT', 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
-                SchoolScopeFixtures.SCHOOL_B);
-        Long bSubjectId = jdbc.queryForObject(
-                "SELECT id FROM school_subject WHERE school_id = ? AND code = 'B-SUBJECT'",
-                Long.class, SchoolScopeFixtures.SCHOOL_B);
+        Long bSubjectId = 930005L;
+        jdbc.update("INSERT INTO school_subject (id, school_id, name, code, status, created_at, updated_at) "
+                        + "VALUES (?, ?, 'B校学科', 'B-SUBJECT', 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+                bSubjectId, SchoolScopeFixtures.SCHOOL_B);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM subject WHERE id = ?", Integer.class,
                 bSubjectId)).isZero();
         Integer rowsBefore = jdbc.queryForObject(

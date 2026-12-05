@@ -8,6 +8,10 @@ import com.opencode.teachingplatform.assessment.model.QuestionSnapshot;
 import com.opencode.teachingplatform.assessment.service.AnswerPayloadNormalizer;
 import com.opencode.teachingplatform.assessment.service.GradingAdapter;
 import com.opencode.teachingplatform.assessment.service.QuestionSnapshotFactory;
+import com.opencode.teachingplatform.assignment.dto.TargetSpec;
+import com.opencode.teachingplatform.assignment.dto.TargetView;
+import com.opencode.teachingplatform.assignment.enums.TaskType;
+import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService;
 import com.opencode.teachingplatform.auth.entity.SysUser;
 import com.opencode.teachingplatform.auth.repository.SysUserRepository;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
@@ -58,6 +62,7 @@ public class ExamConfigService {
     private final ClassMemberRepository classMemberRepository;
     private final ClassRoomRepository classRoomRepository;
     private final ClassAccessService classAccessService;
+    private final TaskAssignmentTargetService taskAssignmentTargetService;
     private final ExamScoringService examScoringService;
     private final SysUserRepository sysUserRepository;
     private final ScoreRecordWriter scoreRecordWriter;
@@ -74,6 +79,7 @@ public class ExamConfigService {
                        ClassMemberRepository classMemberRepository,
                        ClassRoomRepository classRoomRepository,
                        ClassAccessService classAccessService,
+                       TaskAssignmentTargetService taskAssignmentTargetService,
                        ExamScoringService examScoringService,
                        SysUserRepository sysUserRepository,
                        ScoreRecordWriter scoreRecordWriter,
@@ -88,6 +94,7 @@ public class ExamConfigService {
         this.classMemberRepository = classMemberRepository;
         this.classRoomRepository = classRoomRepository;
         this.classAccessService = classAccessService;
+        this.taskAssignmentTargetService = taskAssignmentTargetService;
         this.examScoringService = examScoringService;
         this.sysUserRepository = sysUserRepository;
         this.scoreRecordWriter = scoreRecordWriter;
@@ -107,12 +114,17 @@ public class ExamConfigService {
                 var classRoom = classRoomRepository.findById(exam.getClassId()).orElse(null);
                 long submissionCount = examSubmissionRepository.countByExamId(exam.getId());
                 long questionCount = examQuestionRepository.findByExamIdOrderBySortOrder(exam.getId()).size();
+                TargetView targetView = taskAssignmentTargetService.describe(
+                        currentUser.schoolId(), TaskType.EXAM, exam.getId());
                 Map<String, Object> map = new LinkedHashMap<>();
                 map.put("id", exam.getId());
                 map.put("title", exam.getTitle());
                 map.put("description", exam.getDescription());
                 map.put("classId", exam.getClassId());
                 map.put("className", classRoom == null ? "" : classRoom.getName());
+                map.put("targetType", targetView.targetType());
+                map.put("targetCount", targetView.targetCount());
+                map.put("targetLocked", exam.getStatus() != ActivityStatus.DRAFT);
                 map.put("startAt", exam.getStartAt());
                 map.put("endAt", exam.getEndAt());
                 map.put("durationMinutes", exam.getDurationMinutes());
@@ -130,7 +142,13 @@ public class ExamConfigService {
             OffsetDateTime now = OffsetDateTime.now();
             for (ClassMember membership : memberships) {
                 List<Exam> exams = examRepository.findBySchoolIdAndClassId(currentUser.schoolId(), membership.getClassId());
+                Set<Long> visibleExamIds = taskAssignmentTargetService.visibleTaskIds(
+                        currentUser.schoolId(), TaskType.EXAM,
+                        exams.stream().map(Exam::getId).toList(), currentUser.id());
                 for (Exam exam : exams) {
+                    if (!visibleExamIds.contains(exam.getId())) {
+                        continue;
+                    }
                     Optional<ExamSubmission> submissionOpt = examSubmissionRepository.findByExamIdAndStudentId(exam.getId(), currentUser.id());
                     if (exam.getStatus() == ActivityStatus.DRAFT) {
                         continue;
@@ -175,7 +193,9 @@ public class ExamConfigService {
 
     @Transactional
     public Object createExam(CurrentUser currentUser, ExamRequests.CreateExamRequest request) {
+        taskAssignmentTargetService.requireClassInSchool(currentUser, request.classId());
         classAccessService.assertTeacherAssignedToClass(currentUser, request.classId());
+        TargetSpec targetSpec = taskAssignmentTargetService.parse(request.targetType(), request.studentIds());
         Exam exam = new Exam();
         exam.setTitle(request.title());
         exam.setDescription(request.description());
@@ -203,6 +223,8 @@ public class ExamConfigService {
             assertTimeWindowOrder(request.startAt(), request.endAt());
         }
         examRepository.save(exam);
+        taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.EXAM, exam.getId(),
+                request.classId(), targetSpec);
 
         if (request.questions() != null) {
             for (ExamRequests.ExamQuestionItem item : request.questions()) {
@@ -226,6 +248,15 @@ public class ExamConfigService {
                 .orElseThrow(() -> new BusinessException(40400, "考试不存在"));
         if (!exam.getCreatedBy().equals(currentUser.id())) {
             throw new BusinessException(40300, "无权限修改该考试");
+        }
+        taskAssignmentTargetService.requireClassInSchool(currentUser, request.classId());
+        classAccessService.assertTeacherAssignedToClass(currentUser, request.classId());
+        TargetSpec targetSpec = taskAssignmentTargetService.parse(request.targetType(), request.studentIds());
+        // 非草稿的目标只读：先比较目标，未变时仍按现网规则拒绝；目标变化时给出专属错误。
+        if (exam.getStatus() != ActivityStatus.DRAFT
+                && !taskAssignmentTargetService.sameTarget(currentUser.schoolId(), TaskType.EXAM,
+                        exam.getId(), targetSpec)) {
+            throw new BusinessException(40000, "已有作答或提交，不能修改布置对象");
         }
         if (exam.getStatus() != ActivityStatus.DRAFT) {
             throw new BusinessException(40000, "只有草稿状态的考试可以修改");
@@ -255,6 +286,8 @@ public class ExamConfigService {
         applyLockdownUpdate(exam, request);
         validateLockdown(exam.getLockdownMaxLeaveCount(), exam.isLockdownAutoSubmit());
         examRepository.save(exam);
+        taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.EXAM, exam.getId(),
+                request.classId(), targetSpec);
 
         if (request.questions() != null) {
             examQuestionRepository.deleteByExamId(id);
@@ -290,6 +323,10 @@ public class ExamConfigService {
             }
             boolean isMember = classMemberRepository.findByClassIdAndStudentUserId(exam.getClassId(), currentUser.id()).isPresent();
             if (!isMember) {
+                throw new BusinessException(40300, "无权限查看该考试");
+            }
+            if (!taskAssignmentTargetService.isVisibleToStudent(currentUser.schoolId(), TaskType.EXAM,
+                    id, currentUser.id())) {
                 throw new BusinessException(40300, "无权限查看该考试");
             }
         }
@@ -328,7 +365,7 @@ public class ExamConfigService {
             questionList.add(qMap);
         }
 
-        Map<String, Object> result = buildExamBaseView(exam);
+        Map<String, Object> result = buildExamBaseView(exam, currentUser.role() == UserRole.TEACHER);
         result.put("questions", questionList);
         // 教师结果页需要知道当前考试是否已发布成绩，用于「发布 / 重新发布」入口。
         if (currentUser.role() == UserRole.TEACHER) {
@@ -489,12 +526,27 @@ public class ExamConfigService {
      * <p>「未开始」短路返回与正常详情共用同一份基础字段，避免两处字段漂移。</p>
      */
     private Map<String, Object> buildExamBaseView(Exam exam) {
+        return buildExamBaseView(exam, false);
+    }
+
+    /**
+     * 教师详情需要点名名单用于编辑回显；学生（含未开始短路）只读取摘要，绝不返回 studentIds。
+     */
+    private Map<String, Object> buildExamBaseView(Exam exam, boolean includeStudentIds) {
+        TargetView targetView = taskAssignmentTargetService.describe(
+                exam.getSchoolId(), TaskType.EXAM, exam.getId());
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("id", exam.getId());
         result.put("title", exam.getTitle());
         result.put("description", exam.getDescription());
         result.put("classId", exam.getClassId());
         result.put("className", classRoomRepository.findById(exam.getClassId()).map(cr -> cr.getName()).orElse(""));
+        result.put("targetType", targetView.targetType());
+        result.put("targetCount", targetView.targetCount());
+        result.put("targetLocked", exam.getStatus() != ActivityStatus.DRAFT);
+        if (includeStudentIds) {
+            result.put("studentIds", targetView.studentIds());
+        }
         result.put("startAt", exam.getStartAt());
         result.put("endAt", exam.getEndAt());
         result.put("durationMinutes", exam.getDurationMinutes());

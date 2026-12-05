@@ -1,6 +1,7 @@
 /** 已知值取自后端枚举全集；开放字符串用于兼容后端扩展值，同时保留字面量补全 */
 type LiteralUnion<T extends string> = T | (string & {});
 
+export type AssignmentTargetType = LiteralUnion<'CLASS' | 'STUDENT'>;
 export type ActivityStatus = LiteralUnion<'DRAFT' | 'PUBLISHED' | 'CLOSED'>;
 export type SubmissionStatus = LiteralUnion<'SAVED' | 'SUBMITTED' | 'GRADED'>;
 export type ScoreVisibilityMode = LiteralUnion<
@@ -24,6 +25,11 @@ export const ACTIVITY_STATUS = {
   DRAFT: 'DRAFT',
   PUBLISHED: 'PUBLISHED',
   CLOSED: 'CLOSED',
+} as const;
+
+export const ASSIGNMENT_TARGET_TYPE = {
+  CLASS: 'CLASS',
+  STUDENT: 'STUDENT',
 } as const;
 
 export const SUBMISSION_STATUS = {

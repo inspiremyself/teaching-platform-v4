@@ -11,6 +11,10 @@ import com.opencode.teachingplatform.assessment.service.GradingAdapter;
 import com.opencode.teachingplatform.assessment.service.QuestionContentSupport;
 import com.opencode.teachingplatform.assessment.service.QuestionContentValidator;
 import com.opencode.teachingplatform.analysis.repository.ScoreRecordRepository;
+import com.opencode.teachingplatform.assignment.dto.TargetSpec;
+import com.opencode.teachingplatform.assignment.dto.TargetView;
+import com.opencode.teachingplatform.assignment.enums.TaskType;
+import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService;
 import com.opencode.teachingplatform.common.infra.audit.AuditAction;
 import com.opencode.teachingplatform.common.infra.audit.AuditLogService;
 import com.opencode.teachingplatform.common.infra.audit.AuditResourceType;
@@ -55,6 +59,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -76,6 +81,7 @@ public class HomeworkConfigService {
     private final ObjectMapper objectMapper;
     private final QuestionContentValidator questionContentValidator;
     private final HomeworkSubmissionClaimService homeworkSubmissionClaimService;
+    private final TaskAssignmentTargetService taskAssignmentTargetService;
 
     private final HomeworkServiceSupport support;
 
@@ -95,6 +101,7 @@ public class HomeworkConfigService {
                            ObjectProvider<ObjectMapper> objectMapperProvider,
                            QuestionContentValidator questionContentValidator,
                            HomeworkSubmissionClaimService homeworkSubmissionClaimService,
+                           TaskAssignmentTargetService taskAssignmentTargetService,
                       HomeworkServiceSupport support) {
         this.homeworkRepository = homeworkRepository;
         this.homeworkSubmissionRepository = homeworkSubmissionRepository;
@@ -112,6 +119,7 @@ public class HomeworkConfigService {
         this.gradingAdapter = gradingAdapter;
         this.questionContentValidator = questionContentValidator;
         this.homeworkSubmissionClaimService = homeworkSubmissionClaimService;
+        this.taskAssignmentTargetService = taskAssignmentTargetService;
         this.support = support;
     }
 
@@ -129,7 +137,9 @@ public class HomeworkConfigService {
     @Transactional
     public Map<String, Object> createHomework(CurrentUser currentUser, HomeworkRequests.CreateHomeworkRequest request) {
         support.requireTeacher(currentUser);
+        taskAssignmentTargetService.requireClassInSchool(currentUser, request.classId());
         classAccessService.assertTeacherAssignedToClass(currentUser, request.classId());
+        TargetSpec spec = taskAssignmentTargetService.parse(request.targetType(), request.studentIds());
         Homework homework = new Homework();
         homework.setCreatedBy(currentUser.id());
         if (currentUser.schoolId() == null) {
@@ -138,7 +148,9 @@ public class HomeworkConfigService {
         homework.setSchoolId(currentUser.schoolId());
         homework.setSubjectId(request.subjectId());
         applyHomework(homework, true, request.classId(), request.title(), request.description(), request.status(), request.scoreVisibilityMode(), request.attachmentPath(), request.startAt(), request.dueAt());
-        return toTeacherHomeworkView(homeworkRepository.save(homework));
+        Homework saved = homeworkRepository.save(homework);
+        taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.HOMEWORK, saved.getId(), request.classId(), spec);
+        return toTeacherHomeworkView(saved);
     }
 
 
@@ -147,17 +159,24 @@ public class HomeworkConfigService {
     public Map<String, Object> updateHomework(CurrentUser currentUser, Long homeworkId, HomeworkRequests.UpdateHomeworkRequest request) {
         support.requireTeacher(currentUser);
         Homework homework = support.ownedHomework(currentUser, homeworkId);
-        // 有学生提交后换班会让既有提交落在错误班级，必须先于班级权限校验拒绝。
-        boolean hasSubmissions = !homeworkSubmissionRepository.findByHomeworkId(homeworkId).isEmpty();
-        if (hasSubmissions && !Objects.equals(request.classId(), homework.getClassId())) {
-            throw new BusinessException(40000, "已有学生提交，不能变更所属班级");
-        }
+        taskAssignmentTargetService.requireClassInSchool(currentUser, request.classId());
         classAccessService.assertTeacherAssignedToClass(currentUser, request.classId());
+        TargetSpec spec = taskAssignmentTargetService.parse(request.targetType(), request.studentIds());
+        // 有学生提交后换班或改布置对象会让既有提交落在错误范围。
+        boolean hasSubmissions = !homeworkSubmissionRepository.findByHomeworkId(homeworkId).isEmpty();
+        if (hasSubmissions && (!Objects.equals(request.classId(), homework.getClassId())
+                || !taskAssignmentTargetService.sameTarget(currentUser.schoolId(), TaskType.HOMEWORK, homeworkId, spec))) {
+            throw new BusinessException(40000, "已有学生提交，不能修改布置对象");
+        }
         applyHomework(homework, false, request.classId(), request.title(), request.description(), request.status(), request.scoreVisibilityMode(), request.attachmentPath(), request.startAt(), request.dueAt());
         if (request.subjectId() != null) {
             homework.setSubjectId(request.subjectId());
         }
-        return toTeacherHomeworkView(homeworkRepository.save(homework));
+        Homework saved = homeworkRepository.save(homework);
+        if (!hasSubmissions) {
+            taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.HOMEWORK, saved.getId(), request.classId(), spec);
+        }
+        return toTeacherHomeworkView(saved);
     }
 
 
@@ -196,7 +215,12 @@ public class HomeworkConfigService {
         if (classIds.isEmpty()) {
             return List.of();
         }
-        return homeworkRepository.findBySchoolIdAndClassIdInAndStatusOrderByIdDesc(currentUser.schoolId(), classIds, ActivityStatus.PUBLISHED).stream()
+        List<Homework> homeworks = homeworkRepository.findBySchoolIdAndClassIdInAndStatusOrderByIdDesc(
+                currentUser.schoolId(), classIds, ActivityStatus.PUBLISHED);
+        Set<Long> visibleIds = taskAssignmentTargetService.visibleTaskIds(currentUser.schoolId(), TaskType.HOMEWORK,
+                homeworks.stream().map(Homework::getId).toList(), currentUser.id());
+        return homeworks.stream()
+                .filter(homework -> visibleIds.contains(homework.getId()))
                 .map(homework -> toStudentHomeworkView(homework, currentUser.id()))
                 .toList();
     }
@@ -278,6 +302,11 @@ public class HomeworkConfigService {
         detail.put("description", support.defaultString(homework.getDescription()));
         detail.put("classId", homework.getClassId());
         detail.put("className", classRoom == null ? "" : classRoom.getName());
+        TargetView target = taskAssignmentTargetService.describe(homework.getSchoolId(), TaskType.HOMEWORK, homeworkId);
+        detail.put("targetType", target.targetType());
+        detail.put("targetCount", target.targetCount());
+        detail.put("studentIds", target.studentIds());
+        detail.put("targetLocked", !homeworkSubmissionRepository.findByHomeworkId(homeworkId).isEmpty());
         detail.put("status", homework.getStatus().name());
         detail.put("scoreVisibilityMode", homework.getScoreVisibilityMode().name());
         detail.put("startAt", homework.getStartAt() == null ? null : homework.getStartAt().toString());
@@ -797,12 +826,16 @@ public class HomeworkConfigService {
         long submissionCount = submissions.size();
         long submittedCount = submissions.stream().filter(item -> item.getSubmitStatus() == SubmissionStatus.SUBMITTED).count();
         long gradedCount = submissions.stream().filter(item -> item.getSubmitStatus() == SubmissionStatus.GRADED).count();
+        TargetView target = taskAssignmentTargetService.describe(homework.getSchoolId(), TaskType.HOMEWORK, homework.getId());
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("id", homework.getId());
         view.put("title", homework.getTitle());
         view.put("description", support.defaultString(homework.getDescription()));
         view.put("classId", homework.getClassId());
         view.put("className", classRoom == null ? "" : classRoom.getName());
+        view.put("targetType", target.targetType());
+        view.put("targetCount", target.targetCount());
+        view.put("targetLocked", !submissions.isEmpty());
         view.put("status", homework.getStatus().name());
         view.put("attachmentPath", homework.getAttachmentPath());
         view.put("startAt", homework.getStartAt() == null ? null : homework.getStartAt().toString());

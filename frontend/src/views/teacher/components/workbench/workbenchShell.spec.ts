@@ -31,6 +31,22 @@ describe('workbench shell adoption', () => {
     expect(source(path)).toContain('TaskEditorDialog')
   })
 
+  it.each(shellPages.slice(0, 3))('%s renders AssignmentTargetSelector', path => {
+    expect(source(path)).toContain('AssignmentTargetSelector')
+  })
+
+  it('布置目标选择器使用受控 props/emits 并复用 AppEmptyState', () => {
+    const selector = source('./AssignmentTargetSelector.vue')
+    expect(selector).toContain('classId: number | null')
+    expect(selector).toContain('targetType: AssignmentTargetType')
+    expect(selector).toContain('studentIds: number[]')
+    expect(selector).toContain('students: ClassStudentOption[]')
+    expect(selector).toContain("'update:targetType'")
+    expect(selector).toContain("'update:studentIds'")
+    expect(selector).toContain('retry: []')
+    expect(selector).toContain('AppEmptyState')
+  })
+
   it('removes card-row and quick-grade markup from the unified pages', () => {
     expect(source('../HomeworkListPanel.vue')).not.toContain('class="homework-row"')
     expect(source('../LabListPanel.vue')).not.toContain('class="lab-row"')

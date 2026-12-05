@@ -89,6 +89,7 @@
             </div>
             <div class="workbench-cell__meta">
               <span>{{ row.className }}</span>
+              <span>{{ row.targetSummary }}</span>
               <span>{{ formatWindow(row.startAt, row.endAt) }}</span>
               <span v-if="row.itemCount !== null">{{ row.itemCount }} 题</span>
             </div>
@@ -185,6 +186,18 @@
                   <el-option v-for="c in classOptions" :key="c.id" :label="c.name" :value="c.id" />
                 </el-select>
               </el-form-item>
+              <AssignmentTargetSelector
+                :class-id="form.classId || null"
+                :target-type="form.targetType"
+                :student-ids="form.studentIds"
+                :students="classStudents"
+                :disabled="targetLocked"
+                :loading="classStudentsLoading"
+                :error="classStudentsError"
+                @update:target-type="value => form.targetType = value"
+                @update:student-ids="value => form.studentIds = value"
+                @retry="loadClassStudents(form.classId)"
+              />
               <el-form-item label="学科" :required="!editingId">
                 <el-select v-model="form.subjectId" class="app-control-full" :placeholder="editingId ? '保持原值' : '请选择学科'">
                   <el-option v-if="editingId" label="保持原值" :value="0" />
@@ -383,9 +396,10 @@ import WorkbenchShell from './workbench/WorkbenchShell.vue';
 import ActionButton from './workbench/ActionButton.vue';
 import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
+import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { formatDateTime } from '@/utils/format';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, workbench, p } = inject(ExamListKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, workbench, p } = inject(ExamListKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();

@@ -3,6 +3,8 @@ package com.opencode.teachingplatform.lab.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opencode.teachingplatform.analysis.repository.ScoreRecordRepository;
+import com.opencode.teachingplatform.assignment.enums.TaskType;
+import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.entity.SysUser;
 import com.opencode.teachingplatform.auth.repository.SysUserRepository;
@@ -66,14 +68,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
@@ -92,6 +91,7 @@ public class LabServiceSupport {
     private final ExperimentBlankAnswerOverrideRepository experimentBlankAnswerOverrideRepository;
     private final ClassRoomRepository classRoomRepository;
     private final ClassAccessService classAccessService;
+    private final TaskAssignmentTargetService taskAssignmentTargetService;
     private final ClassMemberRepository classMemberRepository;
     private final CourseMaterialRepository courseMaterialRepository;
     private final SysUserRepository sysUserRepository;
@@ -119,6 +119,7 @@ public class LabServiceSupport {
                       ExperimentBlankAnswerOverrideRepository experimentBlankAnswerOverrideRepository,
                       ClassRoomRepository classRoomRepository,
                       ClassAccessService classAccessService,
+                      TaskAssignmentTargetService taskAssignmentTargetService,
                       ClassMemberRepository classMemberRepository,
                       CourseMaterialRepository courseMaterialRepository,
                       SysUserRepository sysUserRepository,
@@ -140,6 +141,7 @@ public class LabServiceSupport {
         this.experimentBlankAnswerOverrideRepository = experimentBlankAnswerOverrideRepository;
         this.classRoomRepository = classRoomRepository;
         this.classAccessService = classAccessService;
+        this.taskAssignmentTargetService = taskAssignmentTargetService;
         this.classMemberRepository = classMemberRepository;
         this.courseMaterialRepository = courseMaterialRepository;
         this.sysUserRepository = sysUserRepository;
@@ -194,6 +196,10 @@ public class LabServiceSupport {
         }
         boolean enrolled = classMemberRepository.findByClassIdAndStudentUserId(lab.getClassId(), currentUser.id()).isPresent();
         if (!enrolled) {
+            throw new BusinessException(40300, "无权限访问该实验");
+        }
+        // 与未加入班级共用拒绝文案，避免通过详情探测点名任务是否存在
+        if (!taskAssignmentTargetService.isVisibleToStudent(lab.getSchoolId(), TaskType.LAB, lab.getId(), currentUser.id())) {
             throw new BusinessException(40300, "无权限访问该实验");
         }
         return lab;

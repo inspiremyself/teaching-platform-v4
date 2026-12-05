@@ -1,5 +1,10 @@
 package com.opencode.teachingplatform.homework;
 
+import com.opencode.teachingplatform.assignment.entity.TaskAssignmentTarget;
+import com.opencode.teachingplatform.assignment.enums.AssignmentTargetType;
+import com.opencode.teachingplatform.assignment.enums.TaskType;
+import com.opencode.teachingplatform.assignment.repository.TaskAssignmentTargetRepository;
+import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.clazz.repository.ClassRoomRepository;
 import com.opencode.teachingplatform.common.api.ListQuery;
@@ -57,6 +62,7 @@ import static org.mockito.Mockito.verify;
         com.opencode.teachingplatform.homework.service.HomeworkAnswerService.class,
         com.opencode.teachingplatform.homework.service.HomeworkReportService.class,
         com.opencode.teachingplatform.homework.service.HomeworkServiceSupport.class,
+        TaskAssignmentTargetService.class,
         HomeworkServiceTests.JacksonTestConfig.class,
         com.opencode.teachingplatform.assessment.service.QuestionContentValidator.class,
         com.opencode.teachingplatform.assessment.service.GradingAdapter.class,
@@ -110,6 +116,9 @@ class HomeworkServiceTests {
 
     @Autowired
     private ClassRoomRepository classRoomRepository;
+
+    @Autowired
+    private TaskAssignmentTargetRepository taskAssignmentTargetRepository;
 
     /**
      * 独立事务的领取器在 @DataJpaTest 里看不到测试事务内未提交的种子数据，
@@ -212,7 +221,7 @@ class HomeworkServiceTests {
 
     @Test
     void teacherCanCreateAndPublishHomework() {
-        CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER);
+        CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER, 1L, null);
 
         Map<String, Object> created = homeworkService.createHomework(
                 teacher,
@@ -224,16 +233,63 @@ class HomeworkServiceTests {
                         ScoreVisibilityMode.IMMEDIATE,
                         null,
                         null,
+                        null,
+                        null,
+                        "CLASS",
+                        List.of()
+                )
+        );
+
+        Long homeworkId = Long.valueOf(String.valueOf(created.get("id")));
+        Homework saved = homeworkRepository.findById(homeworkId).orElseThrow();
+        assertThat(created.get("status")).isEqualTo("PUBLISHED");
+        assertThat(created.get("classId")).isEqualTo(1L);
+        assertThat(created).containsEntry("targetType", "CLASS")
+                .containsEntry("targetCount", 0)
+                .containsEntry("targetLocked", false)
+                .doesNotContainKey("studentIds");
+        assertThat(saved.getCreatedBy()).isEqualTo(1L);
+        assertThat(saved.getStatus()).isEqualTo(ActivityStatus.PUBLISHED);
+        assertThat(saved.getScoreVisibilityMode()).isEqualTo(ScoreVisibilityMode.IMMEDIATE);
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.HOMEWORK, homeworkId))
+                .singleElement()
+                .satisfies(row -> {
+                    assertThat(row.getTaskId()).isEqualTo(homeworkId);
+                    assertThat(row.getClassId()).isEqualTo(1L);
+                    assertThat(row.getTargetType()).isEqualTo(AssignmentTargetType.CLASS);
+                    assertThat(row.getTargetId()).isEqualTo(1L);
+                    assertThat(row.getCreatedBy()).isEqualTo(1L);
+                });
+    }
+
+    @Test
+    void legacyHomeworkRequestLeavesNoTargetRowsButVisibleToWholeClass() {
+        CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER, 1L, null);
+
+        Map<String, Object> created = homeworkService.createHomework(
+                teacher,
+                new HomeworkRequests.CreateHomeworkRequest(
+                        "旧版整班作业",
+                        "未携带目标字段",
+                        1L,
+                        "PUBLISHED",
+                        ScoreVisibilityMode.IMMEDIATE,
+                        null,
+                        null,
                         null
                 )
         );
 
-        Homework saved = homeworkRepository.findById(Long.valueOf(String.valueOf(created.get("id")))).orElseThrow();
-        assertThat(created.get("status")).isEqualTo("PUBLISHED");
-        assertThat(created.get("classId")).isEqualTo(1L);
-        assertThat(saved.getCreatedBy()).isEqualTo(1L);
-        assertThat(saved.getStatus()).isEqualTo(ActivityStatus.PUBLISHED);
-        assertThat(saved.getScoreVisibilityMode()).isEqualTo(ScoreVisibilityMode.IMMEDIATE);
+        Long homeworkId = Long.valueOf(String.valueOf(created.get("id")));
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.HOMEWORK, homeworkId))
+                .isEmpty();
+        assertThat(created).containsEntry("targetType", "CLASS").containsEntry("targetCount", 0);
+
+        CurrentUser student = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT, 1L, null);
+        assertThat(homeworkService.listStudentHomeworks(student, allItemsQuery(), null, null, null).items())
+                .extracting(item -> item.get("id"))
+                .contains(homeworkId);
+        assertThat(homeworkService.getStudentHomeworkDetail(student, homeworkId).get("id")).isEqualTo(homeworkId);
     }
 
     @Test
@@ -249,12 +305,14 @@ class HomeworkServiceTests {
                 "INSERT INTO class_teacher (class_id, teacher_user_id, role, subject_id, assigned_at, created_at, updated_at) VALUES (?, 1, 'SUBJECT', (SELECT id FROM school_subject WHERE school_id = 1 AND code = 'TEST-SUBJ'), CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP())",
                 99L
         );
+        seedClassmate(9301L, "20269301", "同班学生甲");
+        seedClassmate(9302L, "20269302", "同班学生乙");
 
         Homework publishedVisible = createHomework(1L, 1L, "可见作业", ActivityStatus.PUBLISHED);
         createHomework(1L, 1L, "草稿作业", ActivityStatus.DRAFT);
         createHomework(1L, 99L, "其他班级作业", ActivityStatus.PUBLISHED);
 
-        CurrentUser student = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT);
+        CurrentUser student = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT, 1L, null);
         List<Map<String, Object>> items = homeworkService.listStudentHomeworks(student, allItemsQuery(), null, null, null).items();
 
         assertThat(items).isNotEmpty();
@@ -274,6 +332,50 @@ class HomeworkServiceTests {
                 });
         assertThat(items)
                 .anySatisfy(item -> assertThat(item.get("id")).isEqualTo(publishedVisible.getId()));
+
+        CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER, 1L, null);
+        Map<String, Object> namedCreated = homeworkService.createHomework(
+                teacher,
+                new HomeworkRequests.CreateHomeworkRequest(
+                        "点名可见作业",
+                        "只布置给演示学生",
+                        1L,
+                        "PUBLISHED",
+                        ScoreVisibilityMode.IMMEDIATE,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "STUDENT",
+                        List.of(2L)
+                )
+        );
+        Long namedHomeworkId = Long.valueOf(String.valueOf(namedCreated.get("id")));
+        assertThat(namedCreated).containsEntry("targetType", "STUDENT").containsEntry("targetCount", 1);
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.HOMEWORK, namedHomeworkId))
+                .extracting(TaskAssignmentTarget::getTargetId)
+                .containsExactly(2L);
+
+        CurrentUser namedStudent = new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT, 1L, null);
+        CurrentUser otherStudent = new CurrentUser(9301L, "20269301", "同班学生甲", UserRole.STUDENT, 1L, null);
+        CurrentUser thirdStudent = new CurrentUser(9302L, "20269302", "同班学生乙", UserRole.STUDENT, 1L, null);
+        assertThat(homeworkService.listStudentHomeworks(namedStudent, allItemsQuery(), null, null, null).items())
+                .extracting(item -> item.get("id"))
+                .contains(namedHomeworkId);
+        assertThat(homeworkService.listStudentHomeworks(otherStudent, allItemsQuery(), null, null, null).items())
+                .extracting(item -> item.get("id"))
+                .doesNotContain(namedHomeworkId);
+        assertThat(homeworkService.listStudentHomeworks(thirdStudent, allItemsQuery(), null, null, null).items())
+                .extracting(item -> item.get("id"))
+                .doesNotContain(namedHomeworkId);
+        assertThat(homeworkService.getStudentHomeworkDetail(namedStudent, namedHomeworkId).get("id"))
+                .isEqualTo(namedHomeworkId);
+        assertThatThrownBy(() -> homeworkService.getStudentHomeworkDetail(otherStudent, namedHomeworkId))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(exception -> assertThat(((BusinessException) exception).getCode()).isEqualTo(40300));
+        assertThatThrownBy(() -> homeworkService.getStudentHomeworkDetail(thirdStudent, namedHomeworkId))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(exception -> assertThat(((BusinessException) exception).getCode()).isEqualTo(40300));
     }
 
     @Test
@@ -1493,19 +1595,39 @@ class HomeworkServiceTests {
 
     @Test
     void updateHomeworkRejectsClassChangeWhenSubmissionsExist() {
-        CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER);
-        Homework homework = createHomework(1L, 1L, "换班作业", ActivityStatus.PUBLISHED);
-        homework.setScoreVisibilityMode(ScoreVisibilityMode.AFTER_TEACHER_CONFIRM);
-        homeworkRepository.save(homework);
+        CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER, 1L, null);
+        seedClassmate(9301L, "20269301", "同班学生甲");
+        seedAssignedClass(9302L, "SE2026-2");
+        Map<String, Object> created = homeworkService.createHomework(
+                teacher,
+                new HomeworkRequests.CreateHomeworkRequest(
+                        "换班作业",
+                        "有提交后目标只读",
+                        1L,
+                        "PUBLISHED",
+                        ScoreVisibilityMode.AFTER_TEACHER_CONFIRM,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "STUDENT",
+                        List.of(2L)
+                )
+        );
+        Long homeworkId = Long.valueOf(String.valueOf(created.get("id")));
+        Homework homework = homeworkRepository.findById(homeworkId).orElseThrow();
         createSubmission(homework, SubmissionStatus.SUBMITTED);
 
         assertThatThrownBy(() -> homeworkService.updateHomework(
                 teacher,
-                homework.getId(),
+                homeworkId,
                 new HomeworkRequests.UpdateHomeworkRequest(
                         "换班作业",
                         null,
-                        99L,
+                        9302L,
+                        null,
+                        null,
+                        null,
                         null,
                         null,
                         null,
@@ -1514,7 +1636,56 @@ class HomeworkServiceTests {
                 )
         ))
                 .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("已有学生提交，不能变更所属班级");
+                .satisfies(exception -> assertThat(((BusinessException) exception).getCode()).isEqualTo(40000));
+
+        assertThatThrownBy(() -> homeworkService.updateHomework(
+                teacher,
+                homeworkId,
+                new HomeworkRequests.UpdateHomeworkRequest(
+                        "换班作业改名失败",
+                        null,
+                        1L,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "STUDENT",
+                        List.of(9301L)
+                )
+        ))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(exception -> assertThat(((BusinessException) exception).getCode()).isEqualTo(40000));
+
+        Map<String, Object> updated = homeworkService.updateHomework(
+                teacher,
+                homeworkId,
+                new HomeworkRequests.UpdateHomeworkRequest(
+                        "换班作业改名成功",
+                        null,
+                        1L,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "STUDENT",
+                        List.of(2L)
+                )
+        );
+
+        assertThat(updated.get("title")).isEqualTo("换班作业改名成功");
+        assertThat(homeworkRepository.findById(homeworkId).orElseThrow().getTitle())
+                .isEqualTo("换班作业改名成功");
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.HOMEWORK, homeworkId))
+                .extracting(TaskAssignmentTarget::getTargetId)
+                .containsExactly(2L);
+        assertThat(homeworkService.getTeacherHomeworkDetail(teacher, homeworkId))
+                .containsEntry("targetType", "STUDENT")
+                .containsEntry("studentIds", List.of(2L))
+                .containsEntry("targetLocked", true);
     }
 
     @Test
@@ -1777,6 +1948,32 @@ class HomeworkServiceTests {
                 """,
                 Integer.class, submissionId);
         return count == null ? 0 : count;
+    }
+
+    private void seedClassmate(long userId, String username, String displayName) {
+        jdbcTemplate.update(
+                "INSERT INTO sys_user (id, username, password_hash, role, display_name, status, must_change_password, school_id, created_at, updated_at) "
+                        + "VALUES (?, ?, '{noop}123456', 'STUDENT', ?, 'ACTIVE', FALSE, 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP())",
+                userId, username, displayName
+        );
+        jdbcTemplate.update(
+                "INSERT INTO class_member (id, class_id, student_user_id, joined_at, created_at, updated_at) "
+                        + "VALUES (?, 1, ?, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP())",
+                userId + 10000L, userId
+        );
+    }
+
+    private void seedAssignedClass(long classId, String code) {
+        jdbcTemplate.update(
+                "INSERT INTO class_room (id, school_id, name, code, status, created_at, updated_at) "
+                        + "VALUES (?, 1, ?, ?, 'ACTIVE', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP())",
+                classId, code + " 班", code
+        );
+        jdbcTemplate.update(
+                "INSERT INTO class_teacher (class_id, teacher_user_id, role, assigned_at, created_at, updated_at) "
+                        + "VALUES (?, 1, 'SUBJECT', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP())",
+                classId
+        );
     }
 
     private Homework createHomework(Long teacherId, Long classId, String title, ActivityStatus status) {

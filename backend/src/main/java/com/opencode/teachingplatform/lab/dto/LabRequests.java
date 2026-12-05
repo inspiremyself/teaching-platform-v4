@@ -31,15 +31,26 @@ public final class LabRequests {
             // 实验开放时间窗：startAt 为空表示不限制开始；dueAt 为空表示不限制截止（实体列 lab.start_at / lab.end_at）
             OffsetDateTime startAt,
             OffsetDateTime dueAt,
-            Long subjectId
+            Long subjectId,
+            String targetType,
+            List<Long> studentIds
     ) {
-        /** 兼容历史调用方：未携带学科时由入口校验层按新建必填规则拦截。 */
+        /** 兼容历史调用方：未携带学科时由入口校验层按新建必填规则拦截；未携带目标字段等价于整班。 */
         public CreateLabRequest(String title, String description, String experimentContent,
                                 Integer experimentType, Long classId, String status, Long materialId,
                                 ScoreVisibilityMode scoreVisibilityMode, Boolean summaryRequired,
                                 OffsetDateTime startAt, OffsetDateTime dueAt) {
             this(title, description, experimentContent, experimentType, classId, status, materialId,
-                    scoreVisibilityMode, summaryRequired, startAt, dueAt, null);
+                    scoreVisibilityMode, summaryRequired, startAt, dueAt, null, null, null);
+        }
+
+        /** 兼容未携带布置目标字段的旧完整构造器。 */
+        public CreateLabRequest(String title, String description, String experimentContent,
+                                Integer experimentType, Long classId, String status, Long materialId,
+                                ScoreVisibilityMode scoreVisibilityMode, Boolean summaryRequired,
+                                OffsetDateTime startAt, OffsetDateTime dueAt, Long subjectId) {
+            this(title, description, experimentContent, experimentType, classId, status, materialId,
+                    scoreVisibilityMode, summaryRequired, startAt, dueAt, subjectId, null, null);
         }
     }
 
@@ -52,8 +63,14 @@ public final class LabRequests {
     public record CopyLabRequest(
             @NotNull(message = "请选择目标班级") Long classId,
             @Size(max = 30, message = "实验名称不能超过 30 个字符") String title,
-            @Pattern(regexp = "DRAFT|PUBLISHED|CLOSED", message = "实验状态非法") String status
+            @Pattern(regexp = "DRAFT|PUBLISHED|CLOSED", message = "实验状态非法") String status,
+            String targetType,
+            List<Long> studentIds
     ) {
+        /** 兼容历史调用方：复制目标与源任务保持一致。 */
+        public CopyLabRequest(Long classId, String title, String status) {
+            this(classId, title, status, null, null);
+        }
     }
 
     public record UpdateLabRequest(
@@ -69,7 +86,9 @@ public final class LabRequests {
             // 与 CreateLabRequest 同义：传 null 表示清空该边界
             OffsetDateTime startAt,
             OffsetDateTime dueAt,
-            Long subjectId
+            Long subjectId,
+            String targetType,
+            List<Long> studentIds
     ) {
         /** 兼容历史调用方：省略表示保持原值。 */
         public UpdateLabRequest(String title, String description, String experimentContent,
@@ -77,7 +96,16 @@ public final class LabRequests {
                                 ScoreVisibilityMode scoreVisibilityMode, Boolean summaryRequired,
                                 OffsetDateTime startAt, OffsetDateTime dueAt) {
             this(title, description, experimentContent, experimentType, classId, status, materialId,
-                    scoreVisibilityMode, summaryRequired, startAt, dueAt, null);
+                    scoreVisibilityMode, summaryRequired, startAt, dueAt, null, null, null);
+        }
+
+        /** 兼容未携带布置目标字段的旧完整构造器。 */
+        public UpdateLabRequest(String title, String description, String experimentContent,
+                                Integer experimentType, Long classId, String status, Long materialId,
+                                ScoreVisibilityMode scoreVisibilityMode, Boolean summaryRequired,
+                                OffsetDateTime startAt, OffsetDateTime dueAt, Long subjectId) {
+            this(title, description, experimentContent, experimentType, classId, status, materialId,
+                    scoreVisibilityMode, summaryRequired, startAt, dueAt, subjectId, null, null);
         }
     }
 

@@ -2,6 +2,7 @@ import type { UnifiedQuestionAnswerPayload } from './question-answer';
 import type { QuestionItem } from './question';
 
 import type { ActivityStatus, ScoreVisibilityMode, SubmissionStatus } from './enums';
+import type { AssignmentTargetFields } from './assignment';
 
 export type { ScoreVisibilityMode };
 
@@ -57,6 +58,9 @@ export interface HomeworkListItem {
   pendingCount?: number;
   submissionStatus?: HomeworkSubmissionStatus | null;
   totalScore?: number | null;
+  targetType?: AssignmentTargetFields['targetType'];
+  targetCount?: number;
+  targetLocked?: boolean;
 }
 
 export interface StudentHomeworkDetail {
@@ -99,7 +103,7 @@ export interface HomeworkSubmissionItem {
   updatedAt?: string | null;
 }
 
-export interface CreateHomeworkRequest {
+export interface CreateHomeworkRequest extends AssignmentTargetFields {
   title: string;
   description: string;
   classId: number;
@@ -214,6 +218,10 @@ export interface TeacherHomeworkDetail {
   startAt: string | null;
   dueAt: string | null;
   attachmentPath: string | null;
+  targetType: AssignmentTargetFields['targetType'];
+  targetCount: number;
+  targetLocked: boolean;
+  studentIds: number[];
   questions: TeacherHomeworkQuestionItem[];
 }
 

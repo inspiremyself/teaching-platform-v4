@@ -11,6 +11,8 @@ import com.opencode.teachingplatform.assessment.service.GradingAdapter;
 import com.opencode.teachingplatform.assessment.service.QuestionContentSupport;
 import com.opencode.teachingplatform.assessment.service.QuestionContentValidator;
 import com.opencode.teachingplatform.analysis.repository.ScoreRecordRepository;
+import com.opencode.teachingplatform.assignment.enums.TaskType;
+import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService;
 import com.opencode.teachingplatform.common.infra.audit.AuditAction;
 import com.opencode.teachingplatform.common.infra.audit.AuditLogService;
 import com.opencode.teachingplatform.common.infra.audit.AuditResourceType;
@@ -75,6 +77,7 @@ public class HomeworkServiceSupport {
     private final ObjectMapper objectMapper;
     private final QuestionContentValidator questionContentValidator;
     private final HomeworkSubmissionClaimService homeworkSubmissionClaimService;
+    private final TaskAssignmentTargetService taskAssignmentTargetService;
 
     public HomeworkServiceSupport(HomeworkRepository homeworkRepository,
                            HomeworkSubmissionRepository homeworkSubmissionRepository,
@@ -91,7 +94,8 @@ public class HomeworkServiceSupport {
                            GradingAdapter gradingAdapter,
                            ObjectProvider<ObjectMapper> objectMapperProvider,
                            QuestionContentValidator questionContentValidator,
-                           HomeworkSubmissionClaimService homeworkSubmissionClaimService) {
+                           HomeworkSubmissionClaimService homeworkSubmissionClaimService,
+                           TaskAssignmentTargetService taskAssignmentTargetService) {
         this.homeworkRepository = homeworkRepository;
         this.homeworkSubmissionRepository = homeworkSubmissionRepository;
         this.homeworkQuestionRepository = homeworkQuestionRepository;
@@ -108,6 +112,7 @@ public class HomeworkServiceSupport {
         this.gradingAdapter = gradingAdapter;
         this.questionContentValidator = questionContentValidator;
         this.homeworkSubmissionClaimService = homeworkSubmissionClaimService;
+        this.taskAssignmentTargetService = taskAssignmentTargetService;
     }
 
 
@@ -147,6 +152,10 @@ public class HomeworkServiceSupport {
         }
         boolean enrolled = classMemberRepository.findByClassIdAndStudentUserId(homework.getClassId(), currentUser.id()).isPresent();
         if (!enrolled) {
+            throw new BusinessException(40300, "无权限访问该作业");
+        }
+        if (!taskAssignmentTargetService.isVisibleToStudent(currentUser.schoolId(), TaskType.HOMEWORK,
+                homeworkId, currentUser.id())) {
             throw new BusinessException(40300, "无权限访问该作业");
         }
         return homework;

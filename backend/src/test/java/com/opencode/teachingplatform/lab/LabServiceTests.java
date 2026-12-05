@@ -1,5 +1,9 @@
 package com.opencode.teachingplatform.lab;
 
+import com.opencode.teachingplatform.assignment.enums.AssignmentTargetType;
+import com.opencode.teachingplatform.assignment.enums.TaskType;
+import com.opencode.teachingplatform.assignment.repository.TaskAssignmentTargetRepository;
+import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.analysis.repository.ScoreRecordRepository;
 import com.opencode.teachingplatform.clazz.repository.ClassRoomRepository;
@@ -74,6 +78,7 @@ import static org.mockito.Mockito.verify;
         com.opencode.teachingplatform.lab.service.LabReportService.class,
         com.opencode.teachingplatform.lab.service.LabServiceSupport.class,
         com.opencode.teachingplatform.clazz.service.ClassAccessService.class,
+        TaskAssignmentTargetService.class,
         com.opencode.teachingplatform.grading.service.ScoreRecordWriter.class,
         LabServiceTests.TestBeans.class})
 @ActiveProfiles("test")
@@ -157,6 +162,9 @@ class LabServiceTests {
 
     @Autowired
     private ClassMemberRepository classMemberRepository;
+
+    @Autowired
+    private TaskAssignmentTargetRepository taskAssignmentTargetRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -1142,12 +1150,33 @@ class LabServiceTests {
 
         assertThatThrownBy(() -> labService.createLab(
                 teacherUser(),
-                new LabRequests.CreateLabRequest("直接发布实验", "说明", "内容", 1, classId, "PUBLISHED", null, null, false, null, null)
+                new LabRequests.CreateLabRequest("直接发布实验", "说明", "内容", 1, classId, "PUBLISHED",
+                        null, null, false, null, null, null, "CLASS", null)
         ))
                 .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("尚未配置题项");
+                .hasMessageContaining("尚未配置题项")
+                .satisfies(error -> assertThat(((BusinessException) error).getCode()).isEqualTo(40000));
 
         assertThat(labRepository.findAll()).noneMatch(lab -> "直接发布实验".equals(lab.getTitle()));
+
+        Map<String, Object> created = labService.createLab(
+                teacherUser(),
+                new LabRequests.CreateLabRequest("整班创建实验", "说明", "内容", 1, classId, "DRAFT",
+                        null, null, false, null, null, null, "CLASS", null)
+        );
+        Long labId = longValue(created, "id");
+        assertThat(countTargetRows(labId)).isEqualTo(1);
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.LAB, labId))
+                .singleElement()
+                .satisfies(row -> {
+                    assertThat(row.getTargetType()).isEqualTo(AssignmentTargetType.CLASS);
+                    assertThat(row.getTargetId()).isEqualTo(classId);
+                });
+        assertThat(created)
+                .containsEntry("targetType", "CLASS")
+                .containsEntry("targetCount", 0)
+                .containsEntry("targetLocked", false);
+        assertThat((List<?>) created.get("studentIds")).isEmpty();
     }
 
     @Test
@@ -1371,11 +1400,41 @@ class LabServiceTests {
         assertThatThrownBy(() -> labService.updateLab(
                 teacherUser(),
                 labId,
-                new LabRequests.UpdateLabRequest("改班级", "desc", "content", 1, anotherClassId, null, null, null, false, null, null)))
+                new LabRequests.UpdateLabRequest("改班级", "desc", "content", 1, anotherClassId, null,
+                        null, null, false, null, null, null, "CLASS", null)))
                 .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("已有学生作答，不能变更所属班级");
+                .hasMessageContaining("已有学生作答，不能变更所属班级")
+                .satisfies(error -> assertThat(((BusinessException) error).getCode()).isEqualTo(40000));
+
+        assertThatThrownBy(() -> labService.updateLab(
+                teacherUser(),
+                labId,
+                new LabRequests.UpdateLabRequest("改目标", "desc", "content", 1, classId, null,
+                        null, null, false, null, null, null, "STUDENT", List.of(studentUser().id()))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("不能修改布置对象")
+                .satisfies(error -> assertThat(((BusinessException) error).getCode()).isEqualTo(40000));
 
         assertThat(labRepository.findById(labId).orElseThrow().getClassId()).isEqualTo(classId);
+        assertThat(labRepository.findById(labId).orElseThrow().getTitle()).isEqualTo("实验-" + labId);
+        assertThat(countTargetRows(labId)).isZero();
+
+        seedTargetRow(labId, classId, AssignmentTargetType.STUDENT, studentUser().id());
+        Map<String, Object> result = labService.updateLab(
+                teacherUser(),
+                labId,
+                new LabRequests.UpdateLabRequest("目标未变更新", "desc", "content", 1, classId, null,
+                        null, null, false, null, null, null, "STUDENT", List.of(studentUser().id())));
+
+        assertThat(result).containsEntry("title", "目标未变更新").containsEntry("targetCount", 1);
+        assertThat(labRepository.findById(labId).orElseThrow().getTitle()).isEqualTo("目标未变更新");
+        assertThat(countTargetRows(labId)).isEqualTo(1);
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.LAB, labId))
+                .singleElement()
+                .satisfies(row -> {
+                    assertThat(row.getTargetType()).isEqualTo(AssignmentTargetType.STUDENT);
+                    assertThat(row.getTargetId()).isEqualTo(studentUser().id());
+                });
     }
 
     @Test
@@ -2062,7 +2121,8 @@ class LabServiceTests {
 
         Map<String, Object> result = labService.createLab(
                 teacherUser(),
-                new LabRequests.CreateLabRequest("自动初始化实验", "自动初始化说明", "自动初始化内容", 1, classId, "DRAFT", null, null, true, null, null)
+                new LabRequests.CreateLabRequest("自动初始化实验", "自动初始化说明", "自动初始化内容", 1, classId, "DRAFT",
+                        null, null, true, null, null, null, "CLASS", null)
         );
 
         Long labId = ((Number) result.get("id")).longValue();
@@ -2078,6 +2138,53 @@ class LabServiceTests {
         assertThat(row.get("STATE")).isEqualTo(0);
         assertThat(row.get("SUMMARY_REQUIRED")).isEqualTo(true);
         assertThat(result.get("summaryRequired")).isEqualTo(true);
+        assertThat(countTargetRows(labId)).isEqualTo(1);
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.LAB, labId))
+                .singleElement()
+                .satisfies(target -> assertThat(target.getTargetType()).isEqualTo(AssignmentTargetType.CLASS));
+    }
+
+    @Test
+    void createLabWithoutTargetFieldsKeepsLegacyClassVisibility() {
+        Long classId = seedClass(teacherUser().id());
+        seedStudentAccount(studentUser());
+        seedMembership(classId, studentUser().id());
+
+        Map<String, Object> result = labService.createLab(
+                teacherUser(),
+                new LabRequests.CreateLabRequest("旧请求整班实验", "说明", "内容", 1, classId, "DRAFT",
+                        null, null, false, null, null)
+        );
+        Long labId = longValue(result, "id");
+        seedStep(labId, 1);
+        labService.changeLabStatus(teacherUser(), labId, new LabRequests.ChangeLabStatusRequest("PUBLISHED"));
+
+        assertThat(countTargetRows(labId)).isZero();
+        assertThat(result)
+                .containsEntry("targetType", "CLASS")
+                .containsEntry("targetCount", 0)
+                .containsEntry("targetLocked", false);
+        assertThat(labService.listStudentLabs(studentUser(), allItemsQuery(), null, null).items())
+                .extracting(item -> longValue(item, "id"))
+                .contains(labId);
+        Map<String, Object> detail = labService.getStudentLabDetail(studentUser(), labId);
+        assertThat(detail).doesNotContainKey("studentIds");
+        assertThat(detail.get("id")).isEqualTo(labId);
+    }
+
+    @Test
+    void studentDetailRejectsNamedLabForOtherStudentWith40300() {
+        Long classId = seedClass(teacherUser().id());
+        Long labId = seedLab(classId, ActivityStatus.PUBLISHED, teacherUser().id());
+        seedStep(labId, 1);
+        seedStudentAccount(studentUser());
+        seedMembership(classId, studentUser().id());
+        seedTargetRow(labId, classId, AssignmentTargetType.STUDENT, studentUser().id() + 100L);
+
+        assertThatThrownBy(() -> labService.getStudentLabDetail(studentUser(), labId))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("无权限访问该实验")
+                .satisfies(error -> assertThat(((BusinessException) error).getCode()).isEqualTo(40300));
     }
 
     @Test
@@ -3740,6 +3847,29 @@ class LabServiceTests {
 
     }
 
+    private void seedTargetRow(Long labId, Long classId, AssignmentTargetType targetType, Long targetId) {
+        jdbcTemplate.update(
+                """
+                INSERT INTO task_assignment_target
+                    (school_id, task_type, task_id, class_id, target_type, target_id, created_by, created_at, updated_at)
+                VALUES (1, 'LAB', ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """,
+                labId,
+                classId,
+                targetType.name(),
+                targetId,
+                teacherUser().id()
+        );
+    }
+
+    private int countTargetRows(Long labId) {
+        return jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM task_assignment_target WHERE school_id = 1 AND task_type = 'LAB' AND task_id = ?",
+                Integer.class,
+                labId
+        );
+    }
+
     private Long seedClass(Long teacherId) {
         long id = Math.abs(System.nanoTime());
         jdbcTemplate.update(
@@ -4100,6 +4230,38 @@ class LabServiceTests {
         assertThat(second.getQuestionType()).isEqualTo("CODE");
         assertThat(second.getEditorLanguage()).isEqualTo("JAVA");
         assertThat(second.getStepScore()).isEqualTo(20);
+    }
+
+    @Test
+    void copyLabUsesRequestTargetAndDoesNotCopySourceTarget() {
+        Long classId = seedClass(teacherUser().id());
+        Long sourceLabId = seedLab(classId, ActivityStatus.PUBLISHED, teacherUser().id());
+        seedStep(sourceLabId, 1);
+        seedTargetRow(sourceLabId, classId, AssignmentTargetType.CLASS, classId);
+        seedStudentAccount(studentUser());
+        seedMembership(classId, studentUser().id());
+
+        Map<String, Object> view = labService.copyLab(teacherUser(), sourceLabId,
+                new LabRequests.CopyLabRequest(classId, "点名副本", null, "STUDENT", List.of(studentUser().id())));
+        Long newLabId = longValue(view, "id");
+
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.LAB, sourceLabId))
+                .singleElement()
+                .satisfies(row -> {
+                    assertThat(row.getTargetType()).isEqualTo(AssignmentTargetType.CLASS);
+                    assertThat(row.getTargetId()).isEqualTo(classId);
+                });
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(1L, TaskType.LAB, newLabId))
+                .singleElement()
+                .satisfies(row -> {
+                    assertThat(row.getTargetType()).isEqualTo(AssignmentTargetType.STUDENT);
+                    assertThat(row.getTargetId()).isEqualTo(studentUser().id());
+                });
+        assertThat(view)
+                .containsEntry("targetType", "STUDENT")
+                .containsEntry("targetCount", 1)
+                .containsEntry("targetLocked", false);
+        assertThat(view.get("studentIds")).isEqualTo(List.of(studentUser().id()));
     }
 
     @Test

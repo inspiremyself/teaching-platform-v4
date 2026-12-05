@@ -81,6 +81,16 @@ class ControllerAuthorizationTests {
                 .containsExactly("/api/v1/admin/schools");
     }
 
+    @Test
+    void teacherClassStudentControllerIsClassLevelTeacherOnly() {
+        Class<?> controller = com.opencode.teachingplatform.clazz.controller.TeacherClassStudentController.class;
+        PreAuthorize annotation = controller.getAnnotation(PreAuthorize.class);
+        assertThat(annotation).isNotNull();
+        assertThat(annotation.value()).isEqualTo("hasRole('TEACHER')");
+        assertThat(controller.getAnnotation(RequestMapping.class).value())
+                .containsExactly("/api/v1/teacher/classes");
+    }
+
     private List<Class<?>> controllers() throws ClassNotFoundException {
         ClassPathScanningCandidateComponentProvider scanner =
                 new ClassPathScanningCandidateComponentProvider(false);

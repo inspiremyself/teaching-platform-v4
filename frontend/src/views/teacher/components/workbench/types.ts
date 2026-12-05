@@ -8,6 +8,7 @@ export interface TaskRowVM {
   status: string
   statusLabel: string
   className: string
+  targetSummary: string
   startAt: string | null
   endAt: string | null
   submissionCount: number | null

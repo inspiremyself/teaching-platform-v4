@@ -66,16 +66,18 @@ public final class ExamRequests {
             Integer lockdownMaxLeaveCount,
             Boolean lockdownAutoSubmit,
             Boolean lockdownAllowSessionChange,
-            Boolean lockdownShowWatermark
+            Boolean lockdownShowWatermark,
+            String targetType,
+            List<Long> studentIds
     ) {
-        /** 兼容历史调用方：未携带学科时由入口校验层按新建必填规则拦截。 */
+        /** 兼容历史调用方：未携带学科时由入口校验层按新建必填规则拦截；未携带目标字段等价于整班。 */
         public CreateExamRequest(String title, String description, Long classId,
                                  OffsetDateTime startAt, OffsetDateTime endAt, Integer durationMinutes,
                                  String status, ScoreVisibilityMode scoreVisibilityMode,
                                  List<ExamQuestionItem> questions, Boolean shuffleQuestions) {
             this(title, description, classId, startAt, endAt, durationMinutes, status,
                     scoreVisibilityMode, questions, shuffleQuestions, null,
-                    null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null);
         }
 
         /** 兼容携带学科但未携带考试模式配置的调用方。 */
@@ -85,7 +87,23 @@ public final class ExamRequests {
                                  List<ExamQuestionItem> questions, Boolean shuffleQuestions, Long subjectId) {
             this(title, description, classId, startAt, endAt, durationMinutes, status,
                     scoreVisibilityMode, questions, shuffleQuestions, subjectId,
-                    null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null);
+        }
+
+        /** 兼容未携带布置目标字段的旧完整构造器。 */
+        public CreateExamRequest(String title, String description, Long classId,
+                                 OffsetDateTime startAt, OffsetDateTime endAt, Integer durationMinutes,
+                                 String status, ScoreVisibilityMode scoreVisibilityMode,
+                                 List<ExamQuestionItem> questions, Boolean shuffleQuestions, Long subjectId,
+                                 Boolean lockdownEnabled, Boolean lockdownRequireFullscreen,
+                                 Boolean lockdownBlockCopyPaste, Integer lockdownMaxLeaveCount,
+                                 Boolean lockdownAutoSubmit, Boolean lockdownAllowSessionChange,
+                                 Boolean lockdownShowWatermark) {
+            this(title, description, classId, startAt, endAt, durationMinutes, status,
+                    scoreVisibilityMode, questions, shuffleQuestions, subjectId,
+                    lockdownEnabled, lockdownRequireFullscreen, lockdownBlockCopyPaste,
+                    lockdownMaxLeaveCount, lockdownAutoSubmit, lockdownAllowSessionChange,
+                    lockdownShowWatermark, null, null);
         }
     }
 
@@ -109,7 +127,9 @@ public final class ExamRequests {
             Integer lockdownMaxLeaveCount,
             Boolean lockdownAutoSubmit,
             Boolean lockdownAllowSessionChange,
-            Boolean lockdownShowWatermark
+            Boolean lockdownShowWatermark,
+            String targetType,
+            List<Long> studentIds
     ) {
         /** 兼容历史调用方：省略表示保持原值。 */
         public UpdateExamRequest(String title, String description, Long classId,
@@ -118,7 +138,7 @@ public final class ExamRequests {
                                  List<ExamQuestionItem> questions, Boolean shuffleQuestions) {
             this(title, description, classId, startAt, endAt, durationMinutes,
                     scoreVisibilityMode, questions, shuffleQuestions, null,
-                    null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null);
         }
 
         /** 兼容携带学科但未携带考试模式配置的调用方。 */
@@ -128,7 +148,23 @@ public final class ExamRequests {
                                  List<ExamQuestionItem> questions, Boolean shuffleQuestions, Long subjectId) {
             this(title, description, classId, startAt, endAt, durationMinutes,
                     scoreVisibilityMode, questions, shuffleQuestions, subjectId,
-                    null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null);
+        }
+
+        /** 兼容未携带布置目标字段的旧完整构造器。 */
+        public UpdateExamRequest(String title, String description, Long classId,
+                                 OffsetDateTime startAt, OffsetDateTime endAt, Integer durationMinutes,
+                                 ScoreVisibilityMode scoreVisibilityMode,
+                                 List<ExamQuestionItem> questions, Boolean shuffleQuestions, Long subjectId,
+                                 Boolean lockdownEnabled, Boolean lockdownRequireFullscreen,
+                                 Boolean lockdownBlockCopyPaste, Integer lockdownMaxLeaveCount,
+                                 Boolean lockdownAutoSubmit, Boolean lockdownAllowSessionChange,
+                                 Boolean lockdownShowWatermark) {
+            this(title, description, classId, startAt, endAt, durationMinutes,
+                    scoreVisibilityMode, questions, shuffleQuestions, subjectId,
+                    lockdownEnabled, lockdownRequireFullscreen, lockdownBlockCopyPaste,
+                    lockdownMaxLeaveCount, lockdownAutoSubmit, lockdownAllowSessionChange,
+                    lockdownShowWatermark, null, null);
         }
     }
 

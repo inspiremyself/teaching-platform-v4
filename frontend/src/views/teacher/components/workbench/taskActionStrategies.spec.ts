@@ -16,6 +16,7 @@ const row = (status: string): TaskRowVM => ({
   status,
   statusLabel: status,
   className: '班级',
+  targetSummary: '整班',
   startAt: null,
   endAt: null,
   submissionCount: null,

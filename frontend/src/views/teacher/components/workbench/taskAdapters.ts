@@ -1,4 +1,5 @@
 import type { DeadlineBucket, TaskFilterSnapshot, TaskRowVM, WorkbenchDomain } from './types'
+import { ASSIGNMENT_TARGET_TYPE } from '@/types/enums'
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation'
 
 type AdapterRecord = Record<string, unknown>
@@ -16,6 +17,13 @@ const numberOrNull = (value: unknown): number | null =>
 const stringOrNull = (value: unknown): string | null =>
   typeof value === 'string' && value.length > 0 ? value : null
 
+const targetSummaryOf = (raw: AdapterRecord): string => {
+  if (stringOrNull(raw.targetType) === ASSIGNMENT_TARGET_TYPE.STUDENT) {
+    return `点名 ${numberOrNull(raw.targetCount) ?? 0} 人`
+  }
+  return '整班'
+}
+
 export function bucketOf(value: unknown): DeadlineBucket {
   const raw = stringOrNull(value)
   if (!raw) return 'UNDATED'
@@ -32,6 +40,7 @@ function adaptBase(raw: AdapterRecord): TaskRowVM {
     status,
     statusLabel: status ? statusOf(status).label : '未知',
     className: stringOrNull(raw.className) ?? '未分配班级',
+    targetSummary: targetSummaryOf(raw),
     startAt: stringOrNull(raw.startAt),
     endAt: stringOrNull(raw.endAt) ?? stringOrNull(raw.dueAt),
     submissionCount: null,
@@ -86,6 +95,7 @@ export function taskAdapterOf(domain: WorkbenchDomain): TaskAdapter {
           status: '',
           statusLabel: '未知',
           className: '未分配班级',
+          targetSummary: '整班',
           startAt: null,
           endAt: null,
           submissionCount: null,

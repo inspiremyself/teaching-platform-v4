@@ -86,6 +86,7 @@
             </div>
             <div class="workbench-cell__meta">
               <span>{{ row.className }}</span>
+              <span>{{ row.targetSummary }}</span>
               <span>{{ experimentTypeLabel(row.raw.experimentType) }}</span>
               <span>{{ scoreVisibilityLabel(row.raw.scoreVisibilityMode) }}</span>
             </div>
@@ -167,6 +168,18 @@
               <el-option v-for="item in classOptions" :key="item.id" :label="item.name" :value="item.id" />
             </el-select>
           </el-form-item>
+          <AssignmentTargetSelector
+            :class-id="createForm.classId ?? null"
+            :target-type="createForm.targetType"
+            :student-ids="createForm.studentIds"
+            :students="classStudents"
+            :disabled="targetLocked"
+            :loading="classStudentsLoading"
+            :error="classStudentsError"
+            @update:target-type="value => createForm.targetType = value"
+            @update:student-ids="value => createForm.studentIds = value"
+            @retry="loadClassStudents(createForm.classId)"
+          />
           <el-form-item label="新实验名称" required>
             <el-input v-model="createForm.title" maxlength="30" show-word-limit />
           </el-form-item>
@@ -201,6 +214,18 @@
             <el-option v-for="item in classOptions" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
         </el-form-item>
+        <AssignmentTargetSelector
+          :class-id="createForm.classId ?? null"
+          :target-type="createForm.targetType"
+          :student-ids="createForm.studentIds"
+          :students="classStudents"
+          :disabled="targetLocked"
+          :loading="classStudentsLoading"
+          :error="classStudentsError"
+          @update:target-type="value => createForm.targetType = value"
+          @update:student-ids="value => createForm.studentIds = value"
+          @retry="loadClassStudents(createForm.classId)"
+        />
         <el-form-item label="学科" :required="!editingId">
           <el-select v-model="createForm.subjectId" class="app-control-full" :placeholder="editingId ? '保持原值' : '请选择学科'">
             <el-option v-if="editingId" label="保持原值" :value="0" />
@@ -296,9 +321,10 @@ import WorkbenchShell from './workbench/WorkbenchShell.vue';
 import ActionButton from './workbench/ActionButton.vue';
 import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
+import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { formatDateTime } from '@/utils/format';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, createDialogVisible, editingId, rows, classOptions, subjectOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, sourceLabLabel, handleSourceLabChange, resetFilters, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, workbench, p } = inject(LabsKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, sourceLabLabel, handleSourceLabChange, resetFilters, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, workbench, p } = inject(LabsKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();

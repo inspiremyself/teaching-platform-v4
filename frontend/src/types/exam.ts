@@ -1,4 +1,5 @@
 import type { UnifiedQuestionAnswerPayload } from './question-answer'
+import type { AssignmentTargetFields } from './assignment'
 import type { ActivityStatus, ExamIntegrityEventType, ExamSubmissionStatus, ScoreVisibilityMode, SubmissionStatus } from './enums'
 
 export type { ScoreVisibilityMode } from './enums'
@@ -21,6 +22,9 @@ export interface ExamListItem {
   canResume?: boolean
   canViewResult?: boolean
   scoreVisibilityMode?: ScoreVisibilityMode | null
+  targetType?: AssignmentTargetFields['targetType']
+  targetCount?: number
+  targetLocked?: boolean
 }
 
 export interface ExamQuestionView {
@@ -67,6 +71,10 @@ interface ExamDetailBase {
   lockdownAutoSubmit?: boolean | null
   lockdownAllowSessionChange?: boolean | null
   lockdownShowWatermark?: boolean | null
+  targetType?: AssignmentTargetFields['targetType']
+  targetCount?: number
+  targetLocked?: boolean
+  studentIds?: number[]
   questions: ExamQuestionView[]
 }
 
@@ -94,7 +102,7 @@ export interface ExamDetailForTeacher extends ExamDetailBase {
 /** 同一详情端点按角色返回不同字段，页面按可选字段读取 */
 export type ExamDetail = ExamDetailForStudent & ExamDetailForTeacher
 
-export interface CreateExamPayload {
+export interface CreateExamPayload extends AssignmentTargetFields {
   title: string
   description?: string
   classId?: number
@@ -145,6 +153,8 @@ export interface UpdateExamPayload {
   }>
   /** 编辑历史考试可省略：省略表示保持原值 */
   subjectId?: number
+  targetType?: AssignmentTargetFields['targetType']
+  studentIds?: number[]
 }
 
 export interface SubmitExamPayload {

@@ -19,6 +19,7 @@ vi.mock('@/utils/request', () => {
   };
 });
 
+import { listClassStudents } from '@/api/classes';
 import {
   changeSubjectStatus,
   createSubject,
@@ -36,7 +37,7 @@ import { createQuestion, listQuestions, updateQuestion } from '@/api/questions';
 import type { CreateSubjectPayload, UpdateSubjectPayload } from '@/types/admin';
 import type { CreateExamPayload, UpdateExamPayload } from '@/types/exam';
 import type { AddHomeworkQuestionFromBankRequest, CreateHomeworkRequest, UpdateHomeworkRequest } from '@/types/homework';
-import type { CreateLabPayload, UpdateLabPayload } from '@/types/lab';
+import type { CopyLabPayload, CreateLabPayload, UpdateLabPayload } from '@/types/lab';
 import type { UploadMaterialPayload } from '@/types/material';
 import type { CreateQuestionPayload, SaveQuestionPayload } from '@/types/question';
 import {
@@ -85,6 +86,32 @@ describe('api 端点契约', () => {
     await getExamDetail(12);
     await createExam({} as CreateExamPayload);
     expect(calls.urls).toEqual(['/exams', '/exams/12', '/exams']);
+  });
+
+  it('教师班级学生端点路径', async () => {
+    await listClassStudents(7);
+    expect(calls.urls).toEqual(['/teacher/classes/7/students']);
+  });
+
+  it('三域 create/update/copy 目标字段原样透传且 URL 不变', async () => {
+    const targetType = 'STUDENT';
+    const studentIds = [11, 22];
+    await createExam({ targetType, studentIds } as CreateExamPayload);
+    await updateExam(12, { targetType, studentIds } as UpdateExamPayload);
+    await createHomework({ targetType, studentIds } as CreateHomeworkRequest);
+    await updateHomework(3, { targetType, studentIds } as CreateHomeworkRequest);
+    await createTeacherLab({ targetType, studentIds } as CreateLabPayload);
+    await updateTeacherLab(4, { targetType, studentIds } as UpdateLabPayload);
+    await labsApi.copyTeacherLab(9, { classId: 7, targetType, studentIds } as CopyLabPayload);
+    expect(calls.urls).toEqual([
+      '/exams', '/exams/12',
+      '/teacher/homeworks', '/teacher/homeworks/3',
+      '/teacher/labs', '/teacher/labs/4',
+      '/teacher/labs/9/copy',
+    ]);
+    expect(calls.bodies).toEqual(
+      Array.from({ length: 7 }, () => expect.objectContaining({ targetType, studentIds })),
+    );
   });
 
   it('考试详情 adapter 统一填充别名字段', async () => {

@@ -347,6 +347,27 @@
 - 主键：`PRIMARY KEY (id)`
 - 唯一约束：`uk_exam_integrity_event_uuid UNIQUE (event_uuid)`
 
+#### `task_assignment_target`（V35）
+
+三域共用的布置目标表。`class_id` 仅作租户与鉴权依据，目标行表达整班或点名到具体学生；历史任务没有目标行时按整班解释。
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `school_id` | `BIGINT` | 否 |  | 学校 ID，所有读写显式按校过滤 |
+| `task_type` | `VARCHAR(16)` | 否 |  | 任务类型：`LAB` / `HOMEWORK` / `EXAM` |
+| `task_id` | `BIGINT` | 否 |  | 三域主表 ID |
+| `class_id` | `BIGINT` | 否 |  | 班级 ID，与主表保持一致 |
+| `target_type` | `VARCHAR(16)` | 否 |  | 目标类型：`CLASS` / `STUDENT` |
+| `target_id` | `BIGINT` | 否 |  | `CLASS` 时为 `class_id`，`STUDENT` 时为 `student_user_id` |
+| `created_by` | `BIGINT` | 否 |  | 创建教师 ID |
+| `created_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 创建时间 |
+| `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 更新时间 |
+
+**约束**
+- 主键：`PRIMARY KEY (id)`
+- 唯一约束：`uk_task_assignment_target UNIQUE (task_type, task_id, target_type, target_id)`
+
 ### 5. 实验模块最终表
 
 #### `t_experiment`
@@ -756,6 +777,8 @@
 - `idx_exam_integrity_exam_student ON exam_integrity_event (exam_id, student_id, id)`
 - `idx_exam_integrity_submission ON exam_integrity_event (submission_id, id)`
 - `idx_exam_integrity_type_time ON exam_integrity_event (event_type, occurred_at)`
+- `idx_task_assignment_task ON task_assignment_target (school_id, task_type, task_id)`
+- `idx_task_assignment_target ON task_assignment_target (school_id, task_type, target_type, target_id)`
 
 ---
 
@@ -798,3 +821,4 @@
 | 2026-11-10 | V30 新增平台学科字典 subject 表与 school_subject.global_subject_id 映射列；按阶段 2 技术方案补 §一 两段表结构与 §二 3 行唯一约束 |
 | 2026-11-11 | V31 内容目录与三层归属：新增 9 张内容表、7 个显式唯一约束（含 `uk_question_bank_scope_creator_code` 换键）、10 个显式索引；`question_bank` 加 3 列，`t_experiment` / `homework` / `exam` / `course_material` 各加 `subject_id` 1 列；按阶段 2 主方案补 §一 §7 段与存量表加列说明、§二 约束 / 索引清单 |
 | 2026-12-03 | V34 考试防作弊：`exam` 加 7 个考试模式配置列，`exam_submission` 加 `session_key`，新增 `exam_integrity_event` 表与 3 个索引、1 个唯一约束 |
+| 2026-12-05 | V35 三域布置目标：新增 `task_assignment_target` 表与 2 个索引、1 个唯一约束；历史主表不改、不回填 |

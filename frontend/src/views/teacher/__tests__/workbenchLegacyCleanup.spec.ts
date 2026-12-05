@@ -29,6 +29,14 @@ const sliceResetFilters = (source: string) => {
   return source.slice(start, end + 2);
 };
 
+const sliceFormReset = (source: string, startMarker: string, endMarker: string) => {
+  const start = source.indexOf(startMarker);
+  expect(start).toBeGreaterThan(-1);
+  const end = source.indexOf(endMarker, start);
+  expect(end).toBeGreaterThan(start);
+  return source.slice(start, end);
+};
+
 describe('教师三域旧筛选层清理', () => {
   it('三个 composable 不再包含旧筛选符号', () => {
     for (const source of [labsSource, homeworksSource, examListSource]) {
@@ -49,6 +57,29 @@ describe('教师三域旧筛选层清理', () => {
       expect(block).not.toContain('search');
       expect(block).not.toContain('classFilter');
       expect(block).not.toContain('dueFilter');
+    }
+  });
+
+  it('三域 reset 把布置目标复位为整班空名单', () => {
+    const resets = [
+      [labsSource, 'const resetCreateForm = () => {', 'const resetFilters = () => {'],
+      [homeworksSource, 'const resetForm = () => {', 'const resetFilters = () => {'],
+      [examListSource, 'const resetForm = () => {', 'const openCreateDialog = () => {'],
+    ] as const;
+    for (const [source, startMarker, endMarker] of resets) {
+      const block = sliceFormReset(source, startMarker, endMarker);
+      expect(block).toMatch(/targetType\s*[:=]\s*ASSIGNMENT_TARGET_TYPE\.CLASS/);
+      expect(block).toMatch(/studentIds\s*[:=]\s*\[\]/);
+    }
+  });
+
+  it('三 composable 导出班级学生列表与加载函数', () => {
+    for (const source of [labsSource, homeworksSource, examListSource]) {
+      const returnStart = source.indexOf('  return {');
+      expect(returnStart).toBeGreaterThan(-1);
+      const returnBlock = source.slice(returnStart);
+      expect(returnBlock).toContain('classStudents');
+      expect(returnBlock).toContain('loadClassStudents');
     }
   });
 

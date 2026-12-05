@@ -3,6 +3,10 @@ package com.opencode.teachingplatform.lab.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opencode.teachingplatform.analysis.repository.ScoreRecordRepository;
+import com.opencode.teachingplatform.assignment.dto.TargetSpec;
+import com.opencode.teachingplatform.assignment.dto.TargetView;
+import com.opencode.teachingplatform.assignment.enums.TaskType;
+import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetService;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.auth.entity.SysUser;
 import com.opencode.teachingplatform.auth.repository.SysUserRepository;
@@ -91,6 +95,7 @@ public class LabConfigService {
     private final ExperimentBlankAnswerOverrideRepository experimentBlankAnswerOverrideRepository;
     private final ClassRoomRepository classRoomRepository;
     private final ClassAccessService classAccessService;
+    private final TaskAssignmentTargetService taskAssignmentTargetService;
     private final ClassMemberRepository classMemberRepository;
     private final CourseMaterialRepository courseMaterialRepository;
     private final SysUserRepository sysUserRepository;
@@ -129,6 +134,7 @@ public class LabConfigService {
                       ExperimentBlankAnswerOverrideRepository experimentBlankAnswerOverrideRepository,
                       ClassRoomRepository classRoomRepository,
                       ClassAccessService classAccessService,
+                      TaskAssignmentTargetService taskAssignmentTargetService,
                       ClassMemberRepository classMemberRepository,
                       CourseMaterialRepository courseMaterialRepository,
                       SysUserRepository sysUserRepository,
@@ -151,6 +157,7 @@ public class LabConfigService {
         this.experimentBlankAnswerOverrideRepository = experimentBlankAnswerOverrideRepository;
         this.classRoomRepository = classRoomRepository;
         this.classAccessService = classAccessService;
+        this.taskAssignmentTargetService = taskAssignmentTargetService;
         this.classMemberRepository = classMemberRepository;
         this.courseMaterialRepository = courseMaterialRepository;
         this.sysUserRepository = sysUserRepository;
@@ -188,7 +195,9 @@ public class LabConfigService {
      */
     public Map<String, Object> createLab(CurrentUser currentUser, LabRequests.CreateLabRequest request) {
         support.requireTeacher(currentUser);
+        taskAssignmentTargetService.requireClassInSchool(currentUser, request.classId());
         classAccessService.assertTeacherAssignedToClass(currentUser, request.classId());
+        TargetSpec targetSpec = taskAssignmentTargetService.parse(request.targetType(), request.studentIds());
         // 引用资料必须属于本校，校验先于任何实体写入
         assertMaterialAccessible(currentUser, request.materialId());
         if (parseStatus(request.status()) == ActivityStatus.PUBLISHED) {
@@ -204,7 +213,9 @@ public class LabConfigService {
         lab.setSchoolId(currentUser.schoolId());
         lab.setSubjectId(request.subjectId());
         applyLab(lab, request.classId(), request.title(), request.description(), request.experimentContent(), request.experimentType(), request.status(), request.materialId(), request.scoreVisibilityMode(), request.summaryRequired(), request.startAt(), request.dueAt());
-        return toTeacherLabView(labRepository.save(lab));
+        Lab saved = labRepository.save(lab);
+        taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.LAB, saved.getId(), request.classId(), targetSpec);
+        return toTeacherLabView(saved);
     }
 
 
@@ -241,7 +252,9 @@ public class LabConfigService {
             throw new BusinessException(40300, "无权限访问该实验");
         }
 
+        taskAssignmentTargetService.requireClassInSchool(currentUser, request.classId());
         classAccessService.assertTeacherAssignedToClass(currentUser, request.classId());
+        TargetSpec targetSpec = taskAssignmentTargetService.parse(request.targetType(), request.studentIds());
 
         // 发布门禁前置：源实验无题项时不允许直接复制为已发布
         List<LabStep> sourceSteps = labStepRepository.findByLabIdOrderByStepNoAsc(source.getId());
@@ -274,6 +287,8 @@ public class LabConfigService {
         copy.setScoreReleased(false);
         copy.setStatus(targetStatus);
         Lab saved = labRepository.save(copy);
+        // 副本目标只取本次请求，不复制源任务的整班 / 点名目标行
+        taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.LAB, saved.getId(), request.classId(), targetSpec);
 
         // 复制题项，记录「源题项 ID → 新题项 ID」映射，供填空答案外键改指
         Map<Long, Long> itemIdMapping = new LinkedHashMap<>();
@@ -293,7 +308,9 @@ public class LabConfigService {
     public Map<String, Object> updateLab(CurrentUser currentUser, Long labId, LabRequests.UpdateLabRequest request) {
         support.requireTeacher(currentUser);
         Lab lab = support.ownedLab(currentUser, labId);
+        taskAssignmentTargetService.requireClassInSchool(currentUser, request.classId());
         classAccessService.assertTeacherAssignedToClass(currentUser, request.classId());
+        TargetSpec targetSpec = taskAssignmentTargetService.parse(request.targetType(), request.studentIds());
         // 引用资料必须属于本校，校验先于 applyLab 的任何赋值
         assertMaterialAccessible(currentUser, request.materialId());
         boolean statusProvided = request.status() != null && !request.status().isBlank();
@@ -302,9 +319,14 @@ public class LabConfigService {
         if (statusProvided) {
             assertLabRevertible(lab, targetStatus);
         }
+        boolean labHasSubmission = labSubmissionRepository.countByLabId(labId) > 0;
         if (request.classId() != null && !Objects.equals(request.classId(), lab.getClassId())
-                && labSubmissionRepository.countByLabId(labId) > 0) {
+                && labHasSubmission) {
             throw new BusinessException(40000, "已有学生作答，不能变更所属班级");
+        }
+        if (labHasSubmission && !taskAssignmentTargetService.sameTarget(
+                currentUser.schoolId(), TaskType.LAB, labId, targetSpec)) {
+            throw new BusinessException(40000, "已有作答或提交，不能修改布置对象");
         }
         // 时间顺序校验先于任何赋值：命中时同持久化上下文不残留被污染的时间窗
         assertLabTimeWindowValid(request.startAt(), request.dueAt());
@@ -321,7 +343,12 @@ public class LabConfigService {
         if (request.subjectId() != null) {
             lab.setSubjectId(request.subjectId());
         }
-        return toTeacherLabView(labRepository.save(lab));
+        Lab saved = labRepository.save(lab);
+        // 已有提交且目标未变时只保存其他字段，避免重删重写目标行
+        if (!labHasSubmission) {
+            taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.LAB, saved.getId(), request.classId(), targetSpec);
+        }
+        return toTeacherLabView(saved);
     }
 
 
@@ -404,7 +431,12 @@ public class LabConfigService {
         if (classIds.isEmpty()) {
             return List.of();
         }
-        return labRepository.findBySchoolIdAndClassIdInAndStatusOrderByIdDesc(currentUser.schoolId(), classIds, ActivityStatus.PUBLISHED).stream()
+        List<Lab> labs = labRepository.findBySchoolIdAndClassIdInAndStatusOrderByIdDesc(
+                currentUser.schoolId(), classIds, ActivityStatus.PUBLISHED);
+        Set<Long> visibleLabIds = taskAssignmentTargetService.visibleTaskIds(currentUser.schoolId(), TaskType.LAB,
+                labs.stream().map(Lab::getId).toList(), currentUser.id());
+        return labs.stream()
+                .filter(lab -> visibleLabIds.contains(lab.getId()))
                 .sorted(LATEST_CREATED_FIRST)
                 .map(lab -> toStudentLabView(lab, currentUser.id()))
                 .toList();
@@ -593,6 +625,12 @@ public class LabConfigService {
         view.put("startAt", lab.getStartAt());
         view.put("dueAt", lab.getEndAt());
         view.put("stepCount", steps.size());
+        TargetView target = taskAssignmentTargetService.describe(lab.getSchoolId(), TaskType.LAB, lab.getId());
+        view.put("targetType", target.targetType());
+        view.put("targetCount", target.targetCount());
+        view.put("targetLocked", labSubmissionRepository.countByLabId(lab.getId()) > 0);
+        // 教师编辑需要回显点名名单；学生视图不组装该字段
+        view.put("studentIds", target.studentIds());
         return view;
     }
 
