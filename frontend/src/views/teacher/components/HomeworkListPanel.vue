@@ -140,32 +140,15 @@
     </div>
     </WorkbenchShell>
 
-    <TaskEditorDialog v-model="dialogVisible" title="作业配置">
-      <div class="homework-dialog__shell">
-        <header class="homework-dialog__header">
-          <div>
-            <p class="homework-dialog__eyebrow">作业管理台 / {{ editingId ? '配置调整' : '发布准备' }}</p>
-            <h2>{{ editingId ? '编辑作业配置' : '新建作业' }}</h2>
-            <p class="homework-dialog__desc">围绕班级、说明、附件和时间窗组织作业发布信息；题目按清单增量同步，已发布作业仅支持调整排序。</p>
-          </div>
-          <div class="homework-dialog__badges">
-            <span class="homework-dialog__badge">{{ statusLabel(form.status) }}</span>
-            <span class="homework-dialog__badge homework-dialog__badge--muted">{{ form.classId ? classOptions.find(item => item.id === form.classId)?.name || '已选班级' : '待选班级' }}</span>
-          </div>
-        </header>
+    <TaskEditorDialog v-model="dialogVisible" :title="editingId ? '编辑作业配置' : '新建作业'">
+      <template #meta>
+        <AppMetaChip :label="statusLabel(form.status)" tone="accent" />
+        <AppMetaChip :label="form.classId ? classOptions.find(item => item.id === form.classId)?.name || '已选班级' : '待选班级'" />
+        <AppMetaChip :label="`${configuredQuestions.length} 题`" />
+        <AppMetaChip :label="`计划满分 ${planTotalScore} 分`" />
+      </template>
 
-        <section class="homework-dialog__summary-grid">
-          <article class="homework-dialog__summary-card">
-            <span class="homework-dialog__label">时间窗状态</span>
-            <strong>{{ form.dueAt ? dueHint(form.dueAt) : '未设置截止时间' }}</strong>
-            <p>开始时间与截止时间会直接影响学生侧可见与提交窗口。</p>
-          </article>
-          <article class="homework-dialog__summary-card">
-            <span class="homework-dialog__label">发布说明</span>
-            <strong>{{ editingId ? '更新既有作业' : '创建新作业条目' }}</strong>
-            <p>标题与班级仍是当前保存动作的必填条件，原有校验保持不变。</p>
-          </article>
-        </section>
+      <div class="homework-dialog__shell">
 
         <el-form class="homework-dialog__form" label-position="top">
           <section class="homework-dialog__group">
@@ -254,10 +237,10 @@
               <div>
                 <div class="homework-dialog__group-title">
                   题目配置
-                  <span class="homework-dialog__badge homework-dialog__badge--muted">计划满分 {{ planTotalScore }} 分</span>
+                  <AppMetaChip :value="`${planTotalScore} 分`" label="计划满分" />
                 </div>
                 <p class="homework-dialog__group-desc">
-                  统一复用题库选题、题目配置清单与共享编辑器。{{ editingId ? '保存时按清单增量同步：新增、修改与删除都会落到当前作业。' : '创建作业后会按当前清单写入题目。' }}
+                  从题库挑题或新增内联题，并按作答顺序调整题目与分值。
                 </p>
                 <p v-if="questionLockHint" class="homework-dialog__group-lock">{{ questionLockHint }}</p>
               </div>
@@ -283,15 +266,11 @@
             />
           </section>
         </el-form>
-
-        <footer class="homework-dialog__footer">
-          <div class="homework-dialog__footer-note">题目按清单增量同步；已发布作业仅支持调整排序，已关闭作业不可再修改题目。</div>
-          <div class="homework-dialog__footer-actions">
-            <el-button @click="dialogVisible = false">取消</el-button>
-            <el-button type="primary" :loading="submitting" @click="submitForm">{{ editingId ? '保存作业' : '创建作业' }}</el-button>
-          </div>
-        </footer>
       </div>
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitting" @click="submitForm">{{ editingId ? '保存作业' : '创建作业' }}</el-button>
+      </template>
     </TaskEditorDialog>
 
     <QuestionEditorDialog
@@ -316,8 +295,9 @@ import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
+import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import { formatDateTime } from '@/utils/format';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, saveToQuestionBank, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, resetFilters, openCreateDialog, openEditDialog, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, dueHint, workbench, p } = inject(HomeworksKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, saveToQuestionBank, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, resetFilters, openCreateDialog, openEditDialog, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, workbench, p } = inject(HomeworksKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();
@@ -687,124 +667,31 @@ const formatWindow = (start?: string | null, end?: string | null) =>
   margin-left: 0;
 }
 
-.homework-dialog :deep(.el-dialog) {
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.homework-dialog :deep(.el-dialog__header) {
-  display: none;
-}
-
-.homework-dialog :deep(.el-dialog__body) {
-  padding: 0;
-}
-
 .homework-dialog__shell {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 24px;
-  background: linear-gradient(180deg, var(--color-surface), var(--color-bg-app));
+  gap: var(--space-5);
 }
 
-.homework-dialog__header,
-.homework-dialog__summary-card,
-.homework-dialog__group,
-.homework-dialog__footer {
+.homework-dialog__group {
+  padding: 18px;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
-.homework-dialog__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 22px;
-  background: linear-gradient(135deg, rgba(29, 78, 216, 0.08), rgba(239, 246, 255, 0.96));
-}
-
-.homework-dialog__eyebrow,
-.homework-dialog__label {
-  color: var(--color-info);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
-}
-
-.homework-dialog__header h2 {
-  margin: 8px 0 0;
-  color: var(--color-text-primary);}
-
-.homework-dialog__desc {
-  margin: 8px 0 0;
-  max-width: 560px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-body);
-}
-
-.homework-dialog__badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.homework-dialog__badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: #dbeafe;
-  color: var(--color-info);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-}
-
-.homework-dialog__badge--muted {
-  background: var(--color-bg-subtle);
-  color: var(--color-text-secondary);
-}
-
-.homework-dialog__summary-grid,
 .homework-dialog__grid--2col,
 .homework-dialog__grid--3col {
   display: grid;
   gap: 14px;
 }
 
-.homework-dialog__summary-grid,
 .homework-dialog__grid--2col {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .homework-dialog__grid--3col {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.homework-dialog__summary-card,
-.homework-dialog__group {
-  padding: 18px;
-}
-
-.homework-dialog__summary-card strong {
-  display: block;
-  margin-top: 8px;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-
-.homework-dialog__summary-card p {
-  margin: 8px 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
 }
 
 .homework-dialog__form {
@@ -814,6 +701,10 @@ const formatWindow = (start?: string | null, end?: string | null) =>
 }
 
 .homework-dialog__group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   margin-bottom: 14px;
   color: var(--color-text-primary);
   font-size: var(--font-size-lg);
@@ -870,29 +761,9 @@ const formatWindow = (start?: string | null, end?: string | null) =>
 .homework-dialog__form :deep(.el-input__wrapper),
 .homework-dialog__form :deep(.el-select__wrapper),
 .homework-dialog__form :deep(.el-textarea__inner) {
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   box-shadow: 0 0 0 1px var(--color-border) inset;
   background: var(--color-bg-app);
-}
-
-.homework-dialog__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
-}
-
-.homework-dialog__footer-note {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
-}
-
-.homework-dialog__footer-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 @media (max-width: 1280px) {
@@ -946,17 +817,6 @@ const formatWindow = (start?: string | null, end?: string | null) =>
     grid-template-columns: 1fr;
   }
 
-  .homework-dialog__header,
-  .homework-dialog__footer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .homework-dialog__badges {
-    justify-content: flex-start;
-  }
-
-  .homework-dialog__summary-grid,
   .homework-dialog__grid--2col,
   .homework-dialog__grid--3col {
     grid-template-columns: 1fr;

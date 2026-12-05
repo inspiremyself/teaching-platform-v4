@@ -97,7 +97,7 @@
       @size-change="value => p.onPageSizeChange(value)"
     />
 
-    <el-dialog v-model="startDialogVisible" title="确认开始考试" width="min(560px, calc(100vw - 40px))" destroy-on-close>
+    <AppDialog v-model="startDialogVisible" size="sm" title="确认开始考试" destroy-on-close>
       <div v-if="startDialogRow" class="start-dialog">
         <h3>{{ startDialogRow.title }}</h3>
         <p class="start-dialog__class">{{ startDialogRow.className || '未绑定班级' }}</p>
@@ -127,7 +127,7 @@
           开始考试
         </el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
   </div>
 </template>
 
@@ -140,6 +140,7 @@ import { listExams, startExam } from '@/api/exams'
 import type { ExamListItem } from '@/types/exam'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import AppMetaChip from '@/components/ui/AppMetaChip.vue'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'
 import AppListPagination from '@/components/ui/AppListPagination.vue'
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation'

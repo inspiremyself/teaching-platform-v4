@@ -124,7 +124,7 @@
       />
     </section>
 
-    <el-dialog v-model="previewVisible" title="课件小节" width="640px">
+    <AppDialog v-model="previewVisible" size="md" title="课件小节">
       <el-alert
         v-if="teacherContent.visibility.value && !teacherContent.visibility.value.visible"
         title="该课件当前不可见，请联系平台管理员授权"
@@ -135,7 +135,10 @@
         <h4 class="teacher-content__section-title">{{ section.heading }}</h4>
         <ContentPreview :content-json="section.contentJson" :read-asset="readAssetFor" />
       </div>
-    </el-dialog>
+      <template #footer>
+        <el-button @click="previewVisible = false">关闭</el-button>
+      </template>
+    </AppDialog>
 
     <el-drawer v-model="assignmentDrawerVisible" title="按班查看布置记录" size="620px">
       <el-select
@@ -174,6 +177,7 @@
 <script setup lang="ts">
 import { inject, onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
 import { ElMessage } from 'element-plus';

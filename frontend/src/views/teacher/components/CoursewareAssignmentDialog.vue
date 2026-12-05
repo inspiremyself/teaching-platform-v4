@@ -1,8 +1,9 @@
 <template>
-  <el-dialog
+  <AppDialog
     :model-value="visible"
+    size="lg"
     title="按小节布置学习任务"
-    width="860px"
+    description="选择班级与课件小节，并按需设置可见时间窗。"
     @update:model-value="onVisibleChange"
   >
     <el-form label-position="top">
@@ -82,7 +83,7 @@
       <el-button @click="emit('close')">取消</el-button>
       <el-button type="primary" :loading="submitting" @click="onSubmit">布置</el-button>
     </template>
-  </el-dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -92,6 +93,7 @@ import { listClasses } from '@/api/classes';
 import { listTeacherCoursewareSections } from '@/api/teacherContent';
 import { teacherContentKey } from '@/composables/useTeacherContent';
 import type { TeachingClass } from '@/types/class';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import type { CoursewareSectionItem } from '@/types/platformContent';
 import type { AssignmentTargetPayload, CreateAssignmentPayload } from '@/types/teacherContent';
 

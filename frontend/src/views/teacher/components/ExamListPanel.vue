@@ -142,34 +142,14 @@
     </div>
     </WorkbenchShell>
 
-    <TaskEditorDialog v-model="dialogVisible" title="考试配置">
+    <TaskEditorDialog v-model="dialogVisible" :title="editingId ? '编辑考试配置' : '创建考试'">
+      <template #meta>
+        <AppMetaChip :label="form.classId ? classOptions.find(c => c.id === form.classId)?.name || '已选班级' : '待选班级'" tone="accent" />
+        <AppMetaChip :label="`${configuredQuestions.length} 题`" />
+        <AppMetaChip :label="`计划满分 ${planTotalScore} 分`" />
+      </template>
+
       <div class="exam-dialog__shell">
-        <header class="exam-dialog__header">
-          <div>
-            <p class="exam-dialog__eyebrow">考试管理工作台 / {{ editingId ? '考试维护' : '考试创建' }}</p>
-            <h2>{{ editingId ? '编辑考试配置' : '创建考试' }}</h2>
-            <p class="exam-dialog__desc">在同一工作面板中完成考试基础信息、时间窗与题目池编排，保留现有真实考试接口和组卷行为。</p>
-          </div>
-          <div class="exam-dialog__badges">
-            <span class="exam-dialog__badge">{{ form.classId ? classOptions.find(c => c.id === form.classId)?.name || '已选班级' : '待选班级' }}</span>
-            <span class="exam-dialog__badge exam-dialog__badge--muted">{{ configuredQuestions.length }} 题</span>
-            <span class="exam-dialog__badge exam-dialog__badge--muted">计划满分 {{ planTotalScore }} 分</span>
-          </div>
-        </header>
-
-        <section class="exam-dialog__summary-grid">
-          <article class="exam-dialog__summary-card">
-            <span class="exam-dialog__label">考试窗口</span>
-            <strong>{{ formatWindow(form.startAt, form.endAt) }}</strong>
-            <p>开始时间、结束时间与考试时长共同决定学生侧作答区间。</p>
-          </article>
-          <article class="exam-dialog__summary-card">
-            <span class="exam-dialog__label">组卷状态</span>
-            <strong>{{ configuredQuestions.length ? `已选 ${configuredQuestions.length} 题 / 计划满分 ${planTotalScore} 分` : '尚未选择试题' }}</strong>
-            <p>复用共享题目配置组件完成选题、排序与分值微调，保存时仍按考试既有题目引用结构提交。</p>
-          </article>
-        </section>
-
         <div class="dialog-layout">
         <section class="dialog-main">
           <div class="dialog-block">
@@ -296,7 +276,7 @@
             <div class="dialog-block__header">
               <div>
                 <div class="dialog-block__title">题目配置</div>
-                <p class="dialog-block__desc">通过共享选题弹窗从题库带入题目，再在当前考试壳中调整顺序与分值。</p>
+                <p class="dialog-block__desc">从题库选题，并按作答顺序调整题目与分值。</p>
               </div>
               <div class="dialog-block__actions">
                 <el-button plain @click="openQuestionPicker">从题库挑题</el-button>
@@ -331,7 +311,7 @@
             <div class="selection-panel__header">
               <div>
                 <div class="selection-panel__title">已选题目</div>
-                <p>考试题目全部来自题库；这里复用共享题目配置清单管理真实组卷顺序与分值。</p>
+                <p>按作答顺序排列，可逐题调整分值。</p>
               </div>
               <span class="selection-panel__badge">{{ configuredQuestions.length }} 题</span>
             </div>
@@ -353,20 +333,17 @@
             <AppEmptyState v-else description="请先在左侧题目池中选择试题" />
           </section>
         </aside>
+        </div>
       </div>
-        <footer class="exam-dialog__footer">
-          <div class="exam-dialog__footer-note">保留创建 / 编辑考试、题目选择、排序与分值保存逻辑，仅强化教师台工作面板样式与信息层级。</div>
-          <div class="exam-dialog__footer-actions">
-            <el-button @click="dialogVisible = false">取消</el-button>
-            <el-button
-              type="primary"
-              :loading="submitting"
-              :disabled="legacyInlineQuestions.length > 0 || isLegacyScoreMode"
-              @click="submitForm"
-            >保存考试</el-button>
-          </div>
-        </footer>
-      </div>
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button
+          type="primary"
+          :loading="submitting"
+          :disabled="legacyInlineQuestions.length > 0 || isLegacyScoreMode"
+          @click="submitForm"
+        >保存考试</el-button>
+      </template>
     </TaskEditorDialog>
 
     <QuestionEditorDialog
@@ -374,7 +351,6 @@
       :initial-question="currentEditorQuestion"
       :loading="questionSubmitting"
       :editing="Boolean(currentConfiguredQuestion)"
-      description="在考试壳中直接复用共享题目编辑器维护题库题资产；保存后会同步到当前考试配置清单。"
       submit-text="保存题库题"
       :show-asset-fields="true"
       :show-config-fields="false"
@@ -391,6 +367,7 @@
 <script setup lang="ts">
 import { inject } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import { ExamListKey } from '@/composables/useExamList';
 import WorkbenchShell from './workbench/WorkbenchShell.vue';
 import ActionButton from './workbench/ActionButton.vue';
@@ -627,9 +604,8 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
 
 .selection-panel {
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.06);
 }
 
 .toolbar-card__main {
@@ -853,118 +829,16 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   flex-wrap: wrap;
 }
 
-.exam-dialog :deep(.el-dialog) {
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.exam-dialog :deep(.el-dialog__header) {
-  display: none;
-}
-
-.exam-dialog :deep(.el-dialog__body) {
-  padding: 0;
-}
-
 .exam-dialog__shell {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 24px;
-  background: linear-gradient(180deg, var(--color-surface), var(--color-bg-app));
-}
-
-.exam-dialog__header,
-.exam-dialog__summary-card,
-.exam-dialog__footer {
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
-}
-
-.exam-dialog__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 22px;
-  background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(239, 246, 255, 0.96));
-}
-
-.exam-dialog__eyebrow,
-.exam-dialog__label {
-  color: var(--color-brand-teacher);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
-}
-
-.exam-dialog__header h2 {
-  margin: 8px 0 0;
-  color: var(--color-text-primary);}
-
-.exam-dialog__desc {
-  margin: 8px 0 0;
-  max-width: 620px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-body);
-}
-
-.exam-dialog__badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.exam-dialog__badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: #ccfbf1;
-  color: #115e59;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-}
-
-.exam-dialog__badge--muted {
-  background: var(--color-bg-subtle);
-  color: var(--color-text-secondary);
-}
-
-.exam-dialog__summary-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.exam-dialog__summary-card {
-  padding: 18px;
-}
-
-.exam-dialog__summary-card strong {
-  display: block;
-  margin-top: 8px;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-
-.exam-dialog__summary-card p {
-  margin: 8px 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
+  gap: var(--space-5);
 }
 
 .dialog-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.95fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-5);
 }
 
 .dialog-main,
@@ -988,7 +862,7 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
 }
 
 .dialog-block {
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -1077,7 +951,7 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
 .exam-dialog__form :deep(.el-select__wrapper),
 .exam-dialog__form :deep(.el-textarea__inner),
 .exam-dialog__form :deep(.el-input-number) {
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   box-shadow: 0 0 0 1px var(--color-border) inset;
   background: var(--color-bg-app);
 }
@@ -1142,26 +1016,6 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   font-size: var(--font-size-base);
 }
 
-.exam-dialog__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
-}
-
-.exam-dialog__footer-note {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
-}
-
-.exam-dialog__footer-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
 @media (max-width: 1024px) {
   .console-summaries,
   .dialog-layout {
@@ -1185,8 +1039,7 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
 @media (max-width: 768px) {
   .console-summaries,
   .dialog-grid,
-  .selection-card__controls,
-  .exam-dialog__summary-grid {
+  .selection-card__controls {
     grid-template-columns: 1fr;
   }
 
@@ -1196,16 +1049,6 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
 
   .mini-stat {
     flex: 1;
-  }
-
-  .exam-dialog__header,
-  .exam-dialog__footer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .exam-dialog__badges {
-    justify-content: flex-start;
   }
 }
 </style>

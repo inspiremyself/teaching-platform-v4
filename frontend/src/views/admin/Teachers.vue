@@ -75,7 +75,7 @@
       />
     </AppTableCard>
 
-    <el-dialog v-model="dialogVisible" :title="editingId ? '编辑教师' : '新增教师'" width="480px">
+    <AppDialog v-model="dialogVisible" size="sm" :title="editingId ? '编辑教师' : '新增教师'">
       <el-form label-position="top">
         <el-form-item v-if="!editingId" label="账号">
           <el-input v-model="form.username" placeholder="例如 t9003" />
@@ -91,13 +91,14 @@
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submit(submitHandlers)">保存</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { ElMessage } from 'element-plus';

@@ -81,7 +81,7 @@
       />
     </AppTableCard>
 
-    <el-dialog v-model="dialogVisible" :title="editingId ? '编辑学科' : '新增学科'" width="480px">
+    <AppDialog v-model="dialogVisible" size="sm" :title="editingId ? '编辑学科' : '新增学科'">
       <el-form label-position="top">
         <el-form-item label="学科名称">
           <el-input v-model="form.name" maxlength="128" placeholder="例如：软件体系结构" />
@@ -94,9 +94,9 @@
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submit(submitHandlers)">保存</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
 
-    <el-dialog v-model="platformDialogVisible" title="从平台启用学科" width="480px">
+    <AppDialog v-model="platformDialogVisible" size="sm" title="从平台启用学科">
       <el-form label-position="top">
         <el-form-item label="平台学科">
           <el-select v-model="selectedPlatformId" placeholder="请选择平台学科" class="app-control-full">
@@ -113,13 +113,14 @@
         <el-button @click="platformDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="platformSubmitting" @click="submitPlatformEnable">启用</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { ElMessage } from 'element-plus';

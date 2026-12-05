@@ -183,7 +183,7 @@
       />
     </section>
 
-    <el-dialog v-model="sectionVisible" title="教材小节" width="640px">
+    <AppDialog v-model="sectionVisible" size="md" title="教材小节" description="维护教材小节标题与次序。">
       <div class="admin-platform-content__head-actions">
         <el-input
           :model-value="platformContent.textbookSectionsList.filters.value.keyword ?? ''"
@@ -218,9 +218,12 @@
         @update:page="value => { platformContent.textbookSectionsList.page.value = value; void platformContent.textbookSectionsList.load() }"
         @size-change="value => platformContent.textbookSectionsList.onPageSizeChange(value)"
       />
-    </el-dialog>
+      <template #footer>
+        <el-button @click="sectionVisible = false">关闭</el-button>
+      </template>
+    </AppDialog>
 
-    <el-dialog v-model="editVisible" title="编辑课件" width="860px">
+    <AppDialog v-model="editVisible" size="lg" title="编辑课件">
       <el-form label-position="top">
         <el-form-item label="标题">
           <el-input v-model="editForm.title" />
@@ -275,9 +278,9 @@
         <el-button @click="editVisible = false">取消</el-button>
         <el-button type="primary" @click="onSave">保存</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
 
-    <el-dialog v-model="grantVisible" title="按学校授权" width="640px">
+    <AppDialog v-model="grantVisible" size="md" title="按学校授权" description="选择学校后授权，可随时取消授权。">
       <div class="admin-platform-content__head-actions">
         <el-input
           :model-value="platformContent.grantsList.filters.value.keyword ?? ''"
@@ -321,9 +324,12 @@
         @update:page="value => { platformContent.grantsList.page.value = value; void platformContent.grantsList.load() }"
         @size-change="value => platformContent.grantsList.onPageSizeChange(value)"
       />
-    </el-dialog>
+      <template #footer>
+        <el-button @click="grantVisible = false">关闭</el-button>
+      </template>
+    </AppDialog>
 
-    <el-dialog v-model="generateVisible" title="AI 生成课件" width="640px">
+    <AppDialog v-model="generateVisible" size="md" title="AI 生成课件">
       <el-form label-position="top">
         <el-form-item label="标题">
           <el-input v-model="platformContent.generateForm.value.title" />
@@ -367,14 +373,17 @@
         <el-button @click="generateVisible = false">取消</el-button>
         <el-button type="primary" @click="onGenerate">生成</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
 
-    <el-dialog v-model="previewVisible" title="课件预览" width="860px">
+    <AppDialog v-model="previewVisible" size="lg" title="课件预览">
       <div v-for="section in platformContent.current.value?.sections ?? []" :key="section.id">
         <h4 class="admin-platform-content__section-title">{{ section.heading }}</h4>
         <ContentPreview :content-json="section.contentJson" :read-asset="platformContent.readAsset" />
       </div>
-    </el-dialog>
+      <template #footer>
+        <el-button @click="previewVisible = false">关闭</el-button>
+      </template>
+    </AppDialog>
   </div>
 </template>
 
@@ -383,6 +392,7 @@ import { inject, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import ContentPreview from '@/components/content-preview/ContentPreview.vue';
 import { platformContentKey } from '@/composables/usePlatformContent';

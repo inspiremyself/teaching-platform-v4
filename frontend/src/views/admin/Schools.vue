@@ -76,7 +76,7 @@
       />
     </AppTableCard>
 
-    <el-dialog v-model="dialogVisible" title="开通学校" width="480px" @closed="resetForm">
+    <AppDialog v-model="dialogVisible" size="sm" title="开通学校" @closed="resetForm">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-form-item label="学校名称" prop="name">
           <el-input v-model="form.name" maxlength="128" placeholder="请输入学校名称" />
@@ -95,13 +95,14 @@
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submitCreate">确认开通</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';

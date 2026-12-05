@@ -1,20 +1,17 @@
 <template>
-  <el-dialog v-model="dialogVisible" width="860px" class="question-editor-dialog" destroy-on-close>
-    <div class="question-editor-dialog__shell">
-      <header class="question-editor-dialog__header">
-        <div>
-          <p class="question-editor-dialog__eyebrow">{{ headerEyebrow }}</p>
-          <h2>{{ dialogTitle }}</h2>
-          <p class="question-editor-dialog__desc">{{ description }}</p>
-        </div>
-        <div class="question-editor-dialog__badges">
-          <span class="question-editor-dialog__badge">{{ getTypeLabel(form.type) }}</span>
-          <span v-if="showAssetFields" class="question-editor-dialog__badge question-editor-dialog__badge--muted">
-            {{ getDifficultyLabel(form.difficulty) }}
-          </span>
-        </div>
-      </header>
+  <AppDialog
+    v-model="dialogVisible"
+    size="lg"
+    :title="dialogTitle"
+    :description="description"
+    destroy-on-close
+  >
+    <template #meta>
+      <AppMetaChip :label="getTypeLabel(form.type)" />
+      <AppMetaChip v-if="showAssetFields" :label="getDifficultyLabel(form.difficulty)" />
+    </template>
 
+    <div class="question-editor-dialog__shell">
       <div class="question-editor-dialog__meta-row">
         <span v-if="showAssetFields" class="question-editor-dialog__meta-chip">
           <span class="material-symbols-outlined">qr_code_2</span>
@@ -23,10 +20,6 @@
         <span class="question-editor-dialog__meta-chip">
           <span class="material-symbols-outlined">dataset</span>
           {{ editorModeSummary }}
-        </span>
-        <span v-if="showConfigFields" class="question-editor-dialog__meta-chip question-editor-dialog__meta-chip--muted">
-          <span class="material-symbols-outlined">tune</span>
-          输出字段：sortOrder / score / stem / answerJson / scoringConfigJson
         </span>
       </div>
 
@@ -123,15 +116,17 @@
         </TypedEditorShell>
       </el-form>
 
-      <footer class="question-editor-dialog__footer">
-        <div class="question-editor-dialog__footer-note">{{ footerNote }}</div>
+    </div>
+    <template #footer>
+      <div class="app-dialog__footer app-dialog__footer--between">
+        <span v-if="footerNote" class="question-editor-dialog__footer-note">{{ footerNote }}</span>
         <div class="question-editor-dialog__footer-actions">
           <el-button @click="dialogVisible = false">取消</el-button>
           <el-button type="primary" :loading="loading" @click="submit">{{ submitText }}</el-button>
         </div>
-      </footer>
-    </div>
-  </el-dialog>
+      </div>
+    </template>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -144,6 +139,8 @@ import FillBlankEditor from '@/components/typed-editor/FillBlankEditor.vue'
 import ObjectiveEditor from '@/components/typed-editor/ObjectiveEditor.vue'
 import SubjectiveEditor from '@/components/typed-editor/SubjectiveEditor.vue'
 import TypedEditorShell from '@/components/typed-editor/TypedEditorShell.vue'
+import AppDialog from '@/components/ui/AppDialog.vue'
+import AppMetaChip from '@/components/ui/AppMetaChip.vue'
 import { QUESTION_TYPED_EDITOR_KIND_OPTIONS, TYPED_EDITOR_LABELS } from '@/components/typed-editor/constants'
 import { buildQuestionCode, normalizeQuestionType } from '@/components/typed-editor/adapters/questionAdapter'
 import { useTypedEditor } from '@/components/typed-editor/useTypedEditor'
@@ -229,12 +226,7 @@ const form = reactive({
   scoringConfigJson: null as string | null,
 })
 
-const headerEyebrow = computed(() => (props.showAssetFields ? '题库管理台 / 资产维护' : '共享题目配置 / 编辑器'))
-const footerNote = computed(() =>
-  props.showAssetFields
-    ? '保存后将写入题库，可在题库页查看。'
-    : '页面外层负责最终保存与持久化；此处仅输出标准化题目配置数据。',
-)
+const footerNote = computed(() => (props.showAssetFields ? '保存后将写入题库，可在题库页查看。' : ''))
 const dialogTitle = computed(() => (props.editing ? '编辑题目资产' : '新增题目资产'))
 const lockedCode = ref('')
 const isPersistedEdit = computed(() => Boolean(props.initialQuestion?.code?.trim()))
@@ -409,99 +401,24 @@ watch(
 </script>
 
 <style scoped>
-.question-editor-dialog :deep(.el-dialog) {
-  border-radius: 28px;
-  overflow: hidden;
-  max-height: min(84vh, 920px);
-}
-
-.question-editor-dialog :deep(.el-dialog__header) {
-  display: none;
-}
-
-.question-editor-dialog :deep(.el-dialog__body) {
-  padding: 0;
-}
-
 .question-editor-dialog__shell {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 18px;
-  max-height: min(84vh, 920px);
-  overflow: auto;
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  gap: var(--space-4);
 }
 
-.question-editor-dialog__header,
 .question-editor-dialog__group,
-.question-editor-dialog__footer,
 .question-editor-dialog__validation {
-  border: 1px solid #e2e8f0;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.96);
-}
-
-.question-editor-dialog__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(240, 253, 250, 0.95));
-}
-
-.question-editor-dialog__eyebrow {
-  color: #0f766e;
-  font-size: var(--font-size-xs);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.question-editor-dialog__header h2 {
-  margin: 4px 0 0;
-  color: #0f172a;
-  font-size: var(--font-size-lg);
-  font-weight: 800;
-}
-
-.question-editor-dialog__desc {
-  margin: 4px 0 0;
-  max-width: 560px;
-  color: #475569;
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-}
-
-.question-editor-dialog__badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.question-editor-dialog__badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: #ccfbf1;
-  color: #115e59;
-  font-size: var(--font-size-xs);
-  font-weight: 800;
-}
-
-.question-editor-dialog__badge--muted {
-  background: #f1f5f9;
-  color: #475569;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .question-editor-dialog__meta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-editor-dialog__meta-chip {
@@ -510,12 +427,12 @@ watch(
   gap: 6px;
   min-height: 28px;
   padding: 0 10px;
-  border: 1px solid #dbe4f0;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #334155;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
 }
 
 .question-editor-dialog__meta-chip .material-symbols-outlined {
@@ -523,20 +440,15 @@ watch(
 }
 
 .question-editor-dialog__meta-chip--muted {
-  background: #f8fafc;
-  color: #64748b;
-}
-
-.question-editor-dialog__group,
-.question-editor-dialog__footer {
-  padding: 14px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
 }
 
 .question-editor-dialog__group-title {
   margin-bottom: 10px;
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: var(--font-size-base);
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
 }
 
 .question-editor-dialog__group-title--row {
@@ -576,36 +488,29 @@ watch(
 
 .question-editor-dialog__form :deep(.el-form-item__label) {
   margin-bottom: 8px;
-  color: #475569;
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
 }
 
 .question-editor-dialog__form :deep(.el-input__wrapper),
 .question-editor-dialog__form :deep(.el-select__wrapper),
 .question-editor-dialog__form :deep(.el-textarea__inner),
 .question-editor-dialog__form :deep(.el-input-number) {
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px #e2e8f0 inset;
-  background: #f8fafc;
-}
-
-.question-editor-dialog__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 1px var(--color-border) inset;
+  background: var(--color-bg-app);
 }
 
 .question-editor-dialog__footer-note {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-  line-height: 1.5;
+  line-height: var(--line-height-caption);
 }
 
 .question-editor-dialog__footer-actions {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
@@ -617,15 +522,9 @@ watch(
 }
 
 @media (max-width: 768px) {
-  .question-editor-dialog__header,
-  .question-editor-dialog__footer,
   .question-editor-dialog__group-title--row {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .question-editor-dialog__badges {
-    justify-content: flex-start;
   }
 }
 </style>

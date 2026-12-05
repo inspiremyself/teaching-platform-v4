@@ -358,14 +358,14 @@
       </aside>
     </section>
 
-    <el-dialog v-model="copyDialogVisible" width="640px" class="lab-step-copy-dialog" destroy-on-close>
+    <AppDialog
+      v-model="copyDialogVisible"
+      size="md"
+      :title="copyPreview ? `复制题项 ${copyPreview.stepNo} 到题库` : '复制题项到题库'"
+      description="预览基于已保存的题项内容，未保存的修改不会被复制。"
+      destroy-on-close
+    >
       <div v-if="copyPreview" class="lab-step-copy-dialog__shell">
-        <header class="lab-step-copy-dialog__header">
-          <p class="lab-step-copy-dialog__eyebrow">实验题项 / 复制到题库</p>
-          <h2>复制题项 {{ copyPreview.stepNo }} 到题库</h2>
-          <p class="lab-step-copy-dialog__desc">预览基于已保存的题项内容，未保存的修改不会被复制。</p>
-        </header>
-
         <dl class="lab-step-copy-dialog__list">
           <div>
             <dt>题型</dt>
@@ -391,7 +391,7 @@
           </div>
           <div>
             <dt>难度</dt>
-            <dd>进阶（固定 MEDIUM）</dd>
+            <dd>进阶</dd>
           </div>
           <div>
             <dt>解析</dt>
@@ -403,13 +403,12 @@
           <span>题目编码</span>
           <el-input v-model="copyCode" maxlength="64" placeholder="留空使用默认编码" />
         </label>
-
-        <footer class="lab-step-copy-dialog__footer">
-          <el-button @click="copyDialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="copying" @click="confirmCopyToBank">确认复制</el-button>
-        </footer>
       </div>
-    </el-dialog>
+      <template #footer>
+        <el-button @click="copyDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="copying" @click="confirmCopyToBank">确认复制</el-button>
+      </template>
+    </AppDialog>
 
     <QuestionPickerDialog v-model:visible="pickerVisible" @confirm="applyPickedQuestion" />
   </div>
@@ -419,6 +418,7 @@
 import { inject } from 'vue';
 import { LabStepsKey } from '@/composables/useLabSteps';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 const { ref, QuestionPickerDialog, FillBlankEditor, ObjectiveEditor, SubjectiveEditor, TypedEditorShell, getLabQuestionTypeLabel, normalizeLabQuestionType, loading, submitting, rows, activeExistingStepId, fillBlankEditorRef, fillBlankEditorPromptRef, typedEditor, form, subjectiveKeywords, subjectiveSettings, fillSettings, codeSettings, pickerVisible, copyDialogVisible, copying, copyCode, copyPreview, labSummaryTitle, sortedRows, totalScore, currentQuestionTypeLabel, allowPasteLabel, typedValidationMessages, contentLength, isReadyToSubmit, completionSummary, currentActionLabel, activeStepHeading, completionHint, summarizeText, openCreatePanel, selectStep, handleQuestionTypeChange, updateObjectiveOptionContent, updateBlankAnswer, removeBlank, triggerBlankInsert, insertBlankToken, addKeyword, removeKeyword, updateSubjectiveAnswer, isStepConfigured, submitForm, openCopyDialog, confirmCopyToBank, openQuestionBankPicker, applyPickedQuestion, remove, p } = inject(LabStepsKey)!;
 const onSortByChange = (value: unknown) => {
   if (typeof value !== 'string') return;
@@ -992,52 +992,10 @@ const onSortByChange = (value: unknown) => {
   text-transform: uppercase;
 }
 
-.lab-step-copy-dialog :deep(.el-dialog) {
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.lab-step-copy-dialog :deep(.el-dialog__header) {
-  display: none;
-}
-
-.lab-step-copy-dialog :deep(.el-dialog__body) {
-  padding: 0;
-}
-
 .lab-step-copy-dialog__shell {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
-  background: linear-gradient(180deg, var(--color-surface), var(--color-bg-app));
-}
-
-.lab-step-copy-dialog__header {
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(240, 253, 250, 0.95));
-}
-
-.lab-step-copy-dialog__eyebrow {
-  margin: 0;
-  color: var(--color-brand-teacher);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
-}
-
-.lab-step-copy-dialog__header h2 {
-  margin: 6px 0 0;
-  color: var(--color-text-primary);}
-
-.lab-step-copy-dialog__desc {
-  margin: 6px 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
+  gap: var(--space-4);
 }
 
 .lab-step-copy-dialog__list {
@@ -1047,7 +1005,7 @@ const onSortByChange = (value: unknown) => {
   margin: 0;
   padding: 16px;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -1109,12 +1067,6 @@ const onSortByChange = (value: unknown) => {
   border-radius: 16px;
   box-shadow: 0 0 0 1px var(--color-border) inset;
   background: var(--color-bg-app);
-}
-
-.lab-step-copy-dialog__footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
 }
 
 @media (max-width: 1280px) {

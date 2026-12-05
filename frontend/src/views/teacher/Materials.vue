@@ -107,20 +107,14 @@
       />
     </section>
 
-    <el-dialog v-model="uploadDialogVisible" width="860px" class="materials-dialog" destroy-on-close>
+    <AppDialog
+      v-model="uploadDialogVisible"
+      size="lg"
+      title="上传教学资料"
+      description="补充资料标题、类别、说明和可见范围。"
+      destroy-on-close
+    >
       <div class="materials-dialog__shell">
-        <header class="materials-dialog__header">
-          <div>
-            <p class="materials-dialog__eyebrow">教学资料 / 上传流程</p>
-            <h2>上传教学资料</h2>
-            <p class="materials-dialog__desc">补充资料标题、类别、说明和可见范围，文件上传仍走当前真实资源接口。</p>
-          </div>
-          <div class="materials-dialog__header-side">
-            <span class="materials-dialog__badge">资料入库</span>
-            <span class="materials-dialog__badge materials-dialog__badge--muted">真实文件上传</span>
-          </div>
-        </header>
-
         <section class="materials-dialog__context-grid">
           <article class="materials-dialog__context-card">
             <span class="materials-dialog__label">可见范围说明</span>
@@ -168,31 +162,21 @@
             </div>
           </section>
         </el-form>
-
-        <footer class="materials-dialog__footer">
-          <div class="materials-dialog__footer-note">上传接口、文件选择与保存方式保持不变，本次仅优化资料管理文案表达。</div>
-          <div class="materials-dialog__footer-actions">
-            <el-button @click="uploadDialogVisible = false">取消</el-button>
-            <el-button type="primary" :loading="uploading" @click="submitUpload">上传资料</el-button>
-          </div>
-        </footer>
       </div>
-    </el-dialog>
+      <template #footer>
+        <el-button @click="uploadDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="uploading" @click="submitUpload">上传资料</el-button>
+      </template>
+    </AppDialog>
 
-    <el-dialog v-model="editDialogVisible" width="860px" class="materials-dialog" destroy-on-close>
+    <AppDialog
+      v-model="editDialogVisible"
+      size="lg"
+      title="编辑资料信息"
+      description="更新标题、类别、说明和可见范围，不修改资料文件。"
+      destroy-on-close
+    >
       <div class="materials-dialog__shell">
-        <header class="materials-dialog__header">
-          <div>
-            <p class="materials-dialog__eyebrow">教学资料 / 信息维护</p>
-            <h2>编辑资料信息</h2>
-            <p class="materials-dialog__desc">更新标题、类别、说明和可见范围，不改变当前资料文件本身。</p>
-          </div>
-          <div class="materials-dialog__header-side">
-            <span class="materials-dialog__badge">信息更新</span>
-            <span class="materials-dialog__badge materials-dialog__badge--muted">文件内容不变</span>
-          </div>
-        </header>
-
         <section class="materials-dialog__context-grid">
           <article class="materials-dialog__context-card">
             <span class="materials-dialog__label">当前可见范围</span>
@@ -232,16 +216,12 @@
             </el-form-item>
           </section>
         </el-form>
-
-        <footer class="materials-dialog__footer">
-          <div class="materials-dialog__footer-note">仅更新资料展示信息，不新增任何额外业务逻辑。</div>
-          <div class="materials-dialog__footer-actions">
-            <el-button @click="editDialogVisible = false">取消</el-button>
-            <el-button type="primary" :loading="saving" @click="submitEdit">保存修改</el-button>
-          </div>
-        </footer>
       </div>
-    </el-dialog>
+      <template #footer>
+        <el-button @click="editDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="saving" @click="submitEdit">保存修改</el-button>
+      </template>
+    </AppDialog>
   </div>
 </template>
 
@@ -255,6 +235,7 @@ import type { MaterialItem, MaterialVisibility } from '@/types/material';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import { usePagedList } from '@/composables/usePagedList';
 
 const loading = ref(false);
@@ -755,88 +736,25 @@ onMounted(() => {
   background: currentColor;
 }
 
-.materials-dialog :deep(.el-dialog) {
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.materials-dialog :deep(.el-dialog__header) {
-  display: none;
-}
-
-.materials-dialog :deep(.el-dialog__body) {
-  padding: 0;
-}
-
 .materials-dialog__shell {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 24px;
-  background: linear-gradient(180deg, var(--color-surface), #f8fbff);
+  gap: var(--space-5);
 }
 
-.materials-dialog__header,
 .materials-dialog__context-card,
-.materials-dialog__group,
-.materials-dialog__footer {
+.materials-dialog__group {
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
-.materials-dialog__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 22px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(239, 246, 255, 0.96));
-}
-
-.materials-dialog__eyebrow,
 .materials-dialog__label {
   color: var(--color-brand-student-border);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
-}
-
-.materials-dialog__header h2 {
-  margin: 8px 0 0;
-  color: var(--color-text-primary);}
-
-.materials-dialog__desc {
-  margin: 8px 0 0;
-  max-width: 540px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-body);
-}
-
-.materials-dialog__header-side {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.materials-dialog__badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: #dbeafe;
-  color: var(--color-info);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-}
-
-.materials-dialog__badge--muted {
-  background: var(--color-bg-subtle);
-  color: var(--color-text-secondary);
 }
 
 .materials-dialog__context-grid,
@@ -893,7 +811,7 @@ onMounted(() => {
 .materials-dialog__form :deep(.el-input__wrapper),
 .materials-dialog__form :deep(.el-select__wrapper),
 .materials-dialog__form :deep(.el-textarea__inner) {
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   box-shadow: 0 0 0 1px var(--color-border) inset;
   background: var(--color-bg-app);
 }
@@ -902,30 +820,10 @@ onMounted(() => {
   width: 100%;
   min-height: 42px;
   padding: 10px 12px;
-  border: 1px dashed #bfdbfe;
-  border-radius: 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
   background: var(--color-info-soft);
-  color: #334155;
-}
-
-.materials-dialog__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
-}
-
-.materials-dialog__footer-note {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
-}
-
-.materials-dialog__footer-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 1280px) {
@@ -980,16 +878,6 @@ onMounted(() => {
   }
 
   .material-row__actions {
-    justify-content: flex-start;
-  }
-
-  .materials-dialog__header,
-  .materials-dialog__footer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .materials-dialog__header-side {
     justify-content: flex-start;
   }
 

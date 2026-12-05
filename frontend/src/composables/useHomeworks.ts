@@ -188,7 +188,7 @@ const currentEditorQuestion = computed<QuestionEditorDialogValue | null>(() => {
 const questionDialogDescription = computed(() =>
   questionEditorMode.value === 'BANK'
     ? '修改仅作用于本作业快照，不同步题库；题库资产请到题库管理台维护。'
-    : '使用共享题目编辑器维护内联题的题干、选项、答案与解析，保存后写入当前作业题目清单。',
+    : '维护本作业内联题的题干、选项、答案与解析，保存后写入题目清单。',
 );
 
 const questionDialogSubmitText = computed(() => (questionEditorMode.value === 'BANK' ? '保存作业题目' : '保存内联题'));

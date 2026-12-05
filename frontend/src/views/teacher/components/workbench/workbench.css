@@ -343,33 +343,6 @@
   font-size: var(--font-size-sm);
 }
 
-.task-editor-dialog__shell {
-  display: grid;
-  gap: 14px;
-}
-
-.task-editor-dialog__header {
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--wb-border);
-}
-
-.task-editor-dialog__header h2 {
-  margin: 6px 0;}
-
-.task-editor-dialog__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 16px;
-}
-
-.task-editor-dialog__footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--wb-border);
-}
-
 @media (min-width: 900px) {
   .grading-workspace .grading-layout {
     flex: 1;

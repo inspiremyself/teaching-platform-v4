@@ -84,7 +84,7 @@
       />
     </AppTableCard>
 
-    <el-dialog v-model="dialogVisible" :title="editingId ? '编辑学生' : '新增学生'" width="480px" destroy-on-close>
+    <AppDialog v-model="dialogVisible" size="sm" :title="editingId ? '编辑学生' : '新增学生'" destroy-on-close>
       <el-form label-position="top">
         <el-form-item v-if="!editingId" label="账号" for="admin-student-username">
           <el-input id="admin-student-username" v-model="form.username" placeholder="例如：20260011" />
@@ -105,9 +105,9 @@
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submit(submitHandlers)">保存</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
 
-    <el-dialog v-model="resetDialogVisible" title="重置密码" width="480px" destroy-on-close>
+    <AppDialog v-model="resetDialogVisible" size="sm" title="重置密码" description="修改该学生的登录密码。" destroy-on-close>
       <el-alert
         v-if="resetTarget"
         type="error"
@@ -144,9 +144,9 @@
         <el-button @click="resetDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="resetSubmitting" @click="submitReset">确定</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
 
-    <el-dialog v-model="importDialogVisible" title="批量导入学生" width="640px" destroy-on-close>
+    <AppDialog v-model="importDialogVisible" size="md" title="批量导入学生" destroy-on-close>
       <el-alert
         type="info"
         :closable="false"
@@ -202,13 +202,14 @@
         <el-button @click="importDialogVisible = false">关闭</el-button>
         <el-button type="primary" :loading="importing" @click="submitImport">开始导入</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { UploadFile } from 'element-plus';

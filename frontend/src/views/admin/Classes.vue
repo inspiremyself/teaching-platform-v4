@@ -86,7 +86,7 @@
       />
     </AppTableCard>
 
-    <el-dialog v-model="dialogVisible" :title="editingId ? '编辑班级' : '新建班级'" width="640px" destroy-on-close>
+    <AppDialog v-model="dialogVisible" size="md" :title="editingId ? '编辑班级' : '新建班级'" destroy-on-close>
       <el-form label-position="top">
         <div class="form-grid">
           <el-form-item label="班级名称">
@@ -161,13 +161,14 @@
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="submit(submitHandlers)">保存</el-button>
       </template>
-    </el-dialog>
+    </AppDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
+import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { ElMessage, ElMessageBox } from 'element-plus';

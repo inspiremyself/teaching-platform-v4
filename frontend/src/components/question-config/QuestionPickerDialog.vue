@@ -1,17 +1,16 @@
 <template>
-  <el-dialog v-model="dialogVisible" width="1100px" class="question-picker-dialog" destroy-on-close>
-    <div class="question-picker-dialog__shell">
-      <header class="question-picker-dialog__header">
-        <div>
-          <p class="question-picker-dialog__eyebrow">共享题目配置 / 题库选择</p>
-          <h2>从题库挑选题目</h2>
-          <p class="question-picker-dialog__desc">复用现有题库检索能力，批量挑选题目并生成后续作业/考试可复用的题目配置。</p>
-        </div>
-        <div class="question-picker-dialog__summary">
-          <span class="question-picker-dialog__summary-chip">已选 {{ selectedRows.length }} 题</span>
-        </div>
-      </header>
+  <AppDialog
+    v-model="dialogVisible"
+    size="xl"
+    title="从题库挑选题目"
+    description="批量挑选题目并配置顺序与分值。"
+    destroy-on-close
+  >
+    <template #meta>
+      <AppMetaChip :value="String(selectedRows.length)" label="已选" />
+    </template>
 
+    <div class="question-picker-dialog__shell">
       <section class="question-picker-dialog__panel">
         <div class="question-picker-dialog__filters-grid">
           <label class="question-picker-dialog__field">
@@ -84,16 +83,12 @@
           @score-change="updateSelectedScore"
         />
       </section>
-
-      <footer class="question-picker-dialog__footer">
-        <div class="question-picker-dialog__footer-note">仅输出共享题目配置，不在此组件内处理页面保存或后端持久化。</div>
-        <div class="question-picker-dialog__footer-actions">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" :disabled="!selectedConfigs.length" @click="confirmSelection">确认带入</el-button>
-        </div>
-      </footer>
     </div>
-  </el-dialog>
+    <template #footer>
+      <el-button @click="dialogVisible = false">取消</el-button>
+      <el-button type="primary" :disabled="!selectedConfigs.length" @click="confirmSelection">确认带入</el-button>
+    </template>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -104,6 +99,8 @@ import type { ConfiguredQuestionItem } from '@/types/question-config'
 import type { QuestionDifficulty, QuestionItem, QuestionType } from '@/types/question'
 import { usePagedList } from '@/composables/usePagedList'
 import AppListPagination from '@/components/ui/AppListPagination.vue'
+import AppDialog from '@/components/ui/AppDialog.vue'
+import AppMetaChip from '@/components/ui/AppMetaChip.vue'
 import { QUESTION_TYPED_EDITOR_KIND_OPTIONS, TYPED_EDITOR_LABELS } from '@/components/typed-editor/constants'
 import { parseQuestionAnswerArray } from '@/components/typed-editor/hydrators/fromQuestion'
 import { defaultScoreByType } from '@/constants/questionScoreDefaults'
@@ -285,90 +282,34 @@ watch(
 </script>
 
 <style scoped>
-.question-picker-dialog :deep(.el-dialog) {
-  border-radius: 28px;
-  overflow: hidden;
-}
-
-.question-picker-dialog :deep(.el-dialog__header) {
-  display: none;
-}
-
-.question-picker-dialog :deep(.el-dialog__body) {
-  padding: 0;
-}
-
 .question-picker-dialog__shell {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  gap: var(--space-5);
 }
 
-.question-picker-dialog__header,
 .question-picker-dialog__panel,
-.question-picker-dialog__selected-panel,
-.question-picker-dialog__footer {
-  border: 1px solid #e2e8f0;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.96);
-}
-
-.question-picker-dialog__header,
-.question-picker-dialog__footer,
-.question-picker-dialog__selected-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.question-picker-dialog__header {
+.question-picker-dialog__selected-panel {
   padding: 16px;
-  background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(240, 253, 250, 0.95));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .question-picker-dialog__eyebrow {
   margin: 0;
-  color: #0f766e;
+  color: var(--color-brand-teacher);
   font-size: var(--font-size-xs);
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
 }
 
-.question-picker-dialog__header h2,
 .question-picker-dialog__selected-head h3 {
   margin: 4px 0 0;
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: var(--font-size-lg);
-  font-weight: 800;
-}
-
-.question-picker-dialog__desc {
-  margin: 6px 0 0;
-  color: #475569;
-  font-size: var(--font-size-sm);
-  line-height: 1.6;
-}
-
-.question-picker-dialog__summary-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: #ccfbf1;
-  color: #115e59;
-  font-size: var(--font-size-xs);
-  font-weight: 800;
-}
-
-.question-picker-dialog__panel,
-.question-picker-dialog__selected-panel,
-.question-picker-dialog__footer {
-  padding: 16px;
+  font-weight: var(--font-weight-bold);
 }
 
 .question-picker-dialog__filters-grid {
@@ -384,10 +325,10 @@ watch(
 }
 
 .question-picker-dialog__field-label {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
 }
 
@@ -402,40 +343,26 @@ watch(
 }
 
 .question-picker-dialog__cell-main strong {
-  color: #0f766e;
+  color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
 }
 
 .question-picker-dialog__cell-main span {
-  color: #334155;
-  line-height: 1.6;
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-body);
 }
 
 .question-picker-dialog__selected-head {
-  margin-bottom: 14px;
-}
-
-.question-picker-dialog__footer-note {
-  color: #64748b;
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-}
-
-.question-picker-dialog__footer-actions {
   display: flex;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: 14px;
 }
 
 @media (max-width: 900px) {
   .question-picker-dialog__filters-grid {
     grid-template-columns: 1fr;
-  }
-
-  .question-picker-dialog__header,
-  .question-picker-dialog__footer,
-  .question-picker-dialog__selected-head {
-    flex-direction: column;
-    align-items: stretch;
   }
 }
 </style>

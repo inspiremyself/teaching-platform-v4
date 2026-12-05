@@ -1,19 +1,16 @@
 <template>
-  <el-dialog
+  <AppDialog
     v-model="dialogVisible"
+    size="xl"
     title="批量导入题目"
-    width="980px"
+    description="上传题目 JSON 文件（支持单选 / 多选 / 判断）；任一行校验错误则整批不导入。"
     destroy-on-close
-    class="question-import-dialog"
     :close-on-click-modal="!importing"
     :close-on-press-escape="!importing"
     :show-close="!importing"
     :before-close="handleBeforeClose"
   >
     <div class="question-import-dialog__shell">
-      <p class="question-import-dialog__desc">
-        上传题目 JSON 文件（支持单选 / 多选 / 判断）。任一行校验错误则整批不导入；已存在的编码与文件内重复编码自动跳过。
-      </p>
 
       <div class="question-import-dialog__toolbar">
         <el-button :disabled="importing" @click="downloadQuestionImportTemplate">下载规范示例</el-button>
@@ -141,7 +138,7 @@
         </el-button>
       </div>
     </template>
-  </el-dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -159,6 +156,7 @@ import {
   validateImportFileMeta,
 } from '@/utils/questionImportSpec'
 import QuestionImportSpecPanel from './QuestionImportSpecPanel.vue'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import type { ImportParseResult, ImportPreviewRow, ImportQuestionDraft } from '@/types/question-import'
 import type { CreateQuestionPayload } from '@/types/question'
 
@@ -411,31 +409,20 @@ watch(
 </script>
 
 <style scoped>
-.question-import-dialog :deep(.el-dialog__body) {
-  padding-top: 8px;
-}
-
 .question-import-dialog__shell {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.question-import-dialog__desc {
-  margin: 0;
-  color: #475569;
-  font-size: var(--font-size-sm);
-  line-height: 1.7;
+  gap: var(--space-3);
 }
 
 .question-import-dialog__toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-import-dialog__toolbar-note {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
@@ -446,7 +433,7 @@ watch(
 }
 
 .question-import-dialog__file-panel-title {
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
@@ -457,26 +444,26 @@ watch(
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--color-border);
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }
 
 .question-import-dialog__file-panel-drop.is-dragover {
-  border-color: #0d9488;
-  background: #f0fdfa;
+  border-color: var(--color-brand-teacher-border);
+  background: var(--color-brand-teacher-soft);
 }
 
 .question-import-dialog__file-panel-meta {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #475569;
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
 .question-import-dialog__file-panel-meta strong {
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
 }
 
@@ -490,7 +477,7 @@ watch(
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
@@ -509,8 +496,8 @@ watch(
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #ccfbf1;
-  color: #115e59;
+  background: var(--color-status-active-soft);
+  color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
@@ -566,16 +553,16 @@ watch(
 }
 
 .question-import-dialog__progress-text {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
 
 .question-import-dialog__results {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 10px 12px;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }
 
 .question-import-dialog__results-head {
@@ -583,7 +570,7 @@ watch(
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
 }
 
@@ -608,7 +595,7 @@ watch(
 
 .question-import-dialog__result-line,
 .question-import-dialog__result-code {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 }
 
@@ -629,7 +616,7 @@ watch(
 }
 
 .question-import-dialog__result-message {
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .question-import-dialog__footer {
