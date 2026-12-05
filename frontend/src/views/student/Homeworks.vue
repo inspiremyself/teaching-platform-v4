@@ -4,18 +4,12 @@
       <section class="workbench-header student-homeworks-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <div class="student-homeworks-header__title-row">
-              <h1>我的作业</h1>
-              <span class="student-homeworks-header__summary">{{ p.total.value }} 条任务</span>
-            </div>
+            <h1>我的作业</h1>
           </div>
-        </div>
-
-        <div class="workbench-meta student-homeworks-meta">
-          <AppMetaChip :value="String(p.total.value)" label="当前可见" />
-          <AppMetaChip :value="String(activeCount)" label="进行中" />
-          <AppMetaChip :value="String(upcomingCount)" label="即将截止" />
-          <AppMetaChip :value="String(completedCount)" label="已提交/批改" tone="accent" />
+          <div class="student-homeworks-header__stats">
+            <AppMetaChip :value="String(p.total.value)" label="任务总数" />
+            <AppMetaChip :value="String(activeCount)" label="进行中" tone="accent" />
+          </div>
         </div>
       </section>
 
@@ -60,42 +54,30 @@
           <article v-for="row in p.rows.value" :key="row.id" class="app-task-card student-homework-card student-homework-card--compact">
             <div class="student-homework-card__head">
               <div class="student-homework-card__title-wrap">
-                <div class="student-homework-card__topline">
-                  <span class="student-homework-card__eyebrow">{{ row.className || '当前班级作业' }}</span>
-                  <span class="student-homework-chip">{{ dueHint(row.dueAt) }}</span>
-              </div>
-              <div class="student-homework-card__title-row">
                 <h2>{{ row.title }}</h2>
-                <AppStatusTag :tone="statusTone(row.submissionStatus)" :label="submissionStatusLabel(row.submissionStatus)" />
-              </div>
                 <p class="student-homework-card__desc">
-                  {{ row.description || '暂无补充说明，进入详情页查看完整作答区与反馈信息。' }}
+                  {{ dueHint(row.dueAt) }} · {{ row.description || '进入详情页查看完整作答区与反馈信息。' }}
                 </p>
               </div>
-              <div class="student-homework-card__cta">
-                <el-button type="primary" @click="goDetail(row.id)">进入详情页</el-button>
-              </div>
+              <AppStatusTag :tone="statusTone(row.submissionStatus)" :label="submissionStatusLabel(row.submissionStatus)" />
+              <el-button type="primary" @click="goDetail(row.id)">进入详情页</el-button>
             </div>
 
-          <div class="app-task-meta-grid student-homework-card__info-row">
-            <div class="homework-info-chip">
-              <span class="student-homework-card__label">作业状态</span>
-              <strong>{{ taskStageLabel(row) }}</strong>
+            <div class="app-task-meta-grid student-homework-card__info-row">
+              <div class="homework-info-chip">
+                <span class="student-homework-card__label">作业阶段</span>
+                <strong>{{ statusLabel(row.status) }}</strong>
+              </div>
+              <div class="homework-info-chip">
+                <span class="student-homework-card__label">截止时间</span>
+                <strong>{{ formatDateTime(row.dueAt) }}</strong>
+              </div>
+              <div class="homework-info-chip">
+                <span class="student-homework-card__label">当前结果</span>
+                <strong>{{ typeof row.totalScore === 'number' ? `${row.totalScore} 分` : '待反馈' }}</strong>
+              </div>
             </div>
-            <div class="homework-info-chip">
-              <span class="student-homework-card__label">截止时间</span>
-              <strong>{{ formatDateTime(row.dueAt) }}</strong>
-            </div>
-            <div class="homework-info-chip">
-              <span class="student-homework-card__label">当前结果</span>
-              <strong>{{ typeof row.totalScore === 'number' ? `${row.totalScore} 分` : '待反馈' }}</strong>
-            </div>
-            <div class="homework-info-chip homework-info-chip--status">
-              <span class="student-homework-card__label">提交状态</span>
-              <strong>{{ submissionStatusLabel(row.submissionStatus) }}</strong>
-            </div>
-          </div>
-        </article>
+          </article>
       </template>
 
       <AppEmptyState v-else description="暂无匹配作业" />
@@ -140,16 +122,6 @@ const filterText = (key: string): string => {
 };
 
 const activeCount = computed(() => p.rows.value.filter(row => row.status === ACTIVITY_STATUS.PUBLISHED).length);
-const completedCount = computed(() => p.rows.value.filter(row => row.submissionStatus === SUBMISSION_STATUS.SUBMITTED || row.submissionStatus === SUBMISSION_STATUS.GRADED).length);
-const upcomingCount = computed(() => {
-  const now = Date.now();
-  const nextDay = now + 24 * 60 * 60 * 1000;
-  return p.rows.value.filter(row => {
-    if (!row.dueAt) return false;
-    const dueTime = new Date(row.dueAt).getTime();
-    return !Number.isNaN(dueTime) && dueTime >= now && dueTime <= nextDay;
-  }).length;
-});
 
 const onFilterInput = (key: string, value: unknown) => {
   p.setFilter(key, typeof value === 'string' && value ? value : undefined);
@@ -189,13 +161,6 @@ const resetFilters = () => {
 const activityStatusOf = (status: HomeworkStatus) => resolveStatusPresentation({ module: 'homework', kind: 'activity', scene: 'student', status });
 
 const statusLabel = (status: HomeworkStatus) => (status ? activityStatusOf(status).label : '未知');
-
-const taskStageLabel = (row: HomeworkListItem) => {
-  if (row.submissionStatus === SUBMISSION_STATUS.GRADED) return '已批改';
-  if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED) return '已提交';
-  if (row.submissionStatus === SUBMISSION_STATUS.SAVED) return '进行中';
-  return statusLabel(row.status);
-};
 
 const submissionStatusOf = (status: string) => resolveStatusPresentation({ module: 'homework', kind: 'submission', scene: 'student', status, unknownLabel: '未开始' });
 
@@ -575,10 +540,17 @@ onMounted(fetchData);
 }
 
 .student-toolbar-card {
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 12px;
+  padding: 12px 14px;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.student-homeworks-header__stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .student-toolbar-card__main {
@@ -606,15 +578,15 @@ onMounted(fetchData);
 }
 
 .student-homework-card {
-  gap: 6px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 12px 14px;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .student-homework-card__head {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
 }
@@ -632,18 +604,12 @@ onMounted(fetchData);
   margin-bottom: 4px;
 }
 
-.student-homework-card__title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+.student-homework-card__title-wrap h2 {
+  margin: 0;
 }
 
-.student-homework-card__title-row h2 {
-  margin: 0;}
-
 .student-homework-card__desc {
-  margin-top: 2px;
+  margin-top: 4px;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-heading);
   display: -webkit-box;
@@ -654,8 +620,8 @@ onMounted(fetchData);
 
 .student-homework-card__info-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .homework-info-chip {
@@ -674,41 +640,33 @@ onMounted(fetchData);
   background: linear-gradient(135deg, rgba(248, 250, 252, 0.96), rgba(239, 246, 255, 0.9));
 }
 
-.student-homework-card__cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.student-homework-card__cta :deep(.el-button) {
-  padding: 6px 10px;
-  min-height: 28px;
-}
-
 .student-homework-chip {
   padding: 5px 8px;
   font-size: var(--font-size-sm);
 }
 
 @media (max-width: 1024px) {
+  .student-homework-card__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .student-homework-card__head .el-button {
+    grid-column: 1 / -1;
+  }
+
   .student-homework-card__info-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 640px) {
-  .student-homeworks-header__title-row,
-  .student-homework-card__head,
-  .student-homework-card__title-row,
-  .student-homework-card__cta {
-    flex-direction: column;
-    align-items: stretch;
+@media (max-width: 768px) {
+  .student-toolbar-card__main,
+  .student-toolbar-filters {
+    flex-wrap: wrap;
   }
 
-  .student-homework-card__cta {
-    width: 100%;
+  .student-homework-card__head {
+    grid-template-columns: 1fr;
   }
 
   .student-homework-card__info-row {

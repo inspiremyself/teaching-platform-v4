@@ -6,7 +6,6 @@
       <ActionButton label="下一个学生" tone="ghost" :disabled="!nextStudentReport" @click="goReport(nextStudentReport?.id)" />
       <ActionButton label="下一个班级" tone="ghost" :disabled="!nextClassReport" @click="goReport(nextClassReport?.id)" />
       <ActionButton label="回到详细批改" tone="ghost" @click="goDetail()" />
-      <ActionButton label="提交全部评分" tone="primary" :disabled="isReadOnly" @click="submitGrade" />
     </template>
 
     <template #queue>
@@ -94,7 +93,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="260" align="right" fixed="right">
+        <el-table-column label="操作" width="220" align="right" fixed="right">
           <template #default="scope">
             <div class="batch-row-actions">
               <el-button link type="primary" @click="goDetail(itemKey(scope.row))">详情</el-button>

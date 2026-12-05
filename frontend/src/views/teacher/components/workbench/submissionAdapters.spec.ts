@@ -13,6 +13,11 @@ describe('submissionAdapters', () => {
     expect(item.integrityCount).toBeNull()
   })
 
+  it('prefers real studentNo and falls back to studentUsername', () => {
+    expect(submissionAdapterOf('EXAM').adapt({ submissionId: 5, studentNo: '20260001', studentUsername: 'legacy' }, {}).studentNo).toBe('20260001')
+    expect(submissionAdapterOf('HOMEWORK').adapt({ id: 6, studentUsername: '20260002' }, {}).studentNo).toBe('20260002')
+  })
+
   it('maps exam leaveCount to integrityCount', () => {
     const item = submissionAdapterOf('EXAM').adapt(
       { submissionId: 4, studentName: '学生D', status: 'SUBMITTED', leaveCount: 3 },

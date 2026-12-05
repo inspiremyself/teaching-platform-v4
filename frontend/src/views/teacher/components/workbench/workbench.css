@@ -210,10 +210,19 @@
 .action-button--warning { background: var(--wb-warning-soft); color: var(--wb-warning); }
 .action-button--primary { background: var(--wb-primary); color: #fff; }
 
+.grading-workspace .workbench-header__meta {
+  width: 100%;
+}
+
+.grading-workspace .workbench-header__actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .grading-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 300px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   align-items: start;
 }
 
@@ -221,15 +230,6 @@
 .grading-layout__detail,
 .grading-layout__summary {
   min-width: 0;
-}
-
-@media (max-width: 1280px) {
-  .grading-layout {
-    grid-template-columns: 280px minmax(0, 1fr);
-  }
-  .grading-layout__summary {
-    grid-column: 1 / -1;
-  }
 }
 
 .submission-queue {
@@ -343,19 +343,31 @@
   font-size: var(--font-size-sm);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
+  .grading-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .grading-layout__summary {
+    grid-column: 1 / -1;
+  }
+
   .grading-workspace .grading-layout {
     flex: 1;
     min-height: 0;
     align-items: stretch;
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
   .grading-workspace .grading-layout__queue,
-  .grading-workspace .grading-layout__detail,
-  .grading-workspace .grading-layout__summary {
+  .grading-workspace .grading-layout__detail {
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
+  }
+
+  .grading-workspace .grading-layout__summary {
+    overflow: visible;
   }
 
   .grading-workspace .submission-queue,
@@ -371,12 +383,22 @@
   }
 }
 
-@media (min-width: 900px) and (max-width: 1280px) {
+@media (min-width: 1280px) {
+  .grading-layout {
+    grid-template-columns: 240px minmax(0, 1fr) 280px;
+  }
+
+  .grading-layout__summary {
+    grid-column: auto;
+  }
+
   .grading-workspace .grading-layout {
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .grading-workspace .grading-layout__summary {
-    overflow: visible;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 }

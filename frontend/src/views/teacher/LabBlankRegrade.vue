@@ -53,7 +53,6 @@
                   <div class="blank-regrade-item-card__badge">{{ String(item.stepNo).padStart(2, '0') }}</div>
                   <div>
                     <div class="blank-regrade-item-card__topline">
-                      <span>题项 {{ item.stepNo }}</span>
                       <span>{{ questionTypeLabel(item.questionType) }}</span>
                     </div>
                     <strong>{{ item.title }}</strong>
@@ -62,7 +61,6 @@
                 </div>
                 <div class="blank-regrade-item-card__meta">
                   <span>{{ item.stepScore }} 分</span>
-                  <span>ID #{{ item.id }}</span>
                 </div>
               </button>
             </template>
@@ -131,8 +129,8 @@
             ref="distributionTableRef"
           >
             <el-table-column type="selection" width="56" reserve-selection />
-            <el-table-column prop="answerText" label="学生答案" min-width="240" show-overflow-tooltip />
-            <el-table-column prop="normalizedAnswer" label="归一化答案" min-width="220" show-overflow-tooltip />
+            <el-table-column prop="answerText" label="学生答案" min-width="240" />
+            <el-table-column prop="normalizedAnswer" label="归一化答案" min-width="220" />
             <el-table-column prop="count" label="人数" width="100" />
             <el-table-column label="当前判对" width="120">
               <template #default="scope">

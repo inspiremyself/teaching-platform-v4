@@ -22,7 +22,7 @@
       <template v-if="p.rows.value.length">
         <article v-for="entry in p.rows.value" :key="entry.studentId" class="answers-wall-card">
           <header class="answers-wall-card__header">
-            <div>
+            <div class="answers-wall-card__identity">
               <strong>{{ entry.studentName }}</strong>
               <span>{{ entry.studentNo }}</span>
             </div>
@@ -165,9 +165,15 @@ onMounted(() => {
   margin-bottom: var(--space-3);
 }
 
+.answers-wall-card__identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .answers-wall-card__header strong {
-  display: block;
-  margin-bottom: var(--space-1);
+  margin: 0;
 }
 
 .answers-wall-card__header span {
@@ -177,9 +183,10 @@ onMounted(() => {
 
 .answers-wall-card__meta {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  align-items: flex-end;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }

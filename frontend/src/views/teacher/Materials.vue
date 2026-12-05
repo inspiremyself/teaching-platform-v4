@@ -67,6 +67,10 @@
               <div class="material-row__title-line">
                 <h3>{{ row.title }}</h3>
                 <span class="material-chip material-chip--category">{{ categoryLabel(row.category) }}</span>
+                <span :class="['material-chip', row.visibility === 'ALL' ? 'material-chip--public' : 'material-chip--teacher']">
+                  <span class="material-chip__dot"></span>
+                  {{ visibilityLabel(row.visibility) }}
+                </span>
               </div>
               <p class="material-row__description">{{ row.description || '暂无资料说明' }}</p>
               <div class="material-row__meta">
@@ -74,19 +78,7 @@
                   <span class="material-symbols-outlined">attach_file</span>
                   {{ row.fileName }}
                 </span>
-                <span>
-                  <span class="material-symbols-outlined">badge</span>
-                  上传者 #{{ row.uploaderUserId }}
-                </span>
               </div>
-            </div>
-
-            <div class="material-row__visibility">
-              <span :class="['material-chip', row.visibility === 'ALL' ? 'material-chip--public' : 'material-chip--teacher']">
-                <span class="material-chip__dot"></span>
-                {{ visibilityLabel(row.visibility) }}
-              </span>
-              <small>{{ visibilityHint(row.visibility) }}</small>
             </div>
 
             <div class="material-row__actions">
@@ -604,7 +596,7 @@ onMounted(() => {
 
 .material-row {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1.9fr) minmax(160px, 0.7fr) minmax(220px, 0.95fr);
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: center;
   padding: 14px 16px;
@@ -661,6 +653,10 @@ onMounted(() => {
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
   color: var(--color-text-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
 }
 
 .material-row__meta {

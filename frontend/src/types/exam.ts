@@ -21,6 +21,8 @@ export interface ExamListItem {
   canStart?: boolean
   canResume?: boolean
   canViewResult?: boolean
+  lockdownEnabled?: boolean
+  lockdownRequireFullscreen?: boolean
   scoreVisibilityMode?: ScoreVisibilityMode | null
   targetType?: AssignmentTargetFields['targetType']
   targetCount?: number
@@ -91,6 +93,7 @@ export interface ExamDetailForStudent extends ExamDetailBase {
   totalScore?: number | null
   resultAvailable?: boolean
   gradingInProgress?: boolean
+  hasManualGrading?: boolean
 }
 
 /** 教师端考试详情：成绩发布状态与总评 */
@@ -159,6 +162,16 @@ export interface UpdateExamPayload {
 
 export interface SubmitExamPayload {
   answers: Array<Omit<UnifiedQuestionAnswerPayload, 'questionRefId'> & { questionId: number; answer?: any }>
+}
+
+export interface SubmitExamResult {
+  submissionId: number
+  status: ExamSubmissionStatus
+  resultAvailable: boolean
+  autoScore: number | null
+  totalScore: number | null
+  gradingInProgress: boolean
+  hasManualGrading: boolean
 }
 
 export interface ExamSubmissionListItem {

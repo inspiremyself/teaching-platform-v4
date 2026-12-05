@@ -94,16 +94,6 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="任务节奏" min-width="260">
-          <template #default="{ row }">
-            <div class="workbench-timeline">
-              <div class="workbench-timeline__item"><span>开始</span><strong>{{ formatDateTime(row.startAt) }}</strong></div>
-              <div class="workbench-timeline__item"><span>截止</span><strong>{{ formatDateTime(row.endAt) }}</strong></div>
-              <div class="workbench-timeline__item"><span>状态</span><strong>{{ row.statusLabel }}</strong></div>
-            </div>
-          </template>
-        </el-table-column>
-
         <el-table-column label="提交概览" width="200">
           <template #default="{ row }">
             <div class="workbench-submission">
@@ -322,6 +312,13 @@ const formatWindow = (start?: string | null, end?: string | null) =>
 </script>
 
 <style scoped>
+.workbench-cell__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
 .homeworks-page {
   display: flex;
   flex-direction: column;

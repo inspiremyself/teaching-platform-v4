@@ -181,6 +181,8 @@ public class ExamConfigService {
                     map.put("canStart", canStart);
                     map.put("canResume", canResume);
                     map.put("canViewResult", canViewResult);
+                    map.put("lockdownEnabled", exam.isLockdownEnabled());
+                    map.put("lockdownRequireFullscreen", exam.isLockdownRequireFullscreen());
                     result.add(map);
                 }
             }
@@ -345,8 +347,12 @@ public class ExamConfigService {
         List<ExamQuestion> examQuestions = examQuestionRepository.findByExamIdOrderBySortOrder(id);
 
         List<Map<String, Object>> questionList = new ArrayList<>();
+        boolean hasManualGrading = false;
         for (ExamQuestion eq : examQuestions) {
             QuestionSnapshot snapshot = support.resolveQuestionSnapshot(eq, currentUser.schoolId());
+            if (!examScoringService.isObjective(snapshot.questionType())) {
+                hasManualGrading = true;
+            }
             Map<String, Object> qMap = new LinkedHashMap<>();
             qMap.put("questionId", eq.getQuestionId());
             qMap.put("sortOrder", eq.getSortOrder());
@@ -374,6 +380,7 @@ public class ExamConfigService {
 
         // For students: enrich with submission state so frontend can restore progress/result
         if (currentUser.role() == UserRole.STUDENT) {
+            result.put("hasManualGrading", hasManualGrading);
             Optional<ExamSubmission> submissionOpt = examSubmissionRepository.findByExamIdAndStudentId(id, currentUser.id());
             if (submissionOpt.isPresent()) {
                 ExamSubmission submission = submissionOpt.get();

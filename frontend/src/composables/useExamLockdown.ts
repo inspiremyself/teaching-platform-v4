@@ -1,15 +1,17 @@
-/**
- * 学生端考试模式锁定（技术方案 D15–D17）。
- *
- * 只做浏览器内可观测行为记录与视觉约束：全屏请求必须由用户手势触发，失败或移动端降级为仅记录；
- * 阈值判定、会话拦截和自动交卷全部由服务端完成，前端计数只用于提示。
- */
 import { computed, onMounted, onUnmounted, reactive, ref, watch, type Ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import { examIntegrityReporter } from '@/utils/examIntegrityReporter'
+import { exitExamFullscreen, isFullscreenApiSupported, requestExamFullscreen } from '@/utils/examFullscreen'
+import {
+  buildAutoSubmitAlert,
+  buildIntegrityAlert,
+  remainingLeaveCountOf,
+  type IntegrityAlert,
+} from '@/utils/examIntegrityFeedback'
 import type { ExamDetail } from '@/types/exam'
+import type { ExamIntegrityEventType } from '@/types/enums'
 
 interface ExamLockdownOptions {
   examId: string
@@ -19,6 +21,7 @@ interface ExamLockdownOptions {
 }
 
 const BLUR_DEBOUNCE_MS = 300
+const FULLSCREEN_FAILURE_MESSAGE = '当前浏览器无法满足全屏要求，请使用支持全屏的桌面浏览器；可安全离开本页并联系教师'
 
 export function useExamLockdown(options: ExamLockdownOptions) {
   const authStore = useAuthStore()
@@ -28,20 +31,17 @@ export function useExamLockdown(options: ExamLockdownOptions) {
   const showWatermark = computed(() => options.detail.value?.lockdownShowWatermark !== false)
   const maxLeaveCount = computed(() => options.detail.value?.lockdownMaxLeaveCount ?? 0)
 
-  const isFullscreen = ref(false)
+  const isFullscreen = ref(typeof document !== 'undefined' && Boolean(document.fullscreenElement))
   const fullscreenPending = ref(false)
-  const leaveCount = ref(0)
+  const fullscreenSupported = ref(isFullscreenApiSupported())
+  const fullscreenFailureReason = ref('')
+  const serverLeaveCount = ref<number | null>(null)
+  const leaveCount = computed(() => serverLeaveCount.value)
   const fullscreenExitCount = ref(0)
-  const maskVisible = ref(false)
-  const fullscreenSupported = ref(
-    typeof document !== 'undefined'
-      && typeof document.documentElement.requestFullscreen === 'function'
-      && !window.matchMedia('(pointer: coarse)').matches,
-  )
-
-  const remainingLeaveCount = computed(() =>
-    maxLeaveCount.value > 0 ? Math.max(maxLeaveCount.value - leaveCount.value, 0) : null,
-  )
+  const integrityAlert = ref<IntegrityAlert | null>(null)
+  const maskVisible = computed(() => active.value && requireFullscreen.value
+    && (!isFullscreen.value || fullscreenPending.value))
+  const remainingLeaveCount = computed(() => remainingLeaveCountOf(serverLeaveCount.value, maxLeaveCount.value))
   const watermarkText = computed(() => {
     const user = authStore.user
     const who = [user?.displayName, user?.username].filter(Boolean).join(' / ')
@@ -51,51 +51,69 @@ export function useExamLockdown(options: ExamLockdownOptions) {
   let hiddenAt: number | null = null
   let blurTimer = 0
   let leaveTracked = false
+  let integrityNotification: ReturnType<typeof ElNotification> | null = null
+  const observedCounts = new Map<string, number>()
 
-  const track = (type: Parameters<typeof examIntegrityReporter.track>[0], payload: Record<string, unknown> = {}) => {
+  const showIntegrityAlert = (alert: IntegrityAlert) => {
+    integrityAlert.value = alert
+    integrityNotification?.close()
+    integrityNotification = ElNotification({
+      title: alert.title,
+      message: alert.message,
+      type: alert.tone === 'danger' ? 'error' : 'warning',
+      customClass: `exam-integrity-notification exam-integrity-notification--${alert.tone}`,
+      position: 'top-left',
+      duration: 5000,
+      showClose: true,
+    })
+  }
+
+  const track = (type: ExamIntegrityEventType, payload: Record<string, unknown> = {}) => {
+    const key = `${options.examId}:${type}`
+    const observedCount = (observedCounts.get(key) ?? 0) + 1
+    const alert = buildIntegrityAlert({
+      eventType: type,
+      observedCount,
+      serverLeaveCount: serverLeaveCount.value,
+      lockdownMaxLeaveCount: maxLeaveCount.value,
+    })
+    if (alert) {
+      observedCounts.set(key, observedCount)
+      showIntegrityAlert(alert)
+    }
     examIntegrityReporter.track(type, payload)
   }
 
   const enterFullscreen = async (): Promise<boolean> => {
-    if (!fullscreenSupported.value) return false
     fullscreenPending.value = true
+    fullscreenFailureReason.value = ''
     try {
-      await document.documentElement.requestFullscreen()
-      isFullscreen.value = true
-      maskVisible.value = false
-      return true
-    } catch {
-      fullscreenSupported.value = false
-      isFullscreen.value = false
-      maskVisible.value = false
-      ElMessage.warning('无法进入全屏，已改为仅记录行为，不影响作答')
-      return false
+      const succeeded = await requestExamFullscreen()
+      fullscreenSupported.value = isFullscreenApiSupported()
+      isFullscreen.value = succeeded && Boolean(document.fullscreenElement)
+      if (!succeeded) {
+        fullscreenFailureReason.value = FULLSCREEN_FAILURE_MESSAGE
+        ElMessage.error(FULLSCREEN_FAILURE_MESSAGE)
+      }
+      return succeeded
     } finally {
       fullscreenPending.value = false
     }
   }
 
   const exitFullscreen = async (): Promise<void> => {
-    if (!document.fullscreenElement) return
-    try {
-      await document.exitFullscreen()
-    } catch {
-      // 浏览器可能拒绝非手势触发的退出，忽略即可，不影响交卷流程。
-    }
+    await exitExamFullscreen()
+    isFullscreen.value = Boolean(document.fullscreenElement)
   }
 
-  const continueExam = () => {
-    void enterFullscreen()
-  }
+  const continueExam = () => enterFullscreen()
 
   const onVisibilityChange = () => {
     if (!active.value) return
     if (document.visibilityState === 'hidden') {
       hiddenAt = Date.now()
       track('VISIBILITY_HIDDEN')
-      leaveCount.value += 1
       examIntegrityReporter.flushNow()
-      ElMessage.warning(`已记录第 ${leaveCount.value} 次离开`)
       return
     }
     const hiddenMs = hiddenAt == null ? 0 : Date.now() - hiddenAt
@@ -105,19 +123,17 @@ export function useExamLockdown(options: ExamLockdownOptions) {
 
   const onFullscreenChange = () => {
     const current = Boolean(document.fullscreenElement)
-    if (current === isFullscreen.value) return
+    const previous = isFullscreen.value
     isFullscreen.value = current
     if (!active.value) return
     if (current) {
       track('FULLSCREEN_ENTER')
-      maskVisible.value = false
+      fullscreenFailureReason.value = ''
       return
     }
+    if (!previous) return
     track('FULLSCREEN_EXIT')
     fullscreenExitCount.value += 1
-    if (requireFullscreen.value && fullscreenSupported.value) {
-      maskVisible.value = true
-    }
   }
 
   const onWindowBlur = () => {
@@ -184,27 +200,26 @@ export function useExamLockdown(options: ExamLockdownOptions) {
   watch(active, (now, previous) => {
     if (now) {
       leaveTracked = false
-      leaveCount.value = 0
+      serverLeaveCount.value = null
       fullscreenExitCount.value = 0
       isFullscreen.value = Boolean(document.fullscreenElement)
-      // 用户手势触发的 requestFullscreen 仍在等待 Promise，不能提前判定为不支持。
-      fullscreenSupported.value = fullscreenSupported.value && (isFullscreen.value || fullscreenPending.value)
-      if (!fullscreenSupported.value) {
-        ElMessage.warning('当前设备不支持强制全屏，已改为仅记录行为')
-      }
-      maskVisible.value = active.value && requireFullscreen.value && !isFullscreen.value
-        && fullscreenSupported.value && !fullscreenPending.value
+      fullscreenSupported.value = isFullscreenApiSupported()
       examIntegrityReporter.start({
         examId: options.examId,
-        onAutoSubmitted: options.onAutoSubmitted,
-        onAutoSubmitFailed: () => ElMessage.warning('自动交卷失败，请联系教师'),
-        onLeaveCount: count => { leaveCount.value = count },
+        onAutoSubmitted: () => {
+          showIntegrityAlert(buildAutoSubmitAlert(false))
+          options.onAutoSubmitted()
+        },
+        onAutoSubmitFailed: () => showIntegrityAlert(buildAutoSubmitAlert(true)),
+        onLeaveCount: count => { serverLeaveCount.value = count },
       })
       track('EXAM_ENTER')
       return
     }
-    if (previous && !leaveTracked) finishSession('submitted')
-    maskVisible.value = false
+    if (previous) {
+      if (!leaveTracked) finishSession('submitted')
+      void exitFullscreen()
+    }
   })
 
   onBeforeRouteLeave(async () => {
@@ -224,6 +239,7 @@ export function useExamLockdown(options: ExamLockdownOptions) {
 
   onMounted(() => {
     isFullscreen.value = Boolean(document.fullscreenElement)
+    fullscreenSupported.value = isFullscreenApiSupported()
     document.addEventListener('visibilitychange', onVisibilityChange)
     document.addEventListener('fullscreenchange', onFullscreenChange)
     window.addEventListener('blur', onWindowBlur)
@@ -233,6 +249,7 @@ export function useExamLockdown(options: ExamLockdownOptions) {
 
   onUnmounted(() => {
     if (active.value && !leaveTracked) finishSession('route')
+    integrityNotification?.close()
     window.clearTimeout(blurTimer)
     document.removeEventListener('visibilitychange', onVisibilityChange)
     document.removeEventListener('fullscreenchange', onFullscreenChange)
@@ -252,6 +269,10 @@ export function useExamLockdown(options: ExamLockdownOptions) {
     leaveCount,
     remainingLeaveCount,
     fullscreenExitCount,
+    fullscreenPending,
+    fullscreenSupported,
+    fullscreenFailureReason,
+    integrityAlert,
     maskVisible,
     watermarkText,
     enterFullscreen,

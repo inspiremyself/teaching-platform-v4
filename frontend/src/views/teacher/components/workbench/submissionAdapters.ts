@@ -46,6 +46,7 @@ function adaptBase(raw: AdapterRecord, domain: WorkbenchDomain, draftFlag: boole
   return {
     id: (raw.submissionId ?? raw.id ?? '') as number | string,
     studentName: stringOrNull(raw.studentName) ?? stringOrNull(raw.studentUsername) ?? '未知学生',
+    studentNo: stringOrNull(raw.studentNo) ?? stringOrNull(raw.studentUsername) ?? undefined,
     status,
     statusLabel: status ? statusOf(status, domain).label : '未知',
     objectiveScore:

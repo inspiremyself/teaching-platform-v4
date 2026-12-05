@@ -5,18 +5,11 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>考试任务流</h1>
-            <p>将可参加、进行中和已出结果的考试按任务节奏收拢到同一页面。</p>
           </div>
-          <div class="workbench-header__actions">
-            <el-button type="primary" @click="loadExams" :loading="loading">刷新</el-button>
+          <div class="student-exams-header__stats">
+            <AppMetaChip :value="String(p.total.value)" label="任务总数" />
+            <AppMetaChip :value="String(resumableCount)" label="进行中" tone="accent" />
           </div>
-        </div>
-
-        <div class="workbench-meta student-exams-meta">
-          <AppMetaChip :value="String(startableCount)" label="可参加" />
-          <AppMetaChip :value="String(resumableCount)" label="进行中" />
-          <AppMetaChip :value="String(resultCount)" label="已出结果" />
-          <AppMetaChip :label="activeFilterLabel" tone="accent" />
         </div>
       </section>
 
@@ -54,19 +47,20 @@
       <article v-for="row in p.rows.value" :key="row.id" class="app-task-card exam-card exam-card--compact">
         <div class="exam-card__head">
           <div class="exam-card__title-wrap">
-            <div class="exam-card__topline">
-              <div class="exam-card__badge">{{ stageLabel(row) }}</div>
-              <span class="exam-class">{{ row.className || '未绑定班级' }}</span>
-            </div>
             <h2>{{ row.title }}</h2>
-            <p>{{ availabilityHint(row) }}</p>
+            <p>{{ mergedStatusLabel(row) }} · {{ availabilityHint(row) }}</p>
           </div>
-          <div :class="['exam-card__status', `exam-card__status--${statusTone(row)}`]">
-            {{ statusLabel(row.status) }}
-          </div>
+          <el-button type="primary" @click="handleCardAction(row)">
+            {{ actionText(row) }}
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </el-button>
         </div>
 
         <div class="app-task-meta-grid exam-card__info-row">
+          <div class="exam-info-chip">
+            <span>班级</span>
+            <strong>{{ row.className || '未绑定班级' }}</strong>
+          </div>
           <div class="exam-info-chip">
             <span>考试窗口</span>
             <strong>{{ formatWindow(row.startAt, row.endAt) }}</strong>
@@ -75,13 +69,6 @@
             <span>时长</span>
             <strong>{{ row.durationMinutes }} 分钟</strong>
           </div>
-        </div>
-
-        <div class="exam-card__footer exam-card__footer--compact">
-          <el-button type="primary" @click="handleCardAction(row)">
-            {{ actionText(row) }}
-            <span class="material-symbols-outlined">arrow_forward</span>
-          </el-button>
         </div>
       </article>
       </template>
@@ -145,6 +132,7 @@ import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'
 import AppListPagination from '@/components/ui/AppListPagination.vue'
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation'
 import { formatShortDateTime } from '@/utils/format'
+import { exitExamFullscreen, requestExamFullscreen } from '@/utils/examFullscreen'
 import { usePagedList } from '@/composables/usePagedList'
 
 const router = useRouter()
@@ -163,17 +151,7 @@ const startDialogVisible = ref(false)
 const startDialogRow = ref<ExamListItem | null>(null)
 const starting = ref(false)
 
-const startableCount = computed(() => p.rows.value.filter(row => row.canStart).length)
-const resumableCount = computed(() => p.rows.value.filter(row => row.canResume).length)
-const resultCount = computed(() => p.rows.value.filter(row => row.canViewResult).length)
-const activeFilterLabel = computed(() => {
-  const stage = filterText('stage')
-  if (stage === 'start') return '可参加'
-  if (stage === 'resume') return '进行中'
-  if (stage === 'result') return '已出结果'
-  if (stage === 'locked') return '暂不可用'
-  return '全部考试'
-})
+const resumableCount = computed(() => p.rows.value.filter(row => row.canResume === true).length)
 
 const onFilterInput = (key: string, value: unknown) => {
   p.setFilter(key, typeof value === 'string' && value ? value : undefined)
@@ -223,12 +201,7 @@ const statusOf = (status: string) => resolveStatusPresentation({ module: 'exam',
 
 const statusLabel = (status: string) => (status ? statusOf(status).label : '')
 
-const statusTone = (row: ExamListItem) => {
-  if (row.canResume) return 'resume'
-  if (row.canStart) return 'start'
-  if (row.canViewResult) return 'result'
-  return 'locked'
-}
+const mergedStatusLabel = (row: ExamListItem) => `${stageLabel(row)} · ${statusLabel(row.status) || '未发布'}`
 
 const formatWindow = (startAt?: string | null, endAt?: string | null) => {
   if (!startAt && !endAt) {
@@ -274,16 +247,32 @@ const startDisabledReason = computed(() => {
     : ''
 })
 
+const requiresStrictFullscreen = (row: ExamListItem) => row.lockdownEnabled === true
+  && row.lockdownRequireFullscreen !== false
+
+const ensureStrictFullscreen = async (row: ExamListItem) => {
+  if (!requiresStrictFullscreen(row)) return true
+  const succeeded = await requestExamFullscreen()
+  if (!succeeded) {
+    ElMessage.error('当前浏览器无法满足全屏要求，请使用支持全屏的桌面浏览器；可安全离开本页并联系教师')
+  }
+  return succeeded
+}
+
 // 列表行主操作：按行能力分流，直接进入考生只需要的状态，避免经过中间页
-const handleCardAction = (row: ExamListItem) => {
+const handleCardAction = async (row: ExamListItem) => {
   if (row.canStart) {
     startDialogRow.value = row
     startDialogVisible.value = true
     return
   }
+  if (row.canResume) {
+    if (await ensureStrictFullscreen(row)) router.push(`/student/exams/${row.id}`)
+    return
+  }
   const submitted = row.submissionStatus === SUBMISSION_STATUS.SUBMITTED
     || row.submissionStatus === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED
-  if (row.canResume || row.canViewResult || submitted) {
+  if (row.canViewResult || submitted) {
     router.push(`/student/exams/${row.id}`)
     return
   }
@@ -299,10 +288,12 @@ const confirmStart = async () => {
   if (!row || starting.value || startDisabledReason.value) return
   starting.value = true
   try {
+    if (!(await ensureStrictFullscreen(row))) return
     await startExam(row.id)
     startDialogVisible.value = false
     router.push(`/student/exams/${row.id}`)
   } catch {
+    if (requiresStrictFullscreen(row)) await exitExamFullscreen()
     // request.ts 已统一 toast；保留弹窗供重试或取消
   } finally {
     starting.value = false
@@ -338,11 +329,18 @@ onMounted(loadExams)
   box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
 }
 
-.exams-toolbar-card {
-  padding: 14px 16px;
+.student-exams-header__stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.exams-toolbar-card {
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
 }
 
@@ -378,7 +376,7 @@ onMounted(loadExams)
 .exam-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 10px;
 }
 
 .exam-card {
@@ -389,42 +387,10 @@ onMounted(loadExams)
 }
 
 .exam-card__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.exam-card__topline {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.exam-class {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  font-weight: 600;
-}
-
-.exam-card__top {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
-  align-items: flex-start;
-}
-
-.exam-card__badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-pill);
-  padding: 6px 10px;
-  background: var(--color-brand-teacher-soft);
-  color: var(--color-brand-teacher);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
 }
 
 .exam-card h2 {
@@ -443,36 +409,9 @@ onMounted(loadExams)
   overflow: hidden;
 }
 
-.exam-card__status {
-  border-radius: var(--radius-pill);
-  padding: 6px 10px;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-}
-
-.exam-card__status--start {
-  background: var(--color-status-active-soft);
-  color: var(--color-brand-teacher);
-}
-
-.exam-card__status--resume {
-  background: var(--color-status-warning-soft);
-  color: var(--color-status-warning);
-}
-
-.exam-card__status--result {
-  background: var(--color-brand-student-soft);
-  color: var(--color-brand-student);
-}
-
-.exam-card__status--locked {
-  background: var(--color-status-draft-soft);
-  color: var(--color-text-muted);
-}
-
 .exam-card__info-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -495,17 +434,6 @@ onMounted(loadExams)
   font-size: var(--font-size-sm);
   line-height: var(--line-height-heading);
   color: #191c22;
-}
-
-.exam-card__footer {
-  margin-top: auto;
-}
-
-.exam-card__footer--compact {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
 }
 
 .empty-state {
@@ -575,7 +503,7 @@ onMounted(loadExams)
 
 @media (max-width: 1024px) {
   .exam-card__info-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -586,13 +514,16 @@ onMounted(loadExams)
 }
 
 @media (max-width: 768px) {
-  .exam-card__head,
-  .exam-card__footer--compact {
-    flex-direction: column;
-    align-items: stretch;
+  .exam-card__head {
+    grid-template-columns: 1fr;
   }
 
-  .exams-toolbar-card {
+  .exam-card__info-row {
+    grid-template-columns: 1fr;
+  }
+
+  .exams-toolbar-card,
+  .toolbar-filters {
     flex-wrap: wrap;
     align-items: center;
   }

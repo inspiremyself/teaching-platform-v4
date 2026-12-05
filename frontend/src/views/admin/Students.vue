@@ -15,8 +15,6 @@
 
         <div class="workbench-meta">
           <span class="workbench-meta__item"><strong>{{ total }}</strong> 学生总数</span>
-          <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用</span>
-          <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 当前页停用</span>
         </div>
       </section>
 
@@ -207,7 +205,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
@@ -300,10 +298,6 @@ const {
     form.classId = row.classId ?? selectedClassId.value ?? classes.value[0]?.id;
   },
 });
-
-// 统计口径为当前页（服务端分页），总数见页头「学生总数」
-const activeCount = computed(() => rows.value.filter(item => item.status === 'ACTIVE').length);
-const disabledCount = computed(() => rows.value.filter(item => item.status === 'DISABLED').length);
 
 /** 班级切换：写入 classId 过滤并回到第一页重新查询（模板入口保持 @change="refresh"）。 */
 const refresh = async () => {

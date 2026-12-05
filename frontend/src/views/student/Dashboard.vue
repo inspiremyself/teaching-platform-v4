@@ -98,12 +98,19 @@
               </div>
             </template>
             <el-table :data="recentMaterials" empty-text="暂无可下载资料" class="student-table">
-              <el-table-column prop="title" label="资料名称" min-width="160" />
-               <el-table-column label="类别" min-width="110">
-                 <template #default="{ row }">
-                   {{ localizedMaterialCategory(row.category) }}
-                 </template>
-               </el-table-column>
+              <el-table-column label="资料" min-width="200">
+                <template #default="{ row }">
+                  <div class="recent-material-cell">
+                    <strong class="recent-material-cell__title">{{ row.title }}</strong>
+                    <span class="recent-material-cell__category">{{ localizedMaterialCategory(row.category) }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="96" align="right">
+                <template #default>
+                  <el-button link type="primary" @click="router.push('/student/materials')">查看</el-button>
+                </template>
+              </el-table-column>
             </el-table>
           </el-card>
         </aside>
@@ -343,6 +350,23 @@ onMounted(loadDashboard);
 
 .student-table :deep(th.el-table__cell) {
   background: #f9f9ff;
+}
+
+.recent-material-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  line-height: var(--line-height-body);
+}
+
+.recent-material-cell__title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+}
+
+.recent-material-cell__category {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 
 @media (max-width: 1024px) {

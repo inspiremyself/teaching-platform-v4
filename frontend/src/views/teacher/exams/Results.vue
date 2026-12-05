@@ -1,12 +1,15 @@
 <template>
   <GradingWorkspace>
-    <template #headerActions>
+    <template #headerMeta>
       <div class="workbench-meta">
         <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 总提交数</span>
         <span class="workbench-meta__item"><strong>{{ pendingCount }}</strong> 待人工评分</span>
         <span class="workbench-meta__item"><strong>{{ gradedCount }}</strong> 已评分</span>
         <span class="workbench-meta__item workbench-meta__item--accent">{{ activeStudentLabel }}</span>
       </div>
+    </template>
+
+    <template #headerActions>
       <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
         <el-option label="提交时间" value="submittedAt" />
         <el-option label="编号" value="id" />
@@ -206,8 +209,25 @@
             title="学生仍在作答，暂不可评分"
             class="grading-readonly-alert"
           />
+          <el-alert
+            v-if="canFinalizeObjective"
+            type="warning"
+            :closable="false"
+            title="仅用于历史异常记录，确认后不可修改"
+            class="grading-readonly-alert"
+          />
           <button
-            v-if="detail?.status !== EXAM_SUBMISSION_STATUS.IN_PROGRESS"
+            v-if="canFinalizeObjective"
+            class="action-panel__primary"
+            type="button"
+            :disabled="submitting"
+            @click="submitGrade"
+          >
+            <span class="material-symbols-outlined">check_circle</span>
+            确认客观题评分并结案
+          </button>
+          <button
+            v-else-if="detail?.status !== EXAM_SUBMISSION_STATUS.IN_PROGRESS && !isPureObjective"
             class="action-panel__primary"
             type="button"
             :disabled="!canSaveGrade"
@@ -259,6 +279,7 @@ import AppListPagination from '@/components/ui/AppListPagination.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import {
   buildGradePayload,
+  canFinalizeObjectiveExam,
   canSubmitGrade,
   createGradingState,
   gradingProgress,
@@ -266,6 +287,7 @@ import {
   hasUnsavedChanges,
   isMarked,
   isManualQuestion,
+  isPureObjectiveExam,
   isReadOnlySubmission,
   manualScoreOf,
   setQuestionScore,
@@ -352,6 +374,8 @@ const hasManual = computed(() => hasManualGrading(gradingSnapshot.value))
 const isReadOnly = computed(() => isReadOnlySubmission(gradingSnapshot.value.status))
 const hasUnsaved = computed(() => hasUnsavedChanges(gradingSnapshot.value))
 const canSaveGrade = computed(() => canSubmitGrade(gradingSnapshot.value) && !submitting.value)
+const isPureObjective = computed(() => isPureObjectiveExam(gradingSnapshot.value.answers))
+const canFinalizeObjective = computed(() => canFinalizeObjectiveExam(gradingSnapshot.value))
 
 const resetGradeMap = () => {
   Object.keys(gradeMap).forEach(key => delete gradeMap[Number(key)])
@@ -446,13 +470,21 @@ const changePageSize = (value: number) => {
 }
 
 const submitGrade = async () => {
-  if (!detail.value || submitting.value || !canSaveGrade.value) return
+  if (!detail.value || submitting.value) return
+  const finalizeObjective = canFinalizeObjective.value
+  if (isPureObjective.value ? !finalizeObjective : !canSaveGrade.value) return
   try {
-    await ElMessageBox.confirm('保存后答卷即结案且不可修改，确认保存？', '保存评分', {
-      confirmButtonText: '确认保存',
-      cancelButtonText: '取消',
-      type: 'warning',
-    })
+    await ElMessageBox.confirm(
+      finalizeObjective
+        ? '仅用于历史异常记录，确认客观题评分并结案后不可修改，是否继续？'
+        : '保存后答卷即结案且不可修改，确认保存？',
+      finalizeObjective ? '确认客观题评分并结案' : '保存评分',
+      {
+        confirmButtonText: '确认结案',
+        cancelButtonText: '取消',
+        type: 'warning',
+      },
+    )
   } catch {
     return
   }
@@ -460,7 +492,7 @@ const submitGrade = async () => {
   try {
     const payload: GradeExamPayload = buildGradePayload(gradingSnapshot.value)
     await gradeExamSubmission(detail.value.submissionId, payload)
-    ElMessage.success('评分已保存，答卷已结案')
+    ElMessage.success(finalizeObjective ? '客观题评分已确认，答卷已结案' : '评分已保存，答卷已结案')
     await workspace.refresh()
   } catch {
     return

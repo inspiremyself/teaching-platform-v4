@@ -56,16 +56,13 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="时长" width="140">
+        <el-table-column label="作答行为" width="200">
           <template #default="{ row: student }">
-            <strong v-if="student.behavior">{{ formatTotalDuration(student.behavior) }}</strong>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="粘贴" width="140">
-          <template #default="{ row: student }">
-            <strong v-if="student.behavior">{{ student.behavior.pasteCount }}次 · {{ student.behavior.pastedChars }}字符</strong>
-            <span v-else>-</span>
+            <div class="overview-behavior">
+              <strong v-if="student.behavior">{{ formatTotalDuration(student.behavior) }}</strong>
+              <span v-else>-</span>
+              <span v-if="student.behavior" class="overview-behavior__paste">粘贴 {{ student.behavior.pasteCount }}次 · {{ student.behavior.pastedChars }}字符</span>
+            </div>
           </template>
         </el-table-column>
         <el-table-column label="风险" width="120">
@@ -303,6 +300,17 @@ onMounted(() => {
   background: var(--color-bg-subtle);
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-2);
+}
+
+.overview-behavior {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.overview-behavior__paste {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
 .overview-matrix__status {

@@ -23,8 +23,14 @@
         stripe
         @sort-change="platformContent.subjectsList.onSortChange"
       >
-        <el-table-column prop="code" label="编码" min-width="140" sortable="custom" />
-        <el-table-column prop="name" label="名称" min-width="160" sortable="custom" />
+        <el-table-column label="学科" min-width="240" sortable="custom" prop="name">
+          <template #default="{ row }">
+            <div class="identity-cell">
+              <strong>{{ row.name }}</strong>
+              <span>编码 {{ row.code }}</span>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('platformSubjectStatus', row.status)" />
@@ -93,8 +99,14 @@
         stripe
         @sort-change="platformContent.textbooksList.onSortChange"
       >
-        <el-table-column prop="code" label="编码" min-width="140" sortable="custom" />
-        <el-table-column prop="title" label="标题" min-width="180" sortable="custom" />
+        <el-table-column label="教材" min-width="260" sortable="custom" prop="title">
+          <template #default="{ row }">
+            <div class="identity-cell">
+              <strong>{{ row.title }}</strong>
+              <span>编码 {{ row.code }}</span>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column label="小节数" width="100">
           <template #default="{ row }">{{ row.sectionCount }}</template>
         </el-table-column>
@@ -307,10 +319,14 @@
         class="admin-platform-content__grants"
         @sort-change="platformContent.grantsList.onSortChange"
       >
-        <el-table-column prop="schoolId" label="学校 id" width="120" sortable="custom">
-          <template #default="{ row }">{{ row.schoolId }}</template>
+        <el-table-column label="授权学校" min-width="160" sortable="custom" prop="schoolId">
+          <template #default="{ row }">
+            <div class="identity-cell">
+              <strong>{{ row.schoolId }}</strong>
+              <span>记录 {{ row.id }}</span>
+            </div>
+          </template>
         </el-table-column>
-        <el-table-column prop="id" label="记录 id" width="120" sortable="custom" />
         <el-table-column label="操作" width="100" align="right" fixed="right">
           <template #default="{ row }">
             <el-button link type="danger" @click="onRevoke(row.schoolId)">取消授权</el-button>

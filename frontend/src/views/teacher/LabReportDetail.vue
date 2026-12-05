@@ -1,11 +1,14 @@
 <template>
   <GradingWorkspace>
-    <template #headerActions>
-      <div class="workbench-meta" v-if="detail">
+    <template v-if="detail" #headerMeta>
+      <div class="workbench-meta">
         <span class="workbench-meta__item"><strong>{{ detail.studentName || '-' }}</strong>{{ detail.studentNo || detail.studentUsername || '未标注学号' }}</span>
         <span class="workbench-meta__item">{{ statusLabel(detail.submitStatus) }}</span>
         <span class="workbench-meta__item workbench-meta__item--accent">当前总分 {{ detail.totalScore ?? '-' }}</span>
       </div>
+    </template>
+
+    <template #headerActions>
       <ActionButton label="上一个班级" tone="ghost" :disabled="!previousClassReport" @click="goReport(previousClassReport?.id)" />
       <ActionButton label="上一个学生" tone="ghost" :disabled="!previousStudentReport" @click="goReport(previousStudentReport?.id)" />
       <ActionButton label="下一个学生" tone="ghost" :disabled="!nextStudentReport" @click="goReport(nextStudentReport?.id)" />

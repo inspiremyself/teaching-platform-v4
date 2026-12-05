@@ -44,8 +44,14 @@
           </template>
         </el-table-column>
         <el-table-column prop="action" label="操作" width="160" />
-        <el-table-column prop="resourceType" label="资源" width="100" />
-        <el-table-column prop="resourceId" label="资源 ID" width="100" />
+        <el-table-column label="资源" min-width="160">
+          <template #default="{ row }">
+            <div class="identity-cell">
+              <strong>{{ row.resourceType || '—' }}</strong>
+              <span v-if="row.resourceId">ID {{ row.resourceId }}</span>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column label="详情" min-width="120">
           <template #default="{ row }">
             <el-popover v-if="row.detailJson" placement="left" width="360" trigger="click">

@@ -112,7 +112,6 @@
                       </div>
                     </div>
                     <div class="group-section__meta">
-                      <span class="group-section__badge">{{ section.scoreCount }} 条样本</span>
                       <strong>{{ formatScore(section.avgScore) }}</strong>
                       <small>组内均分</small>
                     </div>
@@ -122,38 +121,27 @@
                     <div v-if="section.businessType === 'EXAM'" class="exam-record-grid">
                       <article v-for="record in section.records" :key="record.id" class="exam-record-card">
                         <div class="exam-record-card__header">
-                          <div>
+                          <div class="exam-record-card__identity">
                             <h4>{{ record.businessName }}</h4>
-                            <p>{{ formatDateTime(record.gradedAt) }}</p>
+                            <span class="exam-record-card__type">{{ typeLabel(record.businessType) }}</span>
                           </div>
                           <span class="score-pill score-pill--exam">{{ scoreText(record.score) }}</span>
                         </div>
-                        <div class="exam-record-card__footer">
-                          <AppStatusTag tone="warning" :label="typeLabel(record.businessType)" size="small" />
-                          <AppStatusTag tone="success" label="已评分" size="small" />
-                        </div>
+                        <div class="exam-record-card__time">{{ formatDateTime(record.gradedAt) }}</div>
                       </article>
                     </div>
 
-                    <div v-else class="record-table">
-                      <div class="record-table__head">
-                        <span>项目名称</span>
-                        <span>类型</span>
-                        <span>评分时间</span>
-                        <span>成绩</span>
-                        <span>状态</span>
-                      </div>
-                      <div v-for="record in section.records" :key="record.id" class="record-table__row">
-                        <div class="record-table__cell record-table__cell--name">
-                          <strong>{{ record.businessName }}</strong>
+                    <div v-else class="record-list">
+                      <article v-for="record in section.records" :key="record.id" class="record-item">
+                        <div class="record-item__top">
+                          <div class="record-item__identity">
+                            <strong>{{ record.businessName }}</strong>
+                            <span class="record-item__type">{{ typeLabel(record.businessType) }}</span>
+                          </div>
+                          <span class="record-item__score">{{ scoreText(record.score) }}</span>
                         </div>
-                        <div class="record-table__cell">{{ typeLabel(record.businessType) }}</div>
-                        <div class="record-table__cell">{{ formatDateTime(record.gradedAt) }}</div>
-                        <div class="record-table__cell record-table__cell--score">{{ scoreText(record.score) }}</div>
-                        <div class="record-table__cell">
-                          <AppStatusTag tone="success" label="已评分" size="small" />
-                        </div>
-                      </div>
+                        <div class="record-item__time">{{ formatDateTime(record.gradedAt) }}</div>
+                      </article>
                     </div>
                   </div>
 
@@ -251,7 +239,6 @@
 import { inject } from 'vue';
 import { ScoresKey } from '@/composables/useScores';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import { formatDateTime, formatScore } from '@/utils/format';
 const { loading, loaded, loadError, summaryCards, groupedScores, recentRecords, feedbackNotes, primarySummaryCard, secondarySummaryCards, completionRateNumeric, completionRateDisplay, completedItemsDisplay, strongestGroup, scoreLevelLabel, overallInterpretation, recentHighlights, performanceLabel, groupSections, actionableInsights, loadScores, secondaryMetricIcon, typeLabel } = inject(ScoresKey)!;
 
@@ -687,10 +674,73 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   color: var(--color-warning-strong);
   background: #ffedd5;
 }
-.exam-record-card__footer {
+.exam-record-card__identity {
   display: flex;
-  gap: 8px;
-  margin-top: 18px;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.exam-record-card__type {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+.exam-record-card__time {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.record-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.record-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.record-item__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.record-item__identity strong {
+  color: var(--color-text-primary);
+}
+.record-item__type {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+.record-item__score {
+  flex-shrink: 0;
+  color: var(--color-brand-teacher);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-md);
+}
+.record-item__time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 .recent-record-list,
 .feedback-list,
@@ -1204,9 +1254,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   padding: 6px 9px;
   border-radius: 12px;
   font-size: var(--font-size-xs);
-}
-.exam-record-card__footer {
-  margin-top: 8px;
 }
 .recent-record-item {
   gap: 10px;

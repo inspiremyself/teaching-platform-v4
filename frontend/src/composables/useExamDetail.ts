@@ -13,6 +13,8 @@ import { getExamDetail, startExam, submitExam, saveExamDraft } from '@/api/exams
 import { ApiError } from '@/utils/request'
 import { useAuthStore } from '@/stores/auth'
 import { shuffleExamQuestions } from '@/utils/examShuffle'
+import { resolveExamResultStatus } from '@/utils/examResultStatus'
+import { requestExamFullscreen, exitExamFullscreen } from '@/utils/examFullscreen'
 import { useExamLockdown } from '@/composables/useExamLockdown'
 import { parseQuestionOptions } from '@/utils/examAnswer'
 import { formatShortDateTime } from '@/utils/format'
@@ -34,7 +36,6 @@ const lockdown = useExamLockdown({
   state,
   detail,
   onAutoSubmitted: () => {
-    ElMessage.warning('违规次数达到上限，系统已自动交卷')
     void loadExam()
   },
 })
@@ -117,15 +118,16 @@ const progressPercent = computed(() => {
 })
 /** 是否允许展示成绩：只以后端 resultAvailable 为准，避免前端凭状态值猜测可见性。 */
 const canShowResult = computed(() => detail.value?.resultAvailable === true)
-/**
- * 结果页三态：已出分 / 主观题阅卷中 / 成绩待发布。
- * 后两种都不渲染分数字卡、题目结果与解析，防止不完整分数提前泄露。
- */
-const resultMode = computed<'result' | 'grading' | 'pending'>(() => {
-  if (detail.value?.resultAvailable === true) return 'result'
-  if (detail.value?.gradingInProgress === true) return 'grading'
-  return 'pending'
-})
+const resultStatus = computed(() => resolveExamResultStatus({
+  resultAvailable: detail.value?.resultAvailable,
+  submissionStatus: detail.value?.submissionStatus,
+  hasManualGrading: detail.value?.hasManualGrading,
+  scoreVisibilityMode: detail.value?.scoreVisibilityMode,
+  endAt: detail.value?.endAt,
+}))
+const resultMode = computed(() => resultStatus.value.mode)
+const resultStatusTitle = computed(() => resultStatus.value.title)
+const resultStatusDescription = computed(() => resultStatus.value.description)
 /** 计划满分 = Σ 每题快照分值；计划满分 0 时成绩页不显示分母 */
 const planTotalScore = computed(() =>
   sumPlanTotalScore(questions.value, question => question.questionScore ?? question.score),
@@ -138,15 +140,6 @@ const totalScoreText = computed(() => {
     return '成绩待教师发布'
   }
   return '-'
-})
-const resultStatusDescription = computed(() => {
-  if (!canShowResult.value) {
-    return '答卷已记录，但成绩和评语尚未开放，请等待教师确认。'
-  }
-  if (detail.value?.submissionStatus === SUBMISSION_STATUS.GRADED) {
-    return '教师已完成批改，本页展示自动评分与人工评分的完整结果。'
-  }
-  return '系统已记录你的答卷，主观题部分可能仍在等待教师评分。'
 })
 
 function qType(question: ExamQuestionView): string {
@@ -552,10 +545,15 @@ async function doStart() {
     return
   }
   starting.value = true
-  // 全屏必须由用户点击手势触发；失败由 useExamLockdown 降级为仅记录，不影响 startExam。
-  void lockdown.enterFullscreen()
+  const strictFullscreen = detail.value?.lockdownEnabled === true
+    && detail.value?.lockdownRequireFullscreen !== false
+  if (strictFullscreen && !(await requestExamFullscreen())) {
+    ElMessage.error('当前浏览器无法满足全屏要求，请使用支持全屏的桌面浏览器；可安全离开本页并联系教师')
+    starting.value = false
+    return
+  }
   try {
-    const response = await startExam(examId) as { deadlineAt?: string; remainingSeconds?: number }
+    const response = await startExam(examId)
     if (response?.deadlineAt) {
       deadlineAt.value = response.deadlineAt
       detail.value = await getExamDetail(examId)
@@ -567,7 +565,7 @@ async function doStart() {
       await loadExam()
     }
   } catch (error) {
-    void lockdown.exitFullscreen()
+    if (strictFullscreen) await exitExamFullscreen()
     ElMessage.error(error instanceof Error ? error.message : '开始考试失败')
   } finally {
     starting.value = false
@@ -760,7 +758,7 @@ onUnmounted(() => {
 })
 
   return { EXAM_SUBMISSION_STATUS, SUBMISSION_STATUS, computed, onMounted, onUnmounted, ref, watch, useRoute, useRouter, ElMessage, ElMessageBox, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, buildAnswerPayloadJson, buildCompatibilityAnswerText, hydrateDraftFromAnswerText, isDraftAnswered, normalizeStudentAnswerQuestionType, getExamDetail, startExam, submitExam, saveExamDraft, ApiError, useAuthStore, shuffleExamQuestions, route, authStore, examId, state, detail, lockdown, questions, currentIndex, answers, remainingSeconds, starting, submitting, resultAnswerMap, timer, baselineSeconds, baselineAt, lastRemainingSeconds, deadlineAt, deadlineReached,
-  isTimerUrgent, limitMinutes, limitText, deadlineText, isLegacyNoEndAt, windowTruncated, MAX_AUTO_RETRIES, RETRY_INTERVAL_MS, retryTimer, retryCount, deadlineSubmitFailed, DRAFT_DEBOUNCE_MS, draftTimer, draftQueue, draftErrorNotified, currentQuestion, notStarted, currentQuestionDraft, currentQuestionType, currentQuestionOptions, answeredCount, unansweredCount, progressPercent, canShowResult, resultMode, totalScoreText, planTotalScore, resultStatusDescription, qType, orderedQuestions, normalizeType, toStudentLabStepItem, resolveQuestionOptions, normalizeJudgeSavedValue, normalizeSavedAnswer, ensureDraft, updateCurrentQuestionDraft, buildSubmitPayload, flushDraft, scheduleDraftSave, selectedOptionsOf, hasAnswer, questionTypeLabel, answerHint, formatDraftAnswer, formatTime, startTimer, secondsUntil, stopTimer, statusLabel, formatDisplayAnswer, loadSavedAnswers, formatWindow, questionMapTone, displayScore, questionScoreText, referenceAnswerText, resultMetaText, analysisTextOf, resultTone, correctCount, scrollToResultQuestion, doStart, clearRetryTimer, resetSubmitFailure, isAlreadySubmittedError, isRetryableFailure, scheduleAutoRetry, doSubmit, confirmSubmit, autoSubmit, loadExam, onVisibilityChange };
+  isTimerUrgent, limitMinutes, limitText, deadlineText, isLegacyNoEndAt, windowTruncated, MAX_AUTO_RETRIES, RETRY_INTERVAL_MS, retryTimer, retryCount, deadlineSubmitFailed, DRAFT_DEBOUNCE_MS, draftTimer, draftQueue, draftErrorNotified, currentQuestion, notStarted, currentQuestionDraft, currentQuestionType, currentQuestionOptions, answeredCount, unansweredCount, progressPercent, canShowResult, resultMode, resultStatusTitle, totalScoreText, planTotalScore, resultStatusDescription, qType, orderedQuestions, normalizeType, toStudentLabStepItem, resolveQuestionOptions, normalizeJudgeSavedValue, normalizeSavedAnswer, ensureDraft, updateCurrentQuestionDraft, buildSubmitPayload, flushDraft, scheduleDraftSave, selectedOptionsOf, hasAnswer, questionTypeLabel, answerHint, formatDraftAnswer, formatTime, startTimer, secondsUntil, stopTimer, statusLabel, formatDisplayAnswer, loadSavedAnswers, formatWindow, questionMapTone, displayScore, questionScoreText, referenceAnswerText, resultMetaText, analysisTextOf, resultTone, correctCount, scrollToResultQuestion, doStart, clearRetryTimer, resetSubmitFailure, isAlreadySubmittedError, isRetryableFailure, scheduleAutoRetry, doSubmit, confirmSubmit, autoSubmit, loadExam, onVisibilityChange };
 }
 
 export type ExamDetailState = ReturnType<typeof useExamDetail>;

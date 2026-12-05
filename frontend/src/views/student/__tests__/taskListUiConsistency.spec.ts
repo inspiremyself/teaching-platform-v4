@@ -6,117 +6,87 @@ const source = (relative: string): string => readFileSync(new URL(relative, impo
 const labs = () => source('../Labs.vue')
 const homeworks = () => source('../Homeworks.vue')
 const exams = () => source('../exams/List.vue')
+const pages = () => [labs(), homeworks(), exams()]
 
 describe('学生端三域任务列表页 UI 一致性', () => {
-  it('页头骨架统一为 workbench-header', () => {
-    expect(labs()).toContain('workbench-header')
-    expect(labs()).toContain('labs-header-card')
-  })
-
-  it('统计胶囊统一为 AppMetaChip', () => {
-    for (const page of [labs(), homeworks(), exams()]) {
-      expect(page).toContain('AppMetaChip')
+  it('页头仅保留标题、任务总数与进行中两枚统计', () => {
+    for (const page of pages()) {
+      expect(page.match(/<AppMetaChip\b/g) ?? []).toHaveLength(2)
+      expect(page).toContain('label="任务总数"')
+      expect(page).toContain('label="进行中"')
     }
-    expect(homeworks()).not.toContain('workbench-meta__item')
-    expect(exams()).not.toContain('workbench-meta__item')
-    expect(labs().match(/<AppMetaChip\b/g) ?? []).toHaveLength(3)
-    expect(homeworks().match(/<AppMetaChip\b/g) ?? []).toHaveLength(4)
-    expect(exams().match(/<AppMetaChip\b/g) ?? []).toHaveLength(4)
-    expect(homeworks()).toContain('tone="accent"')
-    expect(exams()).toContain('tone="accent"')
+    expect(labs()).toContain('p.total.value')
+    expect(homeworks()).toContain('p.total.value')
+    expect(exams()).toContain('p.total.value')
+    expect(labs()).not.toContain('activeFilterLabel')
+    expect(homeworks()).not.toContain('即将截止')
+    expect(homeworks()).not.toContain('已提交/批改')
+    expect(exams()).not.toContain('student-exams-meta')
+    expect(exams()).not.toContain('activeFilterLabel')
   })
 
-  it('工具条容器统一为 AppToolbarCard', () => {
-    for (const page of [labs(), homeworks(), exams()]) {
+  it('工具条统一搜索 260px、下拉 140px、间距 12px，并提供清空筛选', () => {
+    for (const page of pages()) {
       expect(page).toContain('AppToolbarCard')
+      expect(page).toContain('flex: 0 0 260px')
+      expect(page).toContain('width: 260px')
+      expect(page).toContain('width: 140px')
+      expect(page).toContain('resetFilters')
+      expect(page).toContain('清空筛选')
     }
-    expect(homeworks()).not.toContain('<section class="student-toolbar-card"')
-    expect(exams()).not.toContain('<section class="exams-toolbar-card"')
+    expect(labs()).toContain('@click="resetFilters"')
+    expect(homeworks()).toContain('@click="resetFilters"')
+    expect(exams()).toContain('@click="resetFilters"')
+    for (const page of pages()) {
+      expect(page).toContain('gap: 12px')
+    }
   })
 
-  it('卡片骨架类下沉且保持页面私有外观', () => {
-    for (const page of [labs(), homeworks(), exams()]) {
+  it('三域卡片统一双行骨架、12px 14px padding、8px 行距和 10px 卡距', () => {
+    for (const page of pages()) {
+      expect(page).toContain('article')
       expect(page).toContain('app-task-card')
       expect(page).toContain('app-task-meta-grid')
+      expect(page).toContain('padding: 12px 14px')
+      expect(page).toContain('gap: 8px')
     }
-    const layout = source('../../../assets/layout.css')
-    expect(layout).toContain('.app-task-card')
-    expect(layout).toContain('.app-task-meta-grid')
-    expect(layout).not.toMatch(/\.app-task-card\s*\{[^}]*box-sizing/)
-    expect(labs()).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))')
-    expect(homeworks()).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))')
-    expect(exams()).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
-    for (const page of [labs(), homeworks(), exams()]) {
-      expect(page).not.toMatch(/--task-[a-z-]+:\s*(?!var\()/)
-    }
-    expect(labs()).toContain('padding: 16px 18px')
-    expect(homeworks()).toContain('padding: 22px 24px')
-    expect(exams()).toContain('padding: 14px 16px')
+    expect(labs()).toContain('gap: 10px')
+    expect(homeworks()).toContain('gap: 10px')
+    expect(exams()).toContain('gap: 10px')
+    expect(labs()).toContain('grid-template-columns: repeat(5, minmax(0, 1fr))')
+    expect(homeworks()).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
+    expect(exams()).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
   })
 
-  it('状态解析走共享语义层且共享表未被改写', () => {
-    expect(labs()).not.toContain('statusFilterLabel(taskFilterOf')
+  it('主按钮位于首行，不再保留独立底部按钮行或第三行', () => {
+    expect(labs()).toContain('@click="goDetail(row.id)"')
+    expect(homeworks()).toContain('@click="goDetail(row.id)"')
+    expect(exams()).toContain('@click="handleCardAction(row)"')
+    expect(labs()).not.toContain('student-lab-card__side')
+    expect(homeworks()).not.toContain('student-homework-card__cta')
+    expect(exams()).not.toContain('exam-card__footer')
+  })
+
+  it('响应式采用 1023 与 768 两个断点，≤768 首行主区与按钮纵向堆叠', () => {
+    for (const page of pages()) {
+      expect(page).toContain('@media (max-width: 1024px)')
+      expect(page).toContain('@media (max-width: 768px)')
+      expect(page).not.toContain('@media (max-width: 1280px)')
+    }
+  })
+
+  it('状态解析继续走共享语义层且保留真实加载/错误/空态', () => {
     expect(labs()).toContain('resolveStatusPresentation')
     expect(homeworks()).toContain('resolveStatusPresentation')
     expect(exams()).toContain('resolveStatusPresentation')
-    const presentation = source('../../../components/ui/statusPresentation.ts')
-    expect(presentation).toContain("label: '已保存草稿', tone: 'info'")
-  })
-
-  it('主按钮统一为 el-button 且保留考试动作文案', () => {
-    expect(exams()).not.toContain('<button class="exam-action"')
-    expect(exams()).not.toContain('.exam-action')
-    for (const page of [labs(), homeworks(), exams()]) {
-      expect(page).toContain('el-button')
+    for (const page of pages()) {
+      expect(page).toContain('v-loading="loading"')
+      expect(page).toContain('loadError')
+      expect(page).toContain('AppEmptyState')
     }
     for (const label of ['继续考试', '开始考试', '查看进度', '查看结果', '暂不可用']) {
       expect(exams()).toContain(label)
     }
-  })
-
-  it('空态统一为 AppEmptyState', () => {
-    expect(homeworks()).not.toContain('<el-empty')
-    expect(labs()).toContain('暂无匹配实验任务')
-    expect(homeworks()).toContain('暂无匹配作业')
-    expect(exams()).toContain('暂无匹配考试')
-    for (const page of [labs(), homeworks(), exams()]) {
-      expect(page).toContain('AppEmptyState')
-    }
-  })
-
-  it('加载态统一为 v-loading', () => {
-    expect(exams()).not.toContain('el-skeleton')
-    expect(exams()).not.toContain('loading-shell')
-    for (const page of [labs(), homeworks(), exams()]) {
-      expect(page).toContain('v-loading="loading"')
-    }
-  })
-
-  it('三页均有页面级错误态与重新加载入口', () => {
-    const cases: Array<[string, string, string]> = [
-      [labs(), '实验任务加载失败', 'fetchData'],
-      [homeworks(), '作业任务加载失败', 'fetchData'],
-      [exams(), '考试任务加载失败', 'loadExams'],
-    ]
-    for (const [page, title, loader] of cases) {
-      expect(page).toContain('loadError')
-      expect(page).toContain('tone="error"')
-      expect(page).toContain(title)
-      expect(page).toContain(`@click="${loader}"`)
-      expect(page).toContain('重新加载')
-    }
-  })
-
-  it('实验列表移除伪进度并保留右对齐状态提示', () => {
-    const page = labs()
-    expect(page).not.toContain('progressPercent')
-    expect(page).not.toContain('.student-lab-card__progress-row')
-    expect(page).not.toContain('.progress-track')
-    expect(page).not.toContain('.progress-fill')
-    expect(page).toContain('progressText')
-    expect(page).toContain('lab-progress-text')
-    expect(page).toMatch(/\.lab-progress-text\s*\{[^}]*margin-left:\s*auto/)
-    expect(page).toMatch(/\.lab-progress-text\s*\{[^}]*text-align:\s*right/)
   })
 
   it('教师端考试主操作文案与新/创建口径一致', () => {

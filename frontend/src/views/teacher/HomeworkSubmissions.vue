@@ -1,12 +1,15 @@
 <template>
   <GradingWorkspace>
-    <template #headerActions>
+    <template #headerMeta>
       <div class="workbench-meta">
         <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 总提交数</span>
         <span class="workbench-meta__item"><strong>{{ pendingCount }}</strong> 待批改</span>
         <span class="workbench-meta__item"><strong>{{ gradedCount }}</strong> 已批改</span>
         <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ averageScoreText }}</strong> 平均得分</span>
       </div>
+    </template>
+
+    <template #headerActions>
       <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
         <el-option label="提交时间" value="createdAt" />
         <el-option label="编号" value="id" />
@@ -14,6 +17,7 @@
       </el-select>
       <ActionButton label="发布成绩" tone="warning" @click="releaseScores" />
       <ActionButton label="清空" tone="ghost" @click="resetFilters" />
+      <ActionButton label="刷新" tone="primary" :disabled="loading" @click="fetchData" />
     </template>
 
     <template #queue>
@@ -44,7 +48,7 @@
               <div class="identity-box identity-box--wide">
                 <span class="identity-box__label">学生</span>
                 <strong>{{ selectedSubmission.studentName }}</strong>
-                <small>{{ selectedSubmission.studentUsername }}</small>
+                <small>{{ selectedSubmission.studentNo || selectedSubmission.studentUsername }}</small>
               </div>
               <div class="identity-box">
                 <span class="identity-box__label">提交状态</span>
@@ -87,7 +91,7 @@
                       v-if="question.answer?.scoreSource === 'AUTO' || question.answer?.scoreSource === 'AUTO_ACCEPTED'"
                       class="quick-grade-card__muted"
                     >客观题由系统判分，不支持修改</p>
-                    <div class="question-grade-item__actions">
+                    <div v-if="isManualAnswer(question)" class="question-grade-item__actions">
                       <el-input-number
                         :model-value="draftState.scores[String(question.answer?.id || 0)] ?? undefined"
                         :min="0"
@@ -122,6 +126,10 @@
                         采纳参考分
                       </el-button>
                     </div>
+                    <div v-else class="question-grade-item__meta">
+                      <span>系统得分 {{ question.answer?.score ?? question.answer?.autoScore ?? '—' }} / {{ question.score }}</span>
+                      <span>判定：{{ formatJudgeDetail(question.answer?.judgeDetail) }}</span>
+                    </div>
                   </div>
                 </article>
               </div>
@@ -129,21 +137,6 @@
           </section>
 
           <aside class="grade-dialog__aside">
-            <div class="grade-form-card">
-              <div class="grade-dialog__section-title">评分汇总</div>
-              <p class="quick-grade-card__muted">客观题 + 主观题</p>
-              <div class="submission-row__meta-grid">
-                <div><span class="submission-row__label">客观题自动得分</span><strong>{{ scoringSummary.autoScore }}</strong></div>
-                <div><span class="submission-row__label">主观题人工得分</span><strong>{{ scoringSummary.manualScore }}</strong></div>
-                <div><span class="submission-row__label">总分</span><strong>{{ scoringSummary.totalScore }}</strong></div>
-              </div>
-              <p v-if="scoringSummary.hasManual" class="quick-grade-card__muted">
-                主观题评分进度 {{ scoringSummary.completed }}/{{ scoringSummary.total }} 题
-              </p>
-              <p v-else class="quick-grade-card__muted">{{ scoringSummary.noManualText }}</p>
-              <p v-if="hasDraftChanges(draftState)" class="quick-grade-card__muted">有未保存的评分</p>
-            </div>
-
             <div class="grade-form-card">
               <div class="grade-dialog__section-title">评分与反馈</div>
               <el-alert
@@ -157,16 +150,16 @@
               />
               <el-form label-position="top" class="grade-form">
                 <el-form-item label="评语">
-                  <el-input v-model="gradeForm.teacherComment" type="textarea" :rows="8" maxlength="500" show-word-limit :disabled="!canGradeAnswer" />
+                  <el-input v-model="gradeForm.teacherComment" type="textarea" :rows="8" maxlength="500" show-word-limit :disabled="!canEditOverall" />
                 </el-form-item>
               </el-form>
 
               <div class="quick-comment-block">
                 <p>快捷评语</p>
                 <div class="quick-comment-block__chips">
-                  <button type="button" class="quick-comment-chip" :disabled="!canGradeAnswer" @click="appendQuickComment('论述详尽，结构较完整。')">论述详尽</button>
-                  <button type="button" class="quick-comment-chip" :disabled="!canGradeAnswer" @click="appendQuickComment('逻辑清晰，可继续加强细节论证。')">逻辑清晰</button>
-                  <button type="button" class="quick-comment-chip" :disabled="!canGradeAnswer" @click="appendQuickComment('建议补充格式规范与关键步骤说明。')">需加强格式</button>
+                  <button type="button" class="quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('论述详尽，结构较完整。')">论述详尽</button>
+                  <button type="button" class="quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('逻辑清晰，可继续加强细节论证。')">逻辑清晰</button>
+                  <button type="button" class="quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('建议补充格式规范与关键步骤说明。')">需加强格式</button>
                 </div>
               </div>
             </div>
@@ -193,7 +186,20 @@
           tone="warning"
           @click="confirmReturnSubmission"
         />
-        <ActionButton label="保存评分" tone="primary" :disabled="!canGradeAnswer" @click="submitGrade" />
+        <p v-if="canFinalizeObjective" class="grading-summary__progress">仅用于历史异常记录，确认后不可修改</p>
+        <ActionButton
+          v-if="canFinalizeObjective"
+          label="确认客观题评分并结案"
+          tone="primary"
+          @click="submitGrade"
+        />
+        <ActionButton
+          v-else-if="!isPureObjective"
+          label="保存评分"
+          tone="primary"
+          :disabled="!canGradeAnswer"
+          @click="submitGrade"
+        />
       </section>
     </template>
   </GradingWorkspace>
@@ -224,7 +230,7 @@ import {
   listHomeworkSubmissions,
   returnHomeworkSubmission,
 } from '@/api/homeworks';
-import type { GradeHomeworkRequest, HomeworkQuestionAnswer, HomeworkSubmissionItem, HomeworkSubmissionStatus } from '@/types/homework';
+import type { GradeHomeworkRequest, HomeworkQuestionItem, HomeworkSubmissionItem, HomeworkSubmissionStatus } from '@/types/homework';
 import { releaseHomeworkScores } from '@/api/homeworks';
 import { formatScore } from '@/utils/format';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
@@ -234,6 +240,7 @@ import SubmissionQueue from './components/workbench/SubmissionQueue.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { canFinalizeObjectiveHomework, isPureObjectiveHomework } from './homeworkGradingState';
 
 const route = useRoute();
 const loading = ref(false);
@@ -262,6 +269,16 @@ const homeworkTitle = computed(() => rows.value[0]?.homeworkTitle || '');
 const homeworkStrategy = scoringStrategyOf('HOMEWORK');
 const isReadOnly = computed(() => homeworkStrategy.isReadOnly(selectedSubmission.value?.submitStatus));
 const canGradeAnswer = computed(() => selectedSubmission.value?.submitStatus === SUBMISSION_STATUS.SUBMITTED);
+const isPureObjective = computed(() => isPureObjectiveHomework(selectedSubmission.value?.questions ?? []));
+const canFinalizeObjective = computed(() => {
+  const submission = selectedSubmission.value;
+  return submission
+    ? canFinalizeObjectiveHomework(submission.submitStatus, submission.questions ?? [])
+    : false;
+});
+const canEditOverall = computed(() => canGradeAnswer.value && !isPureObjective.value);
+const isManualAnswer = (question: HomeworkQuestionItem) =>
+  homeworkStrategy.adapt(question).kind === 'MANUAL';
 
 const scoringItems = computed(() =>
   (selectedSubmission.value?.questions ?? []).map(question => homeworkStrategy.adapt(question)),
@@ -372,6 +389,11 @@ const submitAnswerGrade = async (answerId: number, acceptSuggested: boolean) => 
     ElMessage.warning('学生尚未提交作业，不能批改');
     return;
   }
+  const question = selectedSubmission.value?.questions?.find(item => item.answer?.id === answerId);
+  if (!question || !isManualAnswer(question)) {
+    ElMessage.warning('客观题由系统判分，不支持修改');
+    return;
+  }
   const key = String(answerId);
   if (!selectedSubmission.value || !(key in draftState.scores)) return;
   if (!acceptSuggested && !draftState.marked.includes(key)) {
@@ -395,17 +417,24 @@ const appendQuickComment = (text: string) => {
 };
 
 const submitGrade = async () => {
-  if (!canGradeAnswer.value) {
-    ElMessage.warning('学生尚未提交作业，不能批改');
+  if (!selectedSubmission.value) return;
+  const finalizeObjective = canFinalizeObjective.value;
+  if (isPureObjective.value ? !finalizeObjective : !canGradeAnswer.value) {
+    ElMessage.warning(isPureObjective.value ? '当前纯客观作业无需保存评分' : '学生尚未提交作业，不能批改');
     return;
   }
-  if (!selectedSubmission.value) return;
   try {
-    await ElMessageBox.confirm('保存后评分将结案且不可修改，确认保存？', '保存评分', {
-      confirmButtonText: '确认保存',
-      cancelButtonText: '取消',
-      type: 'warning',
-    });
+    await ElMessageBox.confirm(
+      finalizeObjective
+        ? '仅用于历史异常记录，确认客观题评分并结案后不可修改，是否继续？'
+        : '保存后评分将结案且不可修改，确认保存？',
+      finalizeObjective ? '确认客观题评分并结案' : '保存评分',
+      {
+        confirmButtonText: '确认结案',
+        cancelButtonText: '取消',
+        type: 'warning',
+      },
+    );
   } catch {
     return;
   }
@@ -413,7 +442,7 @@ const submitGrade = async () => {
     totalScore: scoringSummary.value.totalScore,
     teacherComment: gradeForm.teacherComment.trim(),
   });
-  ElMessage.success('评分已保存，答卷已结案');
+  ElMessage.success(finalizeObjective ? '客观题评分已确认，答卷已结案' : '评分已保存，答卷已结案');
   await fetchData();
   selectedSubmission.value = await getHomeworkSubmissionDetail(selectedSubmission.value.id);
   gradeForm.teacherComment = selectedSubmission.value.teacherComment || '';

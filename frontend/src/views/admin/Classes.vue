@@ -17,8 +17,6 @@
 
         <div class="workbench-meta">
           <span class="workbench-meta__item"><strong>{{ total }}</strong> 班级总数</span>
-          <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用中</span>
-          <span class="workbench-meta__item"><strong>{{ totalStudents }}</strong> 当前页学生</span>
         </div>
       </section>
 
@@ -282,10 +280,6 @@ const {
     syncSubjectSelectOptions(row.teachers);
   },
 });
-
-// 统计口径为当前页（服务端分页），总数见页头「班级总数」
-const activeCount = computed(() => rows.value.filter(item => item.status === 'ACTIVE').length);
-const totalStudents = computed(() => rows.value.reduce((sum, row) => sum + (row.studentCount || 0), 0));
 
 const onPageChange = (value: number) => {
   page.value = value;

@@ -155,10 +155,12 @@
         />
       </el-select>
       <el-table :data="teacherContent.assignments.value" empty-text="该班级暂无布置记录">
-        <el-table-column prop="coursewareTitle" label="课件" min-width="140" />
-        <el-table-column prop="targetType" label="目标类型" width="100" />
-        <el-table-column prop="targetId" label="目标 ID" width="100" />
-        <el-table-column prop="sectionId" label="小节 ID" width="100" />
+        <el-table-column prop="coursewareTitle" label="课件" min-width="160" />
+        <el-table-column label="布置目标" min-width="160">
+          <template #default="scope">
+            <span>{{ scope.row.targetType }}<template v-if="scope.row.targetId"> #{{ scope.row.targetId }}</template></span>
+          </template>
+        </el-table-column>
         <el-table-column prop="displayOrder" label="顺序" width="80" />
         <el-table-column prop="startAt" label="开始时间" min-width="160" />
         <el-table-column prop="endAt" label="结束时间" min-width="160" />
@@ -297,7 +299,19 @@ const onAssignmentCreated = async () => {
 }
 
 .teacher-content__subtitle {
+  margin: 6px 0 0;
   color: #6b7785;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.teacher-content__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .teacher-content__section {

@@ -43,8 +43,14 @@
 
     <AppTableCard v-loading="loading">
       <el-table :data="p.rows.value" border stripe @sort-change="p.onSortChange">
-        <el-table-column prop="name" label="学校名称" min-width="160" sortable="custom" />
-        <el-table-column prop="code" label="学校编码" min-width="140" sortable="custom" />
+        <el-table-column label="学校" min-width="220" sortable="custom" prop="name">
+          <template #default="{ row }">
+            <div class="identity-cell">
+              <strong>{{ row.name }}</strong>
+              <span>编码 {{ row.code }}</span>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('orgSchoolStatus', row.status)" />

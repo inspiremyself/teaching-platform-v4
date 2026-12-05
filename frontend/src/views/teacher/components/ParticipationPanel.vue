@@ -39,8 +39,14 @@
     <AppDialog v-model="dialogVisible" size="lg" title="未开始名单" @closed="closeDetail">
       <el-alert v-if="error" :title="error" type="error" show-icon />
       <el-table v-if="detail" :data="detail.students" size="small" border v-loading="loading">
-        <el-table-column prop="studentNo" label="学号" width="140" />
-        <el-table-column prop="studentName" label="姓名" width="140" />
+        <el-table-column label="学生" min-width="180">
+          <template #default="scope">
+            <div class="participation-student-cell">
+              <strong>{{ scope.row.studentName }}</strong>
+              <span>{{ scope.row.studentNo }}</span>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column label="参与状态" width="110">
           <template #default="scope">{{ participationLabel(scope.row.participation) }}</template>
         </el-table-column>
@@ -121,5 +127,16 @@ const completionLabel = (value: 'COMPLETED' | 'IN_PROGRESS') =>
   margin: 12px 0;
   color: #606266;
   font-size: var(--font-size-base);
+}
+
+.participation-student-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.participation-student-cell span {
+  color: #909399;
+  font-size: var(--font-size-sm);
 }
 </style>

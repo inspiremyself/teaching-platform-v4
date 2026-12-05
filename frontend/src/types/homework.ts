@@ -92,6 +92,7 @@ export interface HomeworkSubmissionItem {
   studentId: number;
   studentName: string;
   studentUsername: string;
+  studentNo?: string;
   submitStatus: HomeworkSubmissionStatus;
   answerText: string;
   answerFilePath?: string | null;

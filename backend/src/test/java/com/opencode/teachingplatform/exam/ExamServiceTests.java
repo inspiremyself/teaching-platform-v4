@@ -144,6 +144,91 @@ class ExamServiceTests {
         return ((Number) created.get("id")).longValue();
     }
 
+    @SuppressWarnings("unchecked")
+    private Long createPublishedObjectiveExamForStudent(ScoreVisibilityMode scoreVisibilityMode) {
+        Map<String, Object> created = (Map<String, Object>) examService.createExam(
+                teacher,
+                new ExamRequests.CreateExamRequest(
+                        "纯客观考试-" + System.nanoTime(),
+                        "验证客观题结果阶段与成绩遮蔽",
+                        1L,
+                        OffsetDateTime.now().minusHours(1),
+                        OffsetDateTime.now().plusHours(2),
+                        30,
+                        "PUBLISHED",
+                        scoreVisibilityMode,
+                        List.of(
+                                new ExamRequests.ExamQuestionItem(1L, 1, 5.0),
+                                new ExamRequests.ExamQuestionItem(2L, 2, 3.0)
+                        ),
+                        null
+                )
+        );
+        return ((Number) created.get("id")).longValue();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void studentListExposesLockdownFullscreenConfiguration() {
+        Long examId = createExamWithLockdown(3, true);
+        examService.changeStatus(teacher, examId, new ExamRequests.ChangeExamStatusRequest("PUBLISHED"));
+
+        List<Map<String, Object>> studentList = examService.listExams(
+                student, allItemsQuery(), null, null, null, null, null).items();
+
+        assertThat(studentList)
+                .filteredOn(item -> examId.equals(item.get("id")))
+                .singleElement()
+                .satisfies(item -> {
+                    assertThat(item.get("lockdownEnabled")).isEqualTo(true);
+                    assertThat(item.get("lockdownRequireFullscreen")).isEqualTo(true);
+                });
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void studentDetailDistinguishesObjectiveAndManualGradingQuestions() {
+        Long objectiveExamId = createPublishedObjectiveExamForStudent(ScoreVisibilityMode.IMMEDIATE);
+        Long mixedExamId = createPublishedExamForStudent();
+
+        Map<String, Object> objectiveDetail = (Map<String, Object>) examService.getExamDetail(student, objectiveExamId);
+        Map<String, Object> mixedDetail = (Map<String, Object>) examService.getExamDetail(student, mixedExamId);
+
+        assertThat(objectiveDetail.get("hasManualGrading")).isEqualTo(false);
+        assertThat(mixedDetail.get("hasManualGrading")).isEqualTo(true);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void autoSubmittedObjectiveExamStillHidesScoresUntilVisibilityRuleAllowsThem() {
+        Long examId = createPublishedObjectiveExamForStudent(ScoreVisibilityMode.AFTER_TEACHER_CONFIRM);
+        Long submissionId = ((Number) ((Map<String, Object>) examService.startExam(student, examId))
+                .get("submissionId")).longValue();
+        expireSubmissionDeadline(submissionId);
+
+        Map<String, Object> submitResult = (Map<String, Object>) examService.submitExam(
+                student,
+                examId,
+                new ExamRequests.SubmitExamRequest(List.of(
+                        new ExamRequests.SubmitAnswerItem(1L, List.of("A"), null, null, null),
+                        new ExamRequests.SubmitAnswerItem(2L, List.of("true"), null, null, null)
+                ))
+        );
+        assertThat(submitResult.get("hasManualGrading")).isEqualTo(false);
+
+        // 构造历史异常结案记录：纯客观自动交卷仍停留在 AUTO_SUBMITTED，成绩公开规则不得被题型绕过。
+        jdbcTemplate.update("UPDATE exam_submission SET status = 'AUTO_SUBMITTED' WHERE id = ?", submissionId);
+        entityManager.flush();
+        entityManager.clear();
+        Map<String, Object> detail = (Map<String, Object>) examService.getExamDetail(student, examId);
+
+        assertThat(detail.get("submissionStatus")).isEqualTo("AUTO_SUBMITTED");
+        assertThat(detail.get("hasManualGrading")).isEqualTo(false);
+        assertThat(detail.get("resultAvailable")).isEqualTo(false);
+        assertThat(detail.get("autoScore")).isNull();
+        assertThat(detail.get("totalScore")).isNull();
+    }
+
     @Test
     @SuppressWarnings("unchecked")
     void lockdownConfigPersistsAndAppearsInDetail() {

@@ -89,28 +89,16 @@
               <span>{{ row.targetSummary }}</span>
               <span>{{ experimentTypeLabel(row.raw.experimentType) }}</span>
               <span>{{ scoreVisibilityLabel(row.raw.scoreVisibilityMode) }}</span>
+              <span>{{ formatWindow(row.startAt, row.endAt) }}</span>
+              <span>{{ row.itemCount ?? 0 }} 题</span>
             </div>
             <p class="workbench-cell__desc">{{ row.description || '暂无实验要求' }}</p>
           </template>
         </el-table-column>
 
-        <el-table-column label="任务节奏" min-width="260">
+        <el-table-column label="更新" width="180">
           <template #default="{ row }">
-            <div class="workbench-timeline">
-              <div class="workbench-timeline__item"><span>开始</span><strong>{{ formatDateTime(row.startAt) }}</strong></div>
-              <div class="workbench-timeline__item"><span>截止</span><strong>{{ formatDateTime(row.endAt) }}</strong></div>
-              <div class="workbench-timeline__item"><span>题项</span><strong>{{ row.itemCount ?? 0 }} 个</strong></div>
-            </div>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="提交概览" width="200">
-          <template #default="{ row }">
-            <div class="workbench-submission">
-              <div class="workbench-submission__count">—</div>
-              <div class="workbench-submission__label">实验暂不统计</div>
-              <div class="workbench-submission__hint">{{ updatedLabel(row.raw) }}</div>
-            </div>
+            <div class="lab-list__update">{{ updatedLabel(row.raw) }}</div>
           </template>
         </el-table-column>
 
@@ -341,12 +329,26 @@ const onDeadlineBucketChange = (value: unknown) => {
   p.setFilter('deadlineBucket', typeof value === 'string' && value !== 'ALL' ? value : undefined);
   void p.onFilterChange();
 };
+const formatWindow = (start?: string | null, end?: string | null) =>
+  start && end ? `${formatDateTime(start)} - ${formatDateTime(end)}` : '未设置';
 const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   status === 'DRAFT' ? 'draft' : status === 'PUBLISHED' ? 'published' : status === 'CLOSED' ? 'closed' : 'warning';
 const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWeight: 700 });
 </script>
 
 <style scoped>
+.workbench-cell__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.lab-list__update {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
 .lab-row__subcopy {
   color: var(--color-text-placeholder);
 }

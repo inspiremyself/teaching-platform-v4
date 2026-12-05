@@ -4,26 +4,23 @@
       <aside class="content-reader__sidebar">
         <h3 class="content-reader__heading">学习任务</h3>
         <AppEmptyState v-if="reader.groups.value.length === 0" description="暂无布置的学习内容" />
-        <el-card
-          v-for="group in reader.groups.value"
-          :key="group.assignmentGroupId"
-          class="content-reader__card"
-          shadow="never"
-        >
-          <template #header>
-            <span class="content-reader__card-title">{{ group.coursewareTitle }}</span>
-          </template>
-          <div v-for="section in group.sections" :key="section.sectionId" class="content-reader__section-row">
-            <el-button
-              link
-              type="primary"
-              :class="{ 'content-reader__section-active': isActive(group.coursewareId, section.sectionId) }"
+        <div v-for="group in reader.groups.value" :key="group.assignmentGroupId" class="content-reader__group">
+          <div class="content-reader__group-title">{{ group.coursewareTitle }}</div>
+          <div class="content-reader__sections">
+            <button
+              v-for="section in group.sections"
+              :key="section.sectionId"
+              type="button"
+              :class="[
+                'content-reader__section',
+                { 'content-reader__section--active': isActive(group.coursewareId, section.sectionId) },
+              ]"
               @click="onSelect(group, section.sectionId)"
             >
               {{ section.heading }}
-            </el-button>
+            </button>
           </div>
-        </el-card>
+        </div>
       </aside>
 
       <section class="content-reader__main" v-loading="reader.loading.value">
@@ -151,20 +148,44 @@ onBeforeUnmount(() => {
   font-size: var(--font-size-lg);
 }
 
-.content-reader__card {
-  margin-bottom: 12px;
+.content-reader__group {
+  margin-bottom: 10px;
 }
 
-.content-reader__card-title {
+.content-reader__group-title {
+  margin-bottom: 4px;
   font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
 }
 
-.content-reader__section-row {
+.content-reader__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+}
+
+.content-reader__section {
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
+  cursor: pointer;
 }
 
-.content-reader__section-active {
+.content-reader__section:hover {
+  background: var(--color-bg-app);
+}
+
+.content-reader__section--active {
   font-weight: 700;
+  color: var(--color-brand-teacher);
+  background: var(--color-status-active-soft);
 }
 
 .content-reader__main {

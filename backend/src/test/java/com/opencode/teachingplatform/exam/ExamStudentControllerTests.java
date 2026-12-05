@@ -73,6 +73,8 @@ class ExamStudentControllerTests {
         item.put("canStart", true);
         item.put("canResume", false);
         item.put("canViewResult", false);
+        item.put("lockdownEnabled", true);
+        item.put("lockdownRequireFullscreen", false);
 
         when(examService.listExams(any(CurrentUser.class), any(ListQuery.class), any(), any(), any(), any(), any()))
                 .thenReturn(new PagedResult<>(List.of(item), 1, 10, 1));
@@ -90,7 +92,9 @@ class ExamStudentControllerTests {
                     .andExpect(jsonPath("$.data.items[0].status").value("PUBLISHED"))
                     .andExpect(jsonPath("$.data.items[0].canStart").value(true))
                     .andExpect(jsonPath("$.data.items[0].canResume").value(false))
-                    .andExpect(jsonPath("$.data.items[0].canViewResult").value(false));
+                    .andExpect(jsonPath("$.data.items[0].canViewResult").value(false))
+                    .andExpect(jsonPath("$.data.items[0].lockdownEnabled").value(true))
+                    .andExpect(jsonPath("$.data.items[0].lockdownRequireFullscreen").value(false));
         } finally {
             SecurityContextHolder.clearContext();
         }
@@ -199,8 +203,10 @@ class ExamStudentControllerTests {
         Map<String, Object> submitResult = new LinkedHashMap<>();
         submitResult.put("submissionId", 100);
         submitResult.put("status", "SUBMITTED");
+        submitResult.put("resultAvailable", true);
         submitResult.put("autoScore", 8.0);
         submitResult.put("totalScore", 8.0);
+        submitResult.put("gradingInProgress", true);
         submitResult.put("hasManualGrading", true);
 
         when(examService.submitExam(any(CurrentUser.class), eq(-1L), any(ExamRequests.SubmitExamRequest.class)))
@@ -224,8 +230,10 @@ class ExamStudentControllerTests {
                     .andExpect(jsonPath("$.code").value(0))
                     .andExpect(jsonPath("$.data.submissionId").value(100))
                     .andExpect(jsonPath("$.data.status").value("SUBMITTED"))
+                    .andExpect(jsonPath("$.data.resultAvailable").value(true))
                     .andExpect(jsonPath("$.data.autoScore").value(8.0))
                     .andExpect(jsonPath("$.data.totalScore").value(8.0))
+                    .andExpect(jsonPath("$.data.gradingInProgress").value(true))
                     .andExpect(jsonPath("$.data.hasManualGrading").value(true));
         } finally {
             SecurityContextHolder.clearContext();
@@ -265,6 +273,7 @@ class ExamStudentControllerTests {
                 "className", "SE2026-1",
                 "submissionStatus", "GRADED",
                 "resultAvailable", true,
+                "hasManualGrading", false,
                 "totalScore", 88.0
         ));
 
@@ -276,6 +285,7 @@ class ExamStudentControllerTests {
                     .andExpect(jsonPath("$.data.className").value("SE2026-1"))
                     .andExpect(jsonPath("$.data.submissionStatus").value("GRADED"))
                     .andExpect(jsonPath("$.data.resultAvailable").value(true))
+                    .andExpect(jsonPath("$.data.hasManualGrading").value(false))
                     .andExpect(jsonPath("$.data.totalScore").value(88.0));
         } finally {
             SecurityContextHolder.clearContext();
@@ -352,6 +362,7 @@ class ExamStudentControllerTests {
         detail.put("title", "体系结构阶段测验");
         detail.put("submissionStatus", "SUBMITTED");
         detail.put("resultAvailable", false);
+        detail.put("hasManualGrading", false);
         detail.put("autoScore", null);
         detail.put("manualScore", null);
         detail.put("totalScore", null);
@@ -366,6 +377,7 @@ class ExamStudentControllerTests {
                     .andExpect(jsonPath("$.code").value(0))
                     .andExpect(jsonPath("$.data.submissionStatus").value("SUBMITTED"))
                     .andExpect(jsonPath("$.data.resultAvailable").value(false))
+                    .andExpect(jsonPath("$.data.hasManualGrading").value(false))
                     .andExpect(jsonPath("$.data.autoScore").value(nullValue()))
                     .andExpect(jsonPath("$.data.manualScore").value(nullValue()))
                     .andExpect(jsonPath("$.data.totalScore").value(nullValue()))
@@ -387,6 +399,7 @@ class ExamStudentControllerTests {
         submitResult.put("resultAvailable", false);
         submitResult.put("autoScore", null);
         submitResult.put("totalScore", null);
+        submitResult.put("gradingInProgress", true);
         submitResult.put("hasManualGrading", true);
 
         when(examService.submitExam(any(CurrentUser.class), eq(-1L), any(ExamRequests.SubmitExamRequest.class)))
@@ -406,6 +419,7 @@ class ExamStudentControllerTests {
                     .andExpect(jsonPath("$.data.resultAvailable").value(false))
                     .andExpect(jsonPath("$.data.autoScore").value(nullValue()))
                     .andExpect(jsonPath("$.data.totalScore").value(nullValue()))
+                    .andExpect(jsonPath("$.data.gradingInProgress").value(true))
                     .andExpect(jsonPath("$.data.hasManualGrading").value(true));
         } finally {
             SecurityContextHolder.clearContext();

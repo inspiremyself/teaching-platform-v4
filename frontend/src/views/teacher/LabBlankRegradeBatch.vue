@@ -4,7 +4,7 @@
       <div class="blank-batch-header__top">
         <div>
           <h1>填空题重判总览</h1>
-          <p>独立批量界面集中展示当前实验全部填空题的答案分布与可接受答案，便于逐题刷新、重判和跳转到详细重判。</p>
+          <p>集中展示全部填空题的答案分布与可接受答案，支持逐题刷新、重判与跳转。</p>
         </div>
         <div class="blank-batch-actions">
           <el-button plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
@@ -30,7 +30,7 @@
         <el-table-column prop="stepNo" label="题项" min-width="280" sortable="custom">
           <template #default="scope">
             <button type="button" class="blank-batch-question-link" @click="goDetail(scope.row.id)">
-              <span>题项 {{ scope.row.stepNo }} / {{ questionTypeLabel(scope.row.questionType) }}</span>
+              <span>第{{ scope.row.stepNo }}题 · {{ questionTypeLabel(scope.row.questionType) }}</span>
               <strong>{{ scope.row.title }}</strong>
               <small>{{ scope.row.content || '暂无题项说明' }}</small>
             </button>
@@ -68,7 +68,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="260" align="right" fixed="right">
+        <el-table-column label="操作" width="220" align="right" fixed="right">
           <template #default="scope">
             <div class="blank-batch-row-actions">
               <el-button link type="primary" @click="goDetail(scope.row.id)">详情</el-button>

@@ -45,6 +45,7 @@ export interface WorkbenchMeta {
 export interface QueueItemVM {
   id: number | string
   studentName: string
+  studentNo?: string
   status: string
   statusLabel: string
   objectiveScore: number | null

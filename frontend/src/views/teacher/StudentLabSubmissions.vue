@@ -16,16 +16,20 @@
     <section v-loading="loading" class="student-submissions-list">
       <template v-if="p.rows.value.length">
         <article v-for="row in p.rows.value" :key="row.submissionId" class="submission-row">
-          <div>
-            <h3>{{ row.labTitle }}</h3>
-            <p>{{ row.className || '未标注班级' }}</p>
+          <div class="submission-row__main">
+            <div class="submission-row__head">
+              <h3 class="submission-row__title">{{ row.labTitle }}</h3>
+              <span class="submission-row__class">{{ row.className || '未标注班级' }}</span>
+              <AppStatusTag :tone="statusTone(row.submitStatus)" :label="statusLabel(row.submitStatus)" />
+              <span class="submission-row__score">总分 {{ row.totalScore ?? '-' }}</span>
+            </div>
+            <div class="submission-row__sub">
+              <span>{{ formatDateTime(row.submitStatus, row.submittedAt) }}</span>
+            </div>
           </div>
-          <div class="submission-row__meta">
-            <AppStatusTag :tone="statusTone(row.submitStatus)" :label="statusLabel(row.submitStatus)" />
-            <span>总分 {{ row.totalScore ?? '-' }}</span>
-            <span>{{ formatDateTime(row.submitStatus, row.submittedAt) }}</span>
+          <div class="submission-row__actions">
+            <el-button type="primary" plain @click="goReportDetail(row.submissionId)">查看报告</el-button>
           </div>
-          <el-button type="primary" plain @click="goReportDetail(row.submissionId)">查看报告</el-button>
         </article>
       </template>
       <AppEmptyState v-else-if="!loading" description="该学生暂无实验提交记录" />
@@ -152,7 +156,7 @@ onMounted(() => {
 
 .submission-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-4);
   align-items: center;
   padding: var(--space-4) var(--space-5);
@@ -161,22 +165,36 @@ onMounted(() => {
   background: var(--color-surface);
 }
 
-.submission-row h3 {
-  margin: 0 0 var(--space-1);
+.submission-row__main {
+  min-width: 0;
 }
 
-.submission-row p {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
-}
-
-.submission-row__meta {
+.submission-row__head {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.submission-row__title {
+  margin: 0;
+}
+
+.submission-row__class,
+.submission-row__score {
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
-  align-items: flex-start;
+}
+
+.submission-row__sub {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+}
+
+.submission-row__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 </style>

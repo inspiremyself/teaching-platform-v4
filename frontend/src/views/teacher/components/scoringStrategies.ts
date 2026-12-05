@@ -6,6 +6,29 @@
 
 export type ScoringDomain = 'EXAM' | 'HOMEWORK' | 'LAB'
 export type ScoreLineKind = 'AUTO' | 'MANUAL' | 'REFERENCE'
+export type QuestionTypeKind = 'AUTO' | 'MANUAL' | 'UNKNOWN'
+
+const OBJECTIVE_QUESTION_TYPES = new Set([
+  'SINGLE',
+  'SINGLE_CHOICE',
+  'MULTI',
+  'MULTIPLE',
+  'MULTIPLE_CHOICE',
+  'JUDGE',
+  'TRUE_FALSE',
+  'FILL',
+  'FILL_BLANK',
+])
+
+const MANUAL_QUESTION_TYPES = new Set(['SHORT', 'TEXT', 'SUBJECTIVE', 'CODE', 'SHORT_ANSWER'])
+
+export function questionTypeKindOf(questionType: unknown): QuestionTypeKind {
+  if (typeof questionType !== 'string') return 'UNKNOWN'
+  const normalized = questionType.trim().toUpperCase()
+  if (OBJECTIVE_QUESTION_TYPES.has(normalized)) return 'AUTO'
+  if (MANUAL_QUESTION_TYPES.has(normalized)) return 'MANUAL'
+  return 'UNKNOWN'
+}
 
 export interface ScoreLineItem {
   key: string
@@ -52,16 +75,29 @@ const firstString = (...values: unknown[]): string => {
   return ''
 }
 
+function fallbackKindOf(source: string | null): ScoreLineKind | null {
+  if (source === 'TEACHER') return 'MANUAL'
+  if (source === 'AUTO' || source === 'AUTO_ACCEPTED') return 'AUTO'
+  if (source === 'SUGGESTED' || source === 'RECOMMENDED') return 'REFERENCE'
+  return null
+}
+
 function adaptExam(raw: any): ScoreLineItem {
-  const manual = raw?.isCorrect === null || raw?.isCorrect === undefined
+  const questionType = stringOrNull(raw?.questionType)
+  const typeKind = questionTypeKindOf(questionType)
+  const source = stringOrNull(raw?.scoreSource)
+  const fallbackKind = fallbackKindOf(source)
+  const kind: ScoreLineKind = typeKind === 'UNKNOWN'
+    ? fallbackKind ?? (raw?.isCorrect === null || raw?.isCorrect === undefined ? 'MANUAL' : 'AUTO')
+    : typeKind
   return {
     key: firstString(raw?.questionId),
-    kind: manual ? 'MANUAL' : 'AUTO',
-    questionType: stringOrNull(raw?.questionType),
+    kind,
+    questionType,
     score: numberOrNull(raw?.score),
     autoScore: numberOrNull(raw?.autoScore),
     suggestedScore: numberOrNull(raw?.suggestedScore),
-    scoreSource: stringOrNull(raw?.scoreSource) ?? (manual ? 'TEACHER' : 'AUTO'),
+    scoreSource: source ?? (kind === 'MANUAL' ? 'TEACHER' : kind === 'AUTO' ? 'AUTO' : null),
     judgeDetail: stringOrNull(raw?.judgeDetail),
     maxScore: numberOrNull(raw?.questionScore),
     teacherComment: stringOrNull(raw?.teacherComment) ?? '',
@@ -70,18 +106,18 @@ function adaptExam(raw: any): ScoreLineItem {
 
 function adaptHomework(raw: any): ScoreLineItem {
   const answer = raw?.answer ?? raw
-  const question = raw?.question ?? {}
+  const question = raw?.question ?? raw ?? {}
+  const questionType = stringOrNull(question?.type) ?? stringOrNull(raw?.questionType)
+  const typeKind = questionTypeKindOf(questionType)
   const source = stringOrNull(answer?.scoreSource) ?? stringOrNull(raw?.scoreSource)
-  let kind: ScoreLineKind
-  if (source === 'TEACHER') kind = 'MANUAL'
-  else if (source === 'AUTO' || source === 'AUTO_ACCEPTED') kind = 'AUTO'
-  else if (source === 'SUGGESTED' || source === 'RECOMMENDED') kind = 'REFERENCE'
-  else if (raw?.isCorrect === null && answer?.score !== null && answer?.score !== undefined) kind = 'MANUAL'
-  else kind = 'REFERENCE'
+  const fallbackKind = fallbackKindOf(source)
+  const kind: ScoreLineKind = typeKind === 'UNKNOWN'
+    ? fallbackKind ?? (raw?.isCorrect === null && answer?.score !== null && answer?.score !== undefined ? 'MANUAL' : 'REFERENCE')
+    : typeKind
   return {
     key: firstString(answer?.id, question?.id, answer?.answerId, raw?.id, raw?.questionId),
     kind,
-    questionType: stringOrNull(question?.type) ?? stringOrNull(raw?.questionType),
+    questionType,
     score: numberOrNull(answer?.score) ?? numberOrNull(raw?.score),
     autoScore: numberOrNull(answer?.autoScore) ?? numberOrNull(raw?.autoScore),
     suggestedScore: numberOrNull(answer?.suggestedScore) ?? numberOrNull(raw?.suggestedScore),

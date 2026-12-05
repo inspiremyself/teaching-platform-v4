@@ -92,18 +92,9 @@
               <span>{{ row.targetSummary }}</span>
               <span>{{ formatWindow(row.startAt, row.endAt) }}</span>
               <span v-if="row.itemCount !== null">{{ row.itemCount }} 题</span>
+              <span v-if="row.raw.durationMinutes">{{ row.raw.durationMinutes }} 分钟</span>
             </div>
             <p class="workbench-cell__desc">{{ row.description || '暂无说明' }}</p>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="任务节奏" min-width="260">
-          <template #default="{ row }">
-            <div class="workbench-timeline">
-              <div class="workbench-timeline__item"><span>开始</span><strong>{{ formatDateTime(row.startAt, { fallback: '未设置' }) }}</strong></div>
-              <div class="workbench-timeline__item"><span>结束</span><strong>{{ formatDateTime(row.endAt, { fallback: '未设置' }) }}</strong></div>
-              <div class="workbench-timeline__item"><span>时长</span><strong>{{ row.raw.durationMinutes }} 分钟</strong></div>
-            </div>
           </template>
         </el-table-column>
 
@@ -375,7 +366,6 @@ import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
-import { formatDateTime } from '@/utils/format';
 const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, workbench, p } = inject(ExamListKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
@@ -405,6 +395,13 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
 </script>
 
 <style scoped>
+.workbench-cell__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
 .exams-console {
   color: var(--color-text-primary);
 }

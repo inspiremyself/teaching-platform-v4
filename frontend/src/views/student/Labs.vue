@@ -5,18 +5,16 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>实验任务</h1>
-            <p>查看实验状态、题项数量、截止时间和实验小结要求后，直接进入作答。</p>
           </div>
           <div class="labs-header-card__stats">
-            <AppMetaChip :value="String(p.total.value)" label="全部实验" />
+            <AppMetaChip :value="String(p.total.value)" label="任务总数" />
             <AppMetaChip :value="String(activeCount)" label="进行中" tone="accent" />
-            <AppMetaChip :label="`${activeFilterLabel} · ${p.total.value} 项`" />
           </div>
         </div>
       </section>
 
       <AppToolbarCard>
-        <div class="toolbar-row">
+        <div class="toolbar-row labs-toolbar-row">
           <div class="toolbar-search">
             <span class="material-symbols-outlined">search</span>
             <el-input :model-value="filterText('keyword')" placeholder="搜索实验名称、说明或班级" clearable @input="onKeywordInput" />
@@ -35,6 +33,7 @@
               <el-option label="标题" value="title" />
             </el-select>
           </div>
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
       </AppToolbarCard>
     </div>
@@ -49,50 +48,38 @@
       </div>
       <template v-else-if="p.rows.value.length">
         <article v-for="row in p.rows.value" :key="row.id" class="app-task-card student-lab-card">
-          <div class="student-lab-card__main">
-            <div class="student-lab-card__title-line">
-              <div>
-                <h3>{{ row.title }}</h3>
-                <p>{{ row.description || '进入实验后按题项逐个保存作答，并在确认实验小结后统一提交。' }}</p>
-              </div>
-              <AppStatusTag v-bind="labStatusOf(row)" />
+          <div class="student-lab-card__row student-lab-card__row--primary">
+            <div class="student-lab-card__identity">
+              <h3>{{ row.title }}</h3>
+              <p>{{ row.description || progressText(row) }}</p>
             </div>
-
-            <div class="app-task-meta-grid student-lab-card__meta-grid">
-              <div>
-                <span class="meta-label">班级</span>
-                <strong>{{ row.className }}</strong>
-              </div>
-              <div>
-                <span class="meta-label">题项</span>
-                <strong>{{ itemCountLabel(row) }}</strong>
-              </div>
-              <div>
-                <span class="meta-label">截止</span>
-                <strong>{{ formatDateTime(row.dueAt) }}</strong>
-                <AppStatusTag v-if="labTimeState(row) === 'NOT_STARTED'" size="small" v-bind="resolveStatusOf('labTimeGate', 'NOT_STARTED')" />
-                <AppStatusTag v-else-if="labTimeState(row) === 'OVERDUE'" size="small" v-bind="resolveStatusOf('labTimeGate', 'OVERDUE')" />
-              </div>
-              <div>
-                <span class="meta-label">结果</span>
-                <strong>{{ typeof row.totalScore === 'number' ? `${row.totalScore} 分` : '待反馈' }}</strong>
-              </div>
-            </div>
-
-            <div class="student-lab-card__footer-line">
-              <div class="student-lab-card__chips">
-                <span class="lab-meta-chip" :class="row.summaryRequired ? 'lab-meta-chip--violet' : 'lab-meta-chip--muted'">
-                  {{ row.summaryRequired ? '提交时需写实验小结' : '实验小结选填' }}
-                </span>
-              </div>
-              <span class="lab-progress-text">{{ progressText(row) }}</span>
-            </div>
+            <AppStatusTag v-bind="labStatusOf(row)" />
+            <el-button type="primary" @click="goDetail(row.id)">{{ actionLabel(row) }}</el-button>
           </div>
 
-          <div class="student-lab-card__side">
-            <el-button type="primary" @click="goDetail(row.id)">
-              {{ actionLabel(row) }}
-            </el-button>
+          <div class="app-task-meta-grid student-lab-card__meta-grid">
+            <div>
+              <span class="meta-label">班级</span>
+              <strong>{{ row.className }}</strong>
+            </div>
+            <div>
+              <span class="meta-label">题项</span>
+              <strong>{{ itemCountLabel(row) }}</strong>
+            </div>
+            <div>
+              <span class="meta-label">截止</span>
+              <strong>{{ formatDateTime(row.dueAt) }}</strong>
+              <AppStatusTag v-if="labTimeState(row) === 'NOT_STARTED'" size="small" v-bind="resolveStatusOf('labTimeGate', 'NOT_STARTED')" />
+              <AppStatusTag v-else-if="labTimeState(row) === 'OVERDUE'" size="small" v-bind="resolveStatusOf('labTimeGate', 'OVERDUE')" />
+            </div>
+            <div>
+              <span class="meta-label">结果</span>
+              <strong>{{ typeof row.totalScore === 'number' ? `${row.totalScore} 分` : '待反馈' }}</strong>
+            </div>
+            <div>
+              <span class="meta-label">小结</span>
+              <strong>{{ row.summaryRequired ? '提交时必填' : '选填' }}</strong>
+            </div>
           </div>
         </article>
       </template>
@@ -141,7 +128,12 @@ const filterText = (key: string): string => {
 };
 
 const activeCount = computed(() => p.rows.value.filter((row) => taskFilterOf(row) === 'ACTIVE').length);
-const activeFilterLabel = computed(() => statusFilterLabel(filterText('status')));
+
+const resetFilters = () => {
+  p.setFilter('keyword', '');
+  p.setFilter('status', undefined);
+  void p.onFilterChange();
+};
 
 const onFilterInput = (key: string, value: unknown) => {
   p.setFilter(key, typeof value === 'string' && value ? value : undefined);
@@ -307,65 +299,48 @@ onMounted(fetchData);
 .lab-list-shell {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .student-lab-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 188px;
-  gap: 16px;
-  padding: 16px 18px;
-}
-
-.student-lab-card__title-line {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
-}
-.student-lab-card__title-line p {
-  margin: 4px 0 0;
-  font-size: var(--font-size-base);
-}
-
-.student-lab-card__chips {
-  display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
+  padding: 12px 14px;
 }
 
-.lab-meta-chip {
-  display: inline-flex;
+.student-lab-card__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
   align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-muted);
-  color: var(--color-text-primary);
+}
+
+.student-lab-card__identity {
+  min-width: 0;
+}
+
+.student-lab-card__identity h3 {
+  margin: 0;
+}
+
+.student-lab-card__identity p {
+  margin: 4px 0 0;
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.lab-meta-chip--violet {
-  background: var(--color-brand-admin-soft);
-  color: var(--color-brand-admin);
-}
-
-.lab-meta-chip--muted {
-  background: var(--color-bg-subtle);
-  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .student-lab-card__meta-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .student-lab-card__meta-grid > div {
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
   display: flex;
@@ -378,57 +353,31 @@ onMounted(fetchData);
   font-size: var(--font-size-base);
 }
 
-.student-lab-card__footer-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: flex-end;
-  margin-top: 12px;
-}
+@media (max-width: 1024px) {
+  .student-lab-card__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 
-.lab-progress-text {
-  margin-left: auto;
-  text-align: right;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
+  .student-lab-card__row .el-button {
+    grid-column: 1 / -1;
+  }
 
-.student-lab-card__side {
-  display: flex;
-  align-items: center;
-  padding-left: 14px;
-  border-left: 1px dashed rgba(148, 163, 184, 0.35);
-}
-
-.student-lab-card__side .el-button {
-  width: 100%;
-}
-
-@media (max-width: 1280px) {
   .student-lab-card__meta-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .student-lab-card {
-    grid-template-columns: 1fr;
-  }
-
-  .student-lab-card__side {
-    padding-left: 0;
-    border-left: none;
-    border-top: 1px dashed rgba(148, 163, 184, 0.35);
-    padding-top: 12px;
-  }
-
-  .student-lab-card__footer-line {
-    flex-direction: column;
-    align-items: stretch;
-  }
 }
 
-@media (max-width: 900px) {
-  .workbench-header__top {
-    flex-direction: column;
+@media (max-width: 768px) {
+  .labs-toolbar-row {
+    flex-wrap: wrap;
+  }
+
+  .toolbar-filters {
+    flex-wrap: wrap;
+  }
+
+  .student-lab-card__row {
+    grid-template-columns: 1fr;
   }
 
   .student-lab-card__meta-grid {

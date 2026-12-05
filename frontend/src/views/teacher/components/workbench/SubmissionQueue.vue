@@ -47,7 +47,9 @@ const scoreText = (value: number | null): string => (value === null ? '—' : St
         :class="{ 'is-active': String(item.id) === String(selectedId) }"
         @click="emit('select', item.id)"
       >
-        <span class="submission-queue__name">{{ item.studentName }}</span>
+        <span class="submission-queue__name">
+          {{ item.studentName }}<template v-if="item.studentNo"> / {{ item.studentNo }}</template>
+        </span>
         <span class="submission-queue__status">{{ item.statusLabel }}</span>
         <span class="submission-queue__scores">
           客观 {{ scoreText(item.objectiveScore) }} · 主观 {{ scoreText(item.manualScore) }} · 总分 {{ scoreText(item.totalScore) }}

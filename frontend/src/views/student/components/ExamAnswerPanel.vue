@@ -5,12 +5,18 @@
       <span>{{ lockdown.watermarkText }}</span>
       <span>{{ lockdown.watermarkText }}</span>
     </div>
-    <div v-if="lockdown.maskVisible" class="exam-lockdown-mask">
+    <div v-if="lockdown.maskVisible" class="exam-lockdown-mask" role="dialog" aria-modal="true" aria-labelledby="fullscreen-mask-title">
       <div class="exam-lockdown-mask__card">
         <span class="material-symbols-outlined">fullscreen</span>
-        <h2>请返回全屏继续作答</h2>
-        <p>已记录退出全屏 {{ lockdown.fullscreenExitCount }} 次，剩余离开次数 {{ lockdown.remainingLeaveCount ?? '不限' }}。</p>
-        <button class="primary-action" type="button" @click="lockdown.continueExam">返回全屏</button>
+        <h2 id="fullscreen-mask-title">请返回全屏继续作答</h2>
+        <p>{{ lockdown.fullscreenFailureReason || '强制全屏期间不能作答，返回全屏成功后才会恢复答题区。' }}</p>
+        <p v-if="lockdown.leaveCount === null">服务端次数同步中；本页面已记录退出全屏 {{ lockdown.fullscreenExitCount }} 次。</p>
+        <p v-else-if="lockdown.remainingLeaveCount === null">已记录离开 {{ lockdown.leaveCount }} 次，剩余次数不限。</p>
+        <p v-else>已记录离开 {{ lockdown.leaveCount }} 次，剩余 {{ lockdown.remainingLeaveCount }} 次。</p>
+        <div class="exam-lockdown-mask__actions">
+          <button class="primary-action" type="button" :disabled="lockdown.fullscreenPending" @click="lockdown.continueExam">返回全屏</button>
+          <button class="secondary-action" type="button" @click="safeLeave">安全离开本页</button>
+        </div>
       </div>
     </div>
 
@@ -74,6 +80,8 @@
     <section
       v-else-if="state === 'B'"
       class="taking-layout"
+      :inert="lockdown.maskVisible || undefined"
+      :aria-hidden="lockdown.maskVisible ? 'true' : undefined"
       @copy="lockdown.onCopy"
       @cut="lockdown.onCut"
       @paste="lockdown.onPaste"
@@ -100,9 +108,20 @@
         </div>
       </header>
 
-      <div v-if="lockdown.active" class="integrity-notice-bar">
-        <span class="material-symbols-outlined">visibility_off</span>
-        <span>已记录离开 {{ lockdown.leaveCount }} 次<template v-if="lockdown.remainingLeaveCount !== null">，剩余 {{ lockdown.remainingLeaveCount }} 次</template>。</span>
+      <div
+        v-if="lockdown.active"
+        :class="['integrity-notice-bar', lockdown.integrityAlert ? `integrity-notice-bar--${lockdown.integrityAlert.tone}` : '']"
+        role="status"
+        aria-live="assertive"
+      >
+        <span class="material-symbols-outlined">{{ lockdown.integrityAlert?.tone === 'danger' ? 'dangerous' : 'visibility_off' }}</span>
+        <div v-if="lockdown.integrityAlert" class="integrity-notice-bar__alert">
+          <strong>{{ lockdown.integrityAlert.title }}</strong>
+          <span>{{ lockdown.integrityAlert.message }}</span>
+        </div>
+        <span v-else-if="lockdown.leaveCount === null">考试模式已启用，服务端次数同步中。</span>
+        <span v-else-if="lockdown.remainingLeaveCount === null">已记录离开 {{ lockdown.leaveCount }} 次，剩余次数不限。</span>
+        <span v-else>已记录离开 {{ lockdown.leaveCount }} 次，剩余 {{ lockdown.remainingLeaveCount }} 次。</span>
       </div>
 
       <div v-if="deadlineSubmitFailed" class="submit-failure-bar">
@@ -298,15 +317,8 @@
       </div>
 
       <el-alert
-        v-if="resultMode === 'grading'"
-        title="主观题阅卷中，成绩暂不公开"
-        type="info"
-        :closable="false"
-        class="result-alert"
-      />
-      <el-alert
-        v-else-if="resultMode === 'pending'"
-        title="成绩待发布"
+        v-if="resultMode !== 'result'"
+        :title="resultStatusTitle"
         type="info"
         :closable="false"
         class="result-alert"
@@ -418,15 +430,20 @@
 
 <script setup lang="ts">
 import { inject, onUnmounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { ExamDetailKey } from '@/composables/useExamDetail';
 import ExamOptionReview from '@/components/exam/ExamOptionReview.vue';
 import { formatShortDateTime } from '@/utils/format';
-const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, state, detail, lockdown, questions, currentIndex, remainingSeconds, starting, submitting, resultAnswerMap, timer, deadlineReached, deadlineSubmitFailed, isTimerUrgent, deadlineText, limitText, isLegacyNoEndAt, currentQuestion, notStarted, currentQuestionDraft, currentQuestionType, currentQuestionOptions, answeredCount, unansweredCount, progressPercent, canShowResult, resultMode, totalScoreText, planTotalScore, resultStatusDescription, updateCurrentQuestionDraft, questionTypeLabel, answerHint, formatTime, statusLabel, formatDisplayAnswer, formatWindow, questionMapTone, displayScore, questionScoreText, referenceAnswerText, resultMetaText, analysisTextOf, resultTone, correctCount, scrollToResultQuestion, qType, doStart, doSubmit, confirmSubmit } = inject(ExamDetailKey)!;
+const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, state, detail, lockdown, questions, currentIndex, remainingSeconds, starting, submitting, resultAnswerMap, timer, deadlineReached, deadlineSubmitFailed, isTimerUrgent, deadlineText, limitText, isLegacyNoEndAt, currentQuestion, notStarted, currentQuestionDraft, currentQuestionType, currentQuestionOptions, answeredCount, unansweredCount, progressPercent, canShowResult, resultMode, resultStatusTitle, totalScoreText, planTotalScore, resultStatusDescription, updateCurrentQuestionDraft, questionTypeLabel, answerHint, formatTime, statusLabel, formatDisplayAnswer, formatWindow, questionMapTone, displayScore, questionScoreText, referenceAnswerText, resultMetaText, analysisTextOf, resultTone, correctCount, scrollToResultQuestion, qType, doStart, doSubmit, confirmSubmit } = inject(ExamDetailKey)!;
 
 /** 结果态三态展示映射：tone 由 composable 判定，此处只做图标/文案/导航类名的呈现转换 */
 type ResultTone = 'correct' | 'wrong' | 'manual' | 'none';
+const router = useRouter();
 const resultMapOpen = ref(false);
 const takingMapOpen = ref(false);
+const safeLeave = () => {
+  void router.push('/student/exams');
+};
 const toneOf = (question: { questionId: number }): ResultTone => resultTone(question.questionId);
 const toneBadge: Record<ResultTone, { icon: string; text: string }> = {
   correct: { icon: 'check_circle', text: '回答正确' },
@@ -506,6 +523,23 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
   color: var(--color-text-inverse);
 }
 
+.exam-lockdown-mask__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+:global(.exam-integrity-notification) {
+  border: 2px solid var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+:global(.exam-integrity-notification--danger) {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
 .integrity-notice-bar {
   display: flex;
   align-items: center;
@@ -516,6 +550,22 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
   color: var(--color-warning-strong);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+}
+
+.integrity-notice-bar--warning {
+  border: 2px solid var(--color-warning);
+}
+
+.integrity-notice-bar--danger {
+  border: 2px solid var(--color-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.integrity-notice-bar__alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .taking-grid {

@@ -18,8 +18,6 @@
 
         <div class="workbench-meta">
           <span class="workbench-meta__item"><strong>{{ total }}</strong> 学科总数</span>
-          <span class="workbench-meta__item"><strong>{{ activeCount }}</strong> 当前页启用中</span>
-          <span class="workbench-meta__item"><strong>{{ disabledCount }}</strong> 当前页已停用</span>
         </div>
       </section>
 
@@ -118,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
@@ -185,10 +183,6 @@ const {
     codeLocked.value = row.globalSubjectId != null;
   },
 });
-
-// 统计口径为当前页（服务端分页），总数见页头「学科总数」
-const activeCount = computed(() => rows.value.filter(item => item.status === 'ACTIVE').length);
-const disabledCount = computed(() => rows.value.filter(item => item.status === 'DISABLED').length);
 
 const onPageChange = (value: number) => {
   page.value = value;

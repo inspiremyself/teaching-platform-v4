@@ -1,21 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildScoringSummary,
+  questionTypeKindOf,
   scoringStrategyOf,
   type ScoreLineItem,
 } from '../components/scoringStrategies';
 
 describe('三域评分策略与适配器（TD2/TD3）', () => {
-  it('考试按 isCorrect 判定主观题', () => {
+  it('统一识别客观、主观与未知题型 alias', () => {
+    for (const type of ['SINGLE', 'single_choice', ' MULTI ', 'MULTIPLE_CHOICE', 'JUDGE', 'TRUE_FALSE', 'FILL_BLANK']) {
+      expect(questionTypeKindOf(type)).toBe('AUTO');
+    }
+    for (const type of ['SHORT', 'TEXT', 'SUBJECTIVE', 'CODE', 'SHORT_ANSWER']) {
+      expect(questionTypeKindOf(type)).toBe('MANUAL');
+    }
+    expect(questionTypeKindOf('ESSAY')).toBe('UNKNOWN');
+    expect(questionTypeKindOf('')).toBe('UNKNOWN');
+    expect(questionTypeKindOf(null)).toBe('UNKNOWN');
+  });
+
+  it('考试真实题型优先于 isCorrect 与历史 scoreSource，未知题型才回退', () => {
     const strategy = scoringStrategyOf('EXAM');
-    const manual = strategy.adapt({ questionId: 7, isCorrect: null, score: 8, questionScore: 10 });
-    const auto = strategy.adapt({ questionId: 1, isCorrect: true, score: 2, autoScore: 2, questionScore: 2 });
+    const manual = strategy.adapt({ questionId: 7, questionType: 'SHORT', isCorrect: true, score: 8, questionScore: 10 });
+    const auto = strategy.adapt({ questionId: 1, questionType: 'SINGLE_CHOICE', isCorrect: null, scoreSource: 'TEACHER', score: 2, questionScore: 2 });
+    const unknownManual = strategy.adapt({ questionId: 8, questionType: 'ESSAY', isCorrect: null });
+    const suggested = strategy.adapt({ questionId: 9, questionType: 'ESSAY', scoreSource: 'SUGGESTED' });
     expect(manual.kind).toBe('MANUAL');
     expect(manual.key).toBe('7');
     expect(manual.maxScore).toBe(10);
-    expect(manual.scoreSource).toBe('TEACHER');
     expect(auto.kind).toBe('AUTO');
-    expect(auto.scoreSource).toBe('AUTO');
+    expect(unknownManual.kind).toBe('MANUAL');
+    expect(suggested.kind).toBe('REFERENCE');
   });
 
   it('作业按 scoreSource 分类，并归一化 question/answer 结构', () => {
@@ -29,12 +44,19 @@ describe('三域评分策略与适配器（TD2/TD3）', () => {
       answer: { id: 102, score: 5, scoreSource: 'AUTO_ACCEPTED' },
     });
     const suggested = strategy.adapt({
-      question: { id: 13, type: 'SUBJECTIVE', score: 10 },
+      question: { id: 13, type: 'ESSAY', score: 10 },
       answer: { id: 103, suggestedScore: 6, scoreSource: 'SUGGESTED' },
+    });
+    const historicalObjective = strategy.adapt({
+      id: 14,
+      type: 'FILL',
+      score: 4,
+      answer: { id: 104, score: 4, scoreSource: 'TEACHER' },
     });
     expect(manual).toMatchObject({ key: '101', kind: 'MANUAL', maxScore: 20, teacherComment: '不错' });
     expect(accepted.kind).toBe('AUTO');
     expect(suggested.kind).toBe('REFERENCE');
+    expect(historicalObjective.kind).toBe('AUTO');
   });
 
   it('实验按 scoreSource 分类，满分取 maxScore ?? stepScore', () => {

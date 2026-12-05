@@ -5,6 +5,12 @@ const source = readFileSync(
   new URL('../LabGradingWorkspace.vue', import.meta.url),
   'utf-8',
 );
+const workspaceSource = readFileSync(new URL('../components/workbench/GradingWorkspace.vue', import.meta.url), 'utf-8');
+const workbenchCss = readFileSync(new URL('../components/workbench/workbench.css', import.meta.url), 'utf-8');
+const homeworkSource = readFileSync(new URL('../HomeworkSubmissions.vue', import.meta.url), 'utf-8');
+const examSource = readFileSync(new URL('../exams/Results.vue', import.meta.url), 'utf-8');
+const detailSource = readFileSync(new URL('../LabReportDetail.vue', import.meta.url), 'utf-8');
+const batchSource = readFileSync(new URL('../LabReportBatchGrade.vue', import.meta.url), 'utf-8');
 
 describe('实验结果三栏工作区', () => {
   it('使用共享三栏骨架、提交队列与 Facade', () => {
@@ -35,5 +41,36 @@ describe('实验结果三栏工作区', () => {
     expect(source).toContain('本实验暂无提交，可到班级总览查看未提交学生');
     expect(source).toContain('workspace.queue.value.length === 0');
     expect(source).toContain("typeof workspace.selectedId.value === 'number'");
+  });
+
+  it('共享骨架统计与操作分行，五个消费方保留正确 slot 分配', () => {
+    expect(workspaceSource).toContain('v-if="$slots.headerMeta"');
+    expect(workspaceSource).toContain('<slot name="headerMeta" />');
+    expect(workspaceSource).toContain('<slot name="headerActions" />');
+    for (const consumer of [homeworkSource, examSource, detailSource]) {
+      expect(consumer).toContain('#headerMeta');
+      expect(consumer).toContain('#headerActions');
+    }
+    expect(source).toContain('#headerActions');
+    expect(source).not.toContain('#headerMeta');
+    expect(batchSource).toContain('#headerActions');
+    expect(batchSource).not.toContain('#headerMeta');
+  });
+
+  it('三档布局使用 1024/1280 移动优先规则并移除 900px 联动', () => {
+    expect(workbenchCss).toContain('grid-template-columns: 240px minmax(0, 1fr);');
+    expect(workbenchCss).toContain('grid-template-columns: 240px minmax(0, 1fr) 280px;');
+    expect(workbenchCss).toContain('@media (min-width: 1024px)');
+    expect(workbenchCss).toContain('@media (min-width: 1280px)');
+    expect(workbenchCss).not.toContain('@media (min-width: 900px)');
+    expect(workbenchCss).not.toContain('max-width: 1280px');
+  });
+
+  it('实验操作完整且批量页只有右栏提交入口', () => {
+    for (const action of ['班级总览', '实验报告', '批量重判', '批量快捷批改', '打回', '刷新']) {
+      expect(source).toContain(`label="${action}"`);
+    }
+    expect(batchSource.match(/label="提交全部评分"/g)).toHaveLength(1);
+    expect(batchSource).toContain('width="220" align="right" fixed="right"');
   });
 });

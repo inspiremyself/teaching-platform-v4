@@ -92,7 +92,6 @@
         </div>
         <div class="question-console__table-meta">
           <span class="question-console__table-count">已暂存 {{ configuredQuestions.length }} 题</span>
-          <span class="question-console__summary-chip">页面内真实复用 QuestionConfigList</span>
         </div>
       </div>
 
@@ -113,8 +112,6 @@
         </div>
         <div class="question-console__table-meta">
           <span class="question-console__table-count">显示 {{ p.rows.value.length }} / {{ p.total.value }}</span>
-          <span class="question-console__summary-chip">高密度教师视图</span>
-          <span class="question-console__summary-chip">保留真实新增/编辑/删除链路</span>
         </div>
       </div>
 
@@ -147,9 +144,8 @@
           <template #default="{ row }">
             <div class="question-row__stem">
               <p class="question-row__stem-text">{{ row.stem }}</p>
-              <p class="question-row__stem-subtext">
-                {{ row.analysisText?.trim() ? `解析摘要：${summarizeText(row.analysisText, 56)}` : '当前未填写题目解析，建议补全教师讲评与评分依据。' }}
-              </p>
+              <p v-if="row.analysisText?.trim()" class="question-row__analysis">{{ row.analysisText }}</p>
+              <p v-else class="question-row__analysis question-row__analysis--empty">暂无解析</p>
             </div>
           </template>
         </el-table-column>
@@ -173,7 +169,6 @@
               <div class="question-row__metric-list">
                 <span class="question-row__metric-pill">{{ getOptionsCount(row) }} 选项</span>
                 <span class="question-row__metric-pill">{{ getAnswerCount(row) }} 答案项</span>
-                <span class="question-row__metric-pill">{{ row.analysisText?.trim() ? '含解析' : '缺解析' }}</span>
               </div>
             </div>
           </template>
@@ -617,11 +612,6 @@ const getDifficultyLevel = (difficulty: string) => {
   return 1;
 };
 
-const summarizeText = (text: string, limit: number) => {
-  const normalized = text.trim();
-  return normalized.length > limit ? `${normalized.slice(0, limit)}…` : normalized;
-};
-
 const requiresOptions = (item: QuestionItem) => ['SINGLE', 'MULTI', 'JUDGE'].includes(item.type) && getOptionsCount(item) === 0;
 
 const hasFillAnswers = (item: QuestionItem) => {
@@ -962,11 +952,16 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.question-row__stem-subtext {
+.question-row__analysis {
   margin: 0;
-  color: var(--color-text-placeholder);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
+  white-space: pre-wrap;
+}
+
+.question-row__analysis--empty {
+  color: var(--color-text-placeholder);
 }
 
 .question-row__metrics,

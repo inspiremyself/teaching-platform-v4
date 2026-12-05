@@ -54,13 +54,10 @@
           </div>
 
           <div class="material-row-card__main">
-            <div class="material-row-card__title-line">
-              <div>
-                <h3>{{ row.title }}</h3>
-                <p>{{ row.description || '当前资料未提供额外说明，请结合文件名与类别判断后下载。' }}</p>
-              </div>
-              <span class="material-row-card__tag">{{ requirementLabel(row) }}</span>
-            </div>
+            <h3>{{ row.title }}</h3>
+            <p class="material-row-card__desc">
+              {{ row.description || '当前资料未提供额外说明，请结合文件名与类别判断后下载。' }}
+            </p>
 
             <div class="material-row-card__meta">
               <span>
@@ -79,10 +76,6 @@
           </div>
 
           <div class="material-row-card__actions">
-            <div class="material-row-card__action-text">
-              <strong>{{ fileExtensionLabel(row.fileName) }}</strong>
-              <small>可直接下载到本地学习</small>
-            </div>
             <el-button type="primary" @click="download(row.id, row.fileName)">
               <span class="material-symbols-outlined">download</span>
               下载资料
@@ -155,8 +148,6 @@ const fileTone = (row: MaterialItem) => {
   if (icon === 'folder_zip') return 'slate';
   return 'teal';
 };
-
-const requirementLabel = (row: MaterialItem) => (row.description?.trim() ? '课程资料' : '待查看');
 
 const download = async (id: number, fileName: string) => {
   try {
@@ -510,30 +501,15 @@ onMounted(fetchData);
   min-width: 0;
 }
 
-.material-row-card__title-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: flex-start;
-}
-.material-row-card p {
-  margin: 8px 0 0;
+.material-row-card__desc {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
   font-size: var(--font-size-md);
-}
-
-.material-row-card__tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--color-bg-subtle);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
-  white-space: nowrap;
+  line-height: var(--line-height-body);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .material-row-card__meta {
@@ -558,27 +534,11 @@ onMounted(fetchData);
 .material-row-card__actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 14px;
   padding: 16px 18px;
   border-radius: 16px;
   background: var(--color-bg-app);
-}
-
-.material-row-card__action-text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.material-row-card__action-text strong {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-}
-
-.material-row-card__action-text small {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
 }
 
 .material-row-card__actions :deep(.el-button) {

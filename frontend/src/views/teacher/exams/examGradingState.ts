@@ -7,7 +7,7 @@ import {
   type GradeItem,
   type GradingDraftState,
 } from '../components/gradingDraft'
-import { scoringStrategyOf } from '../components/scoringStrategies'
+import { questionTypeKindOf, scoringStrategyOf } from '../components/scoringStrategies'
 
 export type { GradeItem } from '../components/gradingDraft'
 
@@ -27,7 +27,19 @@ export interface GradingProgress {
 }
 
 export function isManualQuestion(answer: ExamAnswerDetail): boolean {
-  return answer.isCorrect === null
+  return scoringStrategyOf('EXAM').adapt(answer).kind === 'MANUAL'
+}
+
+export function isPureObjectiveExam(answers: readonly ExamAnswerDetail[]): boolean {
+  return answers.length > 0 && answers.every(answer => questionTypeKindOf(answer.questionType) === 'AUTO')
+}
+
+export function canFinalizeObjectiveExam(snapshot: GradingSnapshot): boolean {
+  return (
+    (snapshot.status === SUBMISSION_STATUS.SUBMITTED ||
+      snapshot.status === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED) &&
+    isPureObjectiveExam(snapshot.answers)
+  )
 }
 
 export function manualAnswersOf(answers: ExamAnswerDetail[]): ExamAnswerDetail[] {
