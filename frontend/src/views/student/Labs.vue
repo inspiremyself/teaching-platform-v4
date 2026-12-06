@@ -50,23 +50,10 @@
         <article v-for="row in p.rows.value" :key="row.id" class="app-task-card student-lab-card">
           <div class="student-lab-card__row student-lab-card__row--primary">
             <div class="student-lab-card__identity">
-              <h3>{{ row.title }}</h3>
+              <h3 :title="row.title">{{ row.title }}</h3>
             </div>
             <AppStatusTag v-bind="labStatusOf(row)" />
             <el-button type="primary" @click="goDetail(row.id)">{{ actionLabel(row) }}</el-button>
-          </div>
-
-          <div class="app-task-meta-grid student-lab-card__meta-grid">
-            <div>
-              <span class="meta-label">类别</span>
-              <strong>实验</strong>
-            </div>
-            <div>
-              <span class="meta-label">截止</span>
-              <strong>{{ formatDateTime(row.dueAt) }}</strong>
-              <AppStatusTag v-if="labTimeState(row) === 'NOT_STARTED'" size="small" v-bind="resolveStatusOf('labTimeGate', 'NOT_STARTED')" />
-              <AppStatusTag v-else-if="labTimeState(row) === 'OVERDUE'" size="small" v-bind="resolveStatusOf('labTimeGate', 'OVERDUE')" />
-            </div>
           </div>
         </article>
       </template>
@@ -95,8 +82,7 @@ import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
-import { resolveStatusPresentation, resolveStatusOf } from '@/components/ui/statusPresentation';
-import { formatDateTime } from '@/utils/format';
+import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
 import { usePagedList } from '@/composables/usePagedList';
 
 type TaskFilter = '' | 'ACTIVE' | SubmissionStatus;
@@ -175,13 +161,6 @@ const actionLabel = (row: StudentLabListItem) => {
   if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED) return '查看详情';
   if (row.submissionStatus === SUBMISSION_STATUS.SAVED) return '继续实验';
   return '开始实验';
-};
-
-const labTimeState = (row: StudentLabListItem) => {
-  const now = Date.now();
-  if (row.startAt && now < new Date(row.startAt).getTime()) return 'NOT_STARTED';
-  if (row.dueAt && now >= new Date(row.dueAt).getTime()) return 'OVERDUE';
-  return 'OPEN';
 };
 
 onMounted(fetchData);
@@ -300,40 +279,9 @@ onMounted(fetchData);
 
 .student-lab-card__identity h3 {
   margin: 0;
-}
-
-.student-lab-card__meta-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.student-lab-card__meta-grid > div {
-  padding: 8px 10px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.student-lab-card__meta-grid strong {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-}
-
-@media (max-width: 1024px) {
-  .student-lab-card__row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .student-lab-card__row .el-button {
-    grid-column: 1 / -1;
-  }
-
-  .student-lab-card__meta-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 768px) {
@@ -343,14 +291,6 @@ onMounted(fetchData);
 
   .toolbar-filters {
     flex-wrap: wrap;
-  }
-
-  .student-lab-card__row {
-    grid-template-columns: 1fr;
-  }
-
-  .student-lab-card__meta-grid {
-    grid-template-columns: 1fr;
   }
 
   .labs-header-card__stats {

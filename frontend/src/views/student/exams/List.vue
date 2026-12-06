@@ -47,24 +47,13 @@
       <article v-for="row in p.rows.value" :key="row.id" class="app-task-card exam-card exam-card--compact">
         <div class="exam-card__head">
           <div class="exam-card__title-wrap">
-            <h2>{{ row.title }}</h2>
+            <h2 :title="row.title">{{ row.title }}</h2>
           </div>
           <AppStatusTag v-bind="statusOf(row.status)" />
           <el-button type="primary" @click="handleCardAction(row)">
             {{ actionText(row) }}
             <span class="material-symbols-outlined">arrow_forward</span>
           </el-button>
-        </div>
-
-        <div class="app-task-meta-grid exam-card__info-row">
-          <div class="exam-info-chip">
-            <span>阶段</span>
-            <strong>{{ mergedStatusLabel(row) }}</strong>
-          </div>
-          <div class="exam-info-chip">
-            <span>窗口</span>
-            <strong>{{ formatWindow(row.startAt, row.endAt) }}</strong>
-          </div>
         </div>
       </article>
       </template>
@@ -179,26 +168,7 @@ const loadExams = async () => {
   }
 }
 
-const stageKey = (row: ExamListItem) => {
-  if (row.canResume) return 'resume'
-  if (row.canStart) return 'start'
-  if (row.canViewResult) return 'result'
-  return 'locked'
-}
-
-const stageLabel = (row: ExamListItem) => {
-  const stage = stageKey(row)
-  if (stage === 'resume') return '继续作答'
-  if (stage === 'start') return '待参加'
-  if (stage === 'result') return '结果反馈'
-  return '尚未开放'
-}
-
 const statusOf = (status: string) => resolveStatusPresentation({ module: 'exam', kind: 'activity', scene: 'student', status })
-
-const statusLabel = (status: string) => (status ? statusOf(status).label : '')
-
-const mergedStatusLabel = (row: ExamListItem) => `${stageLabel(row)} · ${statusLabel(row.status) || '未发布'}`
 
 const formatWindow = (startAt?: string | null, endAt?: string | null) => {
   if (!startAt && !endAt) {
@@ -370,47 +340,16 @@ onMounted(loadExams)
   gap: 12px;
 }
 
+.exam-card__title-wrap {
+  min-width: 0;
+}
+
 .exam-card h2 {
   margin: 0;
   color: #191c22;
-}
-
-.exam-card p {
-  margin: 4px 0 0;
-  color: #727785;
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-caption);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
-}
-
-.exam-card__info-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.exam-info-chip {
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-  padding: 7px 9px;
-  border: 1px solid var(--color-border);
-}
-
-.exam-info-chip span {
-  display: block;
-  font-size: var(--font-size-sm);
-  color: #727785;
-}
-
-.exam-info-chip strong {
-  display: block;
-  margin-top: 4px;
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-heading);
-  color: #191c22;
+  text-overflow: ellipsis;
 }
 
 .empty-state {
@@ -478,12 +417,6 @@ onMounted(loadExams)
   font-size: var(--font-size-base);
 }
 
-@media (max-width: 1024px) {
-  .exam-card__info-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 900px) {
   .start-dialog__grid {
     grid-template-columns: 1fr;
@@ -491,14 +424,6 @@ onMounted(loadExams)
 }
 
 @media (max-width: 768px) {
-  .exam-card__head {
-    grid-template-columns: 1fr;
-  }
-
-  .exam-card__info-row {
-    grid-template-columns: 1fr;
-  }
-
   .exams-toolbar-card,
   .toolbar-filters {
     flex-wrap: wrap;

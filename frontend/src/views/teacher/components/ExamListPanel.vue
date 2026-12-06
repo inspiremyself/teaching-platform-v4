@@ -86,10 +86,6 @@
             <div class="workbench-cell__title-row">
               <span class="workbench-cell__title" :title="row.title">{{ row.title }}</span>
             </div>
-            <div class="workbench-cell__meta" :title="`${row.className} · ${formatWindow(row.startAt, row.endAt)}`">
-              <span>{{ row.className }}</span>
-              <span>{{ formatWindow(row.startAt, row.endAt) }}</span>
-            </div>
           </template>
         </el-table-column>
 

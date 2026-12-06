@@ -126,11 +126,9 @@
         <el-table-column prop="code" label="资产标识" min-width="220" sortable="custom">
           <template #default="{ row }">
             <div class="question-row__identity">
-              <div class="question-row__identity-main" :title="row.code">{{ row.code }}</div>
-              <div class="question-row__identity-tags">
+              <div class="question-row__identity-main" :title="`${row.code} · ${getSourceLabel(row.sourceType)} · 难度 ${getDifficultyLabel(row.difficulty)}`">
+                <span class="question-row__code">{{ row.code }}</span>
                 <span class="question-chip question-chip--type">{{ getTypeLabel(row.type) }}</span>
-                <span class="question-chip question-chip--source">{{ getSourceLabel(row.sourceType) }}</span>
-                <span class="question-chip question-chip--difficulty">难度 {{ getDifficultyLabel(row.difficulty) }}</span>
               </div>
             </div>
           </template>
@@ -140,8 +138,6 @@
           <template #default="{ row }">
             <div class="question-row__stem">
               <p class="question-row__stem-text" :title="row.stem">{{ row.stem }}</p>
-              <p v-if="row.analysisText?.trim()" class="question-row__analysis" :title="row.analysisText">{{ row.analysisText }}</p>
-              <p v-else class="question-row__analysis question-row__analysis--empty">暂无解析</p>
             </div>
           </template>
         </el-table-column>
@@ -849,11 +845,16 @@ onMounted(() => {
 
 .question-row__identity {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  min-width: 0;
 }
 
 .question-row__identity-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
   color: var(--color-brand-teacher);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
@@ -861,7 +862,11 @@ onMounted(() => {
   letter-spacing: var(--letter-spacing-wide);
 }
 
-.question-row__identity-tags,
+.question-row__code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .question-row__metric-list,
 .question-row__actions {
   display: flex;
@@ -911,20 +916,6 @@ onMounted(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.question-row__analysis {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.question-row__analysis--empty {
-  color: var(--color-text-placeholder);
 }
 
 .question-row__metrics,

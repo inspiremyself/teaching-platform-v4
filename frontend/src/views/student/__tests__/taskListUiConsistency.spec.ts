@@ -8,6 +8,21 @@ const homeworks = () => source('../Homeworks.vue')
 const exams = () => source('../exams/List.vue')
 const pages = () => [labs(), homeworks(), exams()]
 
+const mediaBlock = (page: string, width: number): string => {
+  const marker = `@media (max-width: ${width}px) {`
+  const start = page.indexOf(marker)
+  if (start < 0) return ''
+  let depth = 0
+  for (let index = page.indexOf('{', start); index < page.length; index += 1) {
+    if (page[index] === '{') depth += 1
+    if (page[index] === '}') {
+      depth -= 1
+      if (depth === 0) return page.slice(start, index + 1)
+    }
+  }
+  return ''
+}
+
 describe('学生端三域任务列表页 UI 一致性', () => {
   it('页头仅保留标题、任务总数与进行中两枚统计', () => {
     for (const page of pages()) {
@@ -42,20 +57,21 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     }
   })
 
-  it('三域卡片统一双行骨架、12px 14px padding、8px 行距和 10px 卡距', () => {
+  it('三域卡片统一单行骨架、12px 14px padding、8px 行距和 10px 卡距', () => {
     for (const page of pages()) {
       expect(page).toContain('article')
       expect(page).toContain('app-task-card')
-      expect(page).toContain('app-task-meta-grid')
+      expect(page).not.toContain('app-task-meta-grid')
+      expect(page).toContain(':title="row.title"')
       expect(page).toContain('padding: 12px 14px')
       expect(page).toContain('gap: 8px')
     }
     expect(labs()).toContain('gap: 10px')
     expect(homeworks()).toContain('gap: 10px')
     expect(exams()).toContain('gap: 10px')
-    expect(labs()).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
-    expect(homeworks()).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
-    expect(exams()).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+    expect(labs()).not.toContain('student-lab-card__meta-grid')
+    expect(homeworks()).not.toContain('student-homework-card__info-row')
+    expect(exams()).not.toContain('exam-card__info-row')
     expect(labs()).not.toContain('{{ row.description || progressText(row) }}')
     expect(homeworks()).not.toContain('student-homework-card__desc')
     expect(exams()).not.toContain('{{ mergedStatusLabel(row) }} · {{ availabilityHint(row) }}')
@@ -71,12 +87,27 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     expect(exams()).not.toContain('exam-card__footer')
   })
 
-  it('响应式采用 1023 与 768 两个断点，≤768 首行主区与按钮纵向堆叠', () => {
-    for (const page of pages()) {
-      expect(page).toContain('@media (max-width: 1024px)')
+  it('单行规格下按钮始终与标题同行，响应式断点不重排卡片按钮', () => {
+    const pagesWithCards = pages()
+    const cardButtonRules = [
+      '.student-lab-card__row .el-button',
+      '.student-homework-card__head .el-button',
+      '.exam-card__head .el-button',
+    ]
+    const cardHeadSelectors = [
+      '.student-lab-card__row',
+      '.student-homework-card__head',
+      '.exam-card__head',
+    ]
+
+    pagesWithCards.forEach((page, index) => {
+      expect(page).not.toContain(cardButtonRules[index])
       expect(page).toContain('@media (max-width: 768px)')
       expect(page).not.toContain('@media (max-width: 1280px)')
-    }
+      for (const width of [1024, 768]) {
+        expect(mediaBlock(page, width)).not.toContain(cardHeadSelectors[index])
+      }
+    })
   })
 
   it('状态解析继续走共享语义层且保留真实加载/错误/空态', () => {

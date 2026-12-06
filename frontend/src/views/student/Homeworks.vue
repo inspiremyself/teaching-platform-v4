@@ -54,21 +54,10 @@
           <article v-for="row in p.rows.value" :key="row.id" class="app-task-card student-homework-card student-homework-card--compact">
             <div class="student-homework-card__head">
               <div class="student-homework-card__title-wrap">
-                <h2>{{ row.title }}</h2>
+                <h2 :title="row.title">{{ row.title }}</h2>
               </div>
               <AppStatusTag :tone="statusTone(row.submissionStatus)" :label="submissionStatusLabel(row.submissionStatus)" />
               <el-button type="primary" @click="goDetail(row.id)">进入详情页</el-button>
-            </div>
-
-            <div class="app-task-meta-grid student-homework-card__info-row">
-              <div class="homework-info-chip">
-                <span class="student-homework-card__label">阶段</span>
-                <strong>{{ statusLabel(row.status) }}</strong>
-              </div>
-              <div class="homework-info-chip">
-                <span class="student-homework-card__label">截止</span>
-                <strong>{{ formatDateTime(row.dueAt) }}</strong>
-              </div>
             </div>
           </article>
       </template>
@@ -91,7 +80,7 @@ import { ACTIVITY_STATUS, SUBMISSION_STATUS } from '@/types/enums';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { listStudentHomeworks } from '@/api/homeworks';
-import type { HomeworkListItem, HomeworkStatus, HomeworkSubmissionStatus } from '@/types/homework';
+import type { HomeworkListItem, HomeworkSubmissionStatus } from '@/types/homework';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
@@ -99,7 +88,6 @@ import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
-import { formatDateTime } from '@/utils/format';
 
 const router = useRouter();
 const loading = ref(false);
@@ -150,10 +138,6 @@ const resetFilters = () => {
   p.setFilter('submissionFilter', undefined);
   void p.onFilterChange();
 };
-
-const activityStatusOf = (status: HomeworkStatus) => resolveStatusPresentation({ module: 'homework', kind: 'activity', scene: 'student', status });
-
-const statusLabel = (status: HomeworkStatus) => (status ? activityStatusOf(status).label : '未知');
 
 const submissionStatusOf = (status: string) => resolveStatusPresentation({ module: 'homework', kind: 'submission', scene: 'student', status, unknownLabel: '未开始' });
 
@@ -578,28 +562,9 @@ onMounted(fetchData);
 
 .student-homework-card__title-wrap h2 {
   margin: 0;
-}
-
-.student-homework-card__info-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.homework-info-chip {
-  padding: 7px 9px;
-  border-radius: 8px;
-  background: var(--color-bg-app);
-  border: 1px solid var(--color-border);
-}
-
-.homework-info-chip strong {
-  color: #191c22;
-  font-size: var(--font-size-md);
-}
-
-.homework-info-chip--status {
-  background: linear-gradient(135deg, rgba(248, 250, 252, 0.96), rgba(239, 246, 255, 0.9));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .student-homework-chip {
@@ -607,32 +572,10 @@ onMounted(fetchData);
   font-size: var(--font-size-sm);
 }
 
-@media (max-width: 1024px) {
-  .student-homework-card__head {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .student-homework-card__head .el-button {
-    grid-column: 1 / -1;
-  }
-
-  .student-homework-card__info-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 768px) {
   .student-toolbar-card__main,
   .student-toolbar-filters {
     flex-wrap: wrap;
-  }
-
-  .student-homework-card__head {
-    grid-template-columns: 1fr;
-  }
-
-  .student-homework-card__info-row {
-    grid-template-columns: 1fr;
   }
 }
 </style>

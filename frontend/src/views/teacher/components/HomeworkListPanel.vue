@@ -83,10 +83,6 @@
             <div class="workbench-cell__title-row">
               <span class="workbench-cell__title" :title="row.title">{{ row.title }}</span>
             </div>
-            <div class="workbench-cell__meta" :title="`${row.className} · ${formatWindow(row.startAt, row.endAt)}`">
-              <span>{{ row.className }}</span>
-              <span>{{ formatWindow(row.startAt, row.endAt) }}</span>
-            </div>
           </template>
         </el-table-column>
 
@@ -284,7 +280,6 @@ import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
-import { formatDateTime } from '@/utils/format';
 const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, saveToQuestionBank, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, resetFilters, openCreateDialog, openEditDialog, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, workbench, p } = inject(HomeworksKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
@@ -305,8 +300,6 @@ const onDeadlineBucketChange = (value: unknown) => {
 const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   status === 'DRAFT' ? 'draft' : status === 'PUBLISHED' ? 'published' : status === 'CLOSED' ? 'closed' : 'warning';
 const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWeight: 700 });
-const formatWindow = (start?: string | null, end?: string | null) =>
-  start && end ? `${formatDateTime(start)} - ${formatDateTime(end)}` : '未设置';
 </script>
 
 <style scoped>
