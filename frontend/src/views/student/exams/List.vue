@@ -104,7 +104,7 @@
         <ul class="start-dialog__rules">
           <li>开始后连续计时 {{ startDialogRow.durationMinutes }} 分钟；若考试窗口先结束，则按窗口结束时间收卷。</li>
           <li>交卷后不可修改答案。</li>
-          <li>主观题结果可能稍后更新。</li>
+          <li>成绩和评语将按考试设置公开。</li>
         </ul>
         <p v-if="startDisabledReason" class="start-dialog__warn">{{ startDisabledReason }}</p>
       </div>
@@ -224,7 +224,7 @@ const availabilityHint = (row: ExamListItem) => {
   }
   if (row.canStart) return '当前处于允许参加的考试窗口，建议尽快开始。'
   if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED || row.submissionStatus === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED) {
-    return '你已完成交卷，主观题仍可能在等待教师批改。'
+    return '你已完成交卷，成绩和评语将按考试设置公开。'
   }
   if (row.canViewResult) return '考试已结束，可查看作答结果与教师反馈。'
   return row.status === ACTIVITY_STATUS.DRAFT ? '教师仍在准备试卷，学生端尚不可见。' : '当前不在可参加或可查看结果的状态。'
