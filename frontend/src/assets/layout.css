@@ -180,22 +180,36 @@
   width: 100%;
 }
 
-/* 工具栏筛选控件统一宽度：搜索 260px / 下拉 140px */
+/* 列表单元格统一两行省略与操作按钮单行 */
+.app-table-title-cell {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.app-action-cell {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+
+/* 工具栏筛选控件统一弹性比例：搜索 flex:2 / 下限 240px，下拉 flex:1 / 下限 140px */
 .app-search-field {
-  width: 260px;
+  flex: 2 1 240px;
+  min-width: 240px;
+  width: auto;
   max-width: none;
 }
 
-.app-filter-field {
-  width: 140px;
-}
-
-.app-filter-field--md {
-  width: 220px;
-}
-
+.app-filter-field,
+.app-filter-field--md,
 .app-filter-field--wide {
-  width: 260px;
+  flex: 1 1 140px;
+  min-width: 140px;
+  width: auto;
 }
 
 /* 表格内评分输入宽度 */

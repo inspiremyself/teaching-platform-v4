@@ -136,7 +136,7 @@
                       <strong>{{ localizedTaskLabel(task.label) }}</strong>
                       <span class="task-item__index">{{ padIndex(index + 1) }}</span>
                     </div>
-                    <p class="task-item__title">{{ localizedTaskTitle(task.title) }}</p>
+                    <p class="task-item__title app-table-title-cell" :title="localizedTaskTitle(task.title)">{{ localizedTaskTitle(task.title) }}</p>
                     <div class="task-item__meta-row">
                       <span>{{ localizedActorText(task.actor) }}</span>
                       <button type="button" class="task-item__link" @click="router.push(task.route)">处理</button>

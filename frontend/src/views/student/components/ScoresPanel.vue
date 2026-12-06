@@ -68,7 +68,7 @@
                 <span class="material-symbols-outlined app-icon--sm">{{ secondaryMetricIcon(index) }}</span>
               </div>
               <div>
-                <div class="metric-card__label">{{ card.title }}</div>
+                <div class="metric-card__label app-table-title-cell" :title="card.title">{{ card.title }}</div>
                 <div class="metric-card__value">{{ card.value }}</div>
               </div>
             </article>
@@ -107,7 +107,7 @@
                         <span class="material-symbols-outlined app-icon--sm">{{ section.icon }}</span>
                       </div>
                       <div>
-                        <h3>{{ section.label }}</h3>
+                        <h3 class="app-table-title-cell" :title="section.label">{{ section.label }}</h3>
                         <p>{{ section.scoreCount }} 条记录 · {{ section.performanceLabel }}</p>
                       </div>
                     </div>
@@ -122,7 +122,7 @@
                       <article v-for="record in section.records" :key="record.id" class="exam-record-card">
                         <div class="exam-record-card__header">
                           <div class="exam-record-card__identity">
-                            <h4>{{ record.businessName }}</h4>
+                            <h4 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h4>
                             <span class="exam-record-card__type">{{ typeLabel(record.businessType) }}</span>
                           </div>
                           <span class="score-pill score-pill--exam">{{ scoreText(record.score) }}</span>
@@ -135,7 +135,7 @@
                       <article v-for="record in section.records" :key="record.id" class="record-item">
                         <div class="record-item__top">
                           <div class="record-item__identity">
-                            <strong>{{ record.businessName }}</strong>
+                            <strong class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</strong>
                             <span class="record-item__type">{{ typeLabel(record.businessType) }}</span>
                           </div>
                           <span class="record-item__score">{{ scoreText(record.score) }}</span>
@@ -166,7 +166,7 @@
                 <article v-for="record in recentHighlights" :key="record.id" class="recent-record-item">
                   <div class="recent-record-item__main">
                     <div class="recent-record-item__type">{{ typeLabel(record.businessType) }}</div>
-                    <h3>{{ record.businessName }}</h3>
+                    <h3 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h3>
                     <p>{{ formatDateTime(record.gradedAt) }} · 已纳入成绩总览</p>
                   </div>
                   <div class="recent-record-item__score">{{ scoreText(record.score) }}</div>
@@ -195,14 +195,14 @@
                   </div>
                   <div>
                     <div class="feedback-hero__label">重点反馈</div>
-                    <h3>{{ feedbackNotes[0]?.title }}</h3>
+                    <h3 class="app-table-title-cell" :title="feedbackNotes[0]?.title">{{ feedbackNotes[0]?.title }}</h3>
                     <p>{{ feedbackNotes[0]?.description }}</p>
                   </div>
                 </div>
 
                 <div class="feedback-list">
                   <article v-for="item in feedbackNotes" :key="item.title" :class="['feedback-item', `feedback-item--${item.tone}`]">
-                    <strong>{{ item.title }}</strong>
+                    <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
                     <p>{{ item.description }}</p>
                   </article>
                 </div>
@@ -223,7 +223,7 @@
 
               <div class="action-list">
                 <article v-for="item in actionableInsights" :key="item.title" :class="['action-item', `action-item--${item.tone}`]">
-                  <strong>{{ item.title }}</strong>
+                  <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
                   <p>{{ item.description }}</p>
                 </article>
               </div>

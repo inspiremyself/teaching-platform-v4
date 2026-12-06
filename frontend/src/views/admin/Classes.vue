@@ -40,10 +40,10 @@
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无班级数据" @sort-change="onSortChange">
-        <el-table-column prop="name" label="班级" min-width="220" sortable="custom">
+        <el-table-column prop="name" label="班级" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.name }}</strong>
+              <strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>
               <span>代码 {{ row.code }}</span>
             </div>
           </template>
@@ -52,25 +52,27 @@
           <template #default="{ row }">
             <div class="teacher-tags">
               <span v-for="(t, idx) in row.teachers" :key="idx" class="teacher-tag">
-                {{ t.teacherName }}
+                <span class="app-table-title-cell" :title="t.teacherName">{{ t.teacherName }}</span>
                 <em>{{ t.role === 'HEAD' ? '班主任' : t.subjectName || '学科' }}</em>
               </span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="studentCount" label="学生" width="90" />
-        <el-table-column label="状态" width="110">
+        <el-table-column prop="studentCount" label="学生" min-width="160" />
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('orgClassStatus', row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" align="right" fixed="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
-            <el-button link type="warning" @click="toggleStatus(row)">
-              {{ row.status === 'ACTIVE' ? '归档' : '恢复' }}
-            </el-button>
-            <el-button link type="danger" @click="remove(row.id)">删除</el-button>
+            <div class="app-action-cell">
+              <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
+              <el-button link type="warning" @click="toggleStatus(row)">
+                {{ row.status === 'ACTIVE' ? '归档' : '恢复' }}
+              </el-button>
+              <el-button link type="danger" @click="remove(row.id)">删除</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -107,7 +109,7 @@
             <el-button size="small" @click="addTeacherRow">添加教师</el-button>
           </div>
           <el-table :data="form.teachers" size="small" empty-text="请至少添加一名教师">
-            <el-table-column label="教师" min-width="180">
+            <el-table-column label="教师" min-width="280">
               <template #default="{ row }">
                 <el-select v-model="row.teacherUserId" placeholder="选择教师" filterable class="app-control-full">
                   <el-option
@@ -119,7 +121,7 @@
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column label="角色" width="140">
+            <el-table-column label="角色" min-width="160">
               <template #default="{ row }">
                 <el-select v-model="row.role" class="app-control-full" @change="onRoleChange(row)">
                   <el-option label="班主任" value="HEAD" />
@@ -127,7 +129,7 @@
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column label="学科" min-width="200">
+            <el-table-column label="学科" min-width="280">
               <template #default="{ row }">
                 <el-select
                   v-model="row.subjectId"

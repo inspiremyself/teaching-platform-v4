@@ -82,16 +82,20 @@
           </el-table-column>
           <el-table-column label="编码" width="140" prop="code" />
           <el-table-column label="题型" width="80" prop="typeLabel" />
-          <el-table-column label="题干摘要" min-width="220" prop="stemBrief" />
+          <el-table-column label="题干摘要" min-width="280" prop="stemBrief">
+            <template #default="{ row }">
+              <span class="app-table-title-cell" :title="row.stemBrief">{{ row.stemBrief }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="答案" width="100" prop="answerText" />
-          <el-table-column label="解析" width="90">
+          <el-table-column label="解析" width="104">
             <template #default="{ row }">
               <span v-if="row.hasAnalysis">有</span>
               <span v-else-if="row.status === 'READY'" class="question-import-dialog__analysis-warn">无解析</span>
               <span v-else>无</span>
             </template>
           </el-table-column>
-          <el-table-column label="校验结果" min-width="200">
+          <el-table-column label="校验结果" width="104">
             <template #default="{ row }">{{ row.status === 'READY' ? '通过' : row.message }}</template>
           </el-table-column>
         </el-table>

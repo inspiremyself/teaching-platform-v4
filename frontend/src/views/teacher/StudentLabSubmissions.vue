@@ -18,7 +18,7 @@
         <article v-for="row in p.rows.value" :key="row.submissionId" class="submission-row">
           <div class="submission-row__main">
             <div class="submission-row__head">
-              <h3 class="submission-row__title">{{ row.labTitle }}</h3>
+              <h3 class="submission-row__title app-table-title-cell" :title="row.labTitle">{{ row.labTitle }}</h3>
               <span class="submission-row__class">{{ row.className || '未标注班级' }}</span>
               <AppStatusTag :tone="statusTone(row.submitStatus)" :label="statusLabel(row.submitStatus)" />
               <span class="submission-row__score">总分 {{ row.totalScore ?? '-' }}</span>
@@ -27,7 +27,7 @@
               <span>{{ formatDateTime(row.submitStatus, row.submittedAt) }}</span>
             </div>
           </div>
-          <div class="submission-row__actions">
+          <div class="submission-row__actions app-action-cell">
             <el-button type="primary" plain @click="goReportDetail(row.submissionId)">查看报告</el-button>
           </div>
         </article>
@@ -195,6 +195,5 @@ onMounted(() => {
 .submission-row__actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
 }
 </style>

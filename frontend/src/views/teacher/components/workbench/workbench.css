@@ -95,6 +95,10 @@
 }
 
 .workbench-cell__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   color: var(--wb-text);
   font-weight: 700;
 }
@@ -154,9 +158,10 @@
 
 .workbench-actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
 }
 
 .status-pill {

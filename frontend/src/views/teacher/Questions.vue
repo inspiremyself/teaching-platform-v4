@@ -36,26 +36,26 @@
         </div>
 
         <div class="question-console__filters-grid">
-          <label class="question-console__field">
+          <label class="question-console__field app-search-field">
             <span class="question-console__field-label">关键词检索</span>
             <el-input :model-value="filterText('keyword')" clearable placeholder="按编码、题干、解析内容搜索" @input="onKeywordInput" />
           </label>
 
-          <label class="question-console__field">
+          <label class="question-console__field app-filter-field">
             <span class="question-console__field-label">题型</span>
             <el-select :model-value="filterText('type')" clearable placeholder="全部题型" @change="onTypeChange">
               <el-option v-for="item in typeOptions" :key="item" :label="typeLabelMap[item]" :value="item" />
             </el-select>
           </label>
 
-          <label class="question-console__field">
+          <label class="question-console__field app-filter-field">
             <span class="question-console__field-label">难度</span>
             <el-select :model-value="filterText('difficulty')" clearable placeholder="全部难度" @change="onDifficultyChange">
               <el-option v-for="item in difficultyOptions" :key="item" :label="difficultyLabelMap[item]" :value="item" />
             </el-select>
           </label>
 
-          <label class="question-console__field">
+          <label class="question-console__field app-filter-field">
             <span class="question-console__field-label">来源</span>
             <el-select :model-value="filterText('source')" clearable placeholder="全部来源" @change="onSourceChange">
               <el-option v-for="item in sourceFilterOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -123,7 +123,7 @@
         :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
-        <el-table-column prop="code" label="资产标识" min-width="220" sortable="custom">
+        <el-table-column prop="code" label="资产标识" min-width="280" fixed sortable="custom">
           <template #default="{ row }">
             <div class="question-row__identity">
               <div class="question-row__identity-main" :title="`${row.code} · ${getSourceLabel(row.sourceType)} · 难度 ${getDifficultyLabel(row.difficulty)}`">
@@ -142,7 +142,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="校验状态" min-width="180">
+        <el-table-column label="校验状态" width="104">
           <template #default="{ row }">
             <div class="question-row__health">
               <div class="question-row__health-line">
@@ -153,9 +153,9 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="180" align="right" fixed="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="question-row__actions">
+            <div class="question-row__actions app-action-cell">
               <button type="button" class="question-row__icon-button" title="编辑题目" @click="openEditDialog(row)">
                 <span class="material-symbols-outlined">edit</span>
               </button>
@@ -749,26 +749,12 @@ onMounted(() => {
   letter-spacing: var(--letter-spacing-tight);
 }
 
-.question-console__filter-summary,
 .question-console__table-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-}
-
-.question-console__summary-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
 }
 
 .question-console__summary-text,
@@ -786,19 +772,19 @@ onMounted(() => {
   margin-top: var(--space-4);
 }
 
-.question-console__field,
-.question-console__quick-tags {
+.question-console__field {
   display: flex;
-  flex: 0 0 140px;
-  width: 140px;
-  min-width: 0;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.question-console__filters-grid > .question-console__field:first-child {
-  flex: 0 0 260px;
-  width: 260px;
+.question-console__quick-tags {
+  display: flex;
+  flex: 1 0 100%;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .question-console__field :deep(.el-select),
@@ -816,7 +802,7 @@ onMounted(() => {
 
 .question-console__quick-tag-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
 }
 
@@ -867,8 +853,7 @@ onMounted(() => {
   text-overflow: ellipsis;
 }
 
-.question-row__metric-list,
-.question-row__actions {
+.question-row__metric-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1015,10 +1000,6 @@ onMounted(() => {
   border-radius: inherit;
 }
 
-.question-row__actions {
-  justify-content: flex-end;
-}
-
 .question-row__icon-button {
   display: inline-flex;
   align-items: center;
@@ -1065,7 +1046,6 @@ onMounted(() => {
     align-items: stretch;
   }
 
-  .question-console__filter-summary,
   .question-console__table-meta {
     justify-content: flex-start;
   }

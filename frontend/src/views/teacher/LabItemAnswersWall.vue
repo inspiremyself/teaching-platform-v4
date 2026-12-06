@@ -23,7 +23,7 @@
         <article v-for="entry in p.rows.value" :key="entry.studentId" class="answers-wall-card">
           <header class="answers-wall-card__header">
             <div class="answers-wall-card__identity">
-              <strong>{{ entry.studentName }}</strong>
+              <strong class="app-table-title-cell" :title="entry.studentName">{{ entry.studentName }}</strong>
               <span>{{ entry.studentNo }}</span>
             </div>
             <div class="answers-wall-card__meta">

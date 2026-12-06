@@ -19,17 +19,17 @@
 
       <section class="student-materials-toolbar">
         <div class="student-materials-toolbar__main">
-          <div class="student-materials-search">
+          <div class="student-materials-search app-search-field">
             <span class="material-symbols-outlined">filter_list</span>
             <el-input :model-value="filterText('keyword')" placeholder="按资料名称、类别或说明筛选" clearable @input="onKeywordInput" />
           </div>
 
           <div class="student-materials-toolbar__filters">
-            <el-select :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
+            <el-select class="app-filter-field" :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
               <el-option label="全部类别" value="" />
               <el-option v-for="category in categoryOptions" :key="category" :label="category" :value="category" />
             </el-select>
-            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
               <el-option label="编号" value="id" />
               <el-option label="标题" value="title" />
               <el-option label="创建时间" value="createdAt" />
@@ -54,7 +54,7 @@
           </div>
 
           <div class="material-row-card__main">
-            <h3>{{ row.title }}</h3>
+            <h3 class="app-table-title-cell" :title="row.title">{{ row.title }}</h3>
             <p class="material-row-card__desc">
               {{ row.description || '当前资料未提供额外说明，请结合文件名与类别判断后下载。' }}
             </p>
@@ -75,7 +75,7 @@
             </div>
           </div>
 
-          <div class="material-row-card__actions">
+          <div class="material-row-card__actions app-action-cell">
             <el-button type="primary" @click="download(row.id, row.fileName)">
               <span class="material-symbols-outlined">download</span>
               下载资料
@@ -199,7 +199,7 @@ onMounted(fetchData);
 .material-row-card {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-md);
 }
 
 .student-materials-hero {
@@ -359,9 +359,6 @@ onMounted(fetchData);
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  flex: 0 0 260px;
-  width: 260px;
-  min-width: 0;
   box-sizing: border-box;
   min-height: var(--space-7);
   padding: 0 var(--space-4);
@@ -375,7 +372,6 @@ onMounted(fetchData);
 }
 
 .student-materials-search :deep(.el-input__wrapper) {
-  box-shadow: none;
   background: transparent;
 }
 
@@ -384,10 +380,6 @@ onMounted(fetchData);
   flex: 0 1 auto;
   flex-wrap: nowrap;
   gap: var(--space-3);
-}
-
-.student-materials-toolbar__filters :deep(.el-select) {
-  width: 140px;
 }
 
 .student-materials-summary-grid {
@@ -534,8 +526,6 @@ onMounted(fetchData);
 .material-row-card__actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
   padding: 16px 18px;
   border-radius: 16px;
   background: var(--color-bg-app);

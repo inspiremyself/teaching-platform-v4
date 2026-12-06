@@ -23,24 +23,26 @@
         stripe
         @sort-change="platformContent.subjectsList.onSortChange"
       >
-        <el-table-column label="学科" min-width="240" sortable="custom" prop="name">
+        <el-table-column label="学科" min-width="280" sortable="custom" prop="name" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.name }}</strong>
+              <strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>
               <span>编码 {{ row.code }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="100">
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('platformSubjectStatus', row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="110" align="right" fixed="right">
+        <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="onToggleSubject(row)">
-              {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
-            </el-button>
+            <div class="app-action-cell">
+              <el-button link type="primary" @click="onToggleSubject(row)">
+                {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -99,20 +101,22 @@
         stripe
         @sort-change="platformContent.textbooksList.onSortChange"
       >
-        <el-table-column label="教材" min-width="260" sortable="custom" prop="title">
+        <el-table-column label="教材" min-width="280" sortable="custom" prop="title" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.title }}</strong>
+              <strong class="app-table-title-cell" :title="row.title">{{ row.title }}</strong>
               <span>编码 {{ row.code }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="小节数" width="100">
+        <el-table-column label="小节数" min-width="160">
           <template #default="{ row }">{{ row.sectionCount }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="right" fixed="right">
+        <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="onPickTextbook(row.id)">小节</el-button>
+            <div class="app-action-cell">
+              <el-button link type="primary" @click="onPickTextbook(row.id)">小节</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -146,43 +150,49 @@
         stripe
         @sort-change="platformContent.coursewaresList.onSortChange"
       >
-        <el-table-column prop="title" label="标题" min-width="180" sortable="custom" />
-        <el-table-column label="状态" width="110">
+        <el-table-column prop="title" label="标题" min-width="280" sortable="custom" fixed>
+          <template #default="{ row }">
+            <span class="app-table-title-cell" :title="row.title">{{ row.title }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('coursewareStatus', row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="小节数" width="90">
+        <el-table-column label="小节数" min-width="160">
           <template #default="{ row }">{{ row.sectionCount }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="300" align="right" fixed="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" :disabled="row.status !== 'DRAFT'" @click="onEdit(row.id)">
-              编辑
-            </el-button>
-            <el-button link type="primary" @click="onPreview(row.id)">预览</el-button>
-            <el-button
-              link
-              type="primary"
-              :disabled="row.status !== 'DRAFT'"
-              @click="onPublish(row.id)"
-            >
-              发布
-            </el-button>
-            <el-dropdown trigger="click">
-              <el-button link type="primary">更多</el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item :disabled="row.status !== 'PUBLISHED'" @click="onUnpublish(row.id)">
-                    下架
-                  </el-dropdown-item>
-                  <el-dropdown-item :disabled="row.status !== 'PUBLISHED'" @click="onOpenGrant(row.id)">
-                    授权
-                  </el-dropdown-item>
-                  <el-dropdown-item divided @click="onRemove(row.id)">删除</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+            <div class="app-action-cell">
+              <el-button link type="primary" :disabled="row.status !== 'DRAFT'" @click="onEdit(row.id)">
+                编辑
+              </el-button>
+              <el-button link type="primary" @click="onPreview(row.id)">预览</el-button>
+              <el-button
+                link
+                type="primary"
+                :disabled="row.status !== 'DRAFT'"
+                @click="onPublish(row.id)"
+              >
+                发布
+              </el-button>
+              <el-dropdown trigger="click">
+                <el-button link type="primary">更多</el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item :disabled="row.status !== 'PUBLISHED'" @click="onUnpublish(row.id)">
+                      下架
+                    </el-dropdown-item>
+                    <el-dropdown-item :disabled="row.status !== 'PUBLISHED'" @click="onOpenGrant(row.id)">
+                      授权
+                    </el-dropdown-item>
+                    <el-dropdown-item divided @click="onRemove(row.id)">删除</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -215,11 +225,13 @@
         stripe
         @sort-change="platformContent.textbookSectionsList.onSortChange"
       >
-        <el-table-column prop="title" label="小节" min-width="180" sortable="custom">
-          <template #default="{ row }">{{ row.heading }}</template>
+        <el-table-column prop="title" label="小节" min-width="280" sortable="custom">
+          <template #default="{ row }">
+            <span class="app-table-title-cell" :title="row.heading">{{ row.heading }}</span>
+          </template>
         </el-table-column>
-        <el-table-column prop="sortOrder" label="次序" width="90" sortable="custom" />
-        <el-table-column label="叶子" width="90">
+        <el-table-column prop="sortOrder" label="次序" min-width="160" sortable="custom" />
+        <el-table-column label="叶子" min-width="160">
           <template #default="{ row }">{{ row.leaf ? '是' : '否' }}</template>
         </el-table-column>
       </el-table>
@@ -319,17 +331,19 @@
         class="admin-platform-content__grants"
         @sort-change="platformContent.grantsList.onSortChange"
       >
-        <el-table-column label="授权学校" min-width="160" sortable="custom" prop="schoolId">
+        <el-table-column label="授权学校" min-width="280" sortable="custom" prop="schoolId" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.schoolId }}</strong>
+              <strong class="app-table-title-cell" :title="row.schoolId">{{ row.schoolId }}</strong>
               <span>记录 {{ row.id }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="100" align="right" fixed="right">
+        <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="{ row }">
-            <el-button link type="danger" @click="onRevoke(row.schoolId)">取消授权</el-button>
+            <div class="app-action-cell">
+              <el-button link type="danger" @click="onRevoke(row.schoolId)">取消授权</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>

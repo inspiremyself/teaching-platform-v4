@@ -405,13 +405,24 @@ h1, h2, h3, h4, h5, h6 {
 
 .workbench-filter {
   display: flex;
+  flex: 1 1 140px;
   flex-direction: column;
   gap: 6px;
   min-width: 140px;
 }
 
 .workbench-filter .el-select {
-  width: 140px;
+  width: 100%;
+}
+
+.toolbar-card .el-input__wrapper,
+.toolbar-card .el-select__wrapper {
+  box-shadow: 0 0 0 1px var(--color-border) inset;
+}
+
+.toolbar-card .el-input__wrapper.is-focus,
+.toolbar-card .el-select__wrapper.is-focus {
+  box-shadow: 0 0 0 1px var(--color-info) inset;
 }
 
 .workbench-filter label,

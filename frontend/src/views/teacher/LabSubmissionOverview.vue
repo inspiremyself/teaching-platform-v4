@@ -15,10 +15,10 @@
     </template>
     <AppTableCard v-loading="loading">
       <el-table :data="p.rows.value" empty-text="暂无总览数据" :header-cell-style="headerCellStyle" @sort-change="p.onSortChange">
-        <el-table-column prop="studentName" label="学生" min-width="160" fixed sortable="custom">
+        <el-table-column prop="studentName" label="学生" min-width="280" fixed sortable="custom">
           <template #default="{ row: student }">
             <button type="button" class="overview-student-link" @click="goStudentSubmissions(student.studentId, student.studentName, student.studentNo)">
-              <strong>{{ student.studentName }}</strong>
+              <strong class="app-table-title-cell" :title="student.studentName">{{ student.studentName }}</strong>
               <span>{{ student.studentNo }}</span>
             </button>
           </template>
@@ -27,7 +27,7 @@
           v-for="item in overview?.items ?? []"
           :key="item.stepId"
           :label="`第${item.stepNo}题`"
-          min-width="140"
+          min-width="160"
         >
           <template #header>
             <button type="button" class="overview-item-link" @click="goItemWall(item.stepId)">{{ item.title }}</button>
@@ -42,15 +42,15 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="提交状态" width="120">
+        <el-table-column label="提交状态" width="104">
           <template #default="{ row: student }">
             <AppStatusTag v-if="student.submitStatus" :tone="statusTone(student.submitStatus)" :label="statusLabel(student.submitStatus)" />
             <span v-else class="overview-matrix__muted">未提交</span>
           </template>
         </el-table-column>
-        <el-table-column label="批改操作" width="220" align="right" fixed="right">
+        <el-table-column label="批改操作" width="220" align="left" fixed="right">
           <template #default="{ row: student }">
-            <div class="workbench-actions">
+            <div class="workbench-actions app-action-cell">
               <ActionButton v-if="student.submissionId != null" label="批改报告" tone="primary" @click="router.push({ name: 'teacher-lab-submission-overview', params: { labId: labId() }, query: { submissionId: student.submissionId } })" />
               <ActionButton v-if="student.submissionId != null" label="实验报告" tone="ghost" @click="openReportView(student)" />
             </div>
@@ -65,7 +65,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="风险" width="120">
+        <el-table-column label="风险" width="104">
           <template #default="{ row: student }">
             <AppStatusTag v-bind="resolveStatusOf('behaviorRisk', riskKeyOf(student.behavior))" size="small" />
           </template>

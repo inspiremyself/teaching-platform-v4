@@ -20,6 +20,7 @@
       <div class="workbench-toolbar__main">
         <div class="workbench-toolbar__search">
           <el-input
+            class="app-search-field"
             :model-value="p.filters.value.keyword ?? ''"
             placeholder="搜索标题、班级或描述"
             clearable
@@ -81,29 +82,29 @@
         :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
-        <el-table-column prop="title" label="任务" min-width="340" sortable="custom">
+        <el-table-column prop="title" label="任务" min-width="280" fixed sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
-              <span class="workbench-cell__title" :title="row.title">{{ row.title }}</span>
+              <span class="workbench-cell__title app-table-title-cell" :title="row.title">{{ row.title }}</span>
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
           </template>
         </el-table-column>
 
-        <el-table-column label="进度" width="220">
+        <el-table-column label="进度" min-width="200">
           <template #default="{ row }">
-            <div class="workbench-cell__meta">已交答卷 {{ row.submissionCount ?? '—' }} · {{ submissionHint(row.raw) }}</div>
+            <div class="workbench-cell__meta">{{ progressText(row) }}</div>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="260" fixed="right" align="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="workbench-actions">
+            <div class="workbench-actions app-action-cell">
               <ActionButton
                 v-for="item in workbench.actionsOf(row)"
                 :key="item.key"
@@ -301,7 +302,7 @@
             </div>
             <div v-if="configuredQuestions.length" class="selection-list">
               <article v-for="row in configuredQuestions" :key="row.localId" class="selection-card">
-                <div class="selection-card__stem">{{ row.stem }}</div>
+                <div class="selection-card__stem app-table-title-cell" :title="row.stem">{{ row.stem }}</div>
                 <div class="selection-card__controls">
                   <div>
                     <label>题型</label>
@@ -359,7 +360,7 @@ import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, workbench, p } = inject(ExamListKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, workbench, p } = inject(ExamListKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();
@@ -385,6 +386,20 @@ const clearListFilters = () => {
 };
 const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   status === 'DRAFT' ? 'draft' : status === 'PUBLISHED' ? 'published' : status === 'CLOSED' ? 'closed' : 'warning';
+
+const progressText = (row: { status: string; submissionCount: number | null }): string => {
+  const count = row.submissionCount ?? 0;
+  if (row.status === 'DRAFT') {
+    return `答卷 ${count} · 待提交`;
+  }
+  if (row.status === 'PUBLISHED') {
+    return count > 0 ? `答卷 ${count} · 可批改` : `答卷 ${count} · 待提交`;
+  }
+  if (row.status === 'CLOSED') {
+    return `答卷 ${count} · 已关闭`;
+  }
+  return `答卷 ${count} · 待提交`;
+};
 </script>
 
 <style scoped>
@@ -604,54 +619,6 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   justify-content: space-between;
   gap: 16px;
   align-items: center;
-}
-
-.toolbar-search {
-  flex: 0 0 260px;
-  width: 260px;
-  min-width: 0;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-app);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-}
-
-.toolbar-search > .material-symbols-outlined {
-  color: var(--color-text-muted);
-}
-
-.toolbar-search :deep(.el-input__wrapper) {
-  box-shadow: none;
-  background: transparent;
-  padding-left: 0;
-}
-
-.toolbar-filters {
-  display: flex;
-  flex: 0 1 auto;
-  gap: var(--space-3);
-  flex-wrap: nowrap;
-}
-
-.toolbar-filter {
-  min-width: 140px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.toolbar-filter .el-select {
-  width: 140px;
-}
-
-.toolbar-filter label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  font-weight: 700;
 }
 
 .toolbar-card__dot {
@@ -1019,8 +986,7 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
     align-items: stretch;
   }
 
-  .toolbar-card__main,
-  .toolbar-filters {
+  .toolbar-card__main {
     flex-wrap: wrap;
     align-items: center;
   }

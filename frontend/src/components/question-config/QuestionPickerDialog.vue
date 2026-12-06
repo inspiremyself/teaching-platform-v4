@@ -43,11 +43,11 @@
           @selection-change="handleSelectionChange"
         >
           <el-table-column type="selection" width="56" reserve-selection />
-          <el-table-column label="题目" min-width="360">
+          <el-table-column label="题目" min-width="280">
             <template #default="{ row }">
               <div class="question-picker-dialog__cell-main">
                 <strong>{{ row.code }}</strong>
-                <span>{{ row.stem }}</span>
+                <span class="app-table-title-cell" :title="row.stem">{{ row.stem }}</span>
               </div>
             </template>
           </el-table-column>

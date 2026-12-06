@@ -7,6 +7,44 @@ const labs = () => source('../Labs.vue')
 const homeworks = () => source('../Homeworks.vue')
 const exams = () => source('../exams/List.vue')
 const pages = () => [labs(), homeworks(), exams()]
+const materials = () => source('../Materials.vue')
+const scoresPanel = () => source('../components/ScoresPanel.vue')
+const filterPages = () => [...pages(), materials()]
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const cssRuleBlocks = (page: string, selectors: string[]): string[] => {
+  const styleStart = page.indexOf('<style scoped>')
+  if (styleStart < 0) return []
+  const styleEnd = page.indexOf('</style>', styleStart)
+  const style = page.slice(styleStart, styleEnd < 0 ? undefined : styleEnd)
+  const blocks: string[] = []
+  for (const selector of selectors) {
+    const pattern = new RegExp(`${escapeRegExp(selector)}(?![\\w-])`, 'g')
+    let match: RegExpExecArray | null
+    while ((match = pattern.exec(style))) {
+      const open = style.indexOf('{', match.index)
+      if (open < 0) break
+      const closeBeforeOpen = style.indexOf('}', match.index)
+      if (closeBeforeOpen >= 0 && closeBeforeOpen < open) {
+        pattern.lastIndex = match.index + selector.length
+        continue
+      }
+      let depth = 0
+      let end = open
+      for (; end < style.length; end += 1) {
+        if (style[end] === '{') depth += 1
+        if (style[end] === '}') {
+          depth -= 1
+          if (depth === 0) break
+        }
+      }
+      blocks.push(style.slice(open + 1, end))
+      pattern.lastIndex = end + 1
+    }
+  }
+  return blocks
+}
 
 const mediaBlock = (page: string, width: number): string => {
   const marker = `@media (max-width: ${width}px) {`
@@ -40,20 +78,63 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     expect(exams()).not.toContain('activeFilterLabel')
   })
 
-  it('工具条统一搜索 260px、下拉 140px、间距 12px，并提供清空筛选', () => {
-    for (const page of pages()) {
-      expect(page).toContain('AppToolbarCard')
-      expect(page).toContain('flex: 0 0 260px')
-      expect(page).toContain('width: 260px')
-      expect(page).toContain('width: 140px')
+  it('工具条统一共享筛选控件类，不再写页面级固定筛选宽度', () => {
+    for (const page of filterPages()) {
+      expect(page).toContain('app-search-field')
+      expect(page).toContain('app-filter-field')
+      expect(page).not.toMatch(/\bflex:\s*0 0 260px\b/)
+      expect(page).not.toMatch(/\bwidth:\s*260px\b/)
+      expect(page).not.toMatch(/\bwidth:\s*140px\b/)
       expect(page).toContain('resetFilters')
       expect(page).toContain('清空筛选')
+      expect(page).toContain('@media (max-width: 768px)')
+      expect((page.match(/class="app-filter-field"/g) ?? []).length).toBe((page.match(/<el-select\b/g) ?? []).length)
     }
-    expect(labs()).toContain('@click="resetFilters"')
-    expect(homeworks()).toContain('@click="resetFilters"')
-    expect(exams()).toContain('@click="resetFilters"')
     for (const page of pages()) {
+      expect(page).toContain('AppToolbarCard')
       expect(page).toContain('gap: 12px')
+      expect(page).toContain('@click="resetFilters"')
+    }
+    expect(materials()).toContain('student-materials-toolbar')
+    expect(materials()).toContain('@click="resetFilters"')
+  })
+
+  it('筛选卡与任务卡不再叠加页面级卡片阴影', () => {
+    const cases: Array<[string, string[]]> = [
+      ['../Labs.vue', ['.student-lab-card']],
+      ['../Homeworks.vue', ['.student-toolbar-card', '.student-homework-card']],
+      ['../exams/List.vue', ['.exams-toolbar-card', '.exam-card']],
+      ['../Materials.vue', ['.student-materials-toolbar', '.material-row-card']],
+    ]
+    for (const [relative, selectors] of cases) {
+      const blocks = cssRuleBlocks(source(relative), selectors)
+      expect(blocks.length).toBeGreaterThan(0)
+      for (const block of blocks) {
+        expect(block).not.toMatch(/box-shadow:\s*0\s/)
+      }
+    }
+    expect(materials()).toContain('box-shadow: var(--shadow-md)')
+  })
+
+  it('非 R2 自定义条目行标题使用共享折行类并保留全文 title', () => {
+    const materialsPage = materials()
+    expect(materialsPage).toContain('<h3 class="app-table-title-cell" :title="row.title">{{ row.title }}</h3>')
+    expect(materialsPage).toContain('class="material-row-card__actions app-action-cell"')
+    const scores = scoresPanel()
+    const fragments = [
+      '<div class="metric-card__label app-table-title-cell" :title="card.title">{{ card.title }}</div>',
+      '<h3 class="app-table-title-cell" :title="section.label">{{ section.label }}</h3>',
+      '<h4 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h4>',
+      '<strong class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</strong>',
+      '<h3 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h3>',
+      '<h3 class="app-table-title-cell" :title="feedbackNotes[0]?.title">{{ feedbackNotes[0]?.title }}</h3>',
+      '<strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>',
+    ]
+    for (const fragment of fragments) {
+      expect(scores).toContain(fragment)
+    }
+    for (const page of pages()) {
+      expect(page).not.toContain('app-table-title-cell')
     }
   })
 

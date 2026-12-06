@@ -27,11 +27,11 @@
         class="blank-batch-table"
         @sort-change="onSortChange"
       >
-        <el-table-column prop="stepNo" label="题项" min-width="280" sortable="custom">
+        <el-table-column prop="stepNo" label="题项" min-width="280" fixed sortable="custom">
           <template #default="scope">
             <button type="button" class="blank-batch-question-link" @click="goDetail(scope.row.id)">
               <span>第{{ scope.row.stepNo }}题 · {{ questionTypeLabel(scope.row.questionType) }}</span>
-              <strong>{{ scope.row.title }}</strong>
+              <strong class="app-table-title-cell" :title="scope.row.title">{{ scope.row.title }}</strong>
               <small>{{ scope.row.content || '暂无题项说明' }}</small>
             </button>
           </template>
@@ -68,9 +68,9 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="220" align="right" fixed="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="scope">
-            <div class="blank-batch-row-actions">
+            <div class="blank-batch-row-actions app-action-cell">
               <el-button link type="primary" @click="goDetail(scope.row.id)">详情</el-button>
               <el-button link type="primary" @click="refreshItemDistribution(scope.row.id)">刷新</el-button>
               <el-button
@@ -305,15 +305,13 @@ initialize();
 
 .blank-batch-actions,
 .blank-batch-meta,
-.blank-batch-chip-list,
-.blank-batch-row-actions {
+.blank-batch-chip-list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.blank-batch-actions,
-.blank-batch-row-actions {
+.blank-batch-actions {
   justify-content: flex-end;
 }
 

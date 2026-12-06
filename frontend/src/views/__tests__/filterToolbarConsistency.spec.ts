@@ -24,6 +24,12 @@ const listPages = [
 
 const customSearchPages = listPages.slice(0, 9)
 
+const workbenchFilterPages = [
+  '../teacher/components/HomeworkListPanel.vue',
+  '../teacher/components/LabListPanel.vue',
+  '../teacher/components/ExamListPanel.vue',
+]
+
 const countedPages = [
   '../student/Labs.vue',
   '../student/Homeworks.vue',
@@ -40,23 +46,27 @@ describe('筛选区统一与滚动露出修复', () => {
     expect(css.match(/\.sticky-page-header \{/g) ?? []).toHaveLength(2)
   })
 
-  it('校管 6 页共享搜索 260px / 下拉 140px', () => {
+  it('校管 6 页共享弹性搜索框与下拉框', () => {
     const css = source('../../assets/layout.css')
-    expect(css).toContain('.app-search-field {\n  width: 260px;\n  max-width: none;\n}')
-    expect(css).toContain('.app-filter-field {\n  width: 140px;\n}')
+    expect(css).toContain('.app-search-field {\n  flex: 2 1 240px;\n  min-width: 240px;\n  width: auto;')
+    expect(css).toContain('.app-filter-field,\n.app-filter-field--md,\n.app-filter-field--wide {\n  flex: 1 1 140px;\n  min-width: 140px;\n  width: auto;\n}')
+    expect(css).not.toContain('width: 260px;')
   })
 
-  it('9 个自定义搜索页统一 260px 搜索框与 140px 下拉', () => {
+  it('9 个自定义搜索页统一共享筛选类', () => {
     for (const page of customSearchPages) {
       const code = source(page)
-      expect(code, page).toMatch(/(flex: 0 0 260px;|width: 260px;)/)
-      expect(code, page).toContain('width: 140px;')
+      const filterClass = workbenchFilterPages.includes(page) ? 'workbench-filter' : 'app-filter-field'
+      expect(code, page).toContain('app-search-field')
+      expect(code, page).toContain(filterClass)
+      expect(code, page).not.toContain('flex: 0 0 260px;')
+      expect(code, page).not.toContain('width: 140px;')
       expect(code, page).not.toContain('min-width: 280px')
     }
 
     const global = source('../../assets/global.css')
-    expect(global).toContain('.workbench-toolbar__search {\n  flex: 0 0 260px;')
-    expect(global).toContain('.workbench-filter .el-select {\n  width: 140px;\n}')
+    expect(global).toContain('.workbench-filter {\n  display: flex;\n  flex: 1 1 140px;')
+    expect(global).toContain('.workbench-filter .el-select {\n  width: 100%;\n}')
   })
 
   it('筛选区不再显示结果条数，分页器仍显示总数', () => {
@@ -76,16 +86,11 @@ describe('筛选区统一与滚动露出修复', () => {
   })
 
   it('15 页 sticky 包裹层不回退', () => {
-    const shellWrappedPages = [
-      '../teacher/components/HomeworkListPanel.vue',
-      '../teacher/components/LabListPanel.vue',
-      '../teacher/components/ExamListPanel.vue',
-    ]
-    for (const page of listPages.filter(item => !shellWrappedPages.includes(item))) {
+    for (const page of listPages.filter(item => !workbenchFilterPages.includes(item))) {
       expect(source(page), page).toMatch(/sticky-page-head(?!er)/)
     }
     expect(source('../teacher/components/workbench/WorkbenchShell.vue')).toMatch(/sticky-page-head(?!er)/)
-    for (const page of shellWrappedPages) {
+    for (const page of workbenchFilterPages) {
       expect(source(page), page).toContain('sticky-header')
     }
   })

@@ -14,18 +14,18 @@
       </section>
 
       <AppToolbarCard class="exams-toolbar-card">
-        <div class="toolbar-search">
+        <div class="toolbar-search app-search-field">
           <span class="material-symbols-outlined">search</span>
           <el-input :model-value="filterText('keyword')" placeholder="搜索考试标题或班级" clearable @input="onKeywordInput" />
         </div>
         <div class="toolbar-filters">
-          <el-select :model-value="filterText('stage')" clearable placeholder="全部阶段" @change="onStageChange">
+          <el-select class="app-filter-field" :model-value="filterText('stage')" clearable placeholder="全部阶段" @change="onStageChange">
             <el-option label="可参加" value="start" />
             <el-option label="进行中" value="resume" />
             <el-option label="已出结果" value="result" />
             <el-option label="暂不可用" value="locked" />
           </el-select>
-          <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+          <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
             <el-option label="编号" value="id" />
             <el-option label="标题" value="title" />
             <el-option label="创建时间" value="createdAt" />
@@ -273,7 +273,6 @@ onMounted(loadExams)
   border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(193, 198, 214, 0.45);
-  box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
 }
 
 .student-exams-header__stats {
@@ -292,9 +291,6 @@ onMounted(loadExams)
 }
 
 .toolbar-search {
-  flex: 0 0 260px;
-  width: 260px;
-  min-width: 0;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -305,7 +301,6 @@ onMounted(loadExams)
 }
 
 .toolbar-search :deep(.el-input__wrapper) {
-  box-shadow: none;
   background: transparent;
 }
 
@@ -314,10 +309,6 @@ onMounted(loadExams)
   flex: 0 1 auto;
   flex-wrap: nowrap;
   gap: var(--space-3);
-}
-
-.toolbar-filters :deep(.el-select) {
-  width: 140px;
 }
 
 .exam-grid {

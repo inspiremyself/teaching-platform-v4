@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * 校管列表信息密度收敛源码契约测试（技术方案 §6 / §11.5，D9）。
- * 仅覆盖本批白名单的 7 个校管列表文件，断言：
+ * 校管列表信息密度与 R3 列规格源码契约测试。
+ * 覆盖本批白名单的 7 个校管列表文件，断言：
  *  1. 每个文件均有收敛变更证据（合并后的身份/资源单元格存在）；
  *  2. 指定冗余（当前页计数、开发口径注释、拆列的资源/编码/记录 ID）不存在；
- *  3. 状态、治理/审计证据与主操作保留。
+ *  3. 状态、治理/审计证据与主操作保留；
+ *  4. R3 列宽下限、真实操作列左对齐与 AuditLogs 同名数据列例外。
  */
 const read = (relative: string) => readFileSync(new URL(relative, import.meta.url), 'utf-8');
 
@@ -62,7 +63,7 @@ describe('校管列表信息密度收敛：7 文件均有变更证据（§6）',
   });
 
   it('Schools：名称+编码整合为身份单元格，不再拆为两列', () => {
-    expect(schools).toContain('<strong>{{ row.name }}</strong>');
+    expect(schools).toContain('<strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>');
     expect(schools).toContain('<span>编码 {{ row.code }}</span>');
     expect(schools).not.toMatch(tableColumnLabel('学校名称'));
     expect(schools).not.toMatch(tableColumnLabel('学校编码'));
@@ -91,14 +92,14 @@ describe('校管列表信息密度收敛：7 文件均有变更证据（§6）',
 
   it('PlatformContentPanel：编码+名称/标题合并，授权记录 ID 并入辅助信息', () => {
     // 平台学科字典：编码 + 名称合并
-    expect(platformContent).toContain('<strong>{{ row.name }}</strong>');
+    expect(platformContent).toContain('<strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>');
     expect(platformContent).toContain('<span>编码 {{ row.code }}</span>');
     expect(platformContent).not.toMatch(tableColumnLabel('编码'));
     // 平台教材目录：编码 + 标题合并为同一身份单元格（课件表的标题列按规格单独保留，不在此合并）
-    expect(platformContent).toContain('<strong>{{ row.title }}</strong>');
+    expect(platformContent).toContain('<strong class="app-table-title-cell" :title="row.title">{{ row.title }}</strong>');
     expect(platformContent).toContain('<span>编码 {{ row.code }}</span>');
     // 授权弹窗：内部记录 ID 并入学校单元格的辅助信息，不再单独占列
-    expect(platformContent).toContain('<strong>{{ row.schoolId }}</strong>');
+    expect(platformContent).toContain('<strong class="app-table-title-cell" :title="row.schoolId">{{ row.schoolId }}</strong>');
     expect(platformContent).toContain('<span>记录 {{ row.id }}</span>');
     expect(platformContent).not.toMatch(tableColumnLabel('记录 id'));
   });
@@ -175,5 +176,195 @@ describe('校管列表信息密度收敛：关键操作保留', () => {
     // 撤销 = 下架 / 取消授权
     expect(platformContent).toContain('onUnpublish');
     expect(platformContent).toContain('onRevoke');
+  });
+});
+
+describe('校管 R3 列规格：列宽下限、固定首列与标题折行', () => {
+  it('含真实操作列的 9 张表均固定首个非 selection 列', () => {
+    const firstFixedColumns: Record<string, string[]> = {
+      'Subjects.vue': ['<el-table-column prop="name" label="学科" min-width="280" sortable="custom" fixed>'],
+      'Teachers.vue': ['<el-table-column prop="displayName" label="教师" min-width="280" sortable="custom" fixed>'],
+      'Schools.vue': ['<el-table-column label="学校" min-width="280" sortable="custom" prop="name" fixed>'],
+      'Students.vue': ['<el-table-column prop="displayName" label="学生" min-width="280" sortable="custom" fixed>'],
+      'Classes.vue': ['<el-table-column prop="name" label="班级" min-width="280" sortable="custom" fixed>'],
+      'PlatformContentPanel.vue': [
+        '<el-table-column label="学科" min-width="280" sortable="custom" prop="name" fixed>',
+        '<el-table-column label="教材" min-width="280" sortable="custom" prop="title" fixed>',
+        '<el-table-column prop="title" label="标题" min-width="280" sortable="custom" fixed>',
+        '<el-table-column label="授权学校" min-width="280" sortable="custom" prop="schoolId" fixed>',
+      ],
+    };
+    for (const [file, columns] of Object.entries(firstFixedColumns)) {
+      const source = allFiles[file]!;
+      for (const column of columns) {
+        expect(source, file).toContain(column);
+      }
+    }
+  });
+
+  it('名称/标题/任务类列统一 min-width=280', () => {
+    const titleColumns: Record<string, string[]> = {
+      'Subjects.vue': ['<el-table-column prop="name" label="学科" min-width="280" sortable="custom" fixed>'],
+      'Teachers.vue': ['<el-table-column prop="displayName" label="教师" min-width="280" sortable="custom" fixed>'],
+      'Schools.vue': ['<el-table-column label="学校" min-width="280" sortable="custom" prop="name" fixed>'],
+      'Students.vue': [
+        '<el-table-column prop="displayName" label="学生" min-width="280" sortable="custom" fixed>',
+        '<el-table-column label="班级" min-width="280">',
+      ],
+      'Classes.vue': [
+        '<el-table-column prop="name" label="班级" min-width="280" sortable="custom" fixed>',
+        '<el-table-column label="教师" min-width="280">',
+      ],
+      'AuditLogs.vue': [
+        '<el-table-column label="操作者" min-width="280">',
+        '<el-table-column label="资源" min-width="280">',
+      ],
+      'PlatformContentPanel.vue': [
+        '<el-table-column label="学科" min-width="280" sortable="custom" prop="name" fixed>',
+        '<el-table-column label="教材" min-width="280" sortable="custom" prop="title" fixed>',
+        '<el-table-column prop="title" label="标题" min-width="280" sortable="custom" fixed>',
+        '<el-table-column prop="title" label="小节" min-width="280" sortable="custom">',
+        '<el-table-column label="授权学校" min-width="280" sortable="custom" prop="schoolId" fixed>',
+      ],
+    };
+    for (const [file, columns] of Object.entries(titleColumns)) {
+      const source = allFiles[file]!;
+      for (const column of columns) {
+        expect(source, file).toContain(column);
+      }
+    }
+  });
+
+  it('状态列统一 width=104，不再保留旧宽度', () => {
+    expect((subjects.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
+    expect((teachers.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
+    expect((schools.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
+    expect((students.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
+    expect((classes.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
+    expect((platformContent.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(2);
+    for (const [file, source] of Object.entries(allFiles)) {
+      expect(source, file).not.toMatch(/<el-table-column[^>]*label="状态"[^>]*width="(?:100|110|120|140|160)"/);
+    }
+  });
+
+  it('其它辅助列统一 min-width=160', () => {
+    const supportColumns: Record<string, string[]> = {
+      'Subjects.vue': [
+        '<el-table-column label="来源" min-width="160">',
+        '<el-table-column prop="assignmentCount" label="班级指派" min-width="160" />',
+      ],
+      'Teachers.vue': ['<el-table-column prop="classCount" label="关联班级" min-width="160" />'],
+      'Schools.vue': [
+        '<el-table-column prop="adminUsername" label="首位校管" min-width="160">',
+        '<el-table-column label="创建时间" min-width="160">',
+      ],
+      'Students.vue': [
+        '<el-table-column prop="row" label="行号" min-width="160" />',
+        '<el-table-column prop="reason" label="失败原因" min-width="160" />',
+      ],
+      'Classes.vue': [
+        '<el-table-column prop="studentCount" label="学生" min-width="160" />',
+        '<el-table-column label="角色" min-width="160">',
+      ],
+      'AuditLogs.vue': [
+        '<el-table-column label="时间" min-width="160">',
+        '<el-table-column label="详情" min-width="160">',
+        '<el-table-column prop="traceId" label="Trace" min-width="160" show-overflow-tooltip />',
+      ],
+      'PlatformContentPanel.vue': [
+        '<el-table-column label="小节数" min-width="160">',
+        '<el-table-column prop="sortOrder" label="次序" min-width="160" sortable="custom" />',
+        '<el-table-column label="叶子" min-width="160">',
+      ],
+    };
+    for (const [file, columns] of Object.entries(supportColumns)) {
+      const source = allFiles[file]!;
+      for (const column of columns) {
+        expect(source, file).toContain(column);
+      }
+    }
+  });
+
+  it('名称/标题类单元格均带两行省略类与 title 全文', () => {
+    const titleCells: Record<string, string[]> = {
+      'Subjects.vue': ['<strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>'],
+      'Teachers.vue': ['<strong class="app-table-title-cell" :title="row.displayName">{{ row.displayName }}</strong>'],
+      'Schools.vue': ['<strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>'],
+      'Students.vue': [
+        '<strong class="app-table-title-cell" :title="row.displayName">{{ row.displayName }}</strong>',
+        `<strong class="app-table-title-cell" :title="row.className || '未分配'">{{ row.className || '未分配' }}</strong>`,
+      ],
+      'Classes.vue': [
+        '<strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>',
+        '<span class="app-table-title-cell" :title="t.teacherName">{{ t.teacherName }}</span>',
+      ],
+      'AuditLogs.vue': [
+        `<strong class="app-table-title-cell" :title="row.displayName || '—'">{{ row.displayName || '—' }}</strong>`,
+        `<strong class="app-table-title-cell" :title="row.resourceType || '—'">{{ row.resourceType || '—' }}</strong>`,
+      ],
+      'PlatformContentPanel.vue': [
+        '<strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>',
+        '<strong class="app-table-title-cell" :title="row.title">{{ row.title }}</strong>',
+        '<span class="app-table-title-cell" :title="row.title">{{ row.title }}</span>',
+        '<span class="app-table-title-cell" :title="row.heading">{{ row.heading }}</span>',
+        '<strong class="app-table-title-cell" :title="row.schoolId">{{ row.schoolId }}</strong>',
+      ],
+    };
+    for (const [file, cells] of Object.entries(titleCells)) {
+      const source = allFiles[file]!;
+      for (const cell of cells) {
+        expect(source, file).toContain(cell);
+      }
+    }
+  });
+});
+
+describe('校管 R3 真实操作列：分档宽度、左对齐与按钮单行', () => {
+  const operationColumns: Record<string, string[]> = {
+    'Subjects.vue': ['<el-table-column label="操作" width="220" align="left" fixed="right">'],
+    'Teachers.vue': ['<el-table-column label="操作" width="220" align="left" fixed="right">'],
+    'Schools.vue': ['<el-table-column label="操作" width="120" align="left" fixed="right">'],
+    'Students.vue': ['<el-table-column label="操作" width="320" align="left" fixed="right">'],
+    'Classes.vue': ['<el-table-column label="操作" width="320" align="left" fixed="right">'],
+    'PlatformContentPanel.vue': [
+      '<el-table-column label="操作" width="120" align="left" fixed="right">',
+      '<el-table-column label="操作" width="120" align="left" fixed="right">',
+      '<el-table-column label="操作" width="320" align="left" fixed="right">',
+      '<el-table-column label="操作" width="120" align="left" fixed="right">',
+    ],
+  };
+
+  it('9 个真实操作列按方案分档且统一 align=left / fixed=right', () => {
+    for (const [file, expected] of Object.entries(operationColumns)) {
+      const source = allFiles[file]!;
+      expect(source.match(/<el-table-column[^>]*label="操作"[^>]*>/g) ?? [], file).toEqual(expected);
+    }
+  });
+
+  it('每个真实操作列均使用 app-action-cell 包裹按钮，且无右对齐', () => {
+    for (const [file, expected] of Object.entries(operationColumns)) {
+      const source = allFiles[file]!;
+      expect((source.match(/class="app-action-cell"/g) ?? []).length, file).toBe(expected.length);
+    }
+    for (const [file, source] of Object.entries(allFiles)) {
+      expect(source, file).not.toContain('align="right"');
+    }
+  });
+
+  it('AuditLogs 操作列是纯数据列，保持 width=160 且不套固定/对齐', () => {
+    expect(auditLogs).toContain('<el-table-column prop="action" label="操作" width="160" />');
+    expect(auditLogs).not.toMatch(/<el-table-column prop="action"[^>]*fixed/);
+    expect(auditLogs).not.toMatch(/<el-table-column prop="action"[^>]*align=/);
+  });
+});
+
+describe('校管 R3 筛选区：沿用共享弹性类且不写页面级固定宽度', () => {
+  it('六个筛选页继续使用 app-search-field / app-filter-field', () => {
+    const filterPages = [subjects, teachers, schools, students, classes, auditLogs];
+    for (const source of filterPages) {
+      expect(source).toMatch(/class="app-search-field"|class="app-filter-field(?:--md|--wide)?"/);
+      expect(source).not.toMatch(/\.toolbar-card\s*\{[^}]*box-shadow/s);
+      expect(source).not.toMatch(/width:\s*(?:140|220|260)px/);
+    }
   });
 });

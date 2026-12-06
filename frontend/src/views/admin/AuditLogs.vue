@@ -32,27 +32,27 @@
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无操作日志">
-        <el-table-column label="时间" width="180">
+        <el-table-column label="时间" min-width="160">
           <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作者" min-width="160">
+        <el-table-column label="操作者" min-width="280">
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.displayName || '—' }}</strong>
+              <strong class="app-table-title-cell" :title="row.displayName || '—'">{{ row.displayName || '—' }}</strong>
               <span v-if="row.username">账号 {{ row.username }}</span>
             </div>
           </template>
         </el-table-column>
         <el-table-column prop="action" label="操作" width="160" />
-        <el-table-column label="资源" min-width="160">
+        <el-table-column label="资源" min-width="280">
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.resourceType || '—' }}</strong>
+              <strong class="app-table-title-cell" :title="row.resourceType || '—'">{{ row.resourceType || '—' }}</strong>
               <span v-if="row.resourceId">ID {{ row.resourceId }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="详情" min-width="120">
+        <el-table-column label="详情" min-width="160">
           <template #default="{ row }">
             <el-popover v-if="row.detailJson" placement="left" width="360" trigger="click">
               <template #reference>
@@ -63,7 +63,7 @@
             <span v-else>—</span>
           </template>
         </el-table-column>
-        <el-table-column prop="traceId" label="Trace" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="traceId" label="Trace" min-width="160" show-overflow-tooltip />
       </el-table>
 
       <AppListPagination

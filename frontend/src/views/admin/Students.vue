@@ -41,34 +41,36 @@
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无学生数据" @sort-change="onSortChange">
-        <el-table-column prop="displayName" label="学生" min-width="240" sortable="custom">
+        <el-table-column prop="displayName" label="学生" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.displayName }}</strong>
+              <strong class="app-table-title-cell" :title="row.displayName">{{ row.displayName }}</strong>
               <span>账号 {{ row.username }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="班级" min-width="180">
+        <el-table-column label="班级" min-width="280">
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.className || '未分配' }}</strong>
+              <strong class="app-table-title-cell" :title="row.className || '未分配'">{{ row.className || '未分配' }}</strong>
               <span>{{ row.classCode || '—' }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('orgStudentStatus', row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="220" align="right" fixed="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
-            <el-button link type="primary" @click="openResetDialog(row)">重置密码</el-button>
-            <el-button link :type="row.status === 'ACTIVE' ? 'warning' : 'success'" @click="toggleStatus(row)">
-              {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
-            </el-button>
+            <div class="app-action-cell">
+              <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
+              <el-button link type="primary" @click="openResetDialog(row)">重置密码</el-button>
+              <el-button link :type="row.status === 'ACTIVE' ? 'warning' : 'success'" @click="toggleStatus(row)">
+                {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -191,8 +193,8 @@
       <section v-if="importResult" class="import-result">
         <strong>成功 {{ importResult.successCount }} 条，失败 {{ importResult.failureCount }} 条</strong>
         <el-table :data="importResult.failures" size="small" empty-text="无失败记录" class="app-mt-2">
-          <el-table-column prop="row" label="行号" width="100" />
-          <el-table-column prop="reason" label="失败原因" />
+          <el-table-column prop="row" label="行号" min-width="160" />
+          <el-table-column prop="reason" label="失败原因" min-width="160" />
         </el-table>
       </section>
 

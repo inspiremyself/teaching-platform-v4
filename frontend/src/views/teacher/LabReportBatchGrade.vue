@@ -36,11 +36,11 @@
       </div>
 
       <el-table :data="answerItems" :row-key="itemKey" class="batch-grade-table">
-        <el-table-column label="题项" min-width="260">
+        <el-table-column label="题项" min-width="280" fixed>
           <template #default="scope">
             <button type="button" class="batch-question-link" @click="goDetail(itemKey(scope.row))">
               <span>题项 {{ scope.row.stepNo || '-' }} / {{ questionTypeLabel(scope.row.questionType) }}</span>
-              <strong>{{ scope.row.stepTitle || scope.row.title || '未命名题项' }}</strong>
+              <strong class="app-table-title-cell" :title="scope.row.stepTitle || scope.row.title || '未命名题项'">{{ scope.row.stepTitle || scope.row.title || '未命名题项' }}</strong>
             </button>
           </template>
         </el-table-column>
@@ -93,9 +93,9 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="220" align="right" fixed="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="scope">
-            <div class="batch-row-actions">
+            <div class="batch-row-actions app-action-cell">
               <el-button link type="primary" @click="goDetail(itemKey(scope.row))">详情</el-button>
               <el-button link type="primary" :disabled="!gradeFormMap[gradeKey(scope.row)]?.answerId || isReadOnly" @click="confirmSingleStep(scope.row, false)">确认</el-button>
               <el-button link type="primary" :disabled="!gradeFormMap[gradeKey(scope.row)]?.answerId || scope.row.suggestedScore == null || isReadOnly" @click="confirmSingleStep(scope.row, true)">采纳参考分</el-button>
@@ -457,8 +457,7 @@ fetchData();
 }
 
 .batch-grade-actions,
-.batch-grade-meta,
-.batch-row-actions {
+.batch-grade-meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;

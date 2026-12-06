@@ -71,6 +71,7 @@ describe('实验结果三栏工作区', () => {
       expect(source).toContain(`label="${action}"`);
     }
     expect(batchSource.match(/label="提交全部评分"/g)).toHaveLength(1);
-    expect(batchSource).toContain('width="220" align="right" fixed="right"');
+    expect(batchSource).toContain('width="320" align="left" fixed="right"');
+    expect(batchSource).not.toContain('width="220" align="right" fixed="right"');
   });
 });

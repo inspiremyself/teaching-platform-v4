@@ -20,16 +20,22 @@
       </div>
 
       <el-table v-if="row.activities.length" :data="row.activities" size="small" border>
-        <el-table-column prop="businessTitle" label="活动" min-width="180" />
+        <el-table-column prop="businessTitle" label="活动" min-width="280" fixed>
+          <template #default="scope">
+            <span class="app-table-title-cell" :title="scope.row.businessTitle">{{ scope.row.businessTitle }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="expectedCount" label="应参加" width="90" />
         <el-table-column prop="participatedCount" label="已参与" width="90" />
         <el-table-column prop="completedCount" label="已完成" width="90" />
         <el-table-column prop="notStartedCount" label="未开始" width="90" />
-        <el-table-column label="操作" width="110" align="right" fixed="right">
+        <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="scope">
-            <el-button link type="primary" @click="openDetail(row.businessType, scope.row.businessId)">
-              查看名单
-            </el-button>
+            <div class="app-action-cell">
+              <el-button link type="primary" @click="openDetail(row.businessType, scope.row.businessId)">
+                查看名单
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -39,18 +45,18 @@
     <AppDialog v-model="dialogVisible" size="lg" title="未开始名单" @closed="closeDetail">
       <el-alert v-if="error" :title="error" type="error" show-icon />
       <el-table v-if="detail" :data="detail.students" size="small" border v-loading="loading">
-        <el-table-column label="学生" min-width="180">
+        <el-table-column label="学生" min-width="280">
           <template #default="scope">
             <div class="participation-student-cell">
-              <strong>{{ scope.row.studentName }}</strong>
+              <strong class="app-table-title-cell" :title="scope.row.studentName">{{ scope.row.studentName }}</strong>
               <span>{{ scope.row.studentNo }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="参与状态" width="110">
+        <el-table-column label="参与状态" width="104">
           <template #default="scope">{{ participationLabel(scope.row.participation) }}</template>
         </el-table-column>
-        <el-table-column label="完成情况" width="110">
+        <el-table-column label="完成情况" width="104">
           <template #default="scope">{{ completionLabel(scope.row.completion) }}</template>
         </el-table-column>
         <el-table-column label="提交时间" min-width="180">

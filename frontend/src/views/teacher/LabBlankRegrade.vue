@@ -132,7 +132,7 @@
             <el-table-column prop="answerText" label="学生答案" min-width="240" />
             <el-table-column prop="normalizedAnswer" label="归一化答案" min-width="220" />
             <el-table-column prop="count" label="人数" width="100" />
-            <el-table-column label="当前判对" width="120">
+            <el-table-column label="当前判对" width="104">
               <template #default="scope">
                 <AppStatusTag v-bind="resolveStatusOf('regradeDecision', scope.row.accepted ? 'ACCEPTED' : 'REJECTED')" />
               </template>

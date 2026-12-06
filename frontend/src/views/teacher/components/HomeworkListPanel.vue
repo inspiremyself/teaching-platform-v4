@@ -18,6 +18,7 @@
       <div class="workbench-toolbar__main">
         <div class="workbench-toolbar__search">
           <el-input
+            class="app-search-field"
             :model-value="p.filters.value.keyword ?? ''"
             placeholder="搜索标题、班级或说明"
             clearable
@@ -78,31 +79,31 @@
         :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
-        <el-table-column prop="title" label="任务" min-width="340" sortable="custom">
+        <el-table-column prop="title" label="任务" min-width="280" fixed sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
-              <span class="workbench-cell__title" :title="row.title">{{ row.title }}</span>
+              <span class="workbench-cell__title app-table-title-cell" :title="row.title">{{ row.title }}</span>
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
           </template>
         </el-table-column>
 
-        <el-table-column label="进度" width="220">
+        <el-table-column label="进度" min-width="200">
           <template #default="{ row }">
             <div class="workbench-cell__meta">
-              {{ row.raw.gradedCount === undefined ? '暂无统计' : `已提交 ${row.submissionCount ?? '—'} · 已批改 ${row.raw.gradedCount ?? 0} / 待批改 ${row.raw.pendingCount ?? 0}` }}
+              提交 {{ row.submissionCount ?? '—' }} · 批改 {{ row.raw.gradedCount ?? '—' }}/{{ row.raw.pendingCount ?? '—' }}
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="260" fixed="right" align="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="workbench-actions">
+            <div class="workbench-actions app-action-cell">
               <ActionButton
                 v-for="item in workbench.actionsOf(row)"
                 :key="item.key"
@@ -499,41 +500,6 @@ const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWe
   align-items: center;
 }
 
-.toolbar-search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex: 0 0 260px;
-  width: 260px;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 0 var(--space-3);
-  min-height: var(--space-7);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-app);
-  border: 1px solid var(--color-border);
-}
-
-.toolbar-search .material-symbols-outlined {
-  color: var(--color-text-muted);
-}
-
-.toolbar-search :deep(.el-input__wrapper) {
-  box-shadow: none;
-  background: transparent;
-}
-
-.toolbar-filters {
-  display: flex;
-  flex: 0 1 auto;
-  gap: var(--space-3);
-  flex-wrap: nowrap;
-}
-
-.toolbar-filters :deep(.el-select) {
-  width: 140px;
-}
-
 .homeworks-console {
   display: flex;
   flex-direction: column;
@@ -769,8 +735,7 @@ const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWe
     display: grid;
   }
 
-  .toolbar-card__main,
-  .toolbar-filters {
+  .toolbar-card__main {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -793,8 +758,7 @@ const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWe
     align-items: stretch;
   }
 
-  .toolbar-card__main,
-  .toolbar-filters {
+  .toolbar-card__main {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

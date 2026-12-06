@@ -42,7 +42,7 @@
     <div v-if="events.length" class="exam-integrity-panel__timeline">
       <article v-for="(event, index) in events" :key="`${event.eventType}-${index}`" class="exam-integrity-panel__event">
         <div class="exam-integrity-panel__event-head">
-          <strong>{{ eventLabel(event.eventType) }}</strong>
+          <strong class="app-table-title-cell" :title="eventLabel(event.eventType)">{{ eventLabel(event.eventType) }}</strong>
           <span>{{ formatShortDateTime(event.occurredAt, { fallback: '时间待同步' }) }}</span>
         </div>
         <p class="exam-integrity-panel__event-meta">

@@ -18,6 +18,7 @@
       <div class="workbench-toolbar__main">
         <div class="workbench-toolbar__search">
           <el-input
+            class="app-search-field"
             :model-value="p.filters.value.keyword ?? ''"
             placeholder="搜索标题、要求、内容或班级"
             clearable
@@ -78,29 +79,29 @@
         :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
-        <el-table-column prop="title" label="任务" min-width="340" sortable="custom">
+        <el-table-column prop="title" label="任务" min-width="280" fixed sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
-              <span class="workbench-cell__title" :title="row.title">{{ row.title }}</span>
+              <span class="workbench-cell__title app-table-title-cell" :title="row.title">{{ row.title }}</span>
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
           </template>
         </el-table-column>
 
-        <el-table-column label="进度" width="220">
+        <el-table-column label="进度" min-width="200">
           <template #default="{ row }">
-            <div class="workbench-cell__meta">{{ updatedLabel(row.raw) }} · {{ row.itemCount ?? 0 }} 题</div>
+            <div class="workbench-cell__meta">{{ row.itemCount ?? 0 }} 题</div>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="260" fixed="right" align="right">
+        <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="workbench-actions">
+            <div class="workbench-actions app-action-cell">
               <ActionButton
                 v-for="item in workbench.actionsOf(row)"
                 :key="item.key"
@@ -307,7 +308,7 @@ import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, sourceLabLabel, handleSourceLabChange, resetFilters, openCreateDialog, openEditDialog, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, workbench, p } = inject(LabsKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, sourceLabLabel, handleSourceLabChange, resetFilters, openCreateDialog, openEditDialog, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, workbench, p } = inject(LabsKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();
@@ -606,38 +607,6 @@ const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWe
   align-items: center;
 }
 
-.toolbar-search {
-  position: relative;
-  flex: 0 0 260px;
-  width: 260px;
-  min-width: 0;
-}
-
-.toolbar-search .material-symbols-outlined {
-  position: absolute;
-  top: 50%;
-  left: 12px;
-  transform: translateY(-50%);
-  z-index: 1;
-  color: var(--color-text-placeholder);
-}
-
-.toolbar-search :deep(.el-input__wrapper) {
-  padding-left: 32px;
-  min-height: 34px;
-}
-
-.toolbar-filters {
-  display: flex;
-  flex: 0 1 auto;
-  gap: var(--space-3);
-  flex-wrap: nowrap;
-}
-
-.toolbar-filters .el-select {
-  width: 140px;
-}
-
 .toolbar-divider {
   width: 1px;
   height: 14px;
@@ -860,14 +829,9 @@ const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWe
     align-items: flex-start;
   }
 
-  .toolbar-card__main,
-  .toolbar-filters {
+  .toolbar-card__main {
     flex-wrap: wrap;
     align-items: center;
-  }
-
-  .toolbar-filters .el-select {
-    width: 140px;
   }
 
   .lab-row__actions,

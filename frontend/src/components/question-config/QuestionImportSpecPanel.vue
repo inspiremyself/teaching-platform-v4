@@ -2,9 +2,13 @@
   <section class="question-import-spec">
     <h4 class="question-import-spec__title">字段要求</h4>
     <el-table :data="fields" size="small" border class="question-import-spec__table">
-      <el-table-column prop="name" label="字段" width="100" />
+      <el-table-column prop="name" label="字段" min-width="280">
+        <template #default="{ row }">
+          <span class="app-table-title-cell" :title="row.name">{{ row.name }}</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="type" label="类型" width="80" />
-      <el-table-column label="必填" width="64">
+      <el-table-column label="必填" width="104">
         <template #default="{ row }">{{ row.required ? '是' : '否' }}</template>
       </el-table-column>
       <el-table-column label="默认" width="80">
@@ -15,13 +19,21 @@
 
     <h4 class="question-import-spec__title">code 编码要求</h4>
     <el-table :data="codeRules" size="small" border class="question-import-spec__table">
-      <el-table-column prop="name" label="规则" width="130" />
+      <el-table-column prop="name" label="规则" min-width="280">
+        <template #default="{ row }">
+          <span class="app-table-title-cell" :title="row.name">{{ row.name }}</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="detail" label="说明" min-width="300" />
     </el-table>
 
     <h4 class="question-import-spec__title">文件要求</h4>
     <el-table :data="fileRules" size="small" border class="question-import-spec__table">
-      <el-table-column prop="name" label="项" width="110" />
+      <el-table-column prop="name" label="项" min-width="280">
+        <template #default="{ row }">
+          <span class="app-table-title-cell" :title="row.name">{{ row.name }}</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="requirement" label="要求" min-width="300" />
     </el-table>
   </section>

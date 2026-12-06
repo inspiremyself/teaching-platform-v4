@@ -72,7 +72,7 @@
                   <div class="question-grade-item__head">
                     <div>
                       <strong>第 {{ question.sortOrder }} 题</strong>
-                      <p>{{ question.stem }}</p>
+                      <p class="app-table-title-cell" :title="question.stem">{{ question.stem }}</p>
                     </div>
                     <el-tag effect="light">{{ questionTypeLabel(question.type) }} / {{ question.score }} 分</el-tag>
                   </div>

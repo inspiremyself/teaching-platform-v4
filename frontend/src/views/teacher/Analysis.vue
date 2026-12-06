@@ -177,7 +177,7 @@
               </template>
               <div v-if="insights.length" class="insight-list">
                 <div v-for="item in insights" :key="item.title" :class="['insight-item', `insight-item--${item.tone}`]">
-                  <strong>{{ item.title }}</strong>
+                  <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
                   <p>{{ item.description }}</p>
                 </div>
               </div>

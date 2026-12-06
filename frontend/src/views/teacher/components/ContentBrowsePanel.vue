@@ -1,7 +1,7 @@
 <template>
   <div class="page teacher-content">
     <section class="filter-toolbar">
-      <el-select v-model="teacherContent.filterType.value" class="filter-toolbar__item" @change="onSearch">
+      <el-select v-model="teacherContent.filterType.value" class="filter-toolbar__item app-filter-field" @change="onSearch">
         <el-option label="全部" value="ALL" />
         <el-option label="未挂载" value="UNMOUNTED" />
         <el-option label="按教材" value="TEXTBOOK" />
@@ -11,7 +11,7 @@
       <el-select
         v-if="teacherContent.filterType.value === 'TEXTBOOK'"
         v-model="teacherContent.textbookId.value"
-        class="filter-toolbar__item"
+        class="filter-toolbar__item app-filter-field"
         @change="onSearch"
       >
         <el-option label="请选择教材" :value="null" />
@@ -25,7 +25,7 @@
       <el-select
         v-if="teacherContent.filterType.value === 'TEXTBOOK_SECTION'"
         v-model="selectedTextbookId"
-        class="filter-toolbar__item"
+        class="filter-toolbar__item app-filter-field"
         @change="onTextbookChange"
       >
         <el-option label="请选择教材" :value="null" />
@@ -39,7 +39,7 @@
       <el-select
         v-if="teacherContent.filterType.value === 'TEXTBOOK_SECTION'"
         v-model="teacherContent.sectionId.value"
-        class="filter-toolbar__item"
+        class="filter-toolbar__item app-filter-field"
         @change="onSearch"
       >
         <el-option label="请选择教材小节" :value="null" />
@@ -53,7 +53,7 @@
       <el-select
         v-if="teacherContent.filterType.value === 'COURSEWARE_SECTION'"
         v-model="selectedCoursewareId"
-        class="filter-toolbar__item"
+        class="filter-toolbar__item app-filter-field"
         @change="onCoursewareChange"
       >
         <el-option label="请选择课件" :value="null" />
@@ -67,7 +67,7 @@
       <el-select
         v-if="teacherContent.filterType.value === 'COURSEWARE_SECTION'"
         v-model="teacherContent.coursewareSectionId.value"
-        class="filter-toolbar__item"
+        class="filter-toolbar__item app-filter-field"
         @change="onSearch"
       >
         <el-option label="请选择课件小节" :value="null" />
@@ -78,7 +78,7 @@
           :value="section.id"
         />
       </el-select>
-      <el-select v-model="teacherContent.subjectId.value" class="filter-toolbar__item" @change="onSearch">
+      <el-select v-model="teacherContent.subjectId.value" class="filter-toolbar__item app-filter-field" @change="onSearch">
         <el-option label="全部学科" :value="null" />
         <el-option
           v-for="subject in teacherContent.subjects.value"
@@ -103,7 +103,7 @@
           <el-tag size="small" type="info">{{ item.sectionCount }} 小节</el-tag>
         </div>
         <p class="teacher-content__subtitle">{{ item.subtitle }}</p>
-        <div class="teacher-content__actions">
+        <div class="teacher-content__actions app-action-cell">
           <el-button link type="primary" @click="onOpen(item.id)">查看小节</el-button>
           <el-button
             v-if="item.status === COURSEWARE_STATUS.PUBLISHED"
@@ -155,7 +155,11 @@
         />
       </el-select>
       <el-table :data="teacherContent.assignments.value" empty-text="该班级暂无布置记录">
-        <el-table-column prop="coursewareTitle" label="课件" min-width="160" />
+        <el-table-column prop="coursewareTitle" label="课件" min-width="280">
+          <template #default="scope">
+            <span class="app-table-title-cell" :title="scope.row.coursewareTitle">{{ scope.row.coursewareTitle }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="布置目标" min-width="160">
           <template #default="scope">
             <span>{{ scope.row.targetType }}<template v-if="scope.row.targetId"> #{{ scope.row.targetId }}</template></span>
@@ -280,10 +284,6 @@ const onAssignmentCreated = async () => {
   margin-bottom: 16px;
 }
 
-.filter-toolbar__item {
-  width: 200px;
-}
-
 .teacher-content__card {
   margin-bottom: 12px;
 }
@@ -309,7 +309,6 @@ const onAssignmentCreated = async () => {
 
 .teacher-content__actions {
   display: flex;
-  justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-2);
 }

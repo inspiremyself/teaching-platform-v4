@@ -15,19 +15,19 @@
 
       <AppToolbarCard>
         <div class="toolbar-row labs-toolbar-row">
-          <div class="toolbar-search">
+          <div class="toolbar-search app-search-field">
             <span class="material-symbols-outlined">search</span>
             <el-input :model-value="filterText('keyword')" placeholder="搜索实验名称、说明或班级" clearable @input="onKeywordInput" />
           </div>
           <div class="toolbar-filters">
-            <el-select :model-value="filterText('status')" placeholder="全部任务" clearable @change="onStatusChange">
+            <el-select class="app-filter-field" :model-value="filterText('status')" placeholder="全部任务" clearable @change="onStatusChange">
               <el-option label="全部任务" value="" />
               <el-option label="待开始" value="NOT_STARTED" />
               <el-option label="进行中" :value="SUBMISSION_STATUS.SAVED" />
               <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
               <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
             </el-select>
-            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
               <el-option label="创建时间" value="createdAt" />
               <el-option label="编号" value="id" />
               <el-option label="标题" value="title" />
@@ -177,7 +177,6 @@ onMounted(fetchData);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
 }
 
 .labs-header-card {
@@ -219,9 +218,6 @@ onMounted(fetchData);
 }
 
 .toolbar-search {
-  flex: 0 0 260px;
-  width: 260px;
-  min-width: 0;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -237,7 +233,6 @@ onMounted(fetchData);
 }
 
 .toolbar-search :deep(.el-input__wrapper) {
-  box-shadow: none;
   padding: 0;
 }
 
@@ -247,10 +242,6 @@ onMounted(fetchData);
   gap: var(--space-3);
   align-items: center;
   flex-wrap: nowrap;
-}
-
-.toolbar-filters :deep(.el-select) {
-  width: 140px;
 }
 
 .lab-list-shell {

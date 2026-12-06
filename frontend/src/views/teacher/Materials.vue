@@ -23,21 +23,21 @@
 
       <AppToolbarCard class="materials-toolbar-card">
         <div class="materials-toolbar-card__main">
-          <div class="toolbar-search">
+          <div class="toolbar-search app-search-field">
             <span class="material-symbols-outlined">search</span>
             <el-input :model-value="filterText('keyword')" placeholder="搜索标题、文件名、类别或说明" clearable @input="onKeywordInput" />
           </div>
           <div class="toolbar-filters">
-            <el-select :model-value="filterText('visibility')" placeholder="全部可见范围" clearable @change="onVisibilityChange">
+            <el-select class="app-filter-field" :model-value="filterText('visibility')" placeholder="全部可见范围" clearable @change="onVisibilityChange">
               <el-option label="全部可见范围" value="" />
               <el-option label="全体可见" value="ALL" />
               <el-option label="仅教师" value="TEACHER" />
             </el-select>
-            <el-select :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
+            <el-select class="app-filter-field" :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
               <el-option label="全部类别" value="" />
               <el-option v-for="category in categoryOptions" :key="category" :label="categoryLabel(category)" :value="category" />
             </el-select>
-            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
               <el-option label="编号" value="id" />
               <el-option label="标题" value="title" />
               <el-option label="创建时间" value="createdAt" />
@@ -65,7 +65,7 @@
 
             <div class="material-row__primary">
               <div class="material-row__title-line">
-                <h3>{{ row.title }}</h3>
+                <h3 class="app-table-title-cell" :title="row.title">{{ row.title }}</h3>
                 <span class="material-chip material-chip--category">{{ categoryLabel(row.category) }}</span>
                 <span :class="['material-chip', row.visibility === 'ALL' ? 'material-chip--public' : 'material-chip--teacher']">
                   <span class="material-chip__dot"></span>
@@ -81,7 +81,7 @@
               </div>
             </div>
 
-            <div class="material-row__actions">
+            <div class="material-row__actions app-action-cell">
               <el-button type="primary" plain @click="download(row.id, row.fileName)">下载</el-button>
               <el-button @click="openEditDialog(row)">编辑资料信息</el-button>
               <el-button type="danger" plain @click="remove(row.id)">删除</el-button>
@@ -493,7 +493,6 @@ onMounted(() => {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
 }
 
 .materials-toolbar-card {
@@ -514,9 +513,6 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  flex: 0 0 260px;
-  width: 260px;
-  min-width: 0;
 }
 
 .toolbar-search > .material-symbols-outlined {
@@ -534,7 +530,6 @@ onMounted(() => {
 .toolbar-search :deep(.el-input__wrapper) {
   min-height: 40px;
   border-radius: var(--radius-lg);
-  box-shadow: none;
   background: var(--color-surface-muted);
 }
 
@@ -545,14 +540,9 @@ onMounted(() => {
   flex-wrap: nowrap;
 }
 
-.toolbar-filters :deep(.el-select) {
-  width: 140px;
-}
-
 .toolbar-filters :deep(.el-select__wrapper) {
   min-height: 40px;
   border-radius: var(--radius-lg);
-  box-shadow: none;
   background: var(--color-surface-muted);
 }
 
@@ -694,9 +684,7 @@ onMounted(() => {
 .material-row__actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .material-chip {
@@ -850,10 +838,6 @@ onMounted(() => {
 
   .toolbar-filters {
     flex-wrap: wrap;
-  }
-
-  .toolbar-filters :deep(.el-select) {
-    width: 140px;
   }
 }
 

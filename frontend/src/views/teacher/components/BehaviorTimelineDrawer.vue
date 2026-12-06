@@ -41,7 +41,7 @@
             >
               <div class="step-dwell-row__label">
                 <strong>题项 {{ item.stepNo ?? `#${item.stepId}` }}</strong>
-                <span v-if="item.stepTitle" class="step-dwell-row__title">{{ item.stepTitle }}</span>
+                <span v-if="item.stepTitle" class="step-dwell-row__title app-table-title-cell" :title="item.stepTitle">{{ item.stepTitle }}</span>
                 <span v-if="item.skip" class="step-dwell-row__skip-tag">跳过</span>
               </div>
               <el-progress

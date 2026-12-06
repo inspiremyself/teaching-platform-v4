@@ -70,10 +70,13 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 关键字段保留：标题 / 状态 / 提交指标
       expect(s).toContain('<StatusPill');
       expect(s).toContain('submissionCount');
+      expect(s).toContain("提交 {{ row.submissionCount ?? '—' }} · 批改 {{ row.raw.gradedCount ?? '—' }}/{{ row.raw.pendingCount ?? '—' }}");
       expect(s).not.toContain('label="提交概览"');
-      // 主操作保留且右对齐
+      expect(s).not.toContain('暂无统计');
+      // 主操作保留且左对齐、按钮单行
       expect(s).toContain('workbench.actionsOf(row)');
-      expect(s).toContain('align="right"');
+      expect(s).toContain('class="workbench-actions app-action-cell"');
+      expect(s).toContain('align="left" fixed="right"');
       // 真实数据链路保留
       expect(s).toContain(':data="p.rows.value"');
     });
@@ -89,17 +92,21 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).not.toContain("import { formatDateTime } from '@/utils/format';");
       // 说明最多 1 行
       expect(s).toContain('-webkit-line-clamp: 1');
-      // 关键字段保留：状态 / 提交
+      // 关键字段保留：状态 / 真实进度文案
       expect(s).toContain('<StatusPill');
-      expect(s).toContain('submissionHint');
+      expect(s).toContain('progressText(row)');
+      expect(s).toContain('答卷 ${count} · 可批改');
+      expect(s).toContain('答卷 ${count} · 待提交');
+      expect(s).toContain('答卷 ${count} · 已关闭');
+      expect(s).not.toContain('submissionHint(row.raw)');
       // 主操作保留：新建考试 + 发布/结果
       expect(s).toContain('<ActionButton label="新建考试"');
       expect(s).toContain('workbench.actionsOf(row)');
-      expect(s).toContain('align="right"');
+      expect(s).toContain('align="left" fixed="right"');
       expect(s).toContain(':data="p.rows.value"');
     });
 
-    it('LabListPanel：任务格单行，题项与更新信息留在进度列，操作右对齐', () => {
+    it('LabListPanel：任务格单行，题数留在进度列，操作左对齐', () => {
       const s = src('lab');
       // 变更证据：占位文案、重复「任务节奏」列与任务格第二行 meta 删除
       expect(s).not.toContain('实验暂不统计');
@@ -107,16 +114,14 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(taskCell(s)).not.toContain('workbench-cell__meta');
       // 四列统一：任务 / 状态 / 进度 / 操作
       expectFourColumns(s);
-      // 题项与更新信息收敛进进度列
+      // 进度列只保留题数单行主指标
       expect(s).toContain('{{ row.itemCount ?? 0 }} 题');
-      expect(s).toContain('updatedLabel(row.raw)');
-      // 说明最多 1 行
-      expect(s).toContain('-webkit-line-clamp: 1');
+      expect(s).not.toContain('updatedLabel(row.raw)');
       // 关键字段保留：标题 / 状态
       expect(s).toContain('<StatusPill');
-      // 主操作右对齐
+      // 主操作左对齐
       expect(s).toContain('goBlankRegrade');
-      expect(s).toContain('align="right"');
+      expect(s).toContain('align="left" fixed="right"');
       expect(s).toContain(':data="p.rows.value"');
     });
   });
@@ -143,16 +148,28 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('text-overflow: ellipsis');
       expect(s).not.toContain('label="来源"');
       expect(s).not.toContain('label="校验指标"');
+      // 列宽与操作列规格
+      expect(s).toContain('label="资产标识" min-width="280" fixed sortable="custom"');
+      expect(s).toContain('label="校验状态" width="104"');
+      expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
+      expect(s).toContain('class="question-row__actions app-action-cell"');
       // 主操作保留：编辑 / 复制 / 删除
       expect(s).toContain('openEditDialog(row)');
       expect(s).toContain('copyCode');
       expect(s).toContain('remove(row.id)');
+      // 筛选比例与快捷视图横向 chip、摘要去强调框
+      expect(s).toContain('class="question-console__field app-search-field"');
+      expect(count(s, 'class="question-console__field app-filter-field"')).toBe(3);
+      expect(s).toContain('.question-console__quick-tags {\n  display: flex;\n  flex: 1 0 100%;');
+      expect(s).toContain('.question-console__quick-tag-list {\n  display: flex;\n  flex-wrap: nowrap;');
+      expect(s).not.toContain('question-console__summary-chip');
+      expect(s).toContain("'未启用附加筛选'");
       // 关键字段保留：题型 / 难度
       expect(s).toContain('getTypeLabel');
       expect(s).toContain('getDifficultyLabel');
     });
 
-    it('Materials：删除上传者 ID，可见性只出现一次，说明限 1 行，操作右对齐', () => {
+    it('Materials：删除上传者 ID，可见性只出现一次，说明限 1 行，操作左对齐', () => {
       const s = src('materials');
       // 上传者 ID 删除
       expect(s).not.toContain('上传者 #');
@@ -166,11 +183,17 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('categoryLabel(row.category)');
       expect(s).toContain('row.fileName');
       expect(s).toContain('visibilityLabel(row.visibility)');
-      // 主操作保留且右对齐
+      // 主操作保留且按钮单行左对齐
       expect(s).toContain('下载');
       expect(s).toContain('编辑资料信息');
       expect(s).toContain('删除');
-      expect(s).toContain('justify-content: flex-end');
+      expect(s).toContain('class="material-row__actions app-action-cell"');
+      expect(s).toContain('class="app-table-title-cell" :title="row.title"');
+      // 筛选控件使用共享比例类，卡片无重复阴影
+      expect(s).toContain('class="toolbar-search app-search-field"');
+      expect(count(s, 'class="app-filter-field"')).toBe(3);
+      expect(s).not.toContain('box-shadow: var(--shadow-lg)');
+      expect(s).not.toContain('flex: 0 0 260px');
     });
   });
 
@@ -246,9 +269,10 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).not.toContain('独立批量界面集中展示');
       expect(s).toContain('第{{ scope.row.stepNo }}题 · ');
       expect(s).not.toContain('题项 {{ scope.row.stepNo }} / ');
-      // 缩窄操作列
-      expect(s).toContain('label="操作" width="220"');
-      expect(s).toContain('align="right"');
+      // 操作列按 3 按钮分档并左对齐，首列固定
+      expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
+      expect(s).toContain('label="题项" min-width="280" fixed sortable="custom"');
+      expect(s).toContain('class="blank-batch-row-actions app-action-cell"');
       // 关键证据与操作保留：答案分布 / 可接受答案 / 详情 / 刷新 / 重判
       expect(s).toContain('答案分布');
       expect(s).toContain('可接受答案');
@@ -296,9 +320,10 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 过程指标保留
       expect(s).toContain('participationRate');
       expect(s).toContain('completionRate');
-      // 主操作可达：查看名单右对齐
+      // 主操作可达：查看名单左对齐、按钮单行
       expect(s).toContain('查看名单');
-      expect(s).toContain('align="right"');
+      expect(s).toContain('label="操作" width="120" align="left" fixed="right"');
+      expect(s).toContain('class="app-action-cell"');
       // 空态保留
       expect(s).toContain('暂无活动数据');
     });
@@ -312,15 +337,64 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('scope.row.targetId');
       // 卡片区副标题最多 1 行
       expect(s).toContain('-webkit-line-clamp: 1');
-      // 操作右对齐
-      expect(s).toContain('.teacher-content__actions');
-      expect(s).toContain('justify-content: flex-end');
+      // 操作按钮单行左对齐
+      expect(s).toContain('class="teacher-content__actions app-action-cell"');
+      expect(s).not.toContain('.filter-toolbar__item {\n  width: 200px;\n}');
       // 关键操作保留：查看小节 / 布置
       expect(s).toContain('查看小节');
       expect(s).toContain('布置');
       // 筛选工具栏契约保留（不破坏现有一致性门禁）
       expect(s).toContain('await onSearch()');
       expect(s).not.toContain('>筛选<');
+    });
+  });
+
+  describe('R3 列宽与操作列规格（D1/D2/D4/D5）', () => {
+    it('三张 ListPanel 按列存在性应用像素下限、首尾固定与按钮数分档', () => {
+      (['homework', 'exam', 'lab'] as const).forEach((key) => {
+        const s = src(key);
+        expect(s).toContain('label="任务" min-width="280" fixed sortable="custom"');
+        expect(s).toContain('workbench-cell__title app-table-title-cell');
+        expect(s).toContain('label="状态" width="104"');
+        expect(s).toContain('label="进度" min-width="200"');
+        expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
+        expect(s).toContain('class="workbench-actions app-action-cell"');
+        expect(s).not.toContain('min-width="340"');
+        expect(s).not.toContain('align="right"');
+      });
+    });
+
+    it('实验总览与批量批改表套用首列固定和按钮数分档', () => {
+      const overview = src('overview');
+      expect(overview).toContain('label="学生" min-width="280" fixed sortable="custom"');
+      expect(overview).toContain('label="提交状态" width="104"');
+      expect(overview).toContain('label="风险" width="104"');
+      expect(overview).toContain('label="批改操作" width="220" align="left" fixed="right"');
+      expect(overview).toContain('class="workbench-actions app-action-cell"');
+
+      const report = read('../LabReportBatchGrade.vue');
+      expect(report).toContain('label="题项" min-width="280" fixed');
+      expect(report).toContain('label="操作" width="320" align="left" fixed="right"');
+      expect(report).toContain('class="batch-row-actions app-action-cell"');
+
+      const regrade = src('regrade');
+      expect(regrade).toContain('label="当前判对" width="104"');
+    });
+
+    it('进度文案只取真实字段，不引入待批造假或冗余说明', () => {
+      const lab = src('lab');
+      expect(lab).toContain('{{ row.itemCount ?? 0 }} 题');
+      expect(lab).not.toContain('暂无更新时间');
+
+      const homework = src('homework');
+      expect(homework).toContain("提交 {{ row.submissionCount ?? '—' }} · 批改 {{ row.raw.gradedCount ?? '—' }}/{{ row.raw.pendingCount ?? '—' }}");
+      expect(homework).not.toContain('待批改');
+
+      const exam = src('exam');
+      expect(exam).toContain('const progressText = (row: { status: string; submissionCount: number | null }): string =>');
+      expect(exam).toContain('formatWindow, workbench, p } = inject(ExamListKey)!;');
+      expect(exam).toContain('答卷 ${count} · 可批改');
+      expect(exam).not.toContain('已有 ${count} 份提交');
     });
   });
 });

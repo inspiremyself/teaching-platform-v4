@@ -41,31 +41,33 @@
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无学科数据" @sort-change="onSortChange">
-        <el-table-column prop="name" label="学科" min-width="220" sortable="custom">
+        <el-table-column prop="name" label="学科" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
-              <strong>{{ row.name }}</strong>
+              <strong class="app-table-title-cell" :title="row.name">{{ row.name }}</strong>
               <span>编码 {{ row.code }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="来源" width="140">
+        <el-table-column label="来源" min-width="160">
           <template #default="{ row }">
             <span>{{ row.globalSubjectCode != null ? row.globalSubjectCode : '本校自建' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="assignmentCount" label="班级指派" width="120" />
-        <el-table-column label="状态" width="120">
+        <el-table-column prop="assignmentCount" label="班级指派" min-width="160" />
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('orgSubjectStatus', row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="160" align="right" fixed="right">
+        <el-table-column label="操作" width="220" align="left" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
-            <el-button link :type="row.status === 'ACTIVE' ? 'warning' : 'success'" @click="toggleStatus(row)">
-              {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
-            </el-button>
+            <div class="app-action-cell">
+              <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
+              <el-button link :type="row.status === 'ACTIVE' ? 'warning' : 'success'" @click="toggleStatus(row)">
+                {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
