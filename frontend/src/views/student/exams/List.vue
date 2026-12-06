@@ -44,6 +44,11 @@
         </AppEmptyState>
       </div>
       <template v-else-if="p.rows.value.length">
+      <div class="exam-list-head" aria-hidden="true">
+        <span>考试任务</span>
+        <span>状态</span>
+        <span>操作</span>
+      </div>
       <article v-for="row in p.rows.value" :key="row.id" class="app-task-card exam-card exam-card--compact">
         <div class="exam-card__head">
           <div class="exam-card__title-wrap">
@@ -317,6 +322,29 @@ onMounted(loadExams)
   gap: 10px;
 }
 
+.exam-list-head {
+  display: grid;
+  grid-template-columns: minmax(0, 60%) minmax(0, 1fr) 104px 240px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.exam-list-head > :first-child {
+  grid-column: 1;
+}
+
+.exam-list-head > :nth-child(2) {
+  grid-column: 3;
+}
+
+.exam-list-head > :nth-child(3) {
+  grid-column: 4;
+}
+
 .exam-card {
   padding: 12px 14px;
   display: flex;
@@ -326,9 +354,23 @@ onMounted(loadExams)
 
 .exam-card__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 60%) minmax(0, 1fr) 104px 240px;
   align-items: center;
   gap: 12px;
+}
+
+.exam-card__head > .exam-card__title-wrap {
+  grid-column: 1;
+}
+
+.exam-card__head > .app-status-tag {
+  grid-column: 3;
+  justify-self: start;
+}
+
+.exam-card__head > .el-button {
+  grid-column: 4;
+  width: 100%;
 }
 
 .exam-card__title-wrap {
@@ -419,6 +461,20 @@ onMounted(loadExams)
   .toolbar-filters {
     flex-wrap: wrap;
     align-items: center;
+  }
+
+  .exam-list-head {
+    display: none;
+  }
+
+  .exam-card__head {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .exam-card__head > .exam-card__title-wrap,
+  .exam-card__head > .app-status-tag,
+  .exam-card__head > .el-button {
+    grid-column: auto;
   }
 }
 </style>

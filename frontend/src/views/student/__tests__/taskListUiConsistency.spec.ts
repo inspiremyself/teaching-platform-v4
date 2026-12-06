@@ -138,6 +138,24 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     }
   })
 
+  it('考试列表补轻量表头并收窄标题列，且不扩散到实验/作业', () => {
+    const exam = exams()
+    expect(exam).toContain('class="exam-list-head"')
+    expect(exam).toContain('aria-hidden="true"')
+    for (const label of ['考试任务', '状态', '操作']) {
+      expect(exam).toContain(`<span>${label}</span>`)
+    }
+    expect(exam).toContain('grid-template-columns: minmax(0, 60%) minmax(0, 1fr) 104px 240px')
+    expect(exam).toContain('.exam-card__head > .exam-card__title-wrap {')
+    expect(exam).toContain('.exam-card__head > .app-status-tag {')
+    expect(exam).toContain('.exam-card__head > .el-button {')
+    expect(mediaBlock(exam, 768)).toMatch(/\.exam-list-head\s*\{\s*display:\s*none;\s*\}/)
+    expect(mediaBlock(exam, 768)).toContain('grid-template-columns: minmax(0, 1fr) auto auto')
+    expect(mediaBlock(exam, 768)).toContain('grid-column: auto')
+    expect(labs()).not.toContain('exam-list-head')
+    expect(homeworks()).not.toContain('exam-list-head')
+  })
+
   it('三域卡片统一单行骨架、12px 14px padding、8px 行距和 10px 卡距', () => {
     for (const page of pages()) {
       expect(page).toContain('article')
@@ -168,7 +186,7 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     expect(exams()).not.toContain('exam-card__footer')
   })
 
-  it('单行规格下按钮始终与标题同行，响应式断点不重排卡片按钮', () => {
+  it('单行规格下按钮始终与标题同行，768px 仅恢复考试卡片列模板', () => {
     const pagesWithCards = pages()
     const cardButtonRules = [
       '.student-lab-card__row .el-button',
@@ -186,7 +204,11 @@ describe('学生端三域任务列表页 UI 一致性', () => {
       expect(page).toContain('@media (max-width: 768px)')
       expect(page).not.toContain('@media (max-width: 1280px)')
       for (const width of [1024, 768]) {
-        expect(mediaBlock(page, width)).not.toContain(cardHeadSelectors[index])
+        if (index === 2 && width === 768) {
+          expect(mediaBlock(page, width)).toContain(cardHeadSelectors[index])
+        } else {
+          expect(mediaBlock(page, width)).not.toContain(cardHeadSelectors[index])
+        }
       }
     })
   })
