@@ -126,63 +126,32 @@
         <el-table-column prop="code" label="资产标识" min-width="220" sortable="custom">
           <template #default="{ row }">
             <div class="question-row__identity">
-              <div class="question-row__identity-main">{{ row.code }}</div>
+              <div class="question-row__identity-main" :title="row.code">{{ row.code }}</div>
               <div class="question-row__identity-tags">
                 <span class="question-chip question-chip--type">{{ getTypeLabel(row.type) }}</span>
+                <span class="question-chip question-chip--source">{{ getSourceLabel(row.sourceType) }}</span>
+                <span class="question-chip question-chip--difficulty">难度 {{ getDifficultyLabel(row.difficulty) }}</span>
               </div>
             </div>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="来源" width="140">
-          <template #default="{ row }">
-            <span class="question-chip question-chip--source">{{ getSourceLabel(row.sourceType) }}</span>
           </template>
         </el-table-column>
 
         <el-table-column label="题干内容" min-width="360">
           <template #default="{ row }">
             <div class="question-row__stem">
-              <p class="question-row__stem-text">{{ row.stem }}</p>
-              <p v-if="row.analysisText?.trim()" class="question-row__analysis">{{ row.analysisText }}</p>
+              <p class="question-row__stem-text" :title="row.stem">{{ row.stem }}</p>
+              <p v-if="row.analysisText?.trim()" class="question-row__analysis" :title="row.analysisText">{{ row.analysisText }}</p>
               <p v-else class="question-row__analysis question-row__analysis--empty">暂无解析</p>
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column label="校验指标" min-width="240">
-          <template #default="{ row }">
-            <div class="question-row__metrics">
-              <div class="question-row__difficulty">
-                <span class="question-row__difficulty-label">难度 {{ getDifficultyLabel(row.difficulty) }}</span>
-                <div class="question-row__difficulty-stars">
-                  <span
-                    v-for="star in 3"
-                    :key="star"
-                    class="question-row__difficulty-star"
-                    :class="{ 'is-filled': star <= getDifficultyLevel(row.difficulty) }"
-                  >
-                    ★
-                  </span>
-                </div>
-              </div>
-              <div class="question-row__metric-list">
-                <span class="question-row__metric-pill">{{ getOptionsCount(row) }} 选项</span>
-                <span class="question-row__metric-pill">{{ getAnswerCount(row) }} 答案项</span>
-              </div>
-            </div>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="健康状态" min-width="180">
+        <el-table-column label="校验状态" min-width="180">
           <template #default="{ row }">
             <div class="question-row__health">
               <div class="question-row__health-line">
                 <span class="question-row__health-dot" :class="getHealthStatus(row).dotClass"></span>
                 <span class="question-row__health-text" :class="getHealthStatus(row).textClass">{{ getHealthStatus(row).label }}</span>
-              </div>
-              <div class="question-row__health-bar">
-                <span class="question-row__health-bar-fill" :class="getHealthStatus(row).barClass" :style="{ width: `${getHealthStatus(row).progress}%` }"></span><!-- 动态值：按题目健康度分值计算宽度 -->
               </div>
             </div>
           </template>
@@ -602,16 +571,6 @@ const getSourceLabel = (sourceType?: string | null) =>
 const getDifficultyLabel = (difficulty: string) =>
   isQuestionDifficulty(difficulty) ? difficultyLabelMap[difficulty] : difficulty;
 
-const getDifficultyLevel = (difficulty: string) => {
-  if (difficulty === 'HARD') {
-    return 3;
-  }
-  if (difficulty === 'MEDIUM') {
-    return 2;
-  }
-  return 1;
-};
-
 const requiresOptions = (item: QuestionItem) => ['SINGLE', 'MULTI', 'JUDGE'].includes(item.type) && getOptionsCount(item) === 0;
 
 const hasFillAnswers = (item: QuestionItem) => {
@@ -655,8 +614,6 @@ const hasRequiredAnswerStructure = (item: QuestionItem) => {
 };
 
 const getOptionsCount = (item: QuestionItem) => parseQuestionAnswerArray(item.optionsJson).length;
-
-const getAnswerCount = (item: QuestionItem) => parseQuestionAnswerArray(item.answerJson).length;
 
 const getHealthStatus = (item: QuestionItem): HealthStatus => {
   const hasAnalysis = Boolean(item.analysisText?.trim());
@@ -928,7 +885,8 @@ onMounted(() => {
   color: var(--color-info);
 }
 
-.question-chip--score {
+.question-chip--score,
+.question-chip--difficulty {
   background: #ecfeff;
   color: var(--color-brand-teacher);
 }
@@ -950,6 +908,9 @@ onMounted(() => {
   font-size: var(--font-size-md);
   line-height: var(--line-height-body);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .question-row__analysis {
@@ -957,7 +918,9 @@ onMounted(() => {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
-  white-space: pre-wrap;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .question-row__analysis--empty {

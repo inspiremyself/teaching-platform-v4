@@ -39,6 +39,12 @@ const count = (text: string, needle: string | RegExp) =>
   typeof needle === 'string' ? text.split(needle).length - 1 : (text.match(needle) ?? []).length;
 
 describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件）', () => {
+  const expectColumnsInOrder = (s: string, labels: string[]) => {
+    const positions = labels.map(label => s.indexOf(`label="${label}"`));
+    expect(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]))).toBe(true);
+  };
+  const expectFourColumns = (s: string) => expectColumnsInOrder(s, ['任务', '状态', '进度', '操作']);
+
   it('12 个白名单文件全部存在且非空', () => {
     (Object.keys(FILES) as FileKey[]).forEach((key) => {
       expect(src(key).length).toBeGreaterThan(0);
@@ -51,6 +57,8 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 变更证据：重复的「任务节奏」列（含重复时间窗/状态）已删除
       expect(s).not.toContain('label="任务节奏"');
       expect(s).not.toContain('<span>状态</span><strong>{{ row.statusLabel }}</strong>');
+      // 四列统一：任务 / 状态 / 进度 / 操作
+      expectFourColumns(s);
       // 说明最多 1 行
       expect(s).toContain('-webkit-line-clamp: 1');
       // 关键字段保留：标题 / 班级 / 时间窗 / 状态 / 提交指标
@@ -58,6 +66,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('formatWindow(row.startAt, row.endAt)');
       expect(s).toContain('<StatusPill');
       expect(s).toContain('submissionCount');
+      expect(s).not.toContain('label="提交概览"');
       // 主操作保留且右对齐
       expect(s).toContain('workbench.actionsOf(row)');
       expect(s).toContain('align="right"');
@@ -67,17 +76,17 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
 
     it('ExamListPanel：合并考试窗口与时长到任务信息，移除失效 import，主操作保留', () => {
       const s = src('exam');
-      // 变更证据：重复「任务节奏」列删除，时长并入任务信息
+      // 变更证据：重复「任务节奏」列删除，冗余时长与题数不再占行
       expect(s).not.toContain('label="任务节奏"');
-      expect(s).toContain('{{ row.raw.durationMinutes }} 分钟');
+      expect(s).not.toContain('{{ row.raw.durationMinutes }} 分钟');
+      expectFourColumns(s);
       // 失效的 formatDateTime import 已清理
       expect(s).not.toContain("import { formatDateTime } from '@/utils/format';");
       // 说明最多 1 行
       expect(s).toContain('-webkit-line-clamp: 1');
-      // 关键字段保留：考试窗口 / 状态 / 题数 / 提交
+      // 关键字段保留：考试窗口 / 状态 / 提交
       expect(s).toContain('formatWindow(row.startAt, row.endAt)');
       expect(s).toContain('<StatusPill');
-      expect(s).toContain('{{ row.itemCount }} 题');
       expect(s).toContain('submissionHint');
       // 主操作保留：新建考试 + 发布/结果
       expect(s).toContain('<ActionButton label="新建考试"');
@@ -91,17 +100,16 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 变更证据：占位文案删除，重复「任务节奏」列合并
       expect(s).not.toContain('实验暂不统计');
       expect(s).not.toContain('label="任务节奏"');
-      // 真实题项与截止窗口并入任务信息
+      // 四列统一：任务 / 状态 / 进度 / 操作
+      expectFourColumns(s);
+      // 真实题项与截止窗口并入任务信息，更新信息收敛进进度列
       expect(s).toContain('formatWindow(row.startAt, row.endAt)');
       expect(s).toContain('{{ row.itemCount ?? 0 }} 题');
-      // 更新信息独立成列
-      expect(s).toContain('lab-list__update');
       expect(s).toContain('updatedLabel(row.raw)');
       // 说明最多 1 行
       expect(s).toContain('-webkit-line-clamp: 1');
-      // 关键字段保留：标题 / 班级 / 状态 / 实验类型 / 可见性
-      expect(s).toContain('experimentTypeLabel(row.raw.experimentType)');
-      expect(s).toContain('scoreVisibilityLabel(row.raw.scoreVisibilityMode)');
+      // 关键字段保留：标题 / 班级 / 状态
+      expect(s).toContain('row.className');
       expect(s).toContain('<StatusPill');
       // 主操作右对齐
       expect(s).toContain('goBlankRegrade');
@@ -111,7 +119,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
   });
 
   describe('题库与资料（Questions / Materials）', () => {
-    it('Questions：删除开发口径，合并解析与健康，题干与解析不截断', () => {
+    it('Questions：删除开发口径，合并解析与健康，题干与解析单行省略', () => {
       const s = src('questions');
       // 开发口径删除
       expect(s).not.toContain('高密度教师视图');
@@ -124,9 +132,12 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 合并解析与健康：移除冗余「含解析/缺解析」pill，健康列单点表达
       expect(s).not.toContain("{{ row.analysisText?.trim() ? '含解析' : '缺解析' }}");
       expect(s).toContain('getHealthStatus');
-      // 题干 / 解析不被固定高度截断
-      expect(s).not.toContain('-webkit-line-clamp');
-      expect(s).toContain('white-space: pre-wrap;');
+      // 题干 / 解析各占一行，全文由 title 提供
+      expectColumnsInOrder(s, ['资产标识', '题干内容', '校验状态', '操作']);
+      expect(s).toContain('white-space: nowrap');
+      expect(s).toContain('text-overflow: ellipsis');
+      expect(s).not.toContain('label="来源"');
+      expect(s).not.toContain('label="校验指标"');
       // 主操作保留：编辑 / 复制 / 删除
       expect(s).toContain('openEditDialog(row)');
       expect(s).toContain('copyCode');

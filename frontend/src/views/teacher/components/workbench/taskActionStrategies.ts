@@ -47,16 +47,16 @@ export function taskActionStrategyOf(
 
   let keys: TaskActionKey[]
   if (domain === 'EXAM') {
-    if (status === ACTIVITY_STATUS.DRAFT) keys = ['viewResult', 'edit', 'publish']
-    else if (status === ACTIVITY_STATUS.PUBLISHED) keys = ['viewResult', 'close']
+    if (status === ACTIVITY_STATUS.DRAFT) keys = ['edit', 'publish', 'viewResult']
+    else if (status === ACTIVITY_STATUS.PUBLISHED) keys = ['close', 'viewResult']
     else keys = ['viewResult']
   } else if (domain === 'HOMEWORK') {
-    if (status === ACTIVITY_STATUS.DRAFT) keys = ['viewResult', 'edit', 'publish']
-    else if (status === ACTIVITY_STATUS.PUBLISHED) keys = ['viewResult', 'edit', 'close']
-    else keys = ['viewResult', 'edit']
+    if (status === ACTIVITY_STATUS.DRAFT) keys = ['edit', 'publish', 'viewResult']
+    else if (status === ACTIVITY_STATUS.PUBLISHED) keys = ['edit', 'close', 'viewResult']
+    else keys = ['edit', 'viewResult']
   } else {
-    if (status === ACTIVITY_STATUS.PUBLISHED) keys = ['steps', 'viewResult', 'edit', 'close']
-    else keys = ['steps', 'viewResult', 'edit', 'publish']
+    if (status === ACTIVITY_STATUS.PUBLISHED) keys = ['steps', 'edit', 'close', 'viewResult']
+    else keys = ['steps', 'edit', 'publish', 'viewResult']
   }
 
   const pool: Record<TaskActionKey, TaskActionVM> = { steps, viewResult, edit, publish, close }

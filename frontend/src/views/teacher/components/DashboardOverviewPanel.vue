@@ -152,32 +152,6 @@
             <template #header>
               <div class="dashboard-card__header">
                 <div>
-                  <span class="section-title">快捷入口</span>
-                  <p>保留真实跳转路径，压成高密度入口列表。</p>
-                </div>
-                <el-tag effect="plain">{{ quickLinks.length }} 个入口</el-tag>
-              </div>
-            </template>
-
-            <div v-if="quickLinks.length" class="quick-link-grid quick-link-grid--single">
-              <button v-for="link in quickLinks" :key="link.route" type="button" class="quick-link-card quick-link-card--compact" @click="router.push(link.route)">
-                <div class="quick-link-card__topline">
-                  <span class="quick-link-card__title">{{ localizedQuickLinkLabel(link.label) }}</span>
-                  <span class="quick-link-card__badge">{{ link.badge }}</span>
-                </div>
-                <div class="quick-link-card__footer">
-                  <span>{{ quickLinkDescription(link) }}</span>
-                  <span class="material-symbols-outlined">arrow_forward</span>
-                </div>
-              </button>
-            </div>
-            <AppEmptyState v-else description="暂无可用快捷入口" />
-          </el-card>
-
-          <el-card class="dashboard-card" shadow="never">
-            <template #header>
-              <div class="dashboard-card__header">
-                <div>
                   <span class="section-title">风险与建议</span>
                   <p>只保留会影响下一步动作的结论。</p>
                 </div>
@@ -213,7 +187,7 @@ import { inject } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { DashboardKey } from '@/composables/useDashboard';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
-const { router, loading, loaded, loadError, trend, recentTasks, quickLinks, summaryIcons, summaryCardPills, localizedSummaryCards, trendTotalCount, trendAverageText, trendPulseShortText, peakTrendValue, peakTrendDate, peakTrendHint, urgentTaskCount, distinctActorsCount, riskAlertCount, taskPressureLevel, taskPressureText, workbenchHeadline, heroStatusText, trendFocusTitle, trendFocusDescription, riskAlertSummary, riskAlertDetail, recommendedActionTitle, recommendedActionDescription, riskActionTitle, riskActionDescription, localizedSummarySignal, loadDashboard, padIndex, quickLinkDescription, localizedQuickLinkLabel, localizedTaskLabel, localizedTaskTitle, localizedActorText } = inject(DashboardKey)!;
+const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, summaryCardPills, localizedSummaryCards, trendTotalCount, trendAverageText, trendPulseShortText, peakTrendValue, peakTrendDate, peakTrendHint, urgentTaskCount, distinctActorsCount, riskAlertCount, taskPressureLevel, taskPressureText, workbenchHeadline, heroStatusText, trendFocusTitle, trendFocusDescription, riskAlertSummary, riskAlertDetail, recommendedActionTitle, recommendedActionDescription, riskActionTitle, riskActionDescription, localizedSummarySignal, loadDashboard, padIndex, localizedTaskLabel, localizedTaskTitle, localizedActorText } = inject(DashboardKey)!;
 </script>
 
 <style scoped>
@@ -409,84 +383,6 @@ const { router, loading, loaded, loadError, trend, recentTasks, quickLinks, summ
   color: var(--color-text-muted);
 }
 
-.quick-link-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.quick-link-grid--single {
-  grid-template-columns: 1fr;
-}
-
-.quick-link-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 112px;
-  border: 1px solid var(--color-border);
-  background: linear-gradient(135deg, var(--color-surface), var(--color-bg-app));
-  border-radius: 16px;
-  padding: 14px;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.quick-link-card--compact {
-  min-height: 88px;
-}
-
-.quick-link-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
-}
-
-.quick-link-card__topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.quick-link-card__title {
-  font-size: var(--font-size-md);
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.quick-link-card__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: rgba(15, 118, 110, 0.12);
-  color: var(--color-brand-teacher);
-  font-size: var(--font-size-base);
-  font-weight: 700;
-}
-
-.quick-link-card p {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
-}
-
-.quick-link-card__footer {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--color-info);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  gap: 12px;
-}
-
 .task-panel {
   display: flex;
   flex-direction: column;
@@ -661,7 +557,6 @@ const { router, loading, loaded, loadError, trend, recentTasks, quickLinks, summ
   }
 
   .dashboard-card__metrics,
-  .quick-link-grid,
   .trend-summary-grid,
   .task-overview-strip,
   .dashboard-summary-strip {
@@ -676,7 +571,6 @@ const { router, loading, loaded, loadError, trend, recentTasks, quickLinks, summ
 }
 
 @media (max-width: 768px) {
-  .quick-link-grid,
   .trend-summary-grid,
   .task-overview-strip,
   .dashboard-summary-strip {

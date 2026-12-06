@@ -27,20 +27,21 @@ const row = (status: string): TaskRowVM => ({
 
 describe('taskActionStrategies', () => {
   const cases: Array<['EXAM' | 'HOMEWORK' | 'LAB', string, string[]]> = [
-    ['EXAM', 'DRAFT', ['viewResult', 'edit', 'publish']],
-    ['EXAM', 'PUBLISHED', ['viewResult', 'close']],
+    ['EXAM', 'DRAFT', ['edit', 'publish', 'viewResult']],
+    ['EXAM', 'PUBLISHED', ['close', 'viewResult']],
     ['EXAM', 'CLOSED', ['viewResult']],
-    ['HOMEWORK', 'DRAFT', ['viewResult', 'edit', 'publish']],
-    ['HOMEWORK', 'PUBLISHED', ['viewResult', 'edit', 'close']],
-    ['HOMEWORK', 'CLOSED', ['viewResult', 'edit']],
-    ['LAB', 'DRAFT', ['steps', 'viewResult', 'edit', 'publish']],
-    ['LAB', 'PUBLISHED', ['steps', 'viewResult', 'edit', 'close']],
-    ['LAB', 'CLOSED', ['steps', 'viewResult', 'edit', 'publish']],
+    ['HOMEWORK', 'DRAFT', ['edit', 'publish', 'viewResult']],
+    ['HOMEWORK', 'PUBLISHED', ['edit', 'close', 'viewResult']],
+    ['HOMEWORK', 'CLOSED', ['edit', 'viewResult']],
+    ['LAB', 'DRAFT', ['steps', 'edit', 'publish', 'viewResult']],
+    ['LAB', 'PUBLISHED', ['steps', 'edit', 'close', 'viewResult']],
+    ['LAB', 'CLOSED', ['steps', 'edit', 'publish', 'viewResult']],
   ]
 
   it.each(cases)('%s / %s returns the fixed action order', (domain, status, expected) => {
     const strategy = taskActionStrategyOf(domain, status, handlers)
     expect(strategy.actions.map(action => action.key)).toEqual(expected)
+    expect(expected[expected.length - 1]).toBe('viewResult')
     expect(strategy.primaryKey).toBe('viewResult')
     expect(strategy.actions.length).toBeLessThanOrEqual(4)
   })

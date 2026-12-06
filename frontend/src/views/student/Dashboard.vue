@@ -4,7 +4,7 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>欢迎回来{{ displayNameSuffix }}。</h1>
-          <p>优先看待完成任务、最近反馈和常用入口。</p>
+          <p>优先看待完成任务与最近反馈。</p>
         </div>
         <div class="workbench-header__actions">
           <el-button type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
@@ -72,48 +72,6 @@
             <AppEmptyState v-else description="暂时没有新的评分反馈" />
           </el-card>
         </section>
-
-        <aside class="student-side-column">
-          <el-card class="student-card" shadow="never">
-            <template #header>
-              <div class="card-head-row">
-                  <span class="section-title">快捷入口</span>
-              </div>
-            </template>
-            <div class="quick-link-stack">
-              <button v-for="link in quickLinks" :key="link.route" type="button" class="student-link" @click="router.push(link.route)">
-                <div>
-                  <strong>{{ localizedQuickLinkLabel(link.label) }}</strong>
-                  <p>当前关联 {{ link.badge }}</p>
-                </div>
-                <span class="material-symbols-outlined">north_east</span>
-              </button>
-            </div>
-          </el-card>
-
-          <el-card class="student-card" shadow="never">
-            <template #header>
-              <div class="card-head-row">
-                  <span class="section-title">最近资料</span>
-              </div>
-            </template>
-            <el-table :data="recentMaterials" empty-text="暂无可下载资料" class="student-table">
-              <el-table-column label="资料" min-width="200">
-                <template #default="{ row }">
-                  <div class="recent-material-cell">
-                    <strong class="recent-material-cell__title">{{ row.title }}</strong>
-                    <span class="recent-material-cell__category">{{ localizedMaterialCategory(row.category) }}</span>
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" width="96" align="right">
-                <template #default>
-                  <el-button link type="primary" @click="router.push('/student/materials')">查看</el-button>
-                </template>
-              </el-table-column>
-            </el-table>
-          </el-card>
-        </aside>
       </div>
     </template>
   </div>
@@ -149,18 +107,6 @@ type FeedbackItem = {
   gradedAt: string | null;
 };
 
-type MaterialPreview = {
-  title: string;
-  category: string;
-  fileName: string;
-};
-
-type QuickLink = {
-  label: string;
-  route: string;
-  badge: number;
-};
-
 const authStore = useAuthStore();
 const { user } = storeToRefs(authStore);
 const router = useRouter();
@@ -170,8 +116,6 @@ const loadError = ref('');
 const summaryCards = ref<SummaryCard[]>([]);
 const upcomingTasks = ref<UpcomingTask[]>([]);
 const recentFeedback = ref<FeedbackItem[]>([]);
-const recentMaterials = ref<MaterialPreview[]>([]);
-const quickLinks = ref<QuickLink[]>([]);
 const displayNameSuffix = computed(() => (user.value?.displayName ? `，${user.value.displayName}` : ''));
 
 const translateStudentText = (text: string) => {
@@ -197,8 +141,6 @@ const localizedSummaryCards = computed(() => summaryCards.value.map(card => ({
  })));
 
 const localizedTaskType = (value: string) => translateStudentText(value);
-const localizedQuickLinkLabel = (value: string) => translateStudentText(value);
-const localizedMaterialCategory = (value: string) => translateStudentText(value);
 
 const loadDashboard = async () => {
   loading.value = true;
@@ -208,8 +150,6 @@ const loadDashboard = async () => {
     summaryCards.value = data.summaryCards ?? [];
     upcomingTasks.value = data.upcomingTasks ?? [];
     recentFeedback.value = data.recentFeedback ?? [];
-    recentMaterials.value = data.recentMaterials ?? [];
-    quickLinks.value = data.quickLinks ?? [];
     loaded.value = true;
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '学生工作台加载失败';
@@ -241,12 +181,11 @@ onMounted(loadDashboard);
 
 .student-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.92fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
-.student-main-column,
-.student-side-column {
+.student-main-column {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -277,15 +216,13 @@ onMounted(loadDashboard);
 }
 
 .task-stack,
-.feedback-list,
-.quick-link-stack {
+.feedback-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.student-task-card,
-.student-link {
+.student-task-card {
   border: none;
   text-align: left;
   display: flex;
@@ -309,15 +246,13 @@ onMounted(loadDashboard);
   color: #217128;
 }
 
-.student-task-card h3,
-.student-link strong {
+.student-task-card h3 {
   margin: 0;
   font-size: var(--font-size-lg);
   color: #191c22;
 }
 
 .student-task-card p,
-.student-link p,
 .feedback-item p {
   margin: 0;
   color: #727785;
@@ -348,32 +283,4 @@ onMounted(loadDashboard);
   color: #191c22;
 }
 
-.student-table :deep(th.el-table__cell) {
-  background: #f9f9ff;
-}
-
-.recent-material-cell {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  line-height: var(--line-height-body);
-}
-
-.recent-material-cell__title {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-}
-
-.recent-material-cell__category {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-@media (max-width: 1024px) {
-  .student-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {}
 </style>

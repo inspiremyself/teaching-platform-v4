@@ -1,5 +1,5 @@
 <template>
-  <div class="app-layout" :class="themeClass">
+  <div class="app-layout" :class="[themeClass, { 'app-layout--sidebar-collapsed': collapsed }]">
     <div class="layout-body">
       <!-- SideNavBar -->
       <aside class="sidebar">
@@ -9,9 +9,19 @@
           </div>
           <div class="sidebar-brand__meta">
             <div class="sidebar-brand__title">{{ brandText }}</div>
-            <div class="sidebar-brand__meta-line">{{ schoolName }} · {{ orgTerm }}</div>
+            <div class="sidebar-brand__meta-line" :title="`${schoolName} · ${orgTerm}`">{{ schoolName }}</div>
           </div>
         </div>
+
+        <button
+          type="button"
+          class="sidebar-toggle"
+          :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
+          @click="toggleSidebar"
+        >
+          <span class="material-symbols-outlined">{{ collapsed ? 'chevron_right' : 'chevron_left' }}</span>
+          <span v-if="!collapsed">收起侧栏</span>
+        </button>
 
         <nav class="sidebar-nav" :aria-label="sidebarNavLabel">
           <router-link
@@ -20,6 +30,7 @@
             :to="item.to"
             class="nav-item"
             active-class="nav-active"
+            :title="collapsed ? item.label : undefined"
           >
             <span class="material-symbols-outlined">{{ item.icon }}</span><span>{{ item.label }}</span>
           </router-link>
@@ -30,16 +41,16 @@
             :to="PROFILE_NAV_ITEM.to"
             class="sidebar-account"
             aria-label="进入个人设置页面"
+            :title="`${spaceLabel} · ${PROFILE_NAV_ITEM.label}`"
           >
             <div class="avatar">{{ user?.displayName?.charAt(0) || '?' }}</div>
             <div class="sidebar-account__meta">
               <strong>{{ user?.displayName || '未登录用户' }}</strong>
-              <span>{{ spaceLabel }} · {{ PROFILE_NAV_ITEM.label }}</span>
             </div>
             <span class="material-symbols-outlined sidebar-account__arrow">chevron_right</span>
           </router-link>
-          <el-button type="danger" text class="sidebar-logout" @click="logout">
-            <span class="material-symbols-outlined app-icon--sm app-icon--leading">logout</span>退出登录
+          <el-button type="danger" text class="sidebar-logout" aria-label="退出登录" title="退出登录" @click="logout">
+            <span class="material-symbols-outlined app-icon--sm app-icon--leading">logout</span><span class="sidebar-logout__label">退出登录</span>
           </el-button>
         </div>
       </aside>
@@ -73,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import { logoutRequest } from '@/api/auth';
@@ -85,6 +96,24 @@ import AppBreadcrumb from './AppBreadcrumb.vue';
 const authStore = useAuthStore();
 const router = useRouter();
 const { user } = storeToRefs(authStore);
+
+const SIDEBAR_COLLAPSED_KEY = 'teaching-sidebar-collapsed';
+const readCollapsed = (): boolean => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+const collapsed = ref(readCollapsed());
+const toggleSidebar = () => {
+  collapsed.value = !collapsed.value;
+  try {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed.value));
+  } catch {
+    // 本地存储不可用时仍允许本次会话内切换
+  }
+};
 
 const roleView = computed(() => resolveRoleView(user.value?.role));
 const currentRole = computed(() => roleView.value.currentRole);
@@ -176,6 +205,56 @@ const logout = async () => {
     margin-left: 15rem;
     padding: 1.5rem 1.75rem 2rem;
   }
+
+  .app-layout--sidebar-collapsed .sidebar {
+    width: 4rem;
+  }
+
+  .app-layout--sidebar-collapsed .main-content {
+    margin-left: 4rem;
+  }
+
+  .app-layout--sidebar-collapsed .sidebar-brand,
+  .app-layout--sidebar-collapsed .sidebar-account {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    justify-content: center;
+  }
+
+  .app-layout--sidebar-collapsed .sidebar-toggle {
+    width: calc(100% - 1rem);
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    padding-left: 0;
+    padding-right: 0;
+    justify-content: center;
+  }
+
+  .app-layout--sidebar-collapsed .sidebar-nav {
+    padding: 0 0.5rem;
+  }
+
+  .app-layout--sidebar-collapsed .nav-item {
+    justify-content: center;
+    padding: 0.5rem;
+  }
+
+  .app-layout--sidebar-collapsed .nav-item:hover {
+    transform: none;
+  }
+
+  .app-layout--sidebar-collapsed .sidebar-footer {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .app-layout--sidebar-collapsed .sidebar-brand__meta,
+  .app-layout--sidebar-collapsed .sidebar-logout__label,
+  .app-layout--sidebar-collapsed .sidebar-account__meta,
+  .app-layout--sidebar-collapsed .sidebar-account__arrow,
+  .app-layout--sidebar-collapsed .nav-item > span:not(.material-symbols-outlined) {
+    display: none;
+  }
 }
 
 .sidebar-brand {
@@ -225,6 +304,30 @@ const logout = async () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: calc(100% - 1.5rem);
+  margin: 0 0.75rem 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.sidebar-toggle:hover {
+  border-color: var(--primary-border);
+  color: var(--primary-color);
+}
+.sidebar-toggle:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 .sidebar-nav {

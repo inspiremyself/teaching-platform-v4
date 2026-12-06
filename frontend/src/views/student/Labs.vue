@@ -51,7 +51,6 @@
           <div class="student-lab-card__row student-lab-card__row--primary">
             <div class="student-lab-card__identity">
               <h3>{{ row.title }}</h3>
-              <p>{{ row.description || progressText(row) }}</p>
             </div>
             <AppStatusTag v-bind="labStatusOf(row)" />
             <el-button type="primary" @click="goDetail(row.id)">{{ actionLabel(row) }}</el-button>
@@ -59,26 +58,14 @@
 
           <div class="app-task-meta-grid student-lab-card__meta-grid">
             <div>
-              <span class="meta-label">班级</span>
-              <strong>{{ row.className }}</strong>
-            </div>
-            <div>
-              <span class="meta-label">题项</span>
-              <strong>{{ itemCountLabel(row) }}</strong>
+              <span class="meta-label">类别</span>
+              <strong>实验</strong>
             </div>
             <div>
               <span class="meta-label">截止</span>
               <strong>{{ formatDateTime(row.dueAt) }}</strong>
               <AppStatusTag v-if="labTimeState(row) === 'NOT_STARTED'" size="small" v-bind="resolveStatusOf('labTimeGate', 'NOT_STARTED')" />
               <AppStatusTag v-else-if="labTimeState(row) === 'OVERDUE'" size="small" v-bind="resolveStatusOf('labTimeGate', 'OVERDUE')" />
-            </div>
-            <div>
-              <span class="meta-label">结果</span>
-              <strong>{{ typeof row.totalScore === 'number' ? `${row.totalScore} 分` : '待反馈' }}</strong>
-            </div>
-            <div>
-              <span class="meta-label">小结</span>
-              <strong>{{ row.summaryRequired ? '提交时必填' : '选填' }}</strong>
             </div>
           </div>
         </article>
@@ -182,15 +169,6 @@ const labStatusOf = (row: StudentLabListItem) => {
   const status = filter === '' ? '' : filter === 'ACTIVE' ? SUBMISSION_STATUS.SAVED : filter;
   return resolveStatusPresentation({ module: 'lab', kind: 'submission', scene: 'student', status, unknownLabel: '待开始' });
 };
-
-const progressText = (row: StudentLabListItem) => {
-  if (row.submissionStatus === SUBMISSION_STATUS.GRADED) return '已批改，可查看题项反馈与实验小结';
-  if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED) return '已提交，等待教师评分';
-  if (row.submissionStatus === SUBMISSION_STATUS.SAVED) return '题项草稿已保存，可继续完善';
-  return '尚未开始作答';
-};
-
-const itemCountLabel = (row: StudentLabListItem) => `${row.stepCount ?? 0} 个题项`;
 
 const actionLabel = (row: StudentLabListItem) => {
   if (row.submissionStatus === SUBMISSION_STATUS.GRADED) return '查看结果';
@@ -324,18 +302,9 @@ onMounted(fetchData);
   margin: 0;
 }
 
-.student-lab-card__identity p {
-  margin: 4px 0 0;
-  font-size: var(--font-size-sm);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 .student-lab-card__meta-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 

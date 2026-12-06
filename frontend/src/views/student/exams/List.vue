@@ -48,8 +48,8 @@
         <div class="exam-card__head">
           <div class="exam-card__title-wrap">
             <h2>{{ row.title }}</h2>
-            <p>{{ mergedStatusLabel(row) }} · {{ availabilityHint(row) }}</p>
           </div>
+          <AppStatusTag v-bind="statusOf(row.status)" />
           <el-button type="primary" @click="handleCardAction(row)">
             {{ actionText(row) }}
             <span class="material-symbols-outlined">arrow_forward</span>
@@ -58,16 +58,12 @@
 
         <div class="app-task-meta-grid exam-card__info-row">
           <div class="exam-info-chip">
-            <span>班级</span>
-            <strong>{{ row.className || '未绑定班级' }}</strong>
+            <span>阶段</span>
+            <strong>{{ mergedStatusLabel(row) }}</strong>
           </div>
           <div class="exam-info-chip">
-            <span>考试窗口</span>
+            <span>窗口</span>
             <strong>{{ formatWindow(row.startAt, row.endAt) }}</strong>
-          </div>
-          <div class="exam-info-chip">
-            <span>时长</span>
-            <strong>{{ row.durationMinutes }} 分钟</strong>
           </div>
         </div>
       </article>
@@ -127,6 +123,7 @@ import { listExams, startExam } from '@/api/exams'
 import type { ExamListItem } from '@/types/exam'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import AppMetaChip from '@/components/ui/AppMetaChip.vue'
+import AppStatusTag from '@/components/ui/AppStatusTag.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'
 import AppListPagination from '@/components/ui/AppListPagination.vue'
@@ -208,26 +205,6 @@ const formatWindow = (startAt?: string | null, endAt?: string | null) => {
     return '时间待定'
   }
   return `${formatShortDateTime(startAt, { fallback: '未设置' })} - ${formatShortDateTime(endAt, { fallback: '未设置' })}`
-}
-
-const availabilityHint = (row: ExamListItem) => {
-  const now = Date.now()
-  if (row.submissionStatus === EXAM_SUBMISSION_STATUS.IN_PROGRESS && !row.canResume) {
-    return '本次作答已超时，等待系统结算'
-  }
-  if (row.canResume) return '你已进入答题状态，可从上次进度继续。'
-  if (row.startAt && new Date(row.startAt).getTime() > now) {
-    return `考试将于 ${formatShortDateTime(row.startAt, { fallback: '未设置' })} 开始`
-  }
-  if (!row.submissionStatus && row.endAt && new Date(row.endAt).getTime() <= now) {
-    return '已错过考试时间'
-  }
-  if (row.canStart) return '当前处于允许参加的考试窗口，建议尽快开始。'
-  if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED || row.submissionStatus === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED) {
-    return '你已完成交卷，成绩和评语将按考试设置公开。'
-  }
-  if (row.canViewResult) return '考试已结束，可查看作答结果与教师反馈。'
-  return row.status === ACTIVITY_STATUS.DRAFT ? '教师仍在准备试卷，学生端尚不可见。' : '当前不在可参加或可查看结果的状态。'
 }
 
 const actionText = (row: ExamListItem) => {
@@ -388,7 +365,7 @@ onMounted(loadExams)
 
 .exam-card__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
 }
@@ -411,7 +388,7 @@ onMounted(loadExams)
 
 .exam-card__info-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 

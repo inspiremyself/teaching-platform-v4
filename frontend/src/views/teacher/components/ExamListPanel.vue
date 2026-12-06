@@ -81,30 +81,27 @@
         :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
-        <el-table-column prop="title" label="任务信息" min-width="340" sortable="custom">
+        <el-table-column prop="title" label="任务" min-width="340" sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
-              <span class="workbench-cell__title">{{ row.title }}</span>
-              <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
+              <span class="workbench-cell__title" :title="row.title">{{ row.title }}</span>
             </div>
-            <div class="workbench-cell__meta">
+            <div class="workbench-cell__meta" :title="`${row.className} · ${formatWindow(row.startAt, row.endAt)}`">
               <span>{{ row.className }}</span>
-              <span>{{ row.targetSummary }}</span>
               <span>{{ formatWindow(row.startAt, row.endAt) }}</span>
-              <span v-if="row.itemCount !== null">{{ row.itemCount }} 题</span>
-              <span v-if="row.raw.durationMinutes">{{ row.raw.durationMinutes }} 分钟</span>
             </div>
-            <p class="workbench-cell__desc">{{ row.description || '暂无说明' }}</p>
           </template>
         </el-table-column>
 
-        <el-table-column label="提交概览" width="200">
+        <el-table-column label="状态" width="110">
           <template #default="{ row }">
-            <div class="workbench-submission">
-              <div class="workbench-submission__count">{{ row.submissionCount ?? '—' }}</div>
-              <div class="workbench-submission__label">已提交答卷</div>
-              <div class="workbench-submission__hint">{{ submissionHint(row.raw) }}</div>
-            </div>
+            <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
+          </template>
+        </el-table-column>
+
+        <el-table-column label="进度" width="220">
+          <template #default="{ row }">
+            <div class="workbench-cell__meta">已交答卷 {{ row.submissionCount ?? '—' }} · {{ submissionHint(row.raw) }}</div>
           </template>
         </el-table-column>
 

@@ -23,8 +23,7 @@ describe('学生侧列表信息密度收敛（源码契约）', () => {
   const reader = source('../components/ContentReaderPanel.vue');
   const scores = source('../components/ScoresPanel.vue');
 
-  it('四个目标文件均有信息整合的变更证据（新结构存在且旧冗余结构消失）', () => {
-    expect(dashboard).toContain('recent-material-cell');
+  it('目标文件均有信息整合的变更证据（新结构存在且旧冗余结构消失）', () => {
     expect(materials).toContain('material-row-card__desc');
     expect(materials).not.toContain('material-row-card__tag');
     expect(reader).toContain('content-reader__group');
@@ -33,20 +32,15 @@ describe('学生侧列表信息密度收敛（源码契约）', () => {
     expect(scores).not.toContain('exam-record-card__footer');
   });
 
-  describe('Dashboard.vue 最近资料表', () => {
-    it('资料名称与类别整合为一个身份单元格，保留查看入口', () => {
-      expect(dashboard).toContain('recent-material-cell__title');
-      expect(dashboard).toContain('recent-material-cell__category');
-      expect(dashboard).toContain('localizedMaterialCategory(row.category)');
-      expect(dashboard).toContain("router.push('/student/materials')");
-      expect(dashboard).toContain('>查看<');
-    });
-
-    it('KPI / 待办 / 快捷入口区域未改动', () => {
+  describe('Dashboard.vue 总览区块收敛', () => {
+    it('KPI / 待办 / 学习动态保留，快捷入口与最近资料移除', () => {
       expect(dashboard).toContain('待办任务');
-      expect(dashboard).toContain('快捷入口');
       expect(dashboard).toContain('最近学习动态');
       expect(dashboard).toContain('localizedSummaryCards');
+      expect(dashboard).not.toContain('快捷入口');
+      expect(dashboard).not.toContain('最近资料');
+      expect(dashboard).not.toContain('recentMaterials');
+      expect(dashboard).not.toContain('quickLinks');
     });
   });
 

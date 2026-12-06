@@ -55,9 +55,6 @@
             <div class="student-homework-card__head">
               <div class="student-homework-card__title-wrap">
                 <h2>{{ row.title }}</h2>
-                <p class="student-homework-card__desc">
-                  {{ dueHint(row.dueAt) }} · {{ row.description || '进入详情页查看完整作答区与反馈信息。' }}
-                </p>
               </div>
               <AppStatusTag :tone="statusTone(row.submissionStatus)" :label="submissionStatusLabel(row.submissionStatus)" />
               <el-button type="primary" @click="goDetail(row.id)">进入详情页</el-button>
@@ -65,16 +62,12 @@
 
             <div class="app-task-meta-grid student-homework-card__info-row">
               <div class="homework-info-chip">
-                <span class="student-homework-card__label">作业阶段</span>
+                <span class="student-homework-card__label">阶段</span>
                 <strong>{{ statusLabel(row.status) }}</strong>
               </div>
               <div class="homework-info-chip">
-                <span class="student-homework-card__label">截止时间</span>
+                <span class="student-homework-card__label">截止</span>
                 <strong>{{ formatDateTime(row.dueAt) }}</strong>
-              </div>
-              <div class="homework-info-chip">
-                <span class="student-homework-card__label">当前结果</span>
-                <strong>{{ typeof row.totalScore === 'number' ? `${row.totalScore} 分` : '待反馈' }}</strong>
               </div>
             </div>
           </article>
@@ -167,20 +160,6 @@ const submissionStatusOf = (status: string) => resolveStatusPresentation({ modul
 const submissionStatusLabel = (status?: HomeworkSubmissionStatus | null) => (status ? submissionStatusOf(status).label : '未开始');
 
 const statusTone = (status?: HomeworkSubmissionStatus | null) => (status ? submissionStatusOf(status).tone : 'neutral');
-
-const dueHint = (value?: string | null) => {
-  if (!value) return '时间待定';
-  const dueTime = new Date(value).getTime();
-  if (Number.isNaN(dueTime)) return '截止时间待确认';
-
-  const diff = dueTime - Date.now();
-  const dayMs = 24 * 60 * 60 * 1000;
-  const days = Math.ceil(Math.abs(diff) / dayMs);
-
-  if (diff < 0) return `已截止 ${days} 天`;
-  if (days <= 1) return '24 小时内截止';
-  return `${days} 天后截止`;
-};
 
 onMounted(fetchData);
 </script>
@@ -413,13 +392,6 @@ onMounted(fetchData);
   color: #191c22;
 }
 
-.student-homework-card__desc {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-body);
-}
-
 .student-homework-card__meta-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -608,19 +580,9 @@ onMounted(fetchData);
   margin: 0;
 }
 
-.student-homework-card__desc {
-  margin-top: 4px;
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-heading);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 .student-homework-card__info-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 

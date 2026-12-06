@@ -78,27 +78,27 @@
         :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
-        <el-table-column prop="title" label="任务信息" min-width="340" sortable="custom">
+        <el-table-column prop="title" label="任务" min-width="340" sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
-              <span class="workbench-cell__title">{{ row.title }}</span>
-              <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
+              <span class="workbench-cell__title" :title="row.title">{{ row.title }}</span>
             </div>
-            <div class="workbench-cell__meta">
+            <div class="workbench-cell__meta" :title="`${row.className} · ${formatWindow(row.startAt, row.endAt)}`">
               <span>{{ row.className }}</span>
-              <span>{{ row.targetSummary }}</span>
-              <span>{{ experimentTypeLabel(row.raw.experimentType) }}</span>
-              <span>{{ scoreVisibilityLabel(row.raw.scoreVisibilityMode) }}</span>
               <span>{{ formatWindow(row.startAt, row.endAt) }}</span>
-              <span>{{ row.itemCount ?? 0 }} 题</span>
             </div>
-            <p class="workbench-cell__desc">{{ row.description || '暂无实验要求' }}</p>
           </template>
         </el-table-column>
 
-        <el-table-column label="更新" width="180">
+        <el-table-column label="状态" width="110">
           <template #default="{ row }">
-            <div class="lab-list__update">{{ updatedLabel(row.raw) }}</div>
+            <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
+          </template>
+        </el-table-column>
+
+        <el-table-column label="进度" width="220">
+          <template #default="{ row }">
+            <div class="workbench-cell__meta">{{ updatedLabel(row.raw) }} · {{ row.itemCount ?? 0 }} 题</div>
           </template>
         </el-table-column>
 
@@ -312,7 +312,7 @@ import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { formatDateTime } from '@/utils/format';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, sourceLabLabel, handleSourceLabChange, resetFilters, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, workbench, p } = inject(LabsKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, sourceLabLabel, handleSourceLabChange, resetFilters, openCreateDialog, openEditDialog, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, workbench, p } = inject(LabsKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();

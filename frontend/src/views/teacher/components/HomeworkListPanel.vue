@@ -78,30 +78,28 @@
         :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
-        <el-table-column prop="title" label="任务信息" min-width="340" sortable="custom">
+        <el-table-column prop="title" label="任务" min-width="340" sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
-              <span class="workbench-cell__title">{{ row.title }}</span>
-              <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
+              <span class="workbench-cell__title" :title="row.title">{{ row.title }}</span>
             </div>
-            <div class="workbench-cell__meta">
+            <div class="workbench-cell__meta" :title="`${row.className} · ${formatWindow(row.startAt, row.endAt)}`">
               <span>{{ row.className }}</span>
-              <span>{{ row.targetSummary }}</span>
               <span>{{ formatWindow(row.startAt, row.endAt) }}</span>
-              <span v-if="row.raw.attachmentPath">{{ row.raw.attachmentPath }}</span>
             </div>
-            <p class="workbench-cell__desc">{{ row.description || '暂无作业说明' }}</p>
           </template>
         </el-table-column>
 
-        <el-table-column label="提交概览" width="200">
+        <el-table-column label="状态" width="110">
           <template #default="{ row }">
-            <div class="workbench-submission">
-              <div class="workbench-submission__count">{{ row.submissionCount ?? '—' }}</div>
-              <div class="workbench-submission__label">已提交</div>
-              <div class="workbench-submission__hint">
-                {{ row.raw.gradedCount !== undefined ? `已批改 ${row.raw.gradedCount} / 待批改 ${row.raw.pendingCount ?? 0}` : '暂无统计' }}
-              </div>
+            <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
+          </template>
+        </el-table-column>
+
+        <el-table-column label="进度" width="220">
+          <template #default="{ row }">
+            <div class="workbench-cell__meta">
+              {{ row.raw.gradedCount === undefined ? '暂无统计' : `已提交 ${row.submissionCount ?? '—'} · 已批改 ${row.raw.gradedCount ?? 0} / 待批改 ${row.raw.pendingCount ?? 0}` }}
             </div>
           </template>
         </el-table-column>

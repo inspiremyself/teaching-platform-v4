@@ -53,9 +53,13 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     expect(labs()).toContain('gap: 10px')
     expect(homeworks()).toContain('gap: 10px')
     expect(exams()).toContain('gap: 10px')
-    expect(labs()).toContain('grid-template-columns: repeat(5, minmax(0, 1fr))')
-    expect(homeworks()).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
-    expect(exams()).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
+    expect(labs()).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+    expect(homeworks()).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+    expect(exams()).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+    expect(labs()).not.toContain('{{ row.description || progressText(row) }}')
+    expect(homeworks()).not.toContain('student-homework-card__desc')
+    expect(exams()).not.toContain('{{ mergedStatusLabel(row) }} · {{ availabilityHint(row) }}')
+    expect(exams()).toContain('<AppStatusTag')
   })
 
   it('主按钮位于首行，不再保留独立底部按钮行或第三行', () => {

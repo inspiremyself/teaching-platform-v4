@@ -23,6 +23,16 @@ describe('壳层去顶栏与账户区合并', () => {
     expect(layout).toContain('mobile-nav__item--button');
   });
 
+  it('侧栏支持全局收起展开，品牌与账户副行精简为单行', () => {
+    const layout = read('layout/index.vue');
+    expect(layout).toContain('sidebar-toggle');
+    expect(layout).toContain('app-layout--sidebar-collapsed');
+    expect(layout).toContain('teaching-sidebar-collapsed');
+    expect(layout).not.toContain('{{ schoolName }} · {{ orgTerm }}');
+    expect(layout).not.toContain('{{ spaceLabel }} · {{ PROFILE_NAV_ITEM.label }}');
+    expect(layout).toContain('sidebar-logout__label');
+  });
+
   it('锁定工作台页在 flex 壳层内撑满宽度，不再按 max-content 收缩', () => {
     const layout = read('layout/index.vue');
     const anchor = '.main-content__shell :deep(.workbench-page--locked)';
