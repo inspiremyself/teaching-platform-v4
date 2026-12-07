@@ -32,6 +32,20 @@ export function mergeConfiguredQuestions(
   return resequenceConfiguredQuestions(merged);
 }
 
+/** 以题目 id 为键合并跨页已选集合：非当前页行保持原状，当前页行按 selectedIds 写入或移除。 */
+export function mergePageSelection<T extends { id: number }>(
+  selected: T[],
+  pageRows: T[],
+  selectedIds: ReadonlySet<number>,
+): T[] {
+  const merged = new Map(selected.map(row => [row.id, row] as const));
+  for (const row of pageRows) {
+    if (selectedIds.has(row.id)) merged.set(row.id, row);
+    else merged.delete(row.id);
+  }
+  return [...merged.values()];
+}
+
 export function planTotalScore<T>(
   items: T[],
   scoreOf: (item: T) => number | string | null | undefined,

@@ -291,33 +291,6 @@
           </div>
         </section>
 
-        <aside class="dialog-side">
-          <section class="selection-panel">
-            <div class="selection-panel__header">
-              <div>
-                <div class="selection-panel__title">已选题目</div>
-                <p>按作答顺序排列，可逐题调整分值。</p>
-              </div>
-              <span class="selection-panel__badge">{{ configuredQuestions.length }} 题</span>
-            </div>
-            <div v-if="configuredQuestions.length" class="selection-list">
-              <article v-for="row in configuredQuestions" :key="row.localId" class="selection-card">
-                <div class="selection-card__stem app-table-title-cell" :title="row.stem">{{ row.stem }}</div>
-                <div class="selection-card__controls">
-                  <div>
-                    <label>题型</label>
-                    <strong>{{ row.questionType }}</strong>
-                  </div>
-                  <div>
-                    <label>当前分值</label>
-                    <strong>{{ row.score }} 分</strong>
-                  </div>
-                </div>
-              </article>
-            </div>
-            <AppEmptyState v-else description="请先在左侧题目池中选择试题" />
-          </section>
-        </aside>
         </div>
       </div>
       <template #footer>
@@ -352,7 +325,6 @@
 <script setup lang="ts">
 import { inject } from 'vue';
 import { indexWithPage } from '@/utils/tableIndex';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import { ExamListKey } from '@/composables/useExamList';
 import WorkbenchShell from './workbench/WorkbenchShell.vue';
@@ -608,12 +580,6 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
   opacity: 0.78;
 }
 
-.selection-panel {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
 .toolbar-card__main {
   display: flex;
   flex-wrap: wrap;
@@ -795,19 +761,17 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 
 .dialog-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 
-.dialog-main,
-.dialog-side {
+.dialog-main {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-.dialog-block,
-.selection-panel {
+.dialog-block {
   padding: 18px;
 }
 
@@ -825,8 +789,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
   background: var(--color-surface);
 }
 
-.dialog-block__title,
-.selection-panel__title {
+.dialog-block__title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
@@ -914,69 +877,8 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
   background: var(--color-bg-app);
 }
 
-.selection-panel__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
-  margin-bottom: 14px;
-}
-
-.selection-panel__header p {
-  margin: 6px 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
-}
-
-.selection-panel__badge {
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: var(--color-status-active-soft);
-  color: var(--color-brand-teacher);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.selection-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.selection-card {
-  padding: 14px;
-  border-radius: 16px;
-  background: var(--color-bg-app);
-}
-
-.selection-card__stem {
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-body);
-  color: var(--color-text-primary);
-}
-
-.selection-card__controls {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.selection-card__controls label {
-  display: block;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  margin-bottom: 6px;
-}
-
-.selection-card__controls strong {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-}
-
 @media (max-width: 1024px) {
-  .console-summaries,
-  .dialog-layout {
+  .console-summaries {
     grid-template-columns: 1fr;
   }
 
@@ -995,8 +897,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 
 @media (max-width: 768px) {
   .console-summaries,
-  .dialog-grid,
-  .selection-card__controls {
+  .dialog-grid {
     grid-template-columns: 1fr;
   }
 

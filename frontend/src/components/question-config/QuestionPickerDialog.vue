@@ -3,7 +3,7 @@
     v-model="dialogVisible"
     size="xl"
     title="从题库挑选题目"
-    description="批量挑选题目并配置顺序与分值。"
+    description="批量挑选题目，确认后在目标页面配置顺序与分值。"
     destroy-on-close
   >
     <template #meta>
@@ -34,15 +34,27 @@
         </div>
 
         <el-table
-          ref="tableRef"
           :data="p.rows.value"
           v-loading="p.loading.value"
           row-key="id"
           empty-text="暂无可选题目"
           class="question-picker-dialog__table"
-          @selection-change="handleSelectionChange"
         >
-          <el-table-column type="selection" width="56" reserve-selection />
+          <el-table-column width="56">
+            <template #header>
+              <el-checkbox
+                :model-value="allCurrentPageSelected"
+                :indeterminate="someCurrentPageSelected"
+                @change="onHeaderCheckboxChange"
+              />
+            </template>
+            <template #default="{ row }">
+              <el-checkbox
+                :model-value="selectedIds.has(row.id)"
+                @change="onRowCheckboxChange(row, $event)"
+              />
+            </template>
+          </el-table-column>
           <el-table-column
             type="index"
             label="序号"
@@ -73,23 +85,6 @@
           @size-change="value => { void p.onPageSizeChange(value) }"
         />
       </section>
-
-      <section class="question-picker-dialog__selected-panel">
-        <div class="question-picker-dialog__selected-head">
-          <div>
-            <p class="question-picker-dialog__eyebrow">已选题目</p>
-            <h3>配置分值与顺序</h3>
-          </div>
-        </div>
-
-        <QuestionConfigList
-          :items="selectedConfigs"
-          @edit="noopEdit"
-          @remove="removeSelected"
-          @reorder="selectedConfigs = $event"
-          @score-change="updateSelectedScore"
-        />
-      </section>
     </div>
     <template #footer>
       <el-button @click="dialogVisible = false">取消</el-button>
@@ -99,7 +94,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { listQuestions } from '@/api/questions'
 import type { ConfiguredQuestionItem } from '@/types/question-config'
@@ -112,7 +107,7 @@ import { QUESTION_TYPED_EDITOR_KIND_OPTIONS, TYPED_EDITOR_LABELS } from '@/compo
 import { parseQuestionAnswerArray } from '@/components/typed-editor/hydrators/fromQuestion'
 import { defaultScoreByType } from '@/constants/questionScoreDefaults'
 import { indexWithPage } from '@/utils/tableIndex'
-import QuestionConfigList from './QuestionConfigList.vue'
+import { mergePageSelection } from '@/utils/questionConfig'
 
 const props = withDefaults(defineProps<{ visible: boolean; validateJudgeFormat?: boolean }>(), {
   validateJudgeFormat: false,
@@ -122,10 +117,6 @@ const emit = defineEmits<{
   'update:visible': [boolean]
   confirm: [ConfiguredQuestionItem[]]
 }>()
-
-interface TableLike {
-  toggleRowSelection?: (row: QuestionItem, selected?: boolean) => void
-}
 
 const typeOptions: QuestionType[] = [...QUESTION_TYPED_EDITOR_KIND_OPTIONS]
 const difficultyOptions: QuestionDifficulty[] = ['EASY', 'MEDIUM', 'HARD']
@@ -141,8 +132,8 @@ const dialogVisible = computed({
   set: value => emit('update:visible', value),
 })
 
-const tableRef = ref<TableLike | null>(null)
 const selectedRows = ref<QuestionItem[]>([])
+const selectedIds = computed(() => new Set(selectedRows.value.map(row => row.id)))
 const selectedConfigs = ref<ConfiguredQuestionItem[]>([])
 const p = usePagedList<QuestionItem>({
   fetch: query => listQuestions(query),
@@ -231,41 +222,54 @@ const isJudgeFormatCompatible = (row: QuestionItem): boolean => {
   }
 }
 
-const handleSelectionChange = (selection: QuestionItem[]) => {
-  if (!props.validateJudgeFormat) {
-    selectedRows.value = selection
-    syncSelectedConfigs(selection)
+// 放在 syncSelectedConfigs 之后：勾选集合变化时统一重建配置清单
+watch(selectedRows, rows => syncSelectedConfigs(rows))
+
+const setSelection = (next: QuestionItem[]) => {
+  selectedRows.value = next
+}
+
+const allCurrentPageSelected = computed(
+  () => p.rows.value.length > 0 && p.rows.value.every(row => selectedIds.value.has(row.id)),
+)
+const someCurrentPageSelected = computed(
+  () => !allCurrentPageSelected.value && p.rows.value.some(row => selectedIds.value.has(row.id)),
+)
+
+const warnIncompatible = () => ElMessage.warning('该判断题格式不兼容，请重新导入该题')
+
+const onToggleRow = (row: QuestionItem, checked: boolean) => {
+  const nextIds = new Set(selectedIds.value)
+  if (!checked) {
+    nextIds.delete(row.id)
+    setSelection(mergePageSelection(selectedRows.value, [row], nextIds))
     return
   }
-
-  const validRows = selection.filter(row => isJudgeFormatCompatible(row))
-  const invalidRows = selection.filter(row => !isJudgeFormatCompatible(row))
-  selectedRows.value = validRows
-  syncSelectedConfigs(validRows)
-
-  if (invalidRows.length) {
-    ElMessage.warning('该判断题格式不兼容，请重新导入该题')
-    // 在事件回调内同步取消勾选会触发重入，放到下一帧统一对齐视觉状态
-    nextTick(() => {
-      invalidRows.forEach(row => tableRef.value?.toggleRowSelection?.(row, false))
-    })
+  if (props.validateJudgeFormat && !isJudgeFormatCompatible(row)) {
+    warnIncompatible()
+    return
   }
+  nextIds.add(row.id)
+  setSelection(mergePageSelection(selectedRows.value, [row], nextIds))
 }
 
-const updateSelectedScore = ({ localId, score }: { localId: string; score: number }) => {
-  selectedConfigs.value = selectedConfigs.value.map(item => (item.localId === localId ? { ...item, score } : item))
-}
-
-const removeSelected = (localId: string) => {
-  const row = selectedRows.value.find(item => `bank-${item.id}` === localId)
-  if (row) {
-    tableRef.value?.toggleRowSelection?.(row, false)
+const onToggleCurrentPage = (checked: boolean) => {
+  const nextIds = new Set(selectedIds.value)
+  const invalidRows = props.validateJudgeFormat
+    ? p.rows.value.filter(row => !isJudgeFormatCompatible(row))
+    : []
+  if (checked && invalidRows.length) warnIncompatible()
+  const pageRows = checked ? p.rows.value.filter(row => !invalidRows.includes(row)) : p.rows.value
+  for (const row of pageRows) {
+    if (checked) nextIds.add(row.id)
+    else nextIds.delete(row.id)
   }
+  setSelection(mergePageSelection(selectedRows.value, pageRows, nextIds))
 }
 
-const noopEdit = () => {
-  ElMessage.info('题库题目请在题库管理台中编辑题干与答案。')
-}
+const onHeaderCheckboxChange = (value: boolean | string | number) => onToggleCurrentPage(Boolean(value))
+const onRowCheckboxChange = (row: QuestionItem, value: boolean | string | number) =>
+  onToggleRow(row, Boolean(value))
 
 const confirmSelection = () => {
   emit('confirm', selectedConfigs.value)
@@ -296,28 +300,11 @@ watch(
   gap: var(--space-5);
 }
 
-.question-picker-dialog__panel,
-.question-picker-dialog__selected-panel {
+.question-picker-dialog__panel {
   padding: 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-}
-
-.question-picker-dialog__eyebrow {
-  margin: 0;
-  color: var(--color-brand-teacher);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
-}
-
-.question-picker-dialog__selected-head h3 {
-  margin: 4px 0 0;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
 }
 
 .question-picker-dialog__filters-grid {
@@ -358,14 +345,6 @@ watch(
 .question-picker-dialog__cell-main span {
   color: var(--color-text-secondary);
   line-height: var(--line-height-body);
-}
-
-.question-picker-dialog__selected-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: 14px;
 }
 
 @media (max-width: 900px) {

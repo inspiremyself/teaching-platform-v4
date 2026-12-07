@@ -3,6 +3,7 @@ import type { ConfiguredQuestionItem } from '@/types/question-config';
 import {
   mapOptionsForList,
   mergeConfiguredQuestions,
+  mergePageSelection,
   planTotalScore,
   resequenceConfiguredQuestions,
 } from '@/utils/questionConfig';
@@ -71,6 +72,39 @@ describe('mergeConfiguredQuestions', () => {
 
     const withoutInline = mergeConfiguredQuestions([inlineA, bankQ1], [], { includeInline: false });
     expect(withoutInline).toEqual([]);
+  });
+});
+
+describe('mergePageSelection', () => {
+  const row = (id: number, stem = `题干${id}`) => ({ id, stem });
+
+  it('第 1 页选 2 题、第 2 页再选 1 题时返回 3 条且保持勾选顺序', () => {
+    const page1 = [row(1), row(2)];
+    const page2 = [row(3)];
+    const afterPage1 = mergePageSelection([], page1, new Set([1, 2]));
+    const afterPage2 = mergePageSelection(afterPage1, page2, new Set([1, 2, 3]));
+
+    expect(afterPage2.map(item => item.id)).toEqual([1, 2, 3]);
+  });
+
+  it('翻回旧页且未勾选时只移除旧页行，其他页已选保留', () => {
+    const selected = [row(1), row(2), row(3)];
+    const result = mergePageSelection(selected, [row(1), row(2)], new Set<number>());
+
+    expect(result.map(item => item.id)).toEqual([3]);
+  });
+
+  it('同一 id 重复出现时只保留一条且不改变位置', () => {
+    const selected = [row(1), row(2)];
+    const result = mergePageSelection(selected, [row(2, '更新后的题干')], new Set([2]));
+
+    expect(result.map(item => item.id)).toEqual([1, 2]);
+    expect(result[1].stem).toBe('更新后的题干');
+  });
+
+  it('pageRows 为空时保持已选内容不变', () => {
+    const selected = [row(1), row(2)];
+    expect(mergePageSelection(selected, [], new Set([1]))).toEqual(selected);
   });
 });
 
