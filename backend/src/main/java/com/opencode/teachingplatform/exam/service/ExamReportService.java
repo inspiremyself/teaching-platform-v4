@@ -154,6 +154,7 @@ public class ExamReportService {
             // Map.of 不接受 null，时间字段必须显式保留为空值而非缺失。
             effective = new LinkedHashMap<>();
             effective.put("leaveCount", 0L);
+            effective.put("violationCount", 0L);
             effective.put("blurCount", 0L);
             effective.put("copyBlockedCount", 0L);
             effective.put("pasteBlockedCount", 0L);
@@ -164,6 +165,7 @@ public class ExamReportService {
             effective.put("lastIntegrityAt", null);
         }
         row.put("leaveCount", effective.get("leaveCount"));
+        row.put("violationCount", effective.get("violationCount"));
         row.put("blurCount", effective.get("blurCount"));
         row.put("copyBlockedCount", effective.get("copyBlockedCount"));
         row.put("pasteBlockedCount", effective.get("pasteBlockedCount"));

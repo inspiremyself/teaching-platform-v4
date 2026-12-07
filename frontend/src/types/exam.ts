@@ -191,6 +191,7 @@ export interface ExamSubmissionListItem {
   startedAt: string | null
   submittedAt: string | null
   leaveCount?: number
+  violationCount?: number
   blurCount?: number
   copyBlockedCount?: number
   pasteBlockedCount?: number
@@ -212,6 +213,7 @@ export interface ExamIntegrityIngestResult {
   accepted: number
   dropped: number
   leaveCount: number
+  violationCount: number
   limitReached: boolean
   autoSubmitted: boolean
   autoSubmitFailed?: boolean
@@ -221,6 +223,7 @@ export interface ExamIntegrityIngestResult {
 
 export interface ExamIntegritySummary {
   leaveCount: number
+  violationCount: number
   blurCount: number
   copyBlockedCount: number
   pasteBlockedCount: number

@@ -10,9 +10,7 @@
         <span class="material-symbols-outlined">fullscreen</span>
         <h2 id="fullscreen-mask-title">请返回全屏继续作答</h2>
         <p>{{ lockdown.fullscreenFailureReason || '强制全屏期间不能作答，返回全屏成功后才会恢复答题区。' }}</p>
-        <p v-if="lockdown.leaveCount === null">服务端次数同步中；本页面已记录退出全屏 {{ lockdown.fullscreenExitCount }} 次。</p>
-        <p v-else-if="lockdown.remainingLeaveCount === null">已记录离开 {{ lockdown.leaveCount }} 次，剩余次数不限。</p>
-        <p v-else>已记录离开 {{ lockdown.leaveCount }} 次，剩余 {{ lockdown.remainingLeaveCount }} 次。</p>
+        <p>{{ integritySummary }}</p>
         <div class="exam-lockdown-mask__actions">
           <button class="primary-action" type="button" :disabled="lockdown.fullscreenPending" @click="lockdown.continueExam">返回全屏</button>
           <button class="secondary-action" type="button" @click="safeLeave">安全离开本页</button>
@@ -115,13 +113,13 @@
         aria-live="assertive"
       >
         <span class="material-symbols-outlined">{{ lockdown.integrityAlert?.tone === 'danger' ? 'dangerous' : 'visibility_off' }}</span>
-        <div v-if="lockdown.integrityAlert" class="integrity-notice-bar__alert">
-          <strong>{{ lockdown.integrityAlert.title }}</strong>
-          <span>{{ lockdown.integrityAlert.message }}</span>
+        <div class="integrity-notice-bar__body">
+          <div v-if="lockdown.integrityAlert" class="integrity-notice-bar__alert">
+            <strong>{{ lockdown.integrityAlert.title }}</strong>
+            <span>{{ lockdown.integrityAlert.message }}</span>
+          </div>
+          <span class="integrity-notice-bar__summary">{{ integritySummary }}</span>
         </div>
-        <span v-else-if="lockdown.leaveCount === null">考试模式已启用，服务端次数同步中。</span>
-        <span v-else-if="lockdown.remainingLeaveCount === null">已记录离开 {{ lockdown.leaveCount }} 次，剩余次数不限。</span>
-        <span v-else>已记录离开 {{ lockdown.leaveCount }} 次，剩余 {{ lockdown.remainingLeaveCount }} 次。</span>
       </div>
 
       <div v-if="deadlineSubmitFailed" class="submit-failure-bar">
@@ -429,7 +427,7 @@
 </template>
 
 <script setup lang="ts">
-import { inject, onUnmounted, ref, watch } from 'vue';
+import { computed, inject, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ExamDetailKey } from '@/composables/useExamDetail';
 import ExamOptionReview from '@/components/exam/ExamOptionReview.vue';
@@ -441,6 +439,15 @@ type ResultTone = 'correct' | 'wrong' | 'manual' | 'none';
 const router = useRouter();
 const resultMapOpen = ref(false);
 const takingMapOpen = ref(false);
+const integritySummary = computed(() => {
+  if (lockdown.violationCount === null) {
+    return `服务端次数同步中；本页面已观测退出全屏 ${lockdown.fullscreenExitCount} 次。`;
+  }
+  const base = `当前违规 ${lockdown.violationCount} 次（服务端） · 切标签 ${lockdown.leaveCount} 次（服务端） · 退出全屏 ${lockdown.fullscreenExitCount} 次（本页面观测） · `;
+  return lockdown.remainingViolationCount === null
+    ? `${base}剩余次数不限。`
+    : `${base}剩余 ${lockdown.remainingViolationCount} 次。`;
+});
 const safeLeave = () => {
   void router.push('/student/exams');
 };
@@ -562,10 +569,24 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
   color: var(--color-danger-strong);
 }
 
+.integrity-notice-bar__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .integrity-notice-bar__alert {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+}
+
+.integrity-notice-bar__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
 }
 
 .taking-grid {

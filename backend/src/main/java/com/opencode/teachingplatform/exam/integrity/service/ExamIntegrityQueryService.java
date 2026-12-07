@@ -138,6 +138,7 @@ public class ExamIntegrityQueryService {
             }
         }
         Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("violationCount", ExamIntegrityViolationSupport.count(events));
         summary.put("leaveCount", leaveCount);
         summary.put("blurCount", blurCount);
         summary.put("copyBlockedCount", copyBlockedCount);

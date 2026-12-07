@@ -48,11 +48,12 @@ public class ExamIntegrityEventWriter {
         persist(exam, submission, sessionKey, ExamIntegrityEventType.SESSION_CHANGED, payload);
     }
 
-    /** 违规阈值自动交卷事件：记录触发时计数与配置上限，便于教师复核。 */
+    /** 违规阈值自动交卷事件：记录触发时统一违规数、分项数与配置上限，便于教师复核。 */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void writeAutoSubmitTriggered(Exam exam, ExamSubmission submission,
-                                         long leaveCount, int maxLeaveCount) {
+                                         long violationCount, long leaveCount, int maxLeaveCount) {
         Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("violationCount", violationCount);
         payload.put("leaveCount", leaveCount);
         payload.put("maxLeaveCount", maxLeaveCount);
         persist(exam, submission, null, ExamIntegrityEventType.AUTO_SUBMIT_TRIGGERED, payload);

@@ -128,7 +128,76 @@ class ExamIntegrityServiceTests {
                 event(UUID.randomUUID().toString(), "VISIBILITY_HIDDEN"));
 
         assertThat(result.get("leaveCount")).isEqualTo(1L);
+        assertThat(result.get("violationCount")).isEqualTo(1L);
         assertThat(result.get("limitReached")).isEqualTo(false);
+    }
+
+    @Test
+    void fullscreenExitIncrementsViolationCount() {
+        Long examId = createExam(0, false, true);
+        startExam(examId, student("session-a"));
+
+        Map<String, Object> result = ingest(examId, student("session-a"),
+                event(UUID.randomUUID().toString(), "FULLSCREEN_EXIT"));
+
+        assertThat(result.get("violationCount")).isEqualTo(1L);
+        assertThat(result.get("leaveCount")).isEqualTo(0L);
+        assertThat(countEvents(examId, "FULLSCREEN_EXIT")).isEqualTo(1);
+    }
+
+    @Test
+    void eventsWithinThreeSecondsAreDeduplicated() {
+        Long examId = createExam(0, false, true);
+        startExam(examId, student("session-a"));
+        OffsetDateTime base = OffsetDateTime.now().minusSeconds(10);
+
+        Map<String, Object> result = ingest(examId, student("session-a"),
+                event(UUID.randomUUID().toString(), "FULLSCREEN_EXIT", base),
+                event(UUID.randomUUID().toString(), "VISIBILITY_HIDDEN", base.plusSeconds(1)));
+
+        assertThat(result.get("violationCount")).isEqualTo(1L);
+    }
+
+    @Test
+    void eventsBeyondThreeSecondsCountSeparately() {
+        Long examId = createExam(0, false, true);
+        startExam(examId, student("session-a"));
+        OffsetDateTime base = OffsetDateTime.now().minusSeconds(10);
+
+        Map<String, Object> result = ingest(examId, student("session-a"),
+                event(UUID.randomUUID().toString(), "VISIBILITY_HIDDEN", base),
+                event(UUID.randomUUID().toString(), "VISIBILITY_HIDDEN", base.plusSeconds(4)));
+
+        assertThat(result.get("violationCount")).isEqualTo(2L);
+    }
+
+    @Test
+    void thresholdUsesViolationCountForAutoSubmit() {
+        Long examId = createExam(1, true, true);
+        Long submissionId = startExam(examId, student("session-a"));
+
+        Map<String, Object> result = ingest(examId, student("session-a"),
+                event(UUID.randomUUID().toString(), "FULLSCREEN_EXIT"));
+
+        assertThat(result.get("autoSubmitted")).isEqualTo(true);
+        assertThat(result.get("violationCount")).isEqualTo(1L);
+        assertThat(statusOf(submissionId)).isEqualTo("AUTO_SUBMITTED");
+        assertThat(countEvents(examId, "AUTO_SUBMIT_TRIGGERED")).isEqualTo(1);
+    }
+
+    @Test
+    void rawSubCountsRemainUnchanged() {
+        Long examId = createExam(0, false, true);
+        startExam(examId, student("session-a"));
+        OffsetDateTime base = OffsetDateTime.now().minusSeconds(10);
+
+        Map<String, Object> result = ingest(examId, student("session-a"),
+                event(UUID.randomUUID().toString(), "FULLSCREEN_EXIT", base),
+                event(UUID.randomUUID().toString(), "VISIBILITY_HIDDEN", base.plusSeconds(4)));
+
+        assertThat(result.get("leaveCount")).isEqualTo(1L);
+        assertThat(result.get("violationCount")).isEqualTo(2L);
+        assertThat(countEvents(examId, "FULLSCREEN_EXIT")).isEqualTo(1);
     }
 
     @Test
@@ -240,8 +309,11 @@ class ExamIntegrityServiceTests {
     }
 
     private ExamRequests.IntegrityEventItem event(String uuid, String type) {
-        return new ExamRequests.IntegrityEventItem(
-                uuid, type, OffsetDateTime.now().toString(), Map.of());
+        return event(uuid, type, OffsetDateTime.now());
+    }
+
+    private ExamRequests.IntegrityEventItem event(String uuid, String type, OffsetDateTime occurredAt) {
+        return new ExamRequests.IntegrityEventItem(uuid, type, occurredAt.toString(), Map.of());
     }
 
     private ExamRequests.SubmitExamRequest draft() {

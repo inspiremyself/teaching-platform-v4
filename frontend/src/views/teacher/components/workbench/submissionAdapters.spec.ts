@@ -18,12 +18,13 @@ describe('submissionAdapters', () => {
     expect(submissionAdapterOf('HOMEWORK').adapt({ id: 6, studentUsername: '20260002' }, {}).studentNo).toBe('20260002')
   })
 
-  it('maps exam leaveCount to integrityCount', () => {
+  it('maps exam violationCount to integrityCount and ignores raw leaveCount', () => {
     const item = submissionAdapterOf('EXAM').adapt(
-      { submissionId: 4, studentName: '学生D', status: 'SUBMITTED', leaveCount: 3 },
+      { submissionId: 4, studentName: '学生D', status: 'SUBMITTED', leaveCount: 0, violationCount: 3 },
       {},
     )
     expect(item.integrityCount).toBe(3)
+    expect(submissionAdapterOf('EXAM').adapt({ submissionId: 5 }, {}).integrityCount).toBeNull()
   })
 
   it('aggregates homework scores by scoring strategy kind and ignores references', () => {

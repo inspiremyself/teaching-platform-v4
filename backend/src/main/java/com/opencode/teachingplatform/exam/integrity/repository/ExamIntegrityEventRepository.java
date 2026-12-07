@@ -18,7 +18,8 @@ public interface ExamIntegrityEventRepository extends JpaRepository<ExamIntegrit
 
     long countBySubmissionId(Long submissionId);
 
-    long countByExamIdAndStudentIdAndEventType(Long examId, Long studentId, String eventType);
+    List<ExamIntegrityEvent> findBySubmissionIdAndEventTypeInOrderByOccurredAtAscIdAsc(
+            Long submissionId, Collection<String> eventTypes);
 
     List<ExamIntegrityEvent> findByEventUuidIn(Collection<String> eventUuids);
 }

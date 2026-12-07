@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildAutoSubmitAlert,
   buildIntegrityAlert,
-  remainingLeaveCountOf,
+  remainingViolationCountOf,
 } from '@/utils/examIntegrityFeedback'
 import type { ExamIntegrityEventType } from '@/types/enums'
 
@@ -16,17 +16,17 @@ const labels: Array<[ExamIntegrityEventType, string]> = [
   ['DRAG_BLOCKED', '拖拽'],
 ]
 
-describe('remainingLeaveCountOf', () => {
+describe('remainingViolationCountOf', () => {
   it('服务端次数未回写或阈值非正时返回 null', () => {
-    expect(remainingLeaveCountOf(null, 3)).toBeNull()
-    expect(remainingLeaveCountOf(2, 0)).toBeNull()
-    expect(remainingLeaveCountOf(2, -1)).toBeNull()
+    expect(remainingViolationCountOf(null, 3)).toBeNull()
+    expect(remainingViolationCountOf(2, 0)).toBeNull()
+    expect(remainingViolationCountOf(2, -1)).toBeNull()
   })
 
   it('计算非负剩余次数并截断负数', () => {
-    expect(remainingLeaveCountOf(1, 3)).toBe(2)
-    expect(remainingLeaveCountOf(3, 3)).toBe(0)
-    expect(remainingLeaveCountOf(5, 3)).toBe(0)
+    expect(remainingViolationCountOf(1, 3)).toBe(2)
+    expect(remainingViolationCountOf(3, 3)).toBe(0)
+    expect(remainingViolationCountOf(5, 3)).toBe(0)
   })
 })
 
@@ -35,7 +35,7 @@ describe('buildIntegrityAlert', () => {
     expect(buildIntegrityAlert({
       eventType,
       observedCount: 2,
-      serverLeaveCount: null,
+      serverViolationCount: null,
       lockdownMaxLeaveCount: 3,
     })).toEqual({
       title: `考试模式警示：${label}`,
@@ -49,13 +49,13 @@ describe('buildIntegrityAlert', () => {
     expect(buildIntegrityAlert({
       eventType: 'VISIBILITY_HIDDEN',
       observedCount: 4,
-      serverLeaveCount: 3,
+      serverViolationCount: 3,
       lockdownMaxLeaveCount: 3,
     })?.tone).toBe('danger')
     expect(buildIntegrityAlert({
       eventType: 'VISIBILITY_HIDDEN',
       observedCount: 4,
-      serverLeaveCount: 2,
+      serverViolationCount: 2,
       lockdownMaxLeaveCount: 3,
     })?.tone).toBe('warning')
   })
@@ -72,7 +72,7 @@ describe('buildIntegrityAlert', () => {
     expect(buildIntegrityAlert({
       eventType,
       observedCount: 1,
-      serverLeaveCount: null,
+      serverViolationCount: null,
       lockdownMaxLeaveCount: 3,
     })).toBeNull()
   })

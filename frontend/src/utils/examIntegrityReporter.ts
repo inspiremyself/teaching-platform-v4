@@ -19,6 +19,7 @@ interface ReporterOptions {
   onAutoSubmitted?: () => void
   onAutoSubmitFailed?: () => void
   onLeaveCount?: (count: number) => void
+  onViolationCount?: (count: number) => void
 }
 
 const state = {
@@ -35,6 +36,7 @@ const state = {
   onAutoSubmitted: undefined as (() => void) | undefined,
   onAutoSubmitFailed: undefined as (() => void) | undefined,
   onLeaveCount: undefined as ((count: number) => void) | undefined,
+  onViolationCount: undefined as ((count: number) => void) | undefined,
 }
 
 /** 与 behaviorCollector 同构的降级 UUID：非安全上下文也可生成幂等键。 */
@@ -81,6 +83,7 @@ const flush = async (): Promise<void> => {
     state.queue = state.queue.slice(batch.length)
     batch.forEach(item => state.retryByUuid.delete(item.eventUuid))
     state.onLeaveCount?.(result.leaveCount)
+    state.onViolationCount?.(result.violationCount)
     if (result.autoSubmitted) state.onAutoSubmitted?.()
     if (result.autoSubmitFailed) state.onAutoSubmitFailed?.()
     if (result.closed || result.disabled) examIntegrityReporter.stop()
@@ -127,6 +130,7 @@ export const examIntegrityReporter = {
     state.onAutoSubmitted = options.onAutoSubmitted
     state.onAutoSubmitFailed = options.onAutoSubmitFailed
     state.onLeaveCount = options.onLeaveCount
+    state.onViolationCount = options.onViolationCount
     state.flushTimer = window.setInterval(() => void flush(), FLUSH_INTERVAL_MS)
     state.heartbeatTimer = window.setInterval(heartbeatTick, HEARTBEAT_INTERVAL_MS)
     window.addEventListener('beforeunload', onBeforeUnload)
@@ -155,6 +159,7 @@ export const examIntegrityReporter = {
     state.onAutoSubmitted = undefined
     state.onAutoSubmitFailed = undefined
     state.onLeaveCount = undefined
+    state.onViolationCount = undefined
   },
 
   track(type: ExamIntegrityEventType, payload: Record<string, unknown> = {}) {

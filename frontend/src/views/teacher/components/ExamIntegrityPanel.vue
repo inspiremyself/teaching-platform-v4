@@ -3,12 +3,16 @@
     <header class="exam-integrity-panel__header">
       <div>
         <h2>考试行为记录</h2>
-        <p>以下为浏览器内可观测行为，仅作为复核线索，不代表已确认作弊。</p>
+        <p>以下为浏览器内可观测行为，仅作为复核线索，不代表已确认作弊；同一次动作 3 秒内去重合并计为一次违规。</p>
       </div>
       <span class="exam-integrity-panel__total">共 {{ total }} 条</span>
     </header>
 
     <div v-if="summary" class="exam-integrity-panel__metrics">
+      <div class="exam-integrity-panel__metric">
+        <span>违规离开</span>
+        <strong>{{ summary.violationCount }}</strong>
+      </div>
       <div class="exam-integrity-panel__metric">
         <span>离开页面</span>
         <strong>{{ summary.leaveCount }}</strong>

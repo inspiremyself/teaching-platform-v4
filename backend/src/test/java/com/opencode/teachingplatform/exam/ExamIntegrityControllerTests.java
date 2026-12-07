@@ -61,6 +61,7 @@ class ExamIntegrityControllerTests {
                         "accepted", 1,
                         "dropped", 0,
                         "leaveCount", 1L,
+                        "violationCount", 1L,
                         "limitReached", false,
                         "autoSubmitted", false,
                         "autoSubmitFailed", false));
@@ -77,7 +78,38 @@ class ExamIntegrityControllerTests {
                     .andExpect(jsonPath("$.code").value(0))
                     .andExpect(jsonPath("$.data.accepted").value(1))
                     .andExpect(jsonPath("$.data.leaveCount").value(1))
+                    .andExpect(jsonPath("$.data.violationCount").value(1))
                     .andExpect(jsonPath("$.data.autoSubmitted").value(false));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void closedIngestReturnsZeroViolationCount() throws Exception {
+        when(ingestService.ingest(any(CurrentUser.class), eq(7L),
+                any(ExamRequests.IngestIntegrityEventsRequest.class), any()))
+                .thenReturn(Map.of(
+                        "accepted", 0,
+                        "dropped", 1,
+                        "leaveCount", 0L,
+                        "violationCount", 0L,
+                        "limitReached", false,
+                        "autoSubmitted", false,
+                        "autoSubmitFailed", false,
+                        "closed", true));
+
+        authenticate(new CurrentUser(2L, "20260001", "演示学生", UserRole.STUDENT), "ROLE_STUDENT");
+        try {
+            mockMvc.perform(post("/api/v1/student/exams/{id}/integrity-events", 7L)
+                            .header("User-Agent", "JUnit")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"events":[{"eventUuid":"6f1c2b7e-8f1a-4c3d-9e2b-1a2b3c4d5e6f","eventType":"FULLSCREEN_EXIT","occurredAt":"2026-12-03T10:21:33+08:00","payload":{}}]}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.closed").value(true))
+                    .andExpect(jsonPath("$.data.violationCount").value(0));
         } finally {
             SecurityContextHolder.clearContext();
         }

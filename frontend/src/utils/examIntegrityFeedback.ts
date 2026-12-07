@@ -10,7 +10,7 @@ export interface IntegrityAlert {
 interface IntegrityAlertInput {
   eventType: ExamIntegrityEventType
   observedCount: number
-  serverLeaveCount: number | null
+  serverViolationCount: number | null
   lockdownMaxLeaveCount: number
 }
 
@@ -24,20 +24,20 @@ const RISK_EVENT_LABELS: Partial<Record<ExamIntegrityEventType, string>> = {
   DRAG_BLOCKED: '拖拽',
 }
 
-export function remainingLeaveCountOf(
-  serverLeaveCount: number | null,
+export function remainingViolationCountOf(
+  serverViolationCount: number | null,
   lockdownMaxLeaveCount: number,
 ): number | null {
-  if (serverLeaveCount === null || lockdownMaxLeaveCount <= 0) return null
-  return Math.max(0, lockdownMaxLeaveCount - serverLeaveCount)
+  if (serverViolationCount === null || lockdownMaxLeaveCount <= 0) return null
+  return Math.max(0, lockdownMaxLeaveCount - serverViolationCount)
 }
 
 export function buildIntegrityAlert(input: IntegrityAlertInput): IntegrityAlert | null {
   const label = RISK_EVENT_LABELS[input.eventType]
   if (!label) return null
-  const thresholdReached = input.serverLeaveCount !== null
+  const thresholdReached = input.serverViolationCount !== null
     && input.lockdownMaxLeaveCount > 0
-    && input.serverLeaveCount >= input.lockdownMaxLeaveCount
+    && input.serverViolationCount >= input.lockdownMaxLeaveCount
   return {
     title: `考试模式警示：${label}`,
     message: `本页面已观测第 ${input.observedCount} 次；事件将上报，达到阈值可能自动交卷。`,

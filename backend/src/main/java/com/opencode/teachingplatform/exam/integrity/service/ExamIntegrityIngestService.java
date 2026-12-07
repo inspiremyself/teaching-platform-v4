@@ -92,12 +92,12 @@ public class ExamIntegrityIngestService {
                 ? List.of()
                 : request.events();
         if (!exam.isLockdownEnabled()) {
-            Map<String, Object> disabled = result(0, items.size(), 0L, false, false, false);
+            Map<String, Object> disabled = result(0, items.size(), 0L, 0L, false, false, false);
             disabled.put("disabled", true);
             return disabled;
         }
         if (submission.getStatus() != ExamSubmissionStatus.IN_PROGRESS) {
-            Map<String, Object> closed = result(0, items.size(), 0L, false, false, false);
+            Map<String, Object> closed = result(0, items.size(), 0L, 0L, false, false, false);
             closed.put("closed", true);
             return closed;
         }
@@ -132,24 +132,34 @@ public class ExamIntegrityIngestService {
             }
         }
 
-        long leaveCount = eventRepository.countByExamIdAndStudentIdAndEventType(
-                examId, currentUser.id(), ExamIntegrityEventType.VISIBILITY_HIDDEN.name());
+        eventRepository.flush();
+        List<ExamIntegrityEvent> violationEvents = eventRepository
+                .findBySubmissionIdAndEventTypeInOrderByOccurredAtAscIdAsc(
+                        submission.getId(),
+                        List.of(ExamIntegrityEventType.VISIBILITY_HIDDEN.name(),
+                                ExamIntegrityEventType.FULLSCREEN_EXIT.name()));
+        long leaveCount = violationEvents.stream()
+                .filter(event -> ExamIntegrityEventType.VISIBILITY_HIDDEN.name().equals(event.getEventType()))
+                .count();
+        long violationCount = ExamIntegrityViolationSupport.count(violationEvents);
         int maxLeaveCount = exam.getLockdownMaxLeaveCount();
-        boolean limitReached = maxLeaveCount > 0 && leaveCount >= maxLeaveCount;
+        boolean limitReached = maxLeaveCount > 0 && violationCount >= maxLeaveCount;
         boolean autoSubmitted = false;
         boolean autoSubmitFailed = false;
         if (limitReached && exam.isLockdownAutoSubmit()) {
             try {
                 autoSubmitted = examAutoSubmitService.submitForIntegrity(submission.getId());
                 if (autoSubmitted) {
-                    eventWriter.writeAutoSubmitTriggered(exam, submission, leaveCount, maxLeaveCount);
+                    eventWriter.writeAutoSubmitTriggered(
+                            exam, submission, violationCount, leaveCount, maxLeaveCount);
                 }
             } catch (Exception ex) {
                 autoSubmitFailed = true;
                 log.warn("考试违规自动交卷失败: examId={}, submissionId={}", examId, submission.getId(), ex);
             }
         }
-        return result(accepted, dropped, leaveCount, limitReached, autoSubmitted, autoSubmitFailed);
+        return result(accepted, dropped, leaveCount, violationCount,
+                limitReached, autoSubmitted, autoSubmitFailed);
     }
 
     /** 单条落库：任一校验失败返回 false，由调用方统一计数。 */
@@ -212,13 +222,14 @@ public class ExamIntegrityIngestService {
         }
     }
 
-    private Map<String, Object> result(int accepted, int dropped, long leaveCount,
+    private Map<String, Object> result(int accepted, int dropped, long leaveCount, long violationCount,
                                        boolean limitReached, boolean autoSubmitted,
                                        boolean autoSubmitFailed) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("accepted", accepted);
         result.put("dropped", dropped);
         result.put("leaveCount", leaveCount);
+        result.put("violationCount", violationCount);
         result.put("limitReached", limitReached);
         result.put("autoSubmitted", autoSubmitted);
         result.put("autoSubmitFailed", autoSubmitFailed);

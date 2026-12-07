@@ -7,7 +7,7 @@ import { exitExamFullscreen, isFullscreenApiSupported, requestExamFullscreen } f
 import {
   buildAutoSubmitAlert,
   buildIntegrityAlert,
-  remainingLeaveCountOf,
+  remainingViolationCountOf,
   type IntegrityAlert,
 } from '@/utils/examIntegrityFeedback'
 import type { ExamDetail } from '@/types/exam'
@@ -36,12 +36,16 @@ export function useExamLockdown(options: ExamLockdownOptions) {
   const fullscreenSupported = ref(isFullscreenApiSupported())
   const fullscreenFailureReason = ref('')
   const serverLeaveCount = ref<number | null>(null)
+  const serverViolationCount = ref<number | null>(null)
   const leaveCount = computed(() => serverLeaveCount.value)
+  const violationCount = computed(() => serverViolationCount.value)
   const fullscreenExitCount = ref(0)
   const integrityAlert = ref<IntegrityAlert | null>(null)
   const maskVisible = computed(() => active.value && requireFullscreen.value
     && (!isFullscreen.value || fullscreenPending.value))
-  const remainingLeaveCount = computed(() => remainingLeaveCountOf(serverLeaveCount.value, maxLeaveCount.value))
+  const remainingViolationCount = computed(
+    () => remainingViolationCountOf(serverViolationCount.value, maxLeaveCount.value),
+  )
   const watermarkText = computed(() => {
     const user = authStore.user
     const who = [user?.displayName, user?.username].filter(Boolean).join(' / ')
@@ -74,7 +78,7 @@ export function useExamLockdown(options: ExamLockdownOptions) {
     const alert = buildIntegrityAlert({
       eventType: type,
       observedCount,
-      serverLeaveCount: serverLeaveCount.value,
+      serverViolationCount: serverViolationCount.value,
       lockdownMaxLeaveCount: maxLeaveCount.value,
     })
     if (alert) {
@@ -201,6 +205,7 @@ export function useExamLockdown(options: ExamLockdownOptions) {
     if (now) {
       leaveTracked = false
       serverLeaveCount.value = null
+      serverViolationCount.value = null
       fullscreenExitCount.value = 0
       isFullscreen.value = Boolean(document.fullscreenElement)
       fullscreenSupported.value = isFullscreenApiSupported()
@@ -212,6 +217,7 @@ export function useExamLockdown(options: ExamLockdownOptions) {
         },
         onAutoSubmitFailed: () => showIntegrityAlert(buildAutoSubmitAlert(true)),
         onLeaveCount: count => { serverLeaveCount.value = count },
+        onViolationCount: count => { serverViolationCount.value = count },
       })
       track('EXAM_ENTER')
       return
@@ -267,7 +273,8 @@ export function useExamLockdown(options: ExamLockdownOptions) {
     maxLeaveCount,
     isFullscreen,
     leaveCount,
-    remainingLeaveCount,
+    violationCount,
+    remainingViolationCount,
     fullscreenExitCount,
     fullscreenPending,
     fullscreenSupported,
