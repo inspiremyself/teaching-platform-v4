@@ -120,9 +120,9 @@
         v-loading="loading"
         empty-text="暂无题目数据"
         class="question-console__table"
-        :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
+        <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
         <el-table-column prop="code" label="资产标识" min-width="280" fixed sortable="custom">
           <template #default="{ row }">
             <div class="question-row__identity">
@@ -142,7 +142,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="校验状态" width="104">
+        <el-table-column label="校验状态" min-width="140">
           <template #default="{ row }">
             <div class="question-row__health">
               <div class="question-row__health-line">
@@ -210,6 +210,7 @@ import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 import { isQuestionType, type CreateQuestionPayload, type QuestionDifficulty, type QuestionItem, type QuestionType } from '@/types/question';
 import type { ConfiguredQuestionItem } from '@/types/question-config';
 import { buildQuestionPayloadFromDraft, normalizeQuestionType } from '@/components/typed-editor/adapters/questionAdapter';
@@ -303,15 +304,6 @@ const importSubjectId = computed(() => subjectId.value || subjectOptions.value[0
 const fetchSubjects = async () => {
   subjectOptions.value = await listSubjects('ACTIVE');
   subjectId.value = subjectOptions.value[0]?.id ?? 0;
-};
-
-const headerCellStyle = {
-  background: '#f8fafc',
-  color: '#64748b',
-  fontWeight: '700',
-  textTransform: 'uppercase',
-  fontSize: '12px',
-  letterSpacing: '0.08em',
 };
 
 const quickViews: Array<{ key: QuickViewKey; label: string }> = [

@@ -94,6 +94,32 @@
   --color-action-hover: #1E3A8A;
   --color-fill-light: #F0F4F8; /* EP 兼容值，P3 后可删除 */
 
+  /* 列表表头 / 序号 / 列宽规格（2026-12-06） */
+  --table-header-bg: var(--color-surface-muted);
+  --table-header-text: var(--color-text-secondary);
+  --table-header-font-size: var(--font-size-xs);
+  --table-header-font-weight: var(--font-weight-semibold);
+  --table-border: var(--color-border);
+  --table-index-width: 48px;
+  --table-status-min-width: 140px;
+  --table-action-width-1: 120px;
+  --table-action-width-2: 220px;
+  --table-action-width-3: 320px;
+  --table-action-width-4: 440px;
+  --list-columns-task: 48px minmax(0, 1fr) 140px 240px;
+  --list-columns-task-narrow: 48px minmax(0, 1fr) auto auto;
+  --list-columns-materials-student: 48px 52px minmax(0, 1fr) 240px;
+  --list-columns-icon-narrow: 48px auto minmax(0, 1fr) auto;
+  --list-columns-score-record: 48px minmax(0, 1fr) 140px 140px 160px;
+  --list-columns-score-simple: 48px minmax(0, 1fr);
+  --list-columns-exam: 48px minmax(0, 60%) minmax(0, 1fr) 140px 240px;
+  --list-columns-three-auto-narrow: 48px minmax(0, 1fr) auto auto auto;
+  --list-columns-materials-teacher: 48px 56px minmax(0, 1fr) 320px;
+  --list-columns-submission: 48px minmax(0, 1fr) 120px;
+  --list-columns-content: 48px minmax(0, 1fr) 220px;
+  --list-columns-simple-narrow: 48px minmax(0, 1fr) auto;
+  --list-columns-question-config: 48px minmax(0, 1fr) 320px;
+
   /* 渐变 */
   --gradient-kpi-blue: linear-gradient(135deg, #1E40AF, #3B82F6);
   --gradient-kpi-orange: linear-gradient(135deg, #F59E0B, #F97316);

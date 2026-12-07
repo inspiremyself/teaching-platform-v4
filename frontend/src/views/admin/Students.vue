@@ -41,6 +41,7 @@
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无学生数据" @sort-change="onSortChange">
+        <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="displayName" label="学生" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
@@ -57,7 +58,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="104">
+        <el-table-column label="状态" min-width="140">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('orgStudentStatus', row.status)" />
           </template>
@@ -193,6 +194,7 @@
       <section v-if="importResult" class="import-result">
         <strong>成功 {{ importResult.successCount }} 条，失败 {{ importResult.failureCount }} 条</strong>
         <el-table :data="importResult.failures" size="small" empty-text="无失败记录" class="app-mt-2">
+          <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
           <el-table-column prop="row" label="行号" min-width="160" />
           <el-table-column prop="reason" label="失败原因" min-width="160" />
         </el-table>
@@ -229,6 +231,7 @@ import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { useCrudTable, type CrudSubmitHandlers } from '@/composables/useCrudTable';
 import { fetchAllPages } from '@/utils/listQuery';
+import { indexWithPage, plainIndex } from '@/utils/tableIndex';
 import {
   downloadStudentImportTemplate,
   parseStudentExcelFile,

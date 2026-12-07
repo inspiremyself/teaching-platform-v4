@@ -43,6 +43,14 @@
 
     <AppTableCard v-loading="loading">
       <el-table :data="p.rows.value" border stripe @sort-change="p.onSortChange">
+        <el-table-column
+          type="index"
+          label="序号"
+          width="48"
+          align="left"
+          fixed
+          :index="indexWithPage(p.page.value, p.pageSize.value)"
+        />
         <el-table-column label="学校" min-width="280" sortable="custom" prop="name" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
@@ -51,7 +59,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="104">
+        <el-table-column label="状态" min-width="140">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('orgSchoolStatus', row.status)" />
           </template>
@@ -128,6 +136,7 @@ import {
 } from '@/api/admin';
 import type { CreateSchoolPayload, PlatformSchoolItem, SchoolStatus } from '@/types/admin';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 
 const p = usePagedList<PlatformSchoolItem>({
   fetch: query => listPlatformSchools(query),

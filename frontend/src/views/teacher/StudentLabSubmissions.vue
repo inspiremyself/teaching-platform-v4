@@ -14,8 +14,14 @@
     </section>
 
     <section v-loading="loading" class="student-submissions-list">
-      <template v-if="p.rows.value.length">
-        <article v-for="row in p.rows.value" :key="row.submissionId" class="submission-row">
+      <div v-if="p.rows.value.length" class="app-list-table">
+        <div class="app-list-head" role="row">
+          <span class="app-list-index" role="columnheader">序号</span>
+          <span role="columnheader">提交摘要</span>
+          <span role="columnheader">操作</span>
+        </div>
+        <article v-for="(row, index) in p.rows.value" :key="row.submissionId" class="submission-row app-list-row">
+          <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
           <div class="submission-row__main">
             <div class="submission-row__head">
               <h3 class="submission-row__title app-table-title-cell" :title="row.labTitle">{{ row.labTitle }}</h3>
@@ -31,7 +37,7 @@
             <el-button type="primary" plain @click="goReportDetail(row.submissionId)">查看报告</el-button>
           </div>
         </article>
-      </template>
+      </div>
       <AppEmptyState v-else-if="!loading" description="该学生暂无实验提交记录" />
       <AppListPagination
         :page="p.page.value"
@@ -51,6 +57,7 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 import { useRoute, useRouter } from 'vue-router';
 import { listTeacherStudentLabSubmissions } from '@/api/labs';
 import type { LabReportStatus, StudentLabSubmissionItem } from '@/types/lab';
@@ -149,20 +156,10 @@ onMounted(() => {
 }
 
 .student-submissions-list {
+  --app-list-columns: var(--list-columns-submission);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.submission-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-4);
-  align-items: center;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
 }
 
 .submission-row__main {

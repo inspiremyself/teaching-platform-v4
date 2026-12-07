@@ -38,7 +38,7 @@
       </AppToolbarCard>
     </div>
 
-    <section class="lab-list-shell" v-loading="loading">
+    <section class="lab-list-shell app-list-table" v-loading="loading">
       <div v-if="loadError" class="state-card">
         <AppEmptyState tone="error" title="实验任务加载失败" :description="loadError">
           <template #actions>
@@ -47,8 +47,15 @@
         </AppEmptyState>
       </div>
       <template v-else-if="p.rows.value.length">
-        <article v-for="row in p.rows.value" :key="row.id" class="app-task-card student-lab-card">
+        <div class="app-list-head" role="row">
+          <span class="app-list-index" role="columnheader">序号</span>
+          <span role="columnheader">实验任务</span>
+          <span role="columnheader">状态</span>
+          <span role="columnheader">操作</span>
+        </div>
+        <article v-for="(row, index) in p.rows.value" :key="row.id" class="app-task-card student-lab-card app-list-row">
           <div class="student-lab-card__row student-lab-card__row--primary">
+            <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
             <div class="student-lab-card__identity">
               <h3 :title="row.title">{{ row.title }}</h3>
             </div>
@@ -84,6 +91,7 @@ import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 
 type TaskFilter = '' | 'ACTIVE' | SubmissionStatus;
 
@@ -173,12 +181,6 @@ onMounted(fetchData);
   gap: 14px;
 }
 
-.student-lab-card {
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-}
-
 .labs-header-card {
   background: linear-gradient(180deg, rgba(239, 246, 255, 0.92), rgba(255, 255, 255, 1));
 }
@@ -245,23 +247,11 @@ onMounted(fetchData);
 }
 
 .lab-list-shell {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.student-lab-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
+  --app-list-columns: var(--list-columns-task);
 }
 
 .student-lab-card__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 12px;
-  align-items: center;
+  display: contents;
 }
 
 .student-lab-card__identity {
@@ -287,6 +277,11 @@ onMounted(fetchData);
   .labs-header-card__stats {
     justify-content: flex-start;
     max-width: none;
+  }
+
+  .app-list-head,
+  .app-list-row {
+    --app-list-columns: var(--list-columns-task-narrow);
   }
 }
 </style>

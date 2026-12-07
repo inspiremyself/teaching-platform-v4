@@ -2,13 +2,14 @@
   <section class="question-import-spec">
     <h4 class="question-import-spec__title">字段要求</h4>
     <el-table :data="fields" size="small" border class="question-import-spec__table">
+      <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
       <el-table-column prop="name" label="字段" min-width="280">
         <template #default="{ row }">
           <span class="app-table-title-cell" :title="row.name">{{ row.name }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="type" label="类型" width="80" />
-      <el-table-column label="必填" width="104">
+      <el-table-column label="必填" min-width="140">
         <template #default="{ row }">{{ row.required ? '是' : '否' }}</template>
       </el-table-column>
       <el-table-column label="默认" width="80">
@@ -19,6 +20,7 @@
 
     <h4 class="question-import-spec__title">code 编码要求</h4>
     <el-table :data="codeRules" size="small" border class="question-import-spec__table">
+      <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
       <el-table-column prop="name" label="规则" min-width="280">
         <template #default="{ row }">
           <span class="app-table-title-cell" :title="row.name">{{ row.name }}</span>
@@ -29,6 +31,7 @@
 
     <h4 class="question-import-spec__title">文件要求</h4>
     <el-table :data="fileRules" size="small" border class="question-import-spec__table">
+      <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
       <el-table-column prop="name" label="项" min-width="280">
         <template #default="{ row }">
           <span class="app-table-title-cell" :title="row.name">{{ row.name }}</span>
@@ -45,6 +48,7 @@ import {
   IMPORT_FIELD_DEFINITIONS,
   IMPORT_FILE_REQUIREMENTS,
 } from '@/utils/questionImportSpec';
+import { plainIndex } from '@/utils/tableIndex';
 
 const fields = IMPORT_FIELD_DEFINITIONS;
 const fileRules = IMPORT_FILE_REQUIREMENTS;

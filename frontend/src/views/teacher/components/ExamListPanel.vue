@@ -79,9 +79,9 @@
         :data="p.rows.value"
         v-loading="loading"
         empty-text="暂无考试"
-        :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
+        <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
         <el-table-column prop="title" label="任务" min-width="280" fixed sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
@@ -90,7 +90,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="104">
+        <el-table-column label="状态" min-width="140">
           <template #default="{ row }">
             <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
           </template>
@@ -351,6 +351,7 @@
 
 <script setup lang="ts">
 import { inject } from 'vue';
+import { indexWithPage } from '@/utils/tableIndex';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import { ExamListKey } from '@/composables/useExamList';
@@ -360,7 +361,7 @@ import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, headerCellStyle, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, workbench, p } = inject(ExamListKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, workbench, p } = inject(ExamListKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();

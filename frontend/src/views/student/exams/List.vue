@@ -35,7 +35,7 @@
       </AppToolbarCard>
     </div>
 
-    <section class="exam-grid" v-loading="loading">
+    <section class="exam-grid app-list-table" v-loading="loading">
       <div v-if="loadError" class="state-card">
         <AppEmptyState tone="error" title="考试任务加载失败" :description="loadError">
           <template #actions>
@@ -44,23 +44,26 @@
         </AppEmptyState>
       </div>
       <template v-else-if="p.rows.value.length">
-      <div class="exam-list-head" aria-hidden="true">
-        <span>考试任务</span>
-        <span>状态</span>
-        <span>操作</span>
-      </div>
-      <article v-for="row in p.rows.value" :key="row.id" class="app-task-card exam-card exam-card--compact">
-        <div class="exam-card__head">
-          <div class="exam-card__title-wrap">
-            <h2 :title="row.title">{{ row.title }}</h2>
-          </div>
-          <AppStatusTag v-bind="statusOf(row.status)" />
-          <el-button type="primary" @click="handleCardAction(row)">
-            {{ actionText(row) }}
-            <span class="material-symbols-outlined">arrow_forward</span>
-          </el-button>
+        <div class="exam-list-head app-list-head" role="row">
+          <span class="app-list-index" role="columnheader">序号</span>
+          <span role="columnheader">考试任务</span>
+          <span role="columnheader" aria-hidden="true"></span>
+          <span role="columnheader">状态</span>
+          <span role="columnheader">操作</span>
         </div>
-      </article>
+        <article v-for="(row, index) in p.rows.value" :key="row.id" class="app-task-card exam-card exam-card--compact app-list-row">
+          <div class="exam-card__head">
+            <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
+            <div class="exam-card__title-wrap">
+              <h2 :title="row.title">{{ row.title }}</h2>
+            </div>
+            <AppStatusTag v-bind="statusOf(row.status)" />
+            <el-button type="primary" @click="handleCardAction(row)">
+              {{ actionText(row) }}
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </el-button>
+          </div>
+        </article>
       </template>
 
       <AppEmptyState v-else description="暂无匹配考试" class="empty-state" />
@@ -125,6 +128,7 @@ import { resolveStatusPresentation } from '@/components/ui/statusPresentation'
 import { formatShortDateTime } from '@/utils/format'
 import { exitExamFullscreen, requestExamFullscreen } from '@/utils/examFullscreen'
 import { usePagedList } from '@/composables/usePagedList'
+import { indexWithPage } from '@/utils/tableIndex'
 
 const router = useRouter()
 const loading = ref(false)
@@ -273,8 +277,7 @@ onMounted(loadExams)
   max-width: 760px;
 }
 
-.exams-toolbar-card,
-.exam-card {
+.exams-toolbar-card {
   border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(193, 198, 214, 0.45);
@@ -317,59 +320,24 @@ onMounted(loadExams)
 }
 
 .exam-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-
-.exam-list-head {
-  display: grid;
-  grid-template-columns: minmax(0, 60%) minmax(0, 1fr) 104px 240px;
-  align-items: center;
-  gap: 12px;
-  padding: 0 14px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-}
-
-.exam-list-head > :first-child {
-  grid-column: 1;
-}
-
-.exam-list-head > :nth-child(2) {
-  grid-column: 3;
-}
-
-.exam-list-head > :nth-child(3) {
-  grid-column: 4;
-}
-
-.exam-card {
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  --app-list-columns: var(--list-columns-exam);
 }
 
 .exam-card__head {
-  display: grid;
-  grid-template-columns: minmax(0, 60%) minmax(0, 1fr) 104px 240px;
-  align-items: center;
-  gap: 12px;
+  display: contents;
 }
 
 .exam-card__head > .exam-card__title-wrap {
-  grid-column: 1;
+  grid-column: 2;
 }
 
 .exam-card__head > .app-status-tag {
-  grid-column: 3;
+  grid-column: 4;
   justify-self: start;
 }
 
 .exam-card__head > .el-button {
-  grid-column: 4;
+  grid-column: 5;
   width: 100%;
 }
 
@@ -463,18 +431,9 @@ onMounted(loadExams)
     align-items: center;
   }
 
-  .exam-list-head {
-    display: none;
-  }
-
-  .exam-card__head {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-
-  .exam-card__head > .exam-card__title-wrap,
-  .exam-card__head > .app-status-tag,
-  .exam-card__head > .el-button {
-    grid-column: auto;
+  .app-list-head,
+  .app-list-row {
+    --app-list-columns: var(--list-columns-three-auto-narrow);
   }
 }
 </style>

@@ -32,6 +32,7 @@
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无操作日志">
+        <el-table-column type="index" label="序号" width="48" align="left" :index="indexWithPage(page, pageSize)" />
         <el-table-column label="时间" min-width="160">
           <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
         </el-table-column>
@@ -79,6 +80,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import { indexWithPage } from '@/utils/tableIndex';
 import { listAuditLogs } from '@/api/admin';
 import type { AuditLogListItem } from '@/types/admin';
 import AppListPagination from '@/components/ui/AppListPagination.vue';

@@ -20,6 +20,7 @@
       </div>
 
       <el-table v-if="row.activities.length" :data="row.activities" size="small" border>
+        <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" fixed />
         <el-table-column prop="businessTitle" label="活动" min-width="280" fixed>
           <template #default="scope">
             <span class="app-table-title-cell" :title="scope.row.businessTitle">{{ scope.row.businessTitle }}</span>
@@ -45,6 +46,7 @@
     <AppDialog v-model="dialogVisible" size="lg" title="未开始名单" @closed="closeDetail">
       <el-alert v-if="error" :title="error" type="error" show-icon />
       <el-table v-if="detail" :data="detail.students" size="small" border v-loading="loading">
+        <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
         <el-table-column label="学生" min-width="280">
           <template #default="scope">
             <div class="participation-student-cell">
@@ -53,10 +55,10 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="参与状态" width="104">
+        <el-table-column label="参与状态" min-width="140">
           <template #default="scope">{{ participationLabel(scope.row.participation) }}</template>
         </el-table-column>
-        <el-table-column label="完成情况" width="104">
+        <el-table-column label="完成情况" min-width="140">
           <template #default="scope">{{ completionLabel(scope.row.completion) }}</template>
         </el-table-column>
         <el-table-column label="提交时间" min-width="180">
@@ -75,6 +77,7 @@
 import { useTeacherParticipation } from '@/composables/useTeacherParticipation';
 import type { TeacherParticipationOverview } from '@/types/analysis';
 import { formatScore } from '@/utils/format';
+import { plainIndex } from '@/utils/tableIndex';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 

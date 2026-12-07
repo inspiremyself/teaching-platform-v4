@@ -23,6 +23,14 @@
         stripe
         @sort-change="platformContent.subjectsList.onSortChange"
       >
+        <el-table-column
+          type="index"
+          label="序号"
+          width="48"
+          align="left"
+          fixed
+          :index="indexWithPage(platformContent.subjectsList.page.value, platformContent.subjectsList.pageSize.value)"
+        />
         <el-table-column label="学科" min-width="280" sortable="custom" prop="name" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
@@ -31,7 +39,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="104">
+        <el-table-column label="状态" min-width="140">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('platformSubjectStatus', row.status)" />
           </template>
@@ -101,6 +109,14 @@
         stripe
         @sort-change="platformContent.textbooksList.onSortChange"
       >
+        <el-table-column
+          type="index"
+          label="序号"
+          width="48"
+          align="left"
+          fixed
+          :index="indexWithPage(platformContent.textbooksList.page.value, platformContent.textbooksList.pageSize.value)"
+        />
         <el-table-column label="教材" min-width="280" sortable="custom" prop="title" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
@@ -150,12 +166,20 @@
         stripe
         @sort-change="platformContent.coursewaresList.onSortChange"
       >
+        <el-table-column
+          type="index"
+          label="序号"
+          width="48"
+          align="left"
+          fixed
+          :index="indexWithPage(platformContent.coursewaresList.page.value, platformContent.coursewaresList.pageSize.value)"
+        />
         <el-table-column prop="title" label="标题" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
             <span class="app-table-title-cell" :title="row.title">{{ row.title }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="104">
+        <el-table-column label="状态" min-width="140">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('coursewareStatus', row.status)" />
           </template>
@@ -163,7 +187,7 @@
         <el-table-column label="小节数" min-width="160">
           <template #default="{ row }">{{ row.sectionCount }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="320" align="left" fixed="right">
+        <el-table-column label="操作" width="440" align="left" fixed="right">
           <template #default="{ row }">
             <div class="app-action-cell">
               <el-button link type="primary" :disabled="row.status !== 'DRAFT'" @click="onEdit(row.id)">
@@ -225,6 +249,13 @@
         stripe
         @sort-change="platformContent.textbookSectionsList.onSortChange"
       >
+        <el-table-column
+          type="index"
+          label="序号"
+          width="48"
+          align="left"
+          :index="indexWithPage(platformContent.textbookSectionsList.page.value, platformContent.textbookSectionsList.pageSize.value)"
+        />
         <el-table-column prop="title" label="小节" min-width="280" sortable="custom">
           <template #default="{ row }">
             <span class="app-table-title-cell" :title="row.heading">{{ row.heading }}</span>
@@ -331,6 +362,14 @@
         class="admin-platform-content__grants"
         @sort-change="platformContent.grantsList.onSortChange"
       >
+        <el-table-column
+          type="index"
+          label="序号"
+          width="48"
+          align="left"
+          fixed
+          :index="indexWithPage(platformContent.grantsList.page.value, platformContent.grantsList.pageSize.value)"
+        />
         <el-table-column label="授权学校" min-width="280" sortable="custom" prop="schoolId" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
@@ -427,6 +466,7 @@ import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import ContentPreview from '@/components/content-preview/ContentPreview.vue';
 import { platformContentKey } from '@/composables/usePlatformContent';
 import type { MountPayload, PlatformSubjectItem, SectionPayload, TextbookSectionItem } from '@/types/platformContent';
+import { indexWithPage } from '@/utils/tableIndex';
 
 const platformContent = inject(platformContentKey)!;
 

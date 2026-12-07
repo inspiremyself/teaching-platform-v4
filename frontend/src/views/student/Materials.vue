@@ -46,9 +46,16 @@
       <span class="student-materials-updates__latest">{{ highlightedRows[0]?.title ?? '暂无资料' }}</span>
     </section>
 
-    <section class="student-materials-list" v-loading="loading">
+    <section class="student-materials-list app-list-table" v-loading="loading">
       <template v-if="p.rows.value.length">
-        <article v-for="row in p.rows.value" :key="row.id" class="material-row-card">
+        <div class="app-list-head" role="row">
+          <span class="app-list-index" role="columnheader">序号</span>
+          <span role="columnheader"></span>
+          <span role="columnheader">资料名称</span>
+          <span role="columnheader">操作</span>
+        </div>
+        <article v-for="(row, index) in p.rows.value" :key="row.id" class="material-row-card app-list-row">
+          <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
           <div :class="['material-row-card__icon', `material-row-card__icon--${fileTone(row)}`]">
             <span class="material-symbols-outlined">{{ fileIcon(row) }}</span>
           </div>
@@ -105,6 +112,7 @@ import { ElMessage } from 'element-plus';
 import { downloadMaterial, listMaterials } from '@/api/materials';
 import type { MaterialItem, MaterialVisibility } from '@/types/material';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 
 const loading = ref(false);
 const p = usePagedList<MaterialItem>({
@@ -195,8 +203,7 @@ onMounted(fetchData);
 
 .student-materials-hero,
 .student-materials-toolbar,
-.materials-summary-card,
-.material-row-card {
+.materials-summary-card {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
@@ -475,18 +482,7 @@ onMounted(fetchData);
 }
 
 .student-materials-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.material-row-card {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1.5fr) minmax(220px, 0.55fr);
-  gap: 18px;
-  align-items: center;
-  padding: 20px 22px;
-  border-radius: 16px;
+  --app-list-columns: var(--list-columns-materials-student);
 }
 
 .material-row-card__main {
@@ -577,9 +573,13 @@ onMounted(fetchData);
 
 @media (max-width: 1280px) {
   .student-materials-hero,
-  .student-materials-summary-grid,
-  .material-row-card {
+  .student-materials-summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .app-list-head,
+  .app-list-row {
+    --app-list-columns: var(--list-columns-icon-narrow);
   }
 
   .material-row-card__title-line,
@@ -598,8 +598,7 @@ onMounted(fetchData);
 @media (max-width: 768px) {
   .student-materials-hero,
   .student-materials-toolbar,
-  .materials-summary-card,
-  .material-row-card {
+  .materials-summary-card {
     padding: 18px;
     border-radius: 16px;
   }

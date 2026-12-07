@@ -1,8 +1,15 @@
 <template>
   <div class="question-config-list">
-    <div v-if="items.length" class="question-config-list__items">
-      <article v-for="(item, index) in items" :key="item.localId" class="question-config-list__card">
-        <div class="question-config-list__main">
+    <div v-if="items.length" class="question-config-list__items app-list-table">
+      <div class="app-list-head" role="row">
+        <span class="app-list-index" role="columnheader">序号</span>
+        <span role="columnheader">题目</span>
+        <span role="columnheader">操作</span>
+      </div>
+      <article v-for="(item, index) in items" :key="item.localId" class="app-list-row" role="row">
+        <span class="app-list-index">{{ plainIndex(index) }}</span>
+
+        <div class="question-config-list__main" role="cell">
           <div class="question-config-list__topline">
             <div class="question-config-list__badges">
               <span class="question-config-list__badge question-config-list__badge--accent">
@@ -27,7 +34,7 @@
           </p>
         </div>
 
-        <div class="question-config-list__side">
+        <div class="question-config-list__side" role="cell">
           <label class="question-config-list__score-field">
             <span>分值</span>
             <el-input-number
@@ -96,6 +103,7 @@
 <script setup lang="ts">
 import { TYPED_EDITOR_LABELS } from '@/components/typed-editor/constants'
 import type { ConfiguredQuestionItem } from '@/types/question-config'
+import { plainIndex } from '@/utils/tableIndex'
 
 const props = withDefaults(
   defineProps<{
@@ -172,20 +180,7 @@ const handleScoreChange = (localId: string, value: number | undefined) => {
 }
 
 .question-config-list__items {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.question-config-list__card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96));
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.05);
+  --app-list-columns: var(--list-columns-question-config);
 }
 
 .question-config-list__main,
@@ -325,8 +320,9 @@ const handleScoreChange = (localId: string, value: number | undefined) => {
 }
 
 @media (max-width: 900px) {
-  .question-config-list__card {
-    grid-template-columns: 1fr;
+  .app-list-head,
+  .app-list-row {
+    --app-list-columns: var(--list-columns-simple-narrow);
   }
 
   .question-config-list__actions {

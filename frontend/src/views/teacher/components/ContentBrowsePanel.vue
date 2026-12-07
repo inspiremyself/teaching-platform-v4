@@ -90,31 +90,41 @@
       <el-button @click="onOpenAssignments">布置记录</el-button>
     </section>
 
-    <section class="teacher-content__list" v-loading="teacherContent.loading.value">
+    <section class="teacher-content__list app-list-table" v-loading="teacherContent.loading.value">
       <AppEmptyState v-if="p.rows.value.length === 0" description="暂无可浏览的课件" />
-      <el-card
-        v-for="item in p.rows.value"
-        :key="item.id"
-        class="teacher-content__card"
-        shadow="never"
-      >
-        <div class="teacher-content__card-head">
-          <span class="teacher-content__title">{{ item.title }}</span>
-          <el-tag size="small" type="info">{{ item.sectionCount }} 小节</el-tag>
+      <template v-if="p.rows.value.length">
+        <div class="app-list-head" role="row">
+          <span class="app-list-index" role="columnheader">序号</span>
+          <span role="columnheader">课件</span>
+          <span role="columnheader">操作</span>
         </div>
-        <p class="teacher-content__subtitle">{{ item.subtitle }}</p>
-        <div class="teacher-content__actions app-action-cell">
-          <el-button link type="primary" @click="onOpen(item.id)">查看小节</el-button>
-          <el-button
-            v-if="item.status === COURSEWARE_STATUS.PUBLISHED"
-            link
-            type="primary"
-            @click="onAssign(item.id)"
-          >
-            布置
-          </el-button>
-        </div>
-      </el-card>
+        <el-card
+          v-for="(item, index) in p.rows.value"
+          :key="item.id"
+          class="teacher-content__card app-list-row"
+          shadow="never"
+        >
+          <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
+          <span class="teacher-content__main">
+            <span class="teacher-content__card-head">
+              <span class="teacher-content__title">{{ item.title }}</span>
+              <el-tag size="small" type="info">{{ item.sectionCount }} 小节</el-tag>
+            </span>
+            <span class="teacher-content__subtitle">{{ item.subtitle }}</span>
+          </span>
+          <span class="teacher-content__actions app-action-cell">
+            <el-button link type="primary" @click="onOpen(item.id)">查看小节</el-button>
+            <el-button
+              v-if="item.status === COURSEWARE_STATUS.PUBLISHED"
+              link
+              type="primary"
+              @click="onAssign(item.id)"
+            >
+              布置
+            </el-button>
+          </span>
+        </el-card>
+      </template>
       <AppListPagination
         :page="p.page.value"
         :page-size="p.pageSize.value"
@@ -155,6 +165,7 @@
         />
       </el-select>
       <el-table :data="teacherContent.assignments.value" empty-text="该班级暂无布置记录">
+        <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
         <el-table-column prop="coursewareTitle" label="课件" min-width="280">
           <template #default="scope">
             <span class="app-table-title-cell" :title="scope.row.coursewareTitle">{{ scope.row.coursewareTitle }}</span>
@@ -186,6 +197,7 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage, plainIndex } from '@/utils/tableIndex';
 import { ElMessage } from 'element-plus';
 import { listClasses } from '@/api/classes';
 import { getTeacherCoursewareVisibility } from '@/api/teacherContent';
@@ -284,14 +296,27 @@ const onAssignmentCreated = async () => {
   margin-bottom: 16px;
 }
 
+.teacher-content__list {
+  --app-list-columns: var(--list-columns-content);
+}
+
 .teacher-content__card {
-  margin-bottom: 12px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.teacher-content__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .teacher-content__card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .teacher-content__title {
@@ -299,8 +324,8 @@ const onAssignmentCreated = async () => {
 }
 
 .teacher-content__subtitle {
-  margin: 6px 0 0;
-  color: #6b7785;
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
@@ -310,7 +335,6 @@ const onAssignmentCreated = async () => {
 .teacher-content__actions {
   display: flex;
   gap: var(--space-2);
-  margin-top: var(--space-2);
 }
 
 .teacher-content__section {

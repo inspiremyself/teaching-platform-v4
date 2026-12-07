@@ -36,6 +36,7 @@
       </div>
 
       <el-table :data="answerItems" :row-key="itemKey" class="batch-grade-table">
+        <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
         <el-table-column label="题项" min-width="280" fixed>
           <template #default="scope">
             <button type="button" class="batch-question-link" @click="goDetail(itemKey(scope.row))">
@@ -140,6 +141,7 @@ import BehaviorSummaryCard from './components/BehaviorSummaryCard.vue';
 import type { StepBrief } from './components/BehaviorSummaryCard.vue';
 import type { LabQuestionType, LabReportAnswerItem, LabReportDetail, LabReportItem } from '@/types/lab';
 import { extractReportImages } from '@/utils/labReportImages';
+import { plainIndex } from '@/utils/tableIndex';
 import {
   buildScoringSummary,
   createGradingDraft,

@@ -42,7 +42,7 @@
       </AppToolbarCard>
     </div>
 
-    <section class="student-homework-list" v-loading="loading">
+    <section class="student-homework-list app-list-table" v-loading="loading">
       <div v-if="loadError" class="state-card">
         <AppEmptyState tone="error" title="作业任务加载失败" :description="loadError">
           <template #actions>
@@ -51,15 +51,22 @@
         </AppEmptyState>
       </div>
       <template v-else-if="p.rows.value.length">
-          <article v-for="row in p.rows.value" :key="row.id" class="app-task-card student-homework-card student-homework-card--compact">
-            <div class="student-homework-card__head">
-              <div class="student-homework-card__title-wrap">
-                <h2 :title="row.title">{{ row.title }}</h2>
-              </div>
-              <AppStatusTag :tone="statusTone(row.submissionStatus)" :label="submissionStatusLabel(row.submissionStatus)" />
-              <el-button type="primary" @click="goDetail(row.id)">进入详情页</el-button>
+        <div class="app-list-head" role="row">
+          <span class="app-list-index" role="columnheader">序号</span>
+          <span role="columnheader">作业任务</span>
+          <span role="columnheader">状态</span>
+          <span role="columnheader">操作</span>
+        </div>
+        <article v-for="(row, index) in p.rows.value" :key="row.id" class="app-task-card student-homework-card student-homework-card--compact app-list-row">
+          <div class="student-homework-card__head">
+            <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
+            <div class="student-homework-card__title-wrap">
+              <h2 :title="row.title">{{ row.title }}</h2>
             </div>
-          </article>
+            <AppStatusTag :tone="statusTone(row.submissionStatus)" :label="submissionStatusLabel(row.submissionStatus)" />
+            <el-button type="primary" @click="goDetail(row.id)">进入详情页</el-button>
+          </div>
+        </article>
       </template>
 
       <AppEmptyState v-else description="暂无匹配作业" />
@@ -88,6 +95,7 @@ import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 
 const router = useRouter();
 const loading = ref(false);
@@ -331,19 +339,7 @@ onMounted(fetchData);
 }
 
 .student-homework-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-}
-
-.student-homework-card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 24px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  --app-list-columns: var(--list-columns-task);
 }
 
 .student-homework-card__header {
@@ -414,16 +410,19 @@ onMounted(fetchData);
 }
 
 @media (max-width: 1024px) {
-  .student-homework-list,
   .student-summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .app-list-head,
+  .app-list-row {
+    --app-list-columns: var(--list-columns-task-narrow);
   }
 }
 
 @media (max-width: 900px) {
   .student-homeworks-hero,
   .student-toolbar-card,
-  .student-homework-card,
   .student-summary-card {
     padding: 20px;
     border-radius: 16px;
@@ -514,21 +513,8 @@ onMounted(fetchData);
   flex-wrap: nowrap;
 }
 
-.student-homework-list {
-  gap: 10px;
-}
-
-.student-homework-card {
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: 12px;
-}
-
 .student-homework-card__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 12px;
+  display: contents;
 }
 
 .student-homework-card__title-wrap {

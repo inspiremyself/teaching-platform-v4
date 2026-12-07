@@ -43,6 +43,13 @@
           @selection-change="handleSelectionChange"
         >
           <el-table-column type="selection" width="56" reserve-selection />
+          <el-table-column
+            type="index"
+            label="序号"
+            width="48"
+            align="left"
+            :index="indexWithPage(p.page.value, p.pageSize.value)"
+          />
           <el-table-column label="题目" min-width="280">
             <template #default="{ row }">
               <div class="question-picker-dialog__cell-main">
@@ -104,6 +111,7 @@ import AppMetaChip from '@/components/ui/AppMetaChip.vue'
 import { QUESTION_TYPED_EDITOR_KIND_OPTIONS, TYPED_EDITOR_LABELS } from '@/components/typed-editor/constants'
 import { parseQuestionAnswerArray } from '@/components/typed-editor/hydrators/fromQuestion'
 import { defaultScoreByType } from '@/constants/questionScoreDefaults'
+import { indexWithPage } from '@/utils/tableIndex'
 import QuestionConfigList from './QuestionConfigList.vue'
 
 const props = withDefaults(defineProps<{ visible: boolean; validateJudgeFormat?: boolean }>(), {

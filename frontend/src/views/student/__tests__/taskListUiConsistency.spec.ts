@@ -92,7 +92,7 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     }
     for (const page of pages()) {
       expect(page).toContain('AppToolbarCard')
-      expect(page).toContain('gap: 12px')
+      expect(page).toMatch(/gap: (?:12px|var\(--space-3\))/)
       expect(page).toContain('@click="resetFilters"')
     }
     expect(materials()).toContain('student-materials-toolbar')
@@ -138,36 +138,37 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     }
   })
 
-  it('考试列表补轻量表头并收窄标题列，且不扩散到实验/作业', () => {
-    const exam = exams()
-    expect(exam).toContain('class="exam-list-head"')
-    expect(exam).toContain('aria-hidden="true"')
-    for (const label of ['考试任务', '状态', '操作']) {
-      expect(exam).toContain(`<span>${label}</span>`)
+  it('四页列表统一共享表头与序号列，考试表头具备语义列名', () => {
+    for (const page of [...pages(), materials()]) {
+      expect(page).toContain('app-list-head')
+      expect(page).toContain('app-list-index')
+      expect(page).toContain('--app-list-columns: var(--list-columns-')
     }
-    expect(exam).toContain('grid-template-columns: minmax(0, 60%) minmax(0, 1fr) 104px 240px')
+    const exam = exams()
+    expect(exam).toContain('class="exam-list-head app-list-head" role="row"')
+    expect(exam).toContain('<span class="app-list-index" role="columnheader">序号</span>')
+    expect(exam).toContain('<span role="columnheader" aria-hidden="true"></span>')
+    for (const label of ['考试任务', '状态', '操作']) {
+      expect(exam).toContain(`<span role="columnheader">${label}</span>`)
+    }
+    expect(exam).toContain('--app-list-columns: var(--list-columns-exam)')
     expect(exam).toContain('.exam-card__head > .exam-card__title-wrap {')
     expect(exam).toContain('.exam-card__head > .app-status-tag {')
     expect(exam).toContain('.exam-card__head > .el-button {')
-    expect(mediaBlock(exam, 768)).toMatch(/\.exam-list-head\s*\{\s*display:\s*none;\s*\}/)
-    expect(mediaBlock(exam, 768)).toContain('grid-template-columns: minmax(0, 1fr) auto auto')
-    expect(mediaBlock(exam, 768)).toContain('grid-column: auto')
+    expect(mediaBlock(exam, 768)).toContain('--app-list-columns: var(--list-columns-three-auto-narrow)')
     expect(labs()).not.toContain('exam-list-head')
     expect(homeworks()).not.toContain('exam-list-head')
   })
 
-  it('三域卡片统一单行骨架、12px 14px padding、8px 行距和 10px 卡距', () => {
+  it('三域卡片统一单行骨架与共享表格行外壳', () => {
     for (const page of pages()) {
       expect(page).toContain('article')
       expect(page).toContain('app-task-card')
+      expect(page).toContain('app-list-row')
       expect(page).not.toContain('app-task-meta-grid')
       expect(page).toContain(':title="row.title"')
-      expect(page).toContain('padding: 12px 14px')
-      expect(page).toContain('gap: 8px')
+      expect(page).toContain('--app-list-columns: var(--list-columns-')
     }
-    expect(labs()).toContain('gap: 10px')
-    expect(homeworks()).toContain('gap: 10px')
-    expect(exams()).toContain('gap: 10px')
     expect(labs()).not.toContain('student-lab-card__meta-grid')
     expect(homeworks()).not.toContain('student-homework-card__info-row')
     expect(exams()).not.toContain('exam-card__info-row')
@@ -186,31 +187,22 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     expect(exams()).not.toContain('exam-card__footer')
   })
 
-  it('单行规格下按钮始终与标题同行，768px 仅恢复考试卡片列模板', () => {
-    const pagesWithCards = pages()
-    const cardButtonRules = [
-      '.student-lab-card__row .el-button',
-      '.student-homework-card__head .el-button',
-      '.exam-card__head .el-button',
-    ]
-    const cardHeadSelectors = [
-      '.student-lab-card__row',
-      '.student-homework-card__head',
-      '.exam-card__head',
-    ]
-
-    pagesWithCards.forEach((page, index) => {
-      expect(page).not.toContain(cardButtonRules[index])
-      expect(page).toContain('@media (max-width: 768px)')
-      expect(page).not.toContain('@media (max-width: 1280px)')
+  it('窄屏下表头与行共用同一列模板，主按钮仍与标题同行', () => {
+    for (const page of pages()) {
+      expect(page).not.toContain('.student-lab-card__row .el-button')
+      expect(page).not.toContain('.student-homework-card__head .el-button')
+      expect(page).not.toContain('.exam-card__head .el-button')
+      let hasNarrowTemplate = false
       for (const width of [1024, 768]) {
-        if (index === 2 && width === 768) {
-          expect(mediaBlock(page, width)).toContain(cardHeadSelectors[index])
-        } else {
-          expect(mediaBlock(page, width)).not.toContain(cardHeadSelectors[index])
+        const block = mediaBlock(page, width)
+        if (block.includes('--app-list-columns')) {
+          hasNarrowTemplate = true
+          expect(block).toContain('.app-list-head')
+          expect(block).toContain('.app-list-row')
         }
       }
-    })
+      expect(hasNarrowTemplate).toBe(true)
+    }
   })
 
   it('状态解析继续走共享语义层且保留真实加载/错误/空态', () => {

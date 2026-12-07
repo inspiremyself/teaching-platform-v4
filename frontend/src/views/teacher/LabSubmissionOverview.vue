@@ -14,7 +14,8 @@
       <span class="workbench-meta__item workbench-meta__item--accent">{{ overview?.labTitle || '暂无实验' }}</span>
     </template>
     <AppTableCard v-loading="loading">
-      <el-table :data="p.rows.value" empty-text="暂无总览数据" :header-cell-style="headerCellStyle" @sort-change="p.onSortChange">
+      <el-table :data="p.rows.value" empty-text="暂无总览数据" @sort-change="p.onSortChange">
+        <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
         <el-table-column prop="studentName" label="学生" min-width="280" fixed sortable="custom">
           <template #default="{ row: student }">
             <button type="button" class="overview-student-link" @click="goStudentSubmissions(student.studentId, student.studentName, student.studentNo)">
@@ -42,7 +43,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="提交状态" width="104">
+        <el-table-column label="提交状态" min-width="140">
           <template #default="{ row: student }">
             <AppStatusTag v-if="student.submitStatus" :tone="statusTone(student.submitStatus)" :label="statusLabel(student.submitStatus)" />
             <span v-else class="overview-matrix__muted">未提交</span>
@@ -65,7 +66,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="风险" width="104">
+        <el-table-column label="风险" min-width="140">
           <template #default="{ row: student }">
             <AppStatusTag v-bind="resolveStatusOf('behaviorRisk', riskKeyOf(student.behavior))" size="small" />
           </template>
@@ -93,6 +94,7 @@ import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 import type { LabReportStatus, LabSubmissionOverview, LabSubmissionOverviewCell, LabSubmissionOverviewStudent } from '@/types/lab';
 import { resolveStatusPresentation, resolveStatusOf } from '@/components/ui/statusPresentation';
 import {
@@ -164,7 +166,6 @@ const statusLabel = (status?: LabReportStatus | null) => (status ? statusOf(stat
 
 const statusTone = (status?: LabReportStatus | null) => (status ? statusOf(status).tone : 'neutral');
 
-const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWeight: 700 });
 const cellOf = (row: LabSubmissionOverviewStudent, stepId: number): LabSubmissionOverviewCell | undefined =>
   row.cells.find(cell => cell.stepId === stepId);
 const goBlankRegrade = () => router.push(`/teacher/labs/${labId()}/blank-regrade/batch`);

@@ -196,6 +196,50 @@
   gap: var(--space-2);
 }
 
+/* 列表表头 / 序号 / 行外壳：表头与行共用 --app-list-columns（2026-12-06） */
+.app-list-table {
+  border: 1px solid var(--table-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.app-list-head {
+  display: grid;
+  grid-template-columns: var(--app-list-columns, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 14px;
+  background: var(--table-header-bg);
+  color: var(--table-header-text);
+  font-size: var(--table-header-font-size);
+  font-weight: var(--table-header-font-weight);
+  border-bottom: 1px solid var(--table-border);
+}
+
+.app-list-head > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-list-row {
+  display: grid;
+  grid-template-columns: var(--app-list-columns, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 14px;
+  border-bottom: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+}
+
+.app-list-index {
+  width: var(--table-index-width);
+  color: var(--color-text-muted);
+  font-size: var(--table-header-font-size);
+}
+
 /* 工具栏筛选控件统一弹性比例：搜索 flex:2 / 下限 240px，下拉 flex:1 / 下限 140px */
 .app-search-field {
   flex: 2 1 240px;

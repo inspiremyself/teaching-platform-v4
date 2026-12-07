@@ -44,16 +44,21 @@
 
           <div class="lab-steps-console__panel-body lab-steps-console__panel-body--steps" v-loading="loading">
             <div class="lab-steps-console__step-list">
-              <button
-                v-for="row in p.rows.value"
-                :key="row.id"
-                type="button"
-                class="lab-steps-console__step-card"
-                :class="{ 'is-active': row.id === activeExistingStepId, 'is-ready': isStepConfigured(row) }"
-                @click="selectStep(row.id)"
-              >
-                <div class="lab-steps-console__step-card-top">
-                  <div class="lab-steps-console__step-index">{{ String(row.stepNo).padStart(2, '0') }}</div>
+              <div class="app-list-table">
+                <div class="app-list-head" role="row">
+                  <span class="app-list-index" role="columnheader">序号</span>
+                  <span role="columnheader">步骤</span>
+                  <span role="columnheader">操作</span>
+                </div>
+                <button
+                  v-for="(row, index) in p.rows.value"
+                  :key="row.id"
+                  type="button"
+                  class="lab-steps-console__step-card app-list-row"
+                  :class="{ 'is-active': row.id === activeExistingStepId, 'is-ready': isStepConfigured(row) }"
+                  @click="selectStep(row.id)"
+                >
+                  <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
                   <div class="lab-steps-console__step-copy">
                     <div class="lab-steps-console__step-topline">
                       <span>{{ getLabQuestionTypeLabel(normalizeLabQuestionType(row.questionType)) }}</span>
@@ -61,14 +66,11 @@
                     </div>
                     <strong>{{ row.title }}</strong>
                     <p>{{ summarizeText(row.content, 40) || '未填写题项说明' }}</p>
+                    <span class="lab-steps-console__step-state" :class="{ 'is-ready': isStepConfigured(row) }">
+                      {{ isStepConfigured(row) ? '已配置' : '待完善' }}
+                    </span>
                   </div>
-                </div>
-
-                <div class="lab-steps-console__step-card-bottom">
-                  <span class="lab-steps-console__step-state" :class="{ 'is-ready': isStepConfigured(row) }">
-                    {{ isStepConfigured(row) ? '已配置' : '待完善' }}
-                  </span>
-                  <div class="lab-steps-console__step-actions">
+                  <div class="lab-steps-console__step-actions app-action-cell">
                     <button
                       type="button"
                       class="lab-steps-console__inline-copy"
@@ -87,8 +89,8 @@
                       <span class="material-symbols-outlined">delete</span>
                     </button>
                   </div>
-                </div>
-              </button>
+                </button>
+              </div>
 
               <button type="button" class="lab-steps-console__add-step" @click="openCreatePanel">
                 <span class="material-symbols-outlined">add_circle</span>
@@ -419,6 +421,7 @@ import { inject } from 'vue';
 import { LabStepsKey } from '@/composables/useLabSteps';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
+import { indexWithPage } from '@/utils/tableIndex';
 const { ref, QuestionPickerDialog, FillBlankEditor, ObjectiveEditor, SubjectiveEditor, TypedEditorShell, getLabQuestionTypeLabel, normalizeLabQuestionType, loading, submitting, rows, activeExistingStepId, fillBlankEditorRef, fillBlankEditorPromptRef, typedEditor, form, subjectiveKeywords, subjectiveSettings, fillSettings, codeSettings, pickerVisible, copyDialogVisible, copying, copyCode, copyPreview, labSummaryTitle, sortedRows, totalScore, currentQuestionTypeLabel, allowPasteLabel, typedValidationMessages, contentLength, isReadyToSubmit, completionSummary, currentActionLabel, activeStepHeading, completionHint, summarizeText, openCreatePanel, selectStep, handleQuestionTypeChange, updateObjectiveOptionContent, updateBlankAnswer, removeBlank, triggerBlankInsert, insertBlankToken, addKeyword, removeKeyword, updateSubjectiveAnswer, isStepConfigured, submitForm, openCopyDialog, confirmCopyToBank, openQuestionBankPicker, applyPickedQuestion, remove, p } = inject(LabStepsKey)!;
 const onSortByChange = (value: unknown) => {
   if (typeof value !== 'string') return;
@@ -616,12 +619,17 @@ const onSortByChange = (value: unknown) => {
 }
 
 .lab-steps-console__step-list {
+  --app-list-columns: var(--list-columns-content);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.lab-steps-console__step-card,
+.lab-steps-console__step-card {
+  text-align: left;
+  cursor: pointer;
+}
+
 .lab-steps-console__add-step {
   width: 100%;
   border: 1px solid var(--color-border-soft);
@@ -631,15 +639,6 @@ const onSortByChange = (value: unknown) => {
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-.lab-steps-console__step-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  text-align: left;
-}
-
-.lab-steps-console__step-card:hover,
 .lab-steps-console__add-step:hover {
   border-color: #99f6e4;
   box-shadow: 0 12px 24px rgba(20, 184, 166, 0.12);
@@ -647,40 +646,11 @@ const onSortByChange = (value: unknown) => {
 }
 
 .lab-steps-console__step-card.is-active {
-  border-color: var(--color-brand-teacher-accent);
   background: var(--color-brand-teacher-soft);
-}
-
-.lab-steps-console__step-card-top,
-.lab-steps-console__step-card-bottom {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.lab-steps-console__step-index {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  background: var(--color-border);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  flex-shrink: 0;
-}
-
-.lab-steps-console__step-card.is-active .lab-steps-console__step-index {
-  background: var(--color-brand-teacher);
-  color: var(--color-text-inverse);
 }
 
 .lab-steps-console__step-copy {
   min-width: 0;
-  flex: 1;
 }
 
 .lab-steps-console__step-topline {
@@ -712,6 +682,7 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__step-state {
   display: inline-flex;
   align-items: center;
+  margin-top: var(--space-1);
   min-height: 26px;
   padding: 0 10px;
   border-radius: 999px;
@@ -1072,6 +1043,11 @@ const onSortByChange = (value: unknown) => {
 @media (max-width: 1280px) {
   .lab-steps-console__workspace {
     grid-template-columns: 260px minmax(0, 1fr) 280px;
+  }
+
+  .app-list-head,
+  .app-list-row {
+    --app-list-columns: var(--list-columns-simple-narrow);
   }
 }
 

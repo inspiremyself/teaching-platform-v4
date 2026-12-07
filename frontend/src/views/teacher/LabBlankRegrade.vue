@@ -39,29 +39,36 @@
             </div>
           </div>
 
-          <div v-loading="loadingItems" class="blank-regrade-item-list">
+          <div v-loading="loadingItems" class="blank-regrade-item-list app-list-table">
             <template v-if="p.rows.value.length">
+              <div class="app-list-head" role="row">
+                <span class="app-list-index" role="columnheader">序号</span>
+                <span role="columnheader">题项</span>
+              </div>
               <button
-                v-for="item in p.rows.value"
+                v-for="(item, index) in p.rows.value"
                 :key="item.id"
                 type="button"
-                class="blank-regrade-item-card"
+                class="blank-regrade-item-card app-list-row"
                 :class="{ 'is-active': item.id === selectedExperimentItemId }"
                 @click="selectItem(item.id)"
               >
-                <div class="blank-regrade-item-card__main">
-                  <div class="blank-regrade-item-card__badge">{{ String(item.stepNo).padStart(2, '0') }}</div>
-                  <div>
-                    <div class="blank-regrade-item-card__topline">
-                      <span>{{ questionTypeLabel(item.questionType) }}</span>
-                    </div>
-                    <strong>{{ item.title }}</strong>
-                    <p>{{ item.content || '暂无题项说明' }}</p>
-                  </div>
-                </div>
-                <div class="blank-regrade-item-card__meta">
-                  <span>{{ item.stepScore }} 分</span>
-                </div>
+                <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
+                <span class="blank-regrade-item-cell">
+                  <span class="blank-regrade-item-card__main">
+                    <span class="blank-regrade-item-card__badge">{{ String(item.stepNo).padStart(2, '0') }}</span>
+                    <span>
+                      <span class="blank-regrade-item-card__topline">
+                        <span>{{ questionTypeLabel(item.questionType) }}</span>
+                      </span>
+                      <strong>{{ item.title }}</strong>
+                      <span class="blank-regrade-item-card__description">{{ item.content || '暂无题项说明' }}</span>
+                    </span>
+                  </span>
+                  <span class="blank-regrade-item-card__meta">
+                    <span>{{ item.stepScore }} 分</span>
+                  </span>
+                </span>
               </button>
             </template>
             <div v-else class="blank-regrade-empty blank-regrade-empty--compact">
@@ -129,10 +136,11 @@
             ref="distributionTableRef"
           >
             <el-table-column type="selection" width="56" reserve-selection />
+            <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
             <el-table-column prop="answerText" label="学生答案" min-width="240" />
             <el-table-column prop="normalizedAnswer" label="归一化答案" min-width="220" />
             <el-table-column prop="count" label="人数" width="100" />
-            <el-table-column label="当前判对" width="104">
+            <el-table-column label="当前判对" min-width="140">
               <template #default="scope">
                 <AppStatusTag v-bind="resolveStatusOf('regradeDecision', scope.row.accepted ? 'ACCEPTED' : 'REJECTED')" />
               </template>
@@ -154,6 +162,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage, plainIndex } from '@/utils/tableIndex';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
@@ -409,7 +418,7 @@ initialize();
   font-family: 'DM Sans', sans-serif;
 }
 .blank-regrade-header p,
-.blank-regrade-item-card p,
+.blank-regrade-item-card__description,
 .blank-regrade-current-item p {
   color: var(--color-text-muted);
   line-height: var(--line-height-body);
@@ -488,34 +497,34 @@ initialize();
 }
 
 .blank-regrade-item-list {
+  --app-list-columns: var(--list-columns-score-simple);
+}
+
+.blank-regrade-item-cell {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .blank-regrade-item-card {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
-  background: var(--color-surface);
   text-align: left;
   cursor: pointer;
-  transition: all 0.18s ease;
 }
 
 .blank-regrade-item-card:hover,
 .blank-regrade-item-card.is-active {
-  border-color: var(--color-brand-teacher-accent);
-  box-shadow: 0 14px 28px rgba(20, 184, 166, 0.12);
+  background: var(--color-brand-teacher-soft);
 }
 
 .blank-regrade-item-card__main {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
+}
+
+.blank-regrade-item-card__description {
+  display: block;
 }
 
 .blank-regrade-item-card__badge {

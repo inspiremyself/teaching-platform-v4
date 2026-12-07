@@ -56,9 +56,16 @@
           </div>
         </header>
 
-      <div v-loading="loading" class="materials-list-shell">
+      <div v-loading="loading" class="materials-list-shell app-list-table">
         <template v-if="p.rows.value.length">
-          <article v-for="row in p.rows.value" :key="row.id" class="material-row">
+          <div class="app-list-head" role="row">
+            <span class="app-list-index" role="columnheader">序号</span>
+            <span role="columnheader"></span>
+            <span role="columnheader">资料名称</span>
+            <span role="columnheader">操作</span>
+          </div>
+          <article v-for="(row, index) in p.rows.value" :key="row.id" class="material-row app-list-row">
+            <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
             <div :class="['material-row__icon', `material-row__icon--${fileTone(row.fileName)}`]">
               <span class="material-symbols-outlined">{{ fileIcon(row.fileName) }}</span>
             </div>
@@ -229,6 +236,7 @@ import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 
 const loading = ref(false);
 const uploading = ref(false);
@@ -578,28 +586,8 @@ onMounted(() => {
 }
 
 .materials-list-shell {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  --app-list-columns: var(--list-columns-materials-teacher);
   min-height: 160px;
-}
-
-.material-row {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, var(--color-surface), #fbfdff);
-  border: 1px solid #e5edf7;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.material-row:hover {
-  transform: translateY(-1px);
-  border-color: #bfdbfe;
-  box-shadow: 0 16px 34px rgba(37, 99, 235, 0.08);
 }
 
 .material-row__icon {
@@ -811,13 +799,9 @@ onMounted(() => {
 }
 
 @media (max-width: 1280px) {
-  .material-row {
-    grid-template-columns: 56px minmax(0, 1fr);
-  }
-
-  .material-row__visibility,
-  .material-row__actions {
-    grid-column: 2;
+  .app-list-head,
+  .app-list-row {
+    --app-list-columns: var(--list-columns-icon-narrow);
   }
 
   .material-row__actions {
@@ -845,16 +829,6 @@ onMounted(() => {
   .materials-console {
     padding: 18px;
     border-radius: var(--radius-xl);
-  }
-
-  .material-row {
-    grid-template-columns: 1fr;
-  }
-
-  .material-row__icon,
-  .material-row__visibility,
-  .material-row__actions {
-    grid-column: auto;
   }
 
   .material-row__actions {

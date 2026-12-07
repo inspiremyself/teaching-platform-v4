@@ -27,6 +27,7 @@
         class="blank-batch-table"
         @sort-change="onSortChange"
       >
+        <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
         <el-table-column prop="stepNo" label="题项" min-width="280" fixed sortable="custom">
           <template #default="scope">
             <button type="button" class="blank-batch-question-link" @click="goDetail(scope.row.id)">
@@ -103,6 +104,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
+import { indexWithPage } from '@/utils/tableIndex';
 import {
   getTeacherLabBlankAnswerDistribution,
   listTeacherLabs,

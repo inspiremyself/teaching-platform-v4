@@ -50,14 +50,18 @@ h1, h2, h3, h4, h5, h6 {
 
 /* 全局表格美化 */
 .el-table {
+  border: 1px solid var(--table-border);
   border-radius: var(--radius-lg) !important;
   overflow: hidden;
 }
+.table-card .el-table {
+  border: 0;
+}
 .el-table th.el-table__cell {
-  background-color: var(--color-surface-muted) !important;
-  color: var(--color-text-secondary) !important;
-  font-weight: var(--font-weight-semibold) !important;
-  font-size: var(--font-size-base) !important;
+  background-color: var(--table-header-bg) !important;
+  color: var(--table-header-text) !important;
+  font-weight: var(--table-header-font-weight) !important;
+  font-size: var(--table-header-font-size) !important;
 }
 .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
   background-color: var(--color-surface-muted) !important;

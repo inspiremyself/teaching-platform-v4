@@ -118,31 +118,47 @@
                   </div>
 
                   <div v-if="section.records.length" class="group-section__body">
-                    <div v-if="section.businessType === 'EXAM'" class="exam-record-grid">
-                      <article v-for="record in section.records" :key="record.id" class="exam-record-card">
-                        <div class="exam-record-card__header">
-                          <div class="exam-record-card__identity">
-                            <h4 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h4>
-                            <span class="exam-record-card__type">{{ typeLabel(record.businessType) }}</span>
-                          </div>
-                          <span class="score-pill score-pill--exam">{{ scoreText(record.score) }}</span>
-                        </div>
-                        <div class="exam-record-card__time">{{ formatDateTime(record.gradedAt) }}</div>
-                      </article>
+                    <div v-if="section.businessType === 'EXAM'" class="exam-record-grid app-list-table">
+                    <div class="app-list-head" role="row">
+                      <span class="app-list-index" role="columnheader">序号</span>
+                      <span role="columnheader">项目</span>
+                      <span role="columnheader">类型</span>
+                      <span role="columnheader">成绩</span>
+                      <span role="columnheader">时间</span>
                     </div>
+                    <article v-for="(record, index) in section.records" :key="record.id" class="exam-record-card app-list-row">
+                      <span class="app-list-index">{{ plainIndex(index) }}</span>
+                      <div class="exam-record-card__header">
+                        <div class="exam-record-card__identity">
+                          <h4 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h4>
+                          <span class="exam-record-card__type">{{ typeLabel(record.businessType) }}</span>
+                        </div>
+                        <span class="score-pill score-pill--exam">{{ scoreText(record.score) }}</span>
+                      </div>
+                      <div class="exam-record-card__time">{{ formatDateTime(record.gradedAt) }}</div>
+                    </article>
+                  </div>
 
-                    <div v-else class="record-list">
-                      <article v-for="record in section.records" :key="record.id" class="record-item">
-                        <div class="record-item__top">
-                          <div class="record-item__identity">
-                            <strong class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</strong>
-                            <span class="record-item__type">{{ typeLabel(record.businessType) }}</span>
-                          </div>
-                          <span class="record-item__score">{{ scoreText(record.score) }}</span>
-                        </div>
-                        <div class="record-item__time">{{ formatDateTime(record.gradedAt) }}</div>
-                      </article>
+                  <div v-else class="record-list app-list-table">
+                    <div class="app-list-head" role="row">
+                      <span class="app-list-index" role="columnheader">序号</span>
+                      <span role="columnheader">项目</span>
+                      <span role="columnheader">类型</span>
+                      <span role="columnheader">成绩</span>
+                      <span role="columnheader">时间</span>
                     </div>
+                    <article v-for="(record, index) in section.records" :key="record.id" class="record-item app-list-row">
+                      <span class="app-list-index">{{ plainIndex(index) }}</span>
+                      <div class="record-item__top">
+                        <div class="record-item__identity">
+                          <strong class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</strong>
+                          <span class="record-item__type">{{ typeLabel(record.businessType) }}</span>
+                        </div>
+                        <span class="record-item__score">{{ scoreText(record.score) }}</span>
+                      </div>
+                      <div class="record-item__time">{{ formatDateTime(record.gradedAt) }}</div>
+                    </article>
+                  </div>
                   </div>
 
                   <AppEmptyState v-else description="该分组暂无最近评分记录" />
@@ -162,14 +178,22 @@
                 </div>
               </template>
 
-              <div v-if="recentHighlights.length" class="recent-record-list">
-                <article v-for="record in recentHighlights" :key="record.id" class="recent-record-item">
+              <div v-if="recentHighlights.length" class="recent-record-list app-list-table">
+                <div class="app-list-head" role="row">
+                  <span class="app-list-index" role="columnheader">序号</span>
+                  <span role="columnheader">项目</span>
+                  <span role="columnheader">类型</span>
+                  <span role="columnheader">成绩</span>
+                  <span role="columnheader">时间</span>
+                </div>
+                <article v-for="(record, index) in recentHighlights" :key="record.id" class="recent-record-item app-list-row">
+                  <span class="app-list-index">{{ plainIndex(index) }}</span>
                   <div class="recent-record-item__main">
-                    <div class="recent-record-item__type">{{ typeLabel(record.businessType) }}</div>
                     <h3 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h3>
-                    <p>{{ formatDateTime(record.gradedAt) }} · 已纳入成绩总览</p>
+                    <div class="recent-record-item__type">{{ typeLabel(record.businessType) }}</div>
+                    <div class="recent-record-item__score">{{ scoreText(record.score) }}</div>
+                    <div class="recent-record-item__time">{{ formatDateTime(record.gradedAt) }} · 已纳入成绩总览</div>
                   </div>
-                  <div class="recent-record-item__score">{{ scoreText(record.score) }}</div>
                 </article>
               </div>
 
@@ -200,10 +224,17 @@
                   </div>
                 </div>
 
-                <div class="feedback-list">
-                  <article v-for="item in feedbackNotes" :key="item.title" :class="['feedback-item', `feedback-item--${item.tone}`]">
-                    <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
-                    <p>{{ item.description }}</p>
+                <div class="feedback-list app-list-table">
+                  <div class="app-list-head" role="row">
+                    <span class="app-list-index" role="columnheader">序号</span>
+                    <span role="columnheader">标题与说明</span>
+                  </div>
+                  <article v-for="(item, index) in feedbackNotes" :key="item.title" :class="['feedback-item', 'app-list-row', `feedback-item--${item.tone}`]">
+                    <span class="app-list-index">{{ plainIndex(index) }}</span>
+                    <div class="feedback-item__content">
+                      <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
+                      <p>{{ item.description }}</p>
+                    </div>
                   </article>
                 </div>
               </div>
@@ -221,10 +252,17 @@
                 </div>
               </template>
 
-              <div class="action-list">
-                <article v-for="item in actionableInsights" :key="item.title" :class="['action-item', `action-item--${item.tone}`]">
-                  <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
-                  <p>{{ item.description }}</p>
+              <div class="action-list app-list-table">
+                <div class="app-list-head" role="row">
+                  <span class="app-list-index" role="columnheader">序号</span>
+                  <span role="columnheader">标题与说明</span>
+                </div>
+                <article v-for="(item, index) in actionableInsights" :key="item.title" :class="['action-item', 'app-list-row', `action-item--${item.tone}`]">
+                  <span class="app-list-index">{{ plainIndex(index) }}</span>
+                  <div class="action-item__content">
+                    <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
+                    <p>{{ item.description }}</p>
+                  </div>
                 </article>
               </div>
             </el-card>
@@ -240,6 +278,7 @@ import { inject } from 'vue';
 import { ScoresKey } from '@/composables/useScores';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { formatDateTime, formatScore } from '@/utils/format';
+import { plainIndex } from '@/utils/tableIndex';
 const { loading, loaded, loadError, summaryCards, groupedScores, recentRecords, feedbackNotes, primarySummaryCard, secondarySummaryCards, completionRateNumeric, completionRateDisplay, completedItemsDisplay, strongestGroup, scoreLevelLabel, overallInterpretation, recentHighlights, performanceLabel, groupSections, actionableInsights, loadScores, secondaryMetricIcon, typeLabel } = inject(ScoresKey)!;
 
 const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: true })} 分`;
@@ -634,22 +673,21 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   color: var(--color-brand-teacher);
   font-weight: var(--font-weight-bold);
 }
-.exam-record-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+.exam-record-grid,
+.record-list,
+.recent-record-list {
+  --app-list-columns: var(--list-columns-score-record);
 }
-.exam-record-card {
-  padding: 18px;
-  border-radius: 16px;
-  border: 1px solid #fed7aa;
-  background: linear-gradient(180deg, var(--color-surface), var(--color-warning-soft));
+.feedback-list,
+.action-list {
+  --app-list-columns: var(--list-columns-score-simple);
 }
-.exam-record-card__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
+.exam-record-card__header,
+.exam-record-card__identity,
+.record-item__top,
+.record-item__identity,
+.recent-record-item__main {
+  display: contents;
 }
 .exam-record-card h4 {
   margin: 0;
@@ -674,12 +712,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   color: var(--color-warning-strong);
   background: #ffedd5;
 }
-.exam-record-card__identity {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
 .exam-record-card__type {
   align-self: flex-start;
   padding: var(--space-1) var(--space-2);
@@ -690,35 +722,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   font-weight: var(--font-weight-bold);
 }
 .exam-record-card__time {
-  margin-top: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-}
-.record-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.record-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-.record-item__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.record-item__identity {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
 }
 .record-item__identity strong {
   color: var(--color-text-primary);
@@ -742,22 +747,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
-.recent-record-list,
-.feedback-list,
-.action-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.recent-record-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: center;
-  padding: 18px 20px;
-  border-radius: 16px;
-  background: var(--color-bg-app);
-}
 .recent-record-item__type {
   display: inline-flex;
   align-items: center;
@@ -769,11 +758,10 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   font-weight: 700;
 }
 .recent-record-item h3 {
-  margin: 10px 0 0;
+  margin: 0;
   color: #191c22;
 }
-.recent-record-item p {
-  margin: 6px 0 0;
+.recent-record-item__time {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -824,10 +812,9 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   line-height: var(--line-height-body);
   font-size: var(--font-size-base);
 }
-.feedback-item,
-.action-item {
-  padding: 16px 18px;
-  border-radius: 16px;
+.feedback-item__content,
+.action-item__content {
+  min-width: 0;
 }
 .feedback-item strong,
 .action-item strong {
@@ -869,7 +856,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 
   .overall-card__metric-row,
   .group-section__header,
-  .recent-record-item,
   .card-header-row {
     flex-direction: column;
     align-items: flex-start;
@@ -884,8 +870,20 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
     gap: 8px;
   }
 
-  .exam-record-grid {
-    grid-template-columns: 1fr;
+  .exam-record-grid .app-list-head,
+  .exam-record-grid .app-list-row,
+  .record-list .app-list-head,
+  .record-list .app-list-row,
+  .recent-record-list .app-list-head,
+  .recent-record-list .app-list-row {
+    --app-list-columns: var(--list-columns-three-auto-narrow);
+  }
+
+  .feedback-list .app-list-head,
+  .feedback-list .app-list-row,
+  .action-list .app-list-head,
+  .action-list .app-list-row {
+    --app-list-columns: var(--list-columns-score-simple);
   }
 }
 @media (max-width: 640px) {
@@ -924,9 +922,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .workspace-main,
 .workspace-side,
 .group-section-list,
-.recent-record-list,
-.feedback-list,
-.action-list,
 .feedback-panel {
   gap: 6px;
 }
@@ -934,10 +929,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .metric-card,
 .scores-card,
 .group-section,
-.recent-record-item,
-.feedback-item,
-.action-item,
-.exam-record-card,
 .feedback-hero {
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
@@ -1000,10 +991,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .metric-card,
 .group-section,
-.recent-record-item,
-.feedback-item,
-.action-item,
-.exam-record-card,
 .feedback-hero {
   padding: 14px;
 }
@@ -1240,30 +1227,9 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
 }
-.exam-record-grid {
-  gap: 6px;
-}
-.exam-record-card {
-  padding: 10px;
-  border-radius: 12px;
-}.exam-record-card p {
-  margin: 4px 0 0;
-  font-size: var(--font-size-xs);
-}
 .score-pill {
   padding: 6px 9px;
   border-radius: 12px;
-  font-size: var(--font-size-xs);
-}
-.recent-record-item {
-  gap: 10px;
-  padding: 10px;
-  border-radius: 12px;
-}
-.recent-record-item h3 {
-  margin: 6px 0 0;}
-.recent-record-item p {
-  margin: 4px 0 0;
   font-size: var(--font-size-xs);
 }
 .recent-record-item__score {
@@ -1290,11 +1256,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   margin: 4px 0 0;
   line-height: var(--line-height-caption);
   font-size: var(--font-size-base);
-}
-.feedback-item,
-.action-item {
-  padding: 8px 10px;
-  border-radius: 12px;
 }
 .feedback-item strong,
 .action-item strong {

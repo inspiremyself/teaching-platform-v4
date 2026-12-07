@@ -41,6 +41,7 @@
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无学科数据" @sort-change="onSortChange">
+        <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="name" label="学科" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
             <div class="identity-cell">
@@ -55,7 +56,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="assignmentCount" label="班级指派" min-width="160" />
-        <el-table-column label="状态" width="104">
+        <el-table-column label="状态" min-width="140">
           <template #default="{ row }">
             <AppStatusTag v-bind="resolveStatusOf('orgSubjectStatus', row.status)" />
           </template>
@@ -136,6 +137,7 @@ import type { AdminSubject, PlatformSubject, SubjectStatus } from '@/types/admin
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { useCrudTable, type CrudSubmitHandlers } from '@/composables/useCrudTable';
+import { indexWithPage } from '@/utils/tableIndex';
 
 const searchQuery = ref('');
 const statusFilter = ref<SubjectStatus | ''>('');

@@ -150,7 +150,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).not.toContain('label="校验指标"');
       // 列宽与操作列规格
       expect(s).toContain('label="资产标识" min-width="280" fixed sortable="custom"');
-      expect(s).toContain('label="校验状态" width="104"');
+      expect(s).toContain('label="校验状态" min-width="140"');
       expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
       expect(s).toContain('class="question-row__actions app-action-cell"');
       // 主操作保留：编辑 / 复制 / 删除
@@ -176,8 +176,9 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 可见性只出现一次（行内 chip，不再独立成块）
       expect(s).not.toContain('class="material-row__visibility"');
       expect(count(s, 'visibilityLabel(row.visibility)')).toBe(1);
-      // 网格收为 3 列，说明限 1 行
-      expect(s).toContain('grid-template-columns: 56px minmax(0, 1fr) auto;');
+      // 表头与行共用列模板 token，说明限 1 行
+      expect(s).toContain('--app-list-columns: var(--list-columns-materials-teacher);');
+      expect(s).toContain('class="app-list-head" role="row"');
       expect(s).toContain('-webkit-line-clamp: 1');
       // 关键字段保留：标题 / 类别 / 文件名 / 可见性
       expect(s).toContain('categoryLabel(row.category)');
@@ -355,9 +356,9 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
         const s = src(key);
         expect(s).toContain('label="任务" min-width="280" fixed sortable="custom"');
         expect(s).toContain('workbench-cell__title app-table-title-cell');
-        expect(s).toContain('label="状态" width="104"');
+        expect(s).toContain('label="状态" min-width="140"');
         expect(s).toContain('label="进度" min-width="200"');
-        expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
+        expect(s).toContain(key === 'lab' ? 'label="操作" width="440" align="left" fixed="right"' : 'label="操作" width="320" align="left" fixed="right"');
         expect(s).toContain('class="workbench-actions app-action-cell"');
         expect(s).not.toContain('min-width="340"');
         expect(s).not.toContain('align="right"');
@@ -367,8 +368,8 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
     it('实验总览与批量批改表套用首列固定和按钮数分档', () => {
       const overview = src('overview');
       expect(overview).toContain('label="学生" min-width="280" fixed sortable="custom"');
-      expect(overview).toContain('label="提交状态" width="104"');
-      expect(overview).toContain('label="风险" width="104"');
+      expect(overview).toContain('label="提交状态" min-width="140"');
+      expect(overview).toContain('label="风险" min-width="140"');
       expect(overview).toContain('label="批改操作" width="220" align="left" fixed="right"');
       expect(overview).toContain('class="workbench-actions app-action-cell"');
 
@@ -378,7 +379,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(report).toContain('class="batch-row-actions app-action-cell"');
 
       const regrade = src('regrade');
-      expect(regrade).toContain('label="当前判对" width="104"');
+      expect(regrade).toContain('label="当前判对" min-width="140"');
     });
 
     it('进度文案只取真实字段，不引入待批造假或冗余说明', () => {

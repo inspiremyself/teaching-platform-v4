@@ -76,9 +76,9 @@
       <el-table
         :data="p.rows.value"
         empty-text="暂无实验"
-        :header-cell-style="headerCellStyle"
         @sort-change="p.onSortChange"
       >
+        <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
         <el-table-column prop="title" label="任务" min-width="280" fixed sortable="custom">
           <template #default="{ row }">
             <div class="workbench-cell__title-row">
@@ -87,7 +87,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="104">
+        <el-table-column label="状态" min-width="140">
           <template #default="{ row }">
             <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
           </template>
@@ -99,7 +99,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="320" align="left" fixed="right">
+        <el-table-column label="操作" width="440" align="left" fixed="right">
           <template #default="{ row }">
             <div class="workbench-actions app-action-cell">
               <ActionButton
@@ -301,6 +301,7 @@
 
 <script setup lang="ts">
 import { inject } from 'vue';
+import { indexWithPage } from '@/utils/tableIndex';
 import { LabsKey } from '@/composables/useLabs';
 import WorkbenchShell from './workbench/WorkbenchShell.vue';
 import ActionButton from './workbench/ActionButton.vue';
@@ -327,7 +328,6 @@ const onDeadlineBucketChange = (value: unknown) => {
 };
 const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   status === 'DRAFT' ? 'draft' : status === 'PUBLISHED' ? 'published' : status === 'CLOSED' ? 'closed' : 'warning';
-const headerCellStyle = () => ({ background: '#f8fafc', color: '#475569', fontWeight: 700 });
 </script>
 
 <style scoped>

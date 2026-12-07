@@ -235,15 +235,15 @@ describe('校管 R3 列规格：列宽下限、固定首列与标题折行', () 
     }
   });
 
-  it('状态列统一 width=104，不再保留旧宽度', () => {
-    expect((subjects.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
-    expect((teachers.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
-    expect((schools.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
-    expect((students.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
-    expect((classes.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(1);
-    expect((platformContent.match(/<el-table-column label="状态" width="104">/g) ?? [])).toHaveLength(2);
+  it('状态列统一 min-width=140，不再保留旧宽度', () => {
+    expect((subjects.match(/<el-table-column label="状态" min-width="140">/g) ?? [])).toHaveLength(1);
+    expect((teachers.match(/<el-table-column label="状态" min-width="140">/g) ?? [])).toHaveLength(1);
+    expect((schools.match(/<el-table-column label="状态" min-width="140">/g) ?? [])).toHaveLength(1);
+    expect((students.match(/<el-table-column label="状态" min-width="140">/g) ?? [])).toHaveLength(1);
+    expect((classes.match(/<el-table-column label="状态" min-width="140">/g) ?? [])).toHaveLength(1);
+    expect((platformContent.match(/<el-table-column label="状态" min-width="140">/g) ?? [])).toHaveLength(2);
     for (const [file, source] of Object.entries(allFiles)) {
-      expect(source, file).not.toMatch(/<el-table-column[^>]*label="状态"[^>]*width="(?:100|110|120|140|160)"/);
+      expect(source, file).not.toMatch(/<el-table-column[^>]*label="状态"[^>]*width="(?:100|104|110|120|160)"/);
     }
   });
 
@@ -329,7 +329,7 @@ describe('校管 R3 真实操作列：分档宽度、左对齐与按钮单行', 
     'PlatformContentPanel.vue': [
       '<el-table-column label="操作" width="120" align="left" fixed="right">',
       '<el-table-column label="操作" width="120" align="left" fixed="right">',
-      '<el-table-column label="操作" width="320" align="left" fixed="right">',
+      '<el-table-column label="操作" width="440" align="left" fixed="right">',
       '<el-table-column label="操作" width="120" align="left" fixed="right">',
     ],
   };
