@@ -12,6 +12,7 @@ import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyReque
 import com.opencode.teachingplatform.survey.entity.Survey;
 import com.opencode.teachingplatform.survey.entity.SurveyQuestion;
 import com.opencode.teachingplatform.survey.entity.SurveySection;
+import com.opencode.teachingplatform.survey.enums.SurveyStatus;
 import com.opencode.teachingplatform.survey.repository.SurveyQuestionRepository;
 import com.opencode.teachingplatform.survey.repository.SurveySectionRepository;
 import com.opencode.teachingplatform.survey.service.SurveyAccessService;
@@ -140,6 +141,39 @@ class SurveyDesignServiceTests {
         org.mockito.Mockito.doNothing().when(targetService).assertTargetsEditable(10L);
         service.saveDesign(TEACHER, 10L, request(List.of(section("LIST", question("SINGLE", 1, true)))));
         verify(questionRepository).deleteBySurveyId(10L);
+    }
+
+    @Test
+    void publishedSurveyFreezesQuestionStructure() {
+        Survey published = survey();
+        published.setStatus(SurveyStatus.PUBLISHED);
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(published);
+        SurveySection section = new SurveySection();
+        ReflectionTestUtils.setField(section, "id", 100L);
+        section.setTitle("章节");
+        section.setRenderMode("LIST");
+        SurveyQuestion question = new SurveyQuestion();
+        ReflectionTestUtils.setField(question, "id", 200L);
+        question.setSectionId(100L);
+        question.setType("SINGLE");
+        question.setStem("题干");
+        question.setRequired(true);
+        question.setOptionsJson(jsonSupport.serializeOptions(List.of(
+                new OptionInput("A", "甲"), new OptionInput("B", "乙"))));
+        question.setScoringMode("NONE");
+        question.setOptionScoresJson(jsonSupport.write(Map.of("A", 5, "B", 1)));
+        when(sectionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(10L)).thenReturn(List.of(section));
+        when(questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(10L)).thenReturn(List.of(question));
+
+        SectionInput changed = section("MATRIX", question("SINGLE", 1, true));
+        assertThatThrownBy(() -> service.saveDesign(TEACHER, 10L, request(List.of(changed))))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(exception -> {
+                    BusinessException business = (BusinessException) exception;
+                    assertThat(business.getCode()).isEqualTo(40000);
+                    assertThat(business.getMessage()).isEqualTo("问卷已发布，题目结构不可修改");
+                });
+        verify(questionRepository, never()).deleteBySurveyId(10L);
     }
 
     private Survey survey() {

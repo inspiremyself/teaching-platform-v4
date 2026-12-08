@@ -67,7 +67,7 @@ class SurveyControllerTests {
     @BeforeEach
     void setUp() {
         SurveyDetailView detail = new SurveyDetailView(10L, "问卷", "", "DRAFT", "BIND_LOGIN",
-                null, null, List.of(), List.of(), null, 1L, false, null);
+                null, null, List.of(), List.of(), null, 1L, false, null, List.of());
         PagedResult<SurveyListItem> page = new PagedResult<>(List.of(), 1, 10, 0);
         when(surveyService.teacherList(any(), any(), any())).thenReturn(page);
         when(surveyService.create(any(), any())).thenReturn(detail);

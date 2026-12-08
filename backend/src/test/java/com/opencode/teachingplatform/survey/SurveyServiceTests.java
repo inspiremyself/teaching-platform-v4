@@ -14,6 +14,8 @@ import com.opencode.teachingplatform.survey.dto.SurveyRequests.AnswerInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.SubmitSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.TargetInput;
+import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyRequest;
+import com.opencode.teachingplatform.survey.dto.SurveyResponseAnswerView;
 import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
 import com.opencode.teachingplatform.survey.entity.Survey;
 import com.opencode.teachingplatform.survey.entity.SurveyQuestion;
@@ -265,6 +267,72 @@ class SurveyServiceTests {
         assertThat(detail.sections()).hasSize(1);
         assertThat(detail.sections().get(0).questions()).hasSize(1);
         assertThat(detail.sections().get(0).questions().get(0).sourceDeleted()).isTrue();
+    }
+
+    @Test
+    void publishedSurveyRejectsDeleteAndExtendedEndAt() {
+        Survey published = survey(10L, SurveyStatus.PUBLISHED);
+        published.setStartAt(OffsetDateTime.parse("2026-01-01T00:00:00Z"));
+        published.setEndAt(OffsetDateTime.parse("2026-12-31T00:00:00Z"));
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(published);
+
+        assertThatThrownBy(() -> surveyService.delete(TEACHER, 10L))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
+
+        UpdateSurveyRequest request = new UpdateSurveyRequest("标题", "", published.getStartAt(),
+                published.getEndAt().plusDays(1), List.of(), List.of(new TargetInput("CLASS", 11L)));
+        assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, request))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
+
+        UpdateSurveyRequest changedStart = new UpdateSurveyRequest("标题", "",
+                published.getStartAt().plusDays(1), published.getEndAt(),
+                List.of(), List.of(new TargetInput("CLASS", 11L)));
+        assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, changedStart))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
+
+        UpdateSurveyRequest shortened = new UpdateSurveyRequest("标题", "",
+                published.getStartAt(), published.getEndAt().minusDays(1),
+                List.of(), List.of(new TargetInput("CLASS", 11L)));
+        assertThat(surveyService.update(TEACHER, 10L, shortened).id()).isEqualTo(10L);
+    }
+
+    @Test
+    void studentDetailReturnsOwnAnswersForReview() {
+        Survey published = survey(10L, SurveyStatus.PUBLISHED);
+        when(targetService.visibleSurveyIds(1L, 2L)).thenReturn(Set.of(10L));
+        when(surveyRepository.findByIdAndSchoolId(10L, 1L)).thenReturn(Optional.of(published));
+        SurveyResponse response = new SurveyResponse();
+        ReflectionTestUtils.setField(response, "id", 77L);
+        response.setStudentNo("20260001");
+        when(responseRepository.findBySurveyIdAndStudentUserId(10L, 2L)).thenReturn(Optional.of(response));
+        SurveyResponseAnswerView answer = new SurveyResponseAnswerView(125L, List.of("A"), null);
+        when(responseService.loadByResponseId(77L)).thenReturn(List.of(answer));
+
+        SurveyDetailView detail = surveyService.studentDetail(STUDENT, 10L);
+        assertThat(detail.submitted()).isTrue();
+        assertThat(detail.answers()).containsExactly(answer);
+    }
+
+    @Test
+    void publishAndCopyValidateExistingTargets() {
+        Survey draft = survey(10L, SurveyStatus.DRAFT);
+        Survey copy = survey(11L, SurveyStatus.DRAFT);
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(draft);
+        when(accessService.requireTeacherOwner(TEACHER, 11L)).thenReturn(copy);
+        when(surveyRepository.save(any(Survey.class))).thenAnswer(invocation -> {
+            Survey row = invocation.getArgument(0);
+            if (row.getId() == null) {
+                ReflectionTestUtils.setField(row, "id", 11L);
+            }
+            return row;
+        });
+        when(targetRepository.existsBySurveyId(10L)).thenReturn(true);
+        when(questionRepository.countBySurveyId(10L)).thenReturn(1L);
+
+        surveyService.publish(TEACHER, 10L);
+        surveyService.copy(TEACHER, 10L);
+        org.mockito.Mockito.verify(targetService, org.mockito.Mockito.times(2))
+                .validateExistingTargets(TEACHER, 10L);
     }
 
     private Survey survey(long id, SurveyStatus status) {

@@ -11,6 +11,7 @@ import com.opencode.teachingplatform.survey.dto.SurveyGroupedView;
 import com.opencode.teachingplatform.survey.dto.SurveyListItem;
 import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
 import com.opencode.teachingplatform.survey.dto.SurveyQuestionView;
+import com.opencode.teachingplatform.survey.dto.SurveyResponseAnswerView;
 import com.opencode.teachingplatform.survey.dto.SurveyResponseItem;
 import com.opencode.teachingplatform.survey.dto.SurveyResultView;
 import com.opencode.teachingplatform.survey.dto.SurveySectionView;
@@ -117,14 +118,26 @@ public class SurveyService {
 
     @Transactional
     public SurveyDetailView update(CurrentUser currentUser, Long surveyId, UpdateSurveyRequest request) {
-        accessService.requireTeacherOwner(currentUser, surveyId);
+        Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
+        if (survey.getStatus() == SurveyStatus.PUBLISHED) {
+            if (!Objects.equals(request.startAt(), survey.getStartAt())) {
+                throw new BusinessException(40000, "已发布问卷不可修改开始时间");
+            }
+            if (request.endAt() != null && survey.getEndAt() != null
+                    && request.endAt().isAfter(survey.getEndAt())) {
+                throw new BusinessException(40000, "已发布问卷不可延长结束时间");
+            }
+        }
         designService.saveDesign(currentUser, surveyId, request);
         return detail(currentUser, surveyId);
     }
 
     @Transactional
     public void delete(CurrentUser currentUser, Long surveyId) {
-        accessService.requireTeacherOwner(currentUser, surveyId);
+        Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
+        if (survey.getStatus() != SurveyStatus.DRAFT) {
+            throw new BusinessException(40000, "只有草稿问卷可以删除");
+        }
         targetService.assertTargetsEditable(surveyId);
         questionRepository.deleteBySurveyId(surveyId);
         sectionRepository.deleteBySurveyId(surveyId);
@@ -138,6 +151,7 @@ public class SurveyService {
         if (survey.getStatus() != SurveyStatus.DRAFT) {
             throw new BusinessException(40000, "只有草稿问卷可以发布");
         }
+        targetService.validateExistingTargets(currentUser, surveyId);
         if (!targetRepository.existsBySurveyId(surveyId)) {
             throw new BusinessException(40000, "发布前至少选择 1 个目标");
         }
@@ -163,6 +177,7 @@ public class SurveyService {
     @Transactional
     public SurveyDetailView copy(CurrentUser currentUser, Long surveyId) {
         Survey source = accessService.requireTeacherOwner(currentUser, surveyId);
+        targetService.validateExistingTargets(currentUser, surveyId);
         Survey copy = new Survey();
         copy.setSchoolId(currentUser.schoolId());
         copy.setCreatedBy(currentUser.id());
@@ -218,7 +233,7 @@ public class SurveyService {
 
     public SurveyDetailView detail(CurrentUser currentUser, Long surveyId) {
         Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
-        return buildDetail(survey, false, null);
+        return buildDetail(survey, false, null, List.of());
     }
 
     public SurveyDetailView preview(CurrentUser currentUser, Long surveyId) {
@@ -313,8 +328,11 @@ public class SurveyService {
             throw new BusinessException(40300, "无权访问该问卷");
         }
         var response = responseRepository.findBySurveyIdAndStudentUserId(surveyId, currentUser.id());
+        List<SurveyResponseAnswerView> answers = response
+                .map(item -> responseService.loadByResponseId(item.getId()))
+                .orElse(List.of());
         return buildDetail(survey, response.isPresent(),
-                response.map(item -> item.getStudentNo()).orElse(null));
+                response.map(item -> item.getStudentNo()).orElse(null), answers);
     }
 
     private PagedResult<SurveyListItem> page(List<Survey> surveys, ListQuery query, String keyword) {
@@ -345,7 +363,8 @@ public class SurveyService {
                 survey.getStartAt(), survey.getEndAt(), submitted);
     }
 
-    private SurveyDetailView buildDetail(Survey survey, boolean submitted, String studentNo) {
+    private SurveyDetailView buildDetail(Survey survey, boolean submitted, String studentNo,
+                                         List<SurveyResponseAnswerView> answers) {
         Long surveyId = survey.getId();
         List<SurveyQuestion> questions = questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(surveyId);
         Set<Long> sourceIds = questions.stream()
@@ -381,7 +400,7 @@ public class SurveyService {
                 survey.getStatus() == null ? null : survey.getStatus().name(),
                 survey.getIdentityMode(), survey.getStartAt(), survey.getEndAt(),
                 sections, describeTargets(surveyId),
-                survey.getSourceSurveyId(), survey.getCreatedBy(), submitted, studentNo);
+                survey.getSourceSurveyId(), survey.getCreatedBy(), submitted, studentNo, answers);
     }
 
     private List<com.opencode.teachingplatform.survey.dto.SurveyTargetView> describeTargets(Long surveyId) {

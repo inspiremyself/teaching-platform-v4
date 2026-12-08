@@ -145,6 +145,18 @@ public class SurveyTargetService {
         return visible;
     }
 
+    /** publish/copy 前复核已保存目标的任教关系与存在性，失效即 40000。 */
+    public void validateExistingTargets(CurrentUser currentUser, Long surveyId) {
+        List<TargetInput> inputs = new ArrayList<>();
+        for (SurveyTarget target : targetRepository.findBySurveyId(surveyId)) {
+            inputs.add(new TargetInput(target.getTargetType(), target.getTargetId()));
+        }
+        if (inputs.isEmpty()) {
+            return;
+        }
+        parseAndValidate(currentUser, inputs);
+    }
+
     public boolean hasAnswers(Long surveyId) {
         return responseRepository.existsBySurveyId(surveyId);
     }

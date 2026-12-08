@@ -16,6 +16,7 @@ public record SurveyDetailView(
         Long sourceSurveyId,
         Long createdBy,
         Boolean submitted,
-        String studentNo
+        String studentNo,
+        List<SurveyResponseAnswerView> answers
 ) {
 }

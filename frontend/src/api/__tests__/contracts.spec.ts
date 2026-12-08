@@ -397,6 +397,14 @@ describe('api 端点契约', () => {
     expect(calls.configs.at(-1)).toMatchObject({ responseType: 'blob' });
   });
 
+  it('问卷详情契约含答卷回显 answers 字段', () => {
+    const types = readFileSync(join(SRC_ROOT, 'types/survey.ts'), 'utf8');
+    const detail = types.slice(types.indexOf('export interface SurveyDetailView'), types.indexOf('export interface SurveyListItem'));
+    expect(detail).toContain('answers?: SurveyAnswerView[]');
+    const backendSource = readFileSync(join(SRC_ROOT, '../../backend/src/main/java/com/opencode/teachingplatform/survey/dto/SurveyDetailView.java'), 'utf8');
+    expect(backendSource).toContain('List<SurveyResponseAnswerView> answers');
+  });
+
   it('/api/v1 字面量只出现在 request.ts', () => {
     const requestSource = readFileSync(join(SRC_ROOT, 'utils/request.ts'), 'utf8');
     expect(requestSource.match(/\/api\/v1/g)).toHaveLength(1);

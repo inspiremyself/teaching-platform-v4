@@ -35,7 +35,7 @@
             </div>
             <AppStatusTag :tone="group.tone" :label="group.label" />
             <el-button type="primary" @click="router.push(`/student/surveys/${item.id}`)">
-              {{ group.key === 'submitted' || group.key === 'closed' ? '查看' : '填写' }}
+              {{ group.key === 'ongoing' ? '填写' : '查看' }}
             </el-button>
           </article>
         </div>

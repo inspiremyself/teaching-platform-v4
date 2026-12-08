@@ -108,6 +108,7 @@ import { resolveRenderer } from '@/components/survey/renderers';
 import { getStudentSurveyDetail, submitStudentSurvey } from '@/api/surveys';
 import { useAuthStore } from '@/stores/auth';
 import { formatDateTime } from '@/utils/format';
+import { ApiError } from '@/utils/request';
 import { SURVEY_QUESTION_TYPE } from '@/types/enums';
 import {
   buildSubmitAnswerInputs,
@@ -154,7 +155,11 @@ const loadDetail = async () => {
   loadError.value = '';
   try {
     detail.value = await getStudentSurveyDetail(surveyId.value);
-    answers.value = {};
+    answers.value = Object.fromEntries(
+      (detail.value.answers ?? [])
+        .filter(answer => answer.questionId != null)
+        .map(answer => [answer.questionId!, answer.optionKeys?.length ? answer.optionKeys : (answer.textValue ?? '')]),
+    );
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '问卷加载失败';
   } finally {
@@ -204,7 +209,14 @@ const submit = async () => {
     ElMessage.success('问卷已提交');
     detail.value = { ...detail.value, submitted: true };
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : '提交失败');
+    if (error instanceof ApiError) {
+      if (error.code === 40000 && error.message.includes('该问卷已提交')) {
+        detail.value = { ...detail.value, submitted: true };
+        await loadDetail();
+      }
+    } else {
+      ElMessage.error(error instanceof Error ? error.message : '提交失败');
+    }
   } finally {
     submitting.value = false;
   }

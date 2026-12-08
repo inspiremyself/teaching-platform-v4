@@ -82,6 +82,8 @@ export interface SurveyDetailView {
   submitted?: boolean;
   /** 已提交答卷只读展示用，不参与再次提交。 */
   studentNo?: string;
+  /** 学生本人答卷的逐题答案；教师预览为空数组。 */
+  answers?: SurveyAnswerView[];
 }
 
 export interface SurveyListItem {

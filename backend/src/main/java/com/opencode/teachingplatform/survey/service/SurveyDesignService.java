@@ -9,6 +9,7 @@ import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyReque
 import com.opencode.teachingplatform.survey.entity.Survey;
 import com.opencode.teachingplatform.survey.entity.SurveyQuestion;
 import com.opencode.teachingplatform.survey.entity.SurveySection;
+import com.opencode.teachingplatform.survey.enums.SurveyStatus;
 import com.opencode.teachingplatform.survey.enums.SurveyTypeCodes;
 import com.opencode.teachingplatform.survey.repository.SurveyQuestionRepository;
 import com.opencode.teachingplatform.survey.repository.SurveySectionRepository;
@@ -18,7 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 问卷设计原子写入：全量校验通过后才在同一事务内整组替换主表配置、章节、题目与目标。
@@ -53,6 +57,7 @@ public class SurveyDesignService {
     public void saveDesign(CurrentUser currentUser, Long surveyId, UpdateSurveyRequest request) {
         Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
         targetService.assertTargetsEditable(surveyId);
+        assertStructureEditable(survey, request);
 
         List<ValidatedSection> validatedSections = validateSections(
                 currentUser, survey, request.sections());
@@ -88,6 +93,94 @@ public class SurveyDesignService {
     /** D26：供删题、改目标等入口复用，有答卷时统一返回 40000。 */
     public void assertDesignEditable(Long surveyId) {
         targetService.assertTargetsEditable(surveyId);
+    }
+
+    /** 发布后题目结构冻结：学生可能已加载页面，改结构会让其旧题目 ID 提交失败。 */
+    private void assertStructureEditable(Survey survey, UpdateSurveyRequest request) {
+        if (survey.getStatus() != SurveyStatus.PUBLISHED) {
+            return;
+        }
+        Long surveyId = survey.getId();
+        List<SurveySection> sections = sectionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(surveyId);
+        List<SurveyQuestion> questions = questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(surveyId);
+        Map<Long, List<SurveyQuestion>> grouped = questions.stream()
+                .collect(Collectors.groupingBy(SurveyQuestion::getSectionId));
+
+        List<String> current = new ArrayList<>();
+        for (SurveySection section : sections) {
+            current.add(sectionFingerprint(section));
+            for (SurveyQuestion question : grouped.getOrDefault(section.getId(), List.of())) {
+                current.add(questionFingerprint(question));
+            }
+        }
+
+        List<String> requested = new ArrayList<>();
+        if (request.sections() != null) {
+            for (SectionInput section : request.sections()) {
+                if (section == null) {
+                    continue;
+                }
+                requested.add(sectionFingerprint(section));
+                if (section.questions() != null) {
+                    for (QuestionInput question : section.questions()) {
+                        if (question != null) {
+                            requested.add(questionFingerprint(question));
+                        }
+                    }
+                }
+            }
+        }
+        if (!current.equals(requested)) {
+            throw new BusinessException(40000, "问卷已发布，题目结构不可修改");
+        }
+    }
+
+    private String sectionFingerprint(SurveySection section) {
+        return String.join("|", "S", value(section.getTitle()), value(section.getDescription()),
+                value(section.getRenderMode()));
+    }
+
+    private String sectionFingerprint(SectionInput section) {
+        return String.join("|", "S", value(section.title()), value(section.description()),
+                value(section.renderMode()));
+    }
+
+    private String questionFingerprint(SurveyQuestion question) {
+        List<String> keys = jsonSupport.options(question.getOptionsJson()).stream()
+                .map(option -> value(option.key())).toList();
+        return questionFingerprint(question.getType(), question.getStem(), question.getRequired(),
+                question.getMaxSelect(), question.getExclusiveOptionKey(), question.getScoringMode(),
+                keys, jsonSupport.optionScores(question.getOptionScoresJson()));
+    }
+
+    private String questionFingerprint(QuestionInput question) {
+        List<String> keys = new ArrayList<>();
+        if (question.options() != null) {
+            for (OptionInput option : question.options()) {
+                if (option != null) {
+                    keys.add(value(option.key()));
+                }
+            }
+        }
+        Map<String, Integer> scores = question.optionScores() == null
+                ? Map.of() : question.optionScores();
+        return questionFingerprint(question.type(), question.stem(), question.required(),
+                question.maxSelect(), question.exclusiveOptionKey(), question.scoringMode(), keys, scores);
+    }
+
+    private String questionFingerprint(String type, String stem, Boolean required, Integer maxSelect,
+                                       String exclusiveKey, String scoringMode, List<String> keys,
+                                       Map<String, Integer> scores) {
+        return String.join("|", "Q", value(type), value(stem), String.valueOf(Boolean.TRUE.equals(required)),
+                value(maxSelect), value(exclusiveKey), value(scoringMode), String.join(",", keys),
+                scores.entrySet().stream()
+                        .sorted(Map.Entry.comparingByKey())
+                        .map(entry -> entry.getKey() + ":" + entry.getValue())
+                        .collect(Collectors.joining(",")));
+    }
+
+    private String value(Object value) {
+        return Objects.toString(value, "");
     }
 
     private List<ValidatedSection> validateSections(CurrentUser currentUser, Survey survey,

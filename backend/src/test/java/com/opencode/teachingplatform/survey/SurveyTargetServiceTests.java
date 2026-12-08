@@ -9,6 +9,7 @@ import com.opencode.teachingplatform.clazz.service.ClassAccessService;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.student.repository.ClassMemberRepository;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.TargetInput;
+import com.opencode.teachingplatform.survey.entity.SurveyTarget;
 import com.opencode.teachingplatform.survey.repository.SurveyResponseRepository;
 import com.opencode.teachingplatform.survey.repository.SurveyTargetRepository;
 import com.opencode.teachingplatform.survey.service.SurveyTargetService;
@@ -88,6 +89,20 @@ class SurveyTargetServiceTests {
         assertThatThrownBy(() -> service.parseAndValidate(TEACHER, List.of(
                 new TargetInput("CLASS", 12L), new TargetInput("CLASS", 12L))))
                 .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
+    }
+
+    @Test
+    void validateExistingTargetsRejectsMissingClass() {
+        when(targetRepository.findBySurveyId(10L)).thenReturn(List.of());
+        assertThatCode(() -> service.validateExistingTargets(TEACHER, 10L)).doesNotThrowAnyException();
+
+        SurveyTarget target = new SurveyTarget();
+        target.setTargetType("CLASS");
+        target.setTargetId(99L);
+        when(targetRepository.findBySurveyId(11L)).thenReturn(List.of(target));
+        when(classRoomRepository.findByIdAndSchoolId(99L, 1L)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.validateExistingTargets(TEACHER, 11L))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40400);
     }
 
     @Test

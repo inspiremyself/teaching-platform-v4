@@ -2,7 +2,7 @@ package com.opencode.teachingplatform.survey.service;
 
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.common.exception.BusinessException;
-import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
+import com.opencode.teachingplatform.survey.dto.SurveyResponseAnswerView;
 import com.opencode.teachingplatform.survey.dto.SurveyResponseItem;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.AnswerInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.SubmitSurveyRequest;
@@ -119,6 +119,18 @@ public class SurveyResponseService {
     public List<SurveyResponseItem> listResponses(CurrentUser currentUser, Long surveyId) {
         accessService.requireTeacherOwner(currentUser, surveyId);
         return SurveyStatsService.responseItems(loadAnswered(surveyId));
+    }
+
+    /** 学生回看本人答卷：只装载指定答卷的逐题答案。 */
+    public List<SurveyResponseAnswerView> loadByResponseId(Long responseId) {
+        List<SurveyResponseAnswerView> result = new ArrayList<>();
+        for (SurveyAnswer answer : answerRepository.findByResponseId(responseId)) {
+            result.add(new SurveyResponseAnswerView(
+                    answer.getQuestionId(),
+                    jsonSupport.optionKeys(answer.getOptionKeysJson()),
+                    answer.getTextValue()));
+        }
+        return result;
     }
 
     /** 统计与导出共用的答卷装载入口。 */

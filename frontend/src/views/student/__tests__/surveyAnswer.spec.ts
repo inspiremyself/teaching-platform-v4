@@ -76,6 +76,28 @@ describe('学生问卷作答约束', () => {
     expect(isSurveyReadOnly({ status: SURVEY_STATUS.PUBLISHED, submitted: false })).toBe(false);
   });
 
+  it('未开始、已结束与非发布问卷只读', () => {
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const past = new Date(Date.now() - 86_400_000).toISOString();
+    expect(isSurveyReadOnly({ status: SURVEY_STATUS.PUBLISHED, submitted: false, startAt: future })).toBe(true);
+    expect(isSurveyReadOnly({ status: SURVEY_STATUS.PUBLISHED, submitted: false, endAt: past })).toBe(true);
+    expect(isSurveyReadOnly({ status: SURVEY_STATUS.DRAFT, submitted: false })).toBe(true);
+    expect(isSurveyReadOnly({
+      status: SURVEY_STATUS.PUBLISHED,
+      submitted: false,
+      startAt: past,
+      endAt: future,
+    })).toBe(false);
+  });
+
+  it('页面接入答卷回填与已提交错误收敛', () => {
+    const source = detailSource();
+    expect(source).toContain('detail.value.answers ?? []');
+    expect(source).toContain('ApiError');
+    expect(source).toContain("error.message.includes('该问卷已提交')");
+    expect(source).toContain('await loadDetail()');
+  });
+
   it('页面接入首答定位、只读回看与加载失败文案', () => {
     const source = detailSource();
     expect(source).toContain('firstUnansweredQuestion');

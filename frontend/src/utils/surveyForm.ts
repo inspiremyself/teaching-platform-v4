@@ -223,8 +223,14 @@ export function validateSurveyForPublish(
   return [...new Set(problems)];
 }
 
-export function isSurveyReadOnly(detail: Pick<SurveyDetailView, 'status' | 'submitted'> | null | undefined): boolean {
-  return Boolean(detail?.submitted) || detail?.status === SURVEY_STATUS.CLOSED;
+export function isSurveyReadOnly(detail: Pick<SurveyDetailView, 'status' | 'submitted' | 'startAt' | 'endAt'> | null | undefined): boolean {
+  if (!detail || detail.submitted || detail.status !== SURVEY_STATUS.PUBLISHED) return true;
+  const now = Date.now();
+  const start = detail.startAt ? new Date(detail.startAt).getTime() : null;
+  const end = detail.endAt ? new Date(detail.endAt).getTime() : null;
+  if (start !== null && !Number.isNaN(start) && now < start) return true;
+  if (end !== null && !Number.isNaN(end) && now > end) return true;
+  return false;
 }
 
 export function surveyStatusTone(status: string): 'neutral' | 'success' | 'info' | 'warning' | 'danger' {
