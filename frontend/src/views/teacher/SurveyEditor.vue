@@ -44,7 +44,7 @@
       </AppToolbarCard>
       <AppTableCard>
         <template #header><h2>问卷内容</h2></template>
-        <div class="survey-editor__preview">
+        <div class="survey-editor__preview survey-editor__card-body">
           <p v-if="form.description" class="survey-editor__view-description">{{ form.description }}</p>
           <section
             v-for="(section, index) in previewSections"
@@ -116,7 +116,7 @@
 
       <AppTableCard>
         <template #header><h2>发布目标</h2></template>
-        <SurveyTargetSelector v-model="form.targets" />
+        <SurveyTargetSelector v-model="form.targets" class="survey-editor__card-body" />
       </AppTableCard>
 
       <AppToolbarCard>
@@ -533,6 +533,10 @@ onMounted(loadDetail);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.survey-editor__card-body {
+  padding: var(--space-4);
 }
 
 .survey-editor__preview {

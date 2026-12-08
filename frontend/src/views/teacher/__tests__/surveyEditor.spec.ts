@@ -152,7 +152,7 @@ describe('教师问卷编辑器约束', () => {
 
   it('查看态章节使用统一子卡且矩阵样式仅在子卡内中和', () => {
     const editor = source('../SurveyEditor.vue');
-    const viewStart = editor.indexOf('<div class="survey-editor__preview">');
+    const viewStart = editor.indexOf('<div class="survey-editor__preview survey-editor__card-body">');
     const view = editor.slice(viewStart, editor.indexOf('</AppTableCard>', viewStart));
     expect(view).toContain('class="survey-editor__view-section"');
     expect(view).toContain('<h3>{{ section.title }}</h3>');
@@ -173,6 +173,48 @@ describe('教师问卷编辑器约束', () => {
     expect(editor).toContain('box-shadow: none;');
     expect(editor).not.toContain('.survey-editor__preview-list,');
     expect(editor).not.toContain('.survey-editor__preview-question {');
+  });
+
+  it('列表草稿发布走详情校验与确认后一步发布', () => {
+    const survey = source('../Surveys.vue');
+    expect(survey).toContain('publishRow(row.id)');
+    expect(survey).toContain('getSurveyDetail(id)');
+    expect(survey).toContain('validateSurveyForPublish(');
+    expect(survey).toContain('publishSurvey(id)');
+    expect(survey).toContain('ElMessageBox.confirm');
+    expect(survey).toContain('ElMessageBox.alert');
+    expect(survey).toContain('确认发布问卷');
+    expect(survey).toContain('发布前检查未通过');
+    expect(survey).toContain('classCount');
+    expect(survey).toContain('studentCount');
+    expect(survey).toContain('questionCount');
+    expect(survey).toContain('publishingId');
+    expect(survey).toContain('let stage');
+    const publishButton = survey.slice(
+      survey.indexOf(':loading="publishingId === row.id"'),
+      survey.indexOf('>发布</el-button>'),
+    );
+    expect(publishButton).toContain('@click="publishRow(row.id)"');
+    expect(publishButton).not.toContain('router.push(');
+  });
+
+  it('编辑页非表格卡片正文统一内边距', () => {
+    const editor = source('../SurveyEditor.vue');
+    expect(editor).toContain('.survey-editor__card-body {\n  padding: var(--space-4);\n}');
+    expect(editor).toContain('<SurveyTargetSelector v-model="form.targets" class="survey-editor__card-body" />');
+    expect(editor).toContain('<div class="survey-editor__preview survey-editor__card-body">');
+  });
+
+  it('编辑态题目块具备子卡边框', () => {
+    const question = source('../components/survey/SurveyQuestionEditor.vue');
+    const rootStart = question.indexOf('.survey-question-editor {');
+    const root = question.slice(rootStart, question.indexOf('}', rootStart));
+    expect(root).toContain('border: 1px solid var(--color-border);');
+    expect(root).toContain('border-radius: var(--radius-md);');
+    expect(root).toContain('padding: var(--space-4);');
+    expect(root).not.toContain('--radius-lg');
+    const editor = source('../SurveyEditor.vue');
+    expect(editor).toContain('.survey-editor__section-body {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
   });
 
   it('结果页只返回列表', () => {

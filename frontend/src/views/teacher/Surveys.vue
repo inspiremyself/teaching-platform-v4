@@ -68,7 +68,9 @@
                 v-if="row.status === SURVEY_STATUS.DRAFT"
                 link
                 type="primary"
-                @click="router.push(`/teacher/surveys/${row.id}/edit`)"
+                :loading="publishingId === row.id"
+                :disabled="publishingId !== null"
+                @click="publishRow(row.id)"
               >发布</el-button>
               <el-button
                 v-else-if="row.status === SURVEY_STATUS.PUBLISHED"
@@ -103,19 +105,19 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
-import { closeSurvey, copySurvey, listTeacherSurveys } from '@/api/surveys';
-import { SURVEY_STATUS } from '@/types/enums';
+import { closeSurvey, copySurvey, getSurveyDetail, listTeacherSurveys, publishSurvey } from '@/api/surveys';
+import { SURVEY_STATUS, SURVEY_TARGET_TYPE } from '@/types/enums';
 import { indexWithPage } from '@/utils/tableIndex';
 import { formatDateTime } from '@/utils/format';
 import { sortPayloadToQuery } from '@/utils/listQuery';
-import { surveyStatusLabel, surveyStatusTone } from '@/utils/surveyForm';
-import type { SurveyListItem } from '@/types/survey';
+import { surveyStatusLabel, surveyStatusTone, validateSurveyForPublish } from '@/utils/surveyForm';
+import type { SurveyListItem, SurveySectionDraft } from '@/types/survey';
 
 const router = useRouter();
 const rows = ref<SurveyListItem[]>([]);
@@ -130,6 +132,7 @@ const loading = ref(false);
 const loadError = ref('');
 const copyingId = ref<number | null>(null);
 const closingId = ref<number | null>(null);
+const publishingId = ref<number | null>(null);
 
 const statusOptions = [
   { label: '草稿', value: SURVEY_STATUS.DRAFT },
@@ -196,6 +199,54 @@ const copy = async (id: number) => {
     await router.push(`/teacher/surveys/${created.id}/edit`);
   } finally {
     copyingId.value = null;
+  }
+};
+
+const publishRow = async (id: number) => {
+  if (publishingId.value !== null) return;
+  publishingId.value = id;
+  let stage: 'load' | 'route' | 'publish' = 'load';
+  try {
+    const detail = await getSurveyDetail(id);
+    const problems = validateSurveyForPublish({
+      ...detail,
+      sections: detail.sections as SurveySectionDraft[],
+    });
+    if (problems.length) {
+      try {
+        await ElMessageBox.alert(problems.join('；'), '发布前检查未通过', {
+          type: 'warning',
+          confirmButtonText: '去编辑',
+        });
+      } catch {
+        return;
+      }
+      stage = 'route';
+      await router.push(`/teacher/surveys/${id}/edit`);
+      return;
+    }
+    const classCount = detail.targets.filter(target => target.targetType === SURVEY_TARGET_TYPE.CLASS).length;
+    const studentCount = detail.targets.filter(target => target.targetType === SURVEY_TARGET_TYPE.STUDENT).length;
+    const questionCount = detail.sections.reduce((sum, section) => sum + (section.questions?.length ?? 0), 0);
+    const summary = `《${detail.title}》将发布给 ${classCount} 个班级、${studentCount} 名学生，共 ${questionCount} 题。发布后题目结构将锁定。`;
+    try {
+      await ElMessageBox.confirm(summary, '确认发布问卷', {
+        type: 'warning',
+        confirmButtonText: '确认发布',
+        cancelButtonText: '取消',
+      });
+    } catch {
+      return;
+    }
+    stage = 'publish';
+    await publishSurvey(id);
+    ElMessage.success('问卷已发布');
+    await reload();
+  } catch (error) {
+    const fallback = stage === 'load' ? '加载问卷失败' : stage === 'route' ? '跳转编辑页失败' : '发布失败';
+    ElMessage.error(error instanceof Error ? error.message : fallback);
+  } finally {
+    publishingId.value = null;
   }
 };
 

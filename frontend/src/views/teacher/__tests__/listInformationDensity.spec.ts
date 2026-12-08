@@ -419,6 +419,7 @@ describe('问卷列表时间口径与列宽', () => {
     expect(survey).toContain('>编辑</el-button>');
     expect(survey).toContain('>查看</el-button>');
     expect(survey).toContain('>发布</el-button>');
+    expect(survey).toContain('@click="publishRow(row.id)"');
     expect(survey).toContain('>关闭</el-button>');
     expect(survey).toContain('/edit?mode=view');
     expect(survey).toContain('const closingId = ref<number | null>(null)');

@@ -149,7 +149,8 @@ const updateScore = (key: string, value: number | undefined) => {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background: var(--color-surface-muted);
 }
 
