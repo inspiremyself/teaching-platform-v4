@@ -4,14 +4,30 @@
       <section class="workbench-header survey-editor-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1>{{ isNew ? '新建问卷' : '编辑问卷' }}</h1>
+            <h1>{{ isNew ? '新建问卷' : viewing ? '查看问卷' : closed ? '问卷已结束' : '编辑问卷' }}</h1>
             <p>{{ form.title || '未命名问卷' }}</p>
           </div>
           <div class="workbench-header__actions">
+            <el-button @click="router.push('/teacher/surveys')">返回列表</el-button>
             <el-button @click="openPreview">预览</el-button>
-            <el-button :loading="saving" @click="save">保存草稿</el-button>
-            <el-button type="primary" :loading="publishing" @click="publish">发布</el-button>
-            <el-button v-if="form.status === SURVEY_STATUS.PUBLISHED" :loading="closing" @click="close">关闭</el-button>
+            <template v-if="!viewing && !closed">
+              <el-button :loading="saving" @click="save">保存草稿</el-button>
+              <el-button type="primary" :loading="publishing" @click="publish">发布</el-button>
+              <el-button v-if="form.status === SURVEY_STATUS.PUBLISHED" :loading="closing" @click="close">关闭</el-button>
+            </template>
+            <template v-else-if="viewing || closed">
+              <AppStatusTag
+                class="survey-editor__view-status"
+                :tone="surveyStatusTone(form.status)"
+                :label="surveyStatusLabel(form.status)"
+              />
+              <el-button
+                v-if="form.status === SURVEY_STATUS.PUBLISHED || form.status === SURVEY_STATUS.CLOSED"
+                type="primary"
+                :loading="copying"
+                @click="copyAsDraft"
+              >复制为新草稿</el-button>
+            </template>
           </div>
         </div>
       </section>
@@ -23,7 +39,13 @@
       </AppEmptyState>
     </div>
 
-    <template v-else>
+    <AppEmptyState
+      v-else-if="closed"
+      class="survey-editor__view-empty"
+      title="问卷已结束"
+      description="问卷已结束，请复制为新草稿后编辑。"
+    />
+    <template v-else-if="!viewing">
       <AppToolbarCard>
         <div class="survey-editor__basic">
           <label class="app-filter-field--wide">
@@ -165,6 +187,7 @@ import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import MatrixSection from '@/components/survey/MatrixSection.vue';
@@ -175,6 +198,7 @@ import SurveyQuestionEditor from '@/views/teacher/components/survey/SurveyQuesti
 import SurveyTargetSelector from '@/views/teacher/components/survey/SurveyTargetSelector.vue';
 import {
   closeSurvey,
+  copySurvey,
   createSurvey,
   getSurveyDetail,
   publishSurvey,
@@ -191,6 +215,8 @@ import {
   createLibraryQuestionDrafts,
   isMatrixSection,
   normalizeSections,
+  surveyStatusLabel,
+  surveyStatusTone,
   validateSurveyForPublish,
 } from '@/utils/surveyForm';
 import type {
@@ -219,6 +245,7 @@ const loading = ref(false);
 const saving = ref(false);
 const publishing = ref(false);
 const closing = ref(false);
+const copying = ref(false);
 const loadError = ref('');
 const activeSectionIndex = ref(0);
 const matrixDialogVisible = ref(false);
@@ -227,6 +254,8 @@ const previewVisible = ref(false);
 const expandedSections = ref<string[]>(['0']);
 
 const isNew = computed(() => !route.params.id);
+const closed = computed(() => form.value.status === SURVEY_STATUS.CLOSED);
+const viewing = computed(() => route.query.mode === 'view' && !closed.value && form.value.status !== SURVEY_STATUS.DRAFT);
 const previewSections = computed(() => normalizeSections(form.value.sections));
 
 const goToSection = async (index: number) => {
@@ -349,6 +378,7 @@ const persist = async (): Promise<number> => {
 };
 
 const save = async () => {
+  if (viewing.value || closed.value) return;
   saving.value = true;
   try {
     await persist();
@@ -362,6 +392,7 @@ const save = async () => {
 };
 
 const publish = async () => {
+  if (viewing.value || closed.value) return;
   const problems = validateSurveyForPublish(form.value);
   if (problems.length) {
     ElMessage.error(problems.join('；'));
@@ -382,15 +413,28 @@ const publish = async () => {
 };
 
 const close = async () => {
+  if (viewing.value || closed.value) return;
   closing.value = true;
   try {
-    const closed = await closeSurvey(form.value.id);
-    form.value = { ...closed, sections: closed.sections as SurveySectionDraft[] };
+    const result = await closeSurvey(form.value.id);
+    form.value = { ...result, sections: result.sections as SurveySectionDraft[] };
     ElMessage.success('问卷已关闭');
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '关闭失败');
   } finally {
     closing.value = false;
+  }
+};
+
+const copyAsDraft = async () => {
+  if (copying.value) return;
+  copying.value = true;
+  try {
+    const created = await copySurvey(form.value.id);
+    ElMessage.success('已复制为新草稿');
+    await router.push(`/teacher/surveys/${created.id}/edit`);
+  } finally {
+    copying.value = false;
   }
 };
 
@@ -404,6 +448,14 @@ onMounted(loadDetail);
 <style scoped>
 .survey-editor__error {
   padding: var(--space-5);
+}
+
+.survey-editor__view-empty {
+  padding: var(--space-5);
+}
+
+.survey-editor__view-status {
+  align-self: center;
 }
 
 .survey-editor__basic {

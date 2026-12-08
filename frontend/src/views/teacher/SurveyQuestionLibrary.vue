@@ -1,5 +1,5 @@
 <template>
-  <div class="survey-library-page workbench-page" v-loading="loading">
+  <div class="survey-library-page workbench-page survey-compact-sticky" v-loading="loading">
     <div class="sticky-page-head sticky-page-header">
       <section class="workbench-header survey-library-header">
         <div class="workbench-header__top">

@@ -116,4 +116,35 @@ describe('教师问卷编辑器约束', () => {
     const target = source('../components/survey/SurveyTargetSelector.vue');
     expect(target).not.toContain('repeat(2, minmax(360px, 1fr))');
   });
+
+  it('题目块题干头、选项、计分三处栅格对齐', () => {
+    const question = source('../components/survey/SurveyQuestionEditor.vue');
+    expect(question).toContain('.survey-question-editor__head {');
+    expect(question).toContain('.survey-question-editor__meta {');
+    expect(question.match(/grid-template-columns: 80px minmax\(0, 1fr\) 96px 64px/g) ?? []).toHaveLength(2);
+    expect(question).toContain('grid-template-columns: 80px minmax(0, 1fr) 64px 64px');
+    expect(question).toContain('justify-self: end');
+  });
+
+  it('编辑器显式查看态、返回列表与复制新草稿', () => {
+    const editor = source('../SurveyEditor.vue');
+    expect(editor).toContain("route.query.mode === 'view'");
+    expect(editor).toContain('const closed = computed');
+    expect(editor).toContain('v-if="!viewing && !closed"');
+    expect(editor).toContain('v-else-if="!viewing"');
+    expect(editor).toContain('if (viewing.value || closed.value) return;');
+    expect(editor).toContain('返回列表');
+    expect(editor).toContain('copySurvey');
+    expect(editor).toContain('复制为新草稿');
+    expect(editor).toContain('问卷已结束，请复制为新草稿后编辑。');
+  });
+
+  it('结果页按状态返回编辑或查看', () => {
+    const results = source('../SurveyResults.vue');
+    expect(results).toContain("import { SURVEY_STATUS } from '@/types/enums'");
+    expect(results).toContain('result.status === SURVEY_STATUS.DRAFT');
+    expect(results).toContain('返回编辑');
+    expect(results).toContain('返回查看');
+    expect(results).toContain('/edit?mode=view');
+  });
 });

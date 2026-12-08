@@ -47,10 +47,21 @@
         <el-table-column label="创建时间" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="220">
+        <el-table-column label="操作" width="220" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell">
-              <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/edit`)">编辑</el-button>
+            <div class="app-action-cell survey-list__actions">
+              <el-button
+                v-if="row.status === SURVEY_STATUS.DRAFT"
+                link
+                type="primary"
+                @click="router.push(`/teacher/surveys/${row.id}/edit`)"
+              >编辑</el-button>
+              <el-button
+                v-else
+                link
+                type="primary"
+                @click="router.push(`/teacher/surveys/${row.id}/edit?mode=view`)"
+              >查看</el-button>
               <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/results`)">结果</el-button>
               <el-button link type="primary" :loading="copyingId === row.id" @click="copy(row.id)">复制</el-button>
               <el-button
@@ -58,9 +69,15 @@
                 link
                 type="primary"
                 @click="router.push(`/teacher/surveys/${row.id}/edit`)"
-              >
-                发布
-              </el-button>
+              >发布</el-button>
+              <el-button
+                v-else-if="row.status === SURVEY_STATUS.PUBLISHED"
+                link
+                type="primary"
+                :loading="closingId === row.id"
+                :disabled="closingId !== null"
+                @click="closeRow(row.id)"
+              >关闭</el-button>
             </div>
           </template>
         </el-table-column>
@@ -92,7 +109,7 @@ import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
-import { copySurvey, listTeacherSurveys } from '@/api/surveys';
+import { closeSurvey, copySurvey, listTeacherSurveys } from '@/api/surveys';
 import { SURVEY_STATUS } from '@/types/enums';
 import { indexWithPage } from '@/utils/tableIndex';
 import { formatDateTime } from '@/utils/format';
@@ -112,6 +129,7 @@ const total = ref(0);
 const loading = ref(false);
 const loadError = ref('');
 const copyingId = ref<number | null>(null);
+const closingId = ref<number | null>(null);
 
 const statusOptions = [
   { label: '草稿', value: SURVEY_STATUS.DRAFT },
@@ -158,6 +176,18 @@ const onSortChange = (payload: { prop: string; order: 'ascending' | 'descending'
   reload();
 };
 
+const closeRow = async (id: number) => {
+  if (closingId.value !== null) return;
+  closingId.value = id;
+  try {
+    await closeSurvey(id);
+    ElMessage.success('问卷已关闭');
+    await reload();
+  } finally {
+    closingId.value = null;
+  }
+};
+
 const copy = async (id: number) => {
   copyingId.value = id;
   try {
@@ -177,6 +207,10 @@ onMounted(fetchData);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.survey-list__actions {
+  gap: var(--space-1);
 }
 
 .survey-list__error {

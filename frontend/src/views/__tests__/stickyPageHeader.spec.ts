@@ -175,6 +175,7 @@ describe('列表页顶部头与冗余收敛', () => {
       '../teacher/Surveys.vue',
       '../teacher/SurveyEditor.vue',
       '../teacher/SurveyResults.vue',
+      '../teacher/SurveyQuestionLibrary.vue',
       '../student/Surveys.vue',
       '../student/SurveyDetail.vue',
     ]) {

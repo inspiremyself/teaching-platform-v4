@@ -153,13 +153,29 @@ const updateScore = (key: string, value: number | undefined) => {
   background: var(--color-surface-muted);
 }
 
-.survey-question-editor__head,
-.survey-question-editor__multi,
-.survey-question-editor__meta {
+.survey-question-editor__head {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 96px 64px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.survey-question-editor__multi {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+
+.survey-question-editor__meta {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 64px 64px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.survey-question-editor__head .el-button--danger {
+  justify-self: end;
 }
 
 .survey-question-editor__stem {

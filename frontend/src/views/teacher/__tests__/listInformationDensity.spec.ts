@@ -409,6 +409,20 @@ describe('问卷列表时间口径与列宽', () => {
     expect(survey).toContain('label="状态" min-width="100"');
     expect(survey).toContain('label="答卷数" min-width="100"');
     expect(survey).toContain('label="创建时间" min-width="180"');
-    expect(survey).toContain('label="操作" width="220"');
+    expect(survey).toContain('label="操作" width="220" align="left" fixed="right"');
+  });
+
+  it('操作列按状态展示编辑、查看、发布与关闭', () => {
+    const survey = read('../Surveys.vue');
+    expect(survey).toContain("row.status === SURVEY_STATUS.DRAFT");
+    expect(survey).toContain("row.status === SURVEY_STATUS.PUBLISHED");
+    expect(survey).toContain('>编辑</el-button>');
+    expect(survey).toContain('>查看</el-button>');
+    expect(survey).toContain('>发布</el-button>');
+    expect(survey).toContain('>关闭</el-button>');
+    expect(survey).toContain('/edit?mode=view');
+    expect(survey).toContain('const closingId = ref<number | null>(null)');
+    expect(survey).toContain('class="app-action-cell survey-list__actions"');
+    expect(survey).toContain('.survey-list__actions {\n  gap: var(--space-1);\n}');
   });
 });

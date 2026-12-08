@@ -7,8 +7,15 @@
             <h1>问卷结果</h1>
             <p>{{ result?.title ?? '问卷统计与答卷明细' }}</p>
           </div>
-          <div class="workbench-header__actions">
-            <el-button @click="router.push(`/teacher/surveys/${surveyId}/edit`)">返回编辑</el-button>
+          <div v-if="result" class="workbench-header__actions">
+            <el-button
+              v-if="result.status === SURVEY_STATUS.DRAFT"
+              @click="router.push(`/teacher/surveys/${surveyId}/edit`)"
+            >返回编辑</el-button>
+            <el-button
+              v-else
+              @click="router.push(`/teacher/surveys/${surveyId}/edit?mode=view`)"
+            >返回查看</el-button>
           </div>
         </div>
       </section>
@@ -62,6 +69,7 @@ import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import SurveyResultsPanel from '@/views/teacher/components/survey/SurveyResultsPanel.vue';
 import { getSurveyResults, listSurveyResponses } from '@/api/surveys';
+import { SURVEY_STATUS } from '@/types/enums';
 import { indexWithPage } from '@/utils/tableIndex';
 import { formatDateTime } from '@/utils/format';
 import type { SurveyAnswerView, SurveyResponseItem, SurveyResultView } from '@/types/survey';
