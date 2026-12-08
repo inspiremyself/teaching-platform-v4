@@ -1,5 +1,5 @@
 <template>
-  <div class="student-survey-detail-page workbench-page" v-loading="loading">
+  <div class="student-survey-detail-page workbench-page survey-compact-sticky" v-loading="loading">
     <div class="sticky-page-head sticky-page-header">
       <section class="workbench-header student-survey-detail-header">
         <div class="workbench-header__top">
@@ -14,13 +14,25 @@
         </div>
         <div class="workbench-meta">
           <span class="workbench-meta__item">学号：<strong>{{ studentNo }}</strong>（登录绑定，只读）</span>
-          <span class="workbench-meta__item">有效期：{{ detail?.startAt || '不限' }} 至 {{ detail?.endAt || '不限' }}</span>
+          <span class="workbench-meta__item">有效期：{{ formatDateTime(detail?.startAt, { fallback: '不限' }) }} 至 {{ formatDateTime(detail?.endAt, { fallback: '不限' }) }}</span>
         </div>
       </section>
       <AppToolbarCard>
         <div class="student-survey-detail-toolbar">
-          <span>共 {{ questionCount }} 题，已答 {{ answeredCount }} 题</span>
+          <div class="student-survey-detail-progress">
+            <span>共 {{ questionCount }} 题，已答 {{ answeredCount }} 题</span>
+            <el-progress :percentage="progressPercent" :show-text="false" />
+          </div>
           <el-button v-if="!readOnly" type="primary" :loading="submitting" @click="submit">提交问卷</el-button>
+        </div>
+        <div class="student-survey-detail-anchors">
+          <el-button
+            v-for="section in sectionAnchors"
+            :key="section.index"
+            link
+            type="primary"
+            @click="goToSection(section.index)"
+          >{{ section.title }}</el-button>
         </div>
       </AppToolbarCard>
     </div>
@@ -32,39 +44,53 @@
     </div>
 
     <template v-else-if="detail">
-      <AppTableCard v-for="(section, sectionIndex) in detail.sections" :key="section.id ?? sectionIndex">
-        <template #header><h2>{{ section.title }}</h2></template>
-        <MatrixSection
-          v-if="isMatrixSection(section.renderMode)"
-          :section="section"
-          :answers="answers"
-          :readonly="readOnly"
-          @update:answer="onAnswer"
-        />
-        <div v-else class="student-survey-detail__list">
-          <div
-            v-for="question in section.questions"
-            :id="`survey-question-${question.id}`"
-            :key="question.id ?? question.stem"
-            class="student-survey-detail__question"
-          >
-            <p class="student-survey-detail__stem">
-              <span>{{ question.stem }}</span>
-              <span v-if="question.required" class="student-survey-detail__required">必填</span>
-              <span v-if="question.sourceDeleted" class="student-survey-detail__source">来源已删除</span>
-            </p>
-            <component
-              :is="resolveRenderer(question.type)"
-              :question="question"
-              :model-value="answers[question.id ?? -1]"
-              :readonly="readOnly"
-              @update:model-value="(value: string | string[] | undefined) => onAnswer(question.id, value)"
-            />
+      <section
+        v-for="(section, sectionIndex) in detail.sections"
+        :id="`survey-section-${sectionIndex}`"
+        :key="section.id ?? sectionIndex"
+        class="student-survey-detail__section"
+      >
+        <AppTableCard>
+          <template #header><h2>{{ section.title }}</h2></template>
+          <MatrixSection
+            v-if="isMatrixSection(section.renderMode)"
+            :section="section"
+            :answers="answers"
+            :readonly="readOnly"
+            @update:answer="onAnswer"
+          />
+          <div v-else class="student-survey-detail__list">
+            <div
+              v-for="question in section.questions"
+              :id="`survey-question-${question.id}`"
+              :key="question.id ?? question.stem"
+              class="student-survey-detail__question"
+            >
+              <p class="student-survey-detail__stem">
+                <span>{{ question.stem }}</span>
+                <span v-if="question.required" class="student-survey-detail__required">必填</span>
+                <span v-if="question.sourceDeleted" class="student-survey-detail__source">来源已删除</span>
+              </p>
+              <component
+                :is="resolveRenderer(question.type)"
+                :question="question"
+                :model-value="answers[question.id ?? -1]"
+                :readonly="readOnly"
+                @update:model-value="(value: string | string[] | undefined) => onAnswer(question.id, value)"
+              />
+            </div>
           </div>
-        </div>
-      </AppTableCard>
+        </AppTableCard>
+      </section>
 
       <AppEmptyState v-if="!detail.sections.length" description="该问卷暂无题目" />
+
+      <AppToolbarCard v-if="detail.sections.length">
+        <div class="student-survey-detail-toolbar">
+          <span>共 {{ questionCount }} 题，已答 {{ answeredCount }} 题</span>
+          <el-button v-if="!readOnly" type="primary" :loading="submitting" @click="submit">提交问卷</el-button>
+        </div>
+      </AppToolbarCard>
     </template>
   </div>
 </template>
@@ -81,6 +107,7 @@ import MatrixSection from '@/components/survey/MatrixSection.vue';
 import { resolveRenderer } from '@/components/survey/renderers';
 import { getStudentSurveyDetail, submitStudentSurvey } from '@/api/surveys';
 import { useAuthStore } from '@/stores/auth';
+import { formatDateTime } from '@/utils/format';
 import { SURVEY_QUESTION_TYPE } from '@/types/enums';
 import {
   buildSubmitAnswerInputs,
@@ -112,6 +139,15 @@ const answeredCount = computed(() =>
     return Array.isArray(value) ? value.length > 0 : typeof value === 'string' && value.trim().length > 0;
   }).length,
 );
+const progressPercent = computed(() =>
+  questionCount.value ? Math.round((answeredCount.value / questionCount.value) * 100) : 0,
+);
+const sectionAnchors = computed(() =>
+  (detail.value?.sections ?? []).map((section, index) => ({
+    index,
+    title: section.title || `第 ${index + 1} 节`,
+  })),
+);
 
 const loadDetail = async () => {
   loading.value = true;
@@ -131,9 +167,14 @@ const onAnswer = (questionId: number | undefined, value: SurveyAnswerValue) => {
   answers.value = { ...answers.value, [questionId]: value };
 };
 
+const goToSection = (index: number) => {
+  if (typeof document === 'undefined') return;
+  document.getElementById(`survey-section-${index}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+};
+
 const focusQuestion = (questionId: number | null) => {
   if (questionId === null || typeof document === 'undefined') return;
-  document.getElementById(`survey-question-${questionId}`)?.scrollIntoView({ block: 'center' });
+  document.getElementById(`survey-question-${questionId}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 };
 
 const submit = async () => {
@@ -187,6 +228,23 @@ onMounted(loadDetail);
   font-size: var(--font-size-xs);
 }
 
+.student-survey-detail-progress {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.student-survey-detail-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.student-survey-detail__section {
+  scroll-margin-top: var(--sticky-page-offset);
+}
+
 .student-survey-detail__list {
   display: flex;
   flex-direction: column;
@@ -197,6 +255,7 @@ onMounted(loadDetail);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  scroll-margin-top: var(--sticky-page-offset);
 }
 
 .student-survey-detail__stem {

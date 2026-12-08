@@ -28,9 +28,6 @@ public class SurveyResponse extends BaseEntity {
     @Column(name = "status", nullable = false, length = 16)
     private ResponseStatus status;
 
-    @Column(name = "valid", nullable = false)
-    private Boolean valid;
-
     @Column(name = "submitted_at", nullable = false)
     private OffsetDateTime submittedAt;
 
@@ -42,8 +39,6 @@ public class SurveyResponse extends BaseEntity {
     public void setStudentNo(String studentNo) { this.studentNo = studentNo; }
     public ResponseStatus getStatus() { return status; }
     public void setStatus(ResponseStatus status) { this.status = status; }
-    public Boolean getValid() { return valid; }
-    public void setValid(Boolean valid) { this.valid = valid; }
     public OffsetDateTime getSubmittedAt() { return submittedAt; }
     public void setSubmittedAt(OffsetDateTime submittedAt) { this.submittedAt = submittedAt; }
 }

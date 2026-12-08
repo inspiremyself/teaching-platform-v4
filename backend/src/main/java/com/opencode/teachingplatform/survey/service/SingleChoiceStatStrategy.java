@@ -1,9 +1,7 @@
 package com.opencode.teachingplatform.survey.service;
 
 import com.opencode.teachingplatform.survey.dto.CrossTabCell;
-import com.opencode.teachingplatform.survey.dto.DimensionStat;
 import com.opencode.teachingplatform.survey.dto.QuestionStat;
-import com.opencode.teachingplatform.survey.dto.SurveyDimension;
 import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
 import com.opencode.teachingplatform.survey.entity.SurveyQuestion;
 import com.opencode.teachingplatform.survey.enums.SurveyTypeCodes;
@@ -14,11 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 单选题统计：频次、百分比、交叉表与维度均分。
- *
- * <p>MATRIX 章节仍存 SINGLE 题，维度聚合由本策略按 dimension_code 完成，不注册第 4 个策略。</p>
- */
+/** 单选题统计：频次、百分比与交叉表；MATRIX 章节的 SINGLE 题也由本策略处理。 */
 @Component
 public class SingleChoiceStatStrategy implements SurveyStatStrategy {
 
@@ -68,45 +62,6 @@ public class SingleChoiceStatStrategy implements SurveyStatStrategy {
     }
 
     @Override
-    public List<DimensionStat> dimensionStats(List<SurveyDimension> dimensions,
-                                              List<SurveyQuestion> questions,
-                                              List<SurveyStatsService.AnsweredResponse> responses) {
-        List<SurveyDimension> orderedDimensions = dimensions == null || dimensions.isEmpty()
-                ? deriveDimensions(questions) : dimensions;
-        List<DimensionStat> result = new ArrayList<>();
-        for (SurveyDimension dimension : orderedDimensions) {
-            List<SurveyQuestion> dimensionQuestions = questions.stream()
-                    .filter(question -> dimension.code().equals(question.getDimensionCode()))
-                    .filter(question -> SurveyTypeCodes.SINGLE.equals(question.getType()))
-                    .toList();
-            if (dimensionQuestions.isEmpty()) {
-                continue;
-            }
-            double sum = 0.0;
-            int answeredCount = 0;
-            for (SurveyStatsService.AnsweredResponse answered : responses) {
-                Map<Long, List<String>> options = SurveyStatsService.optionKeys(answered);
-                for (SurveyQuestion question : dimensionQuestions) {
-                    List<String> keys = options.getOrDefault(question.getId(), List.of());
-                    if (keys.isEmpty()) {
-                        continue;
-                    }
-                    Integer score = jsonSupport.optionScores(question.getOptionScoresJson()).get(keys.getFirst());
-                    if (score != null) {
-                        sum += score;
-                        answeredCount++;
-                    }
-                }
-            }
-            double mean = answeredCount == 0 ? 0.0
-                    : Math.round(sum / answeredCount * 100.0) / 100.0;
-            result.add(new DimensionStat(dimension.code(), dimension.name(), mean,
-                    answeredCount, responses.size() * dimensionQuestions.size()));
-        }
-        return result;
-    }
-
-    @Override
     public List<CrossTabCell> crossTabs(List<SurveyQuestion> questions,
                                         List<SurveyStatsService.AnsweredResponse> responses,
                                         Long groupQuestionId) {
@@ -141,21 +96,6 @@ public class SingleChoiceStatStrategy implements SurveyStatStrategy {
             String[] parts = key.split("\\|", 2);
             result.add(new CrossTabCell(groupQuestionId, parts[0], parts[1], count));
         });
-        return result;
-    }
-
-    private List<SurveyDimension> deriveDimensions(List<SurveyQuestion> questions) {
-        List<SurveyDimension> result = new ArrayList<>();
-        for (SurveyQuestion question : questions) {
-            if (question.getDimensionCode() == null || question.getDimensionCode().isBlank()) {
-                continue;
-            }
-            boolean exists = result.stream()
-                    .anyMatch(dimension -> dimension.code().equals(question.getDimensionCode()));
-            if (!exists) {
-                result.add(new SurveyDimension(question.getDimensionCode(), question.getDimensionCode()));
-            }
-        }
         return result;
     }
 }

@@ -16,7 +16,5 @@ public interface SurveyResponseRepository extends JpaRepository<SurveyResponse, 
 
     List<SurveyResponse> findBySurveyId(Long surveyId);
 
-    List<SurveyResponse> findBySurveyIdAndValid(Long surveyId, Boolean valid);
-
     List<SurveyResponse> findByStudentUserId(Long studentUserId);
 }

@@ -20,13 +20,14 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** 描述统计：无效卷排除、维度均分按已作答题目数、三策略精确分发。 */
+/** 描述统计：频次/提及率、交叉表、文本原话与三策略精确分发。 */
 class SurveyStatsServiceTests {
 
     private final SurveyJsonSupport jsonSupport = new SurveyJsonSupport(new ObjectMapper());
@@ -37,45 +38,43 @@ class SurveyStatsServiceTests {
             jsonSupport);
 
     @Test
-    void statsExcludeInvalidAndComputeDimensionMeans() {
+    void statsComputeFrequencyCrossTabsAndTextAnswers() {
         Survey survey = new Survey();
         ReflectionTestUtils.setField(survey, "id", 10L);
         survey.setTitle("统计测试");
         survey.setStatus(SurveyStatus.PUBLISHED);
-        survey.setDimensionsJson(jsonSupport.write(List.of(
-                new com.opencode.teachingplatform.survey.dto.SurveyDimension("R", "反思"))));
-        SurveyQuestion first = choiceQuestion(1, "Q1", "R");
-        SurveyQuestion second = choiceQuestion(2, "Q2", "R");
-        List<SurveyQuestion> questions = List.of(first, second);
+        SurveyQuestion first = choiceQuestion(1, "Q1");
+        SurveyQuestion second = choiceQuestion(2, "Q2");
+        SurveyQuestion text = textQuestion(3, "Q3");
+        List<SurveyQuestion> questions = List.of(first, second, text);
 
         List<SurveyStatsService.AnsweredResponse> responses = List.of(
-                answered(11, "S1", true, Map.of(1L, List.of("A"), 2L, List.of("A"))),
-                answered(12, "S2", false, Map.of(1L, List.of("B"), 2L, List.of("B"))),
-                answered(13, "S3", true, Map.of(1L, List.of("A"))));
+                answered(11, "S1", Map.of(1L, List.of("A"), 2L, List.of("A")),
+                        Map.of(3L, "很好")),
+                answered(12, "S2", Map.of(1L, List.of("B"), 2L, List.of("B")),
+                        Map.of(3L, "一般")),
+                answered(13, "S3", Map.of(1L, List.of("A")), Map.of()));
 
-        SurveyResultView result = service.buildResult(survey, questions, responses, null, 0);
+        SurveyResultView result = service.buildResult(survey, questions, responses, 1L);
         assertThat(result.responseCount()).isEqualTo(3);
-        assertThat(result.validCount()).isEqualTo(2);
-        assertThat(result.invalidCount()).isEqualTo(1);
-        assertThat(result.effectiveRate()).isEqualTo(66.67);
-        assertThat(result.invalidResponses()).hasSize(1);
-        assertThat(result.invalidResponses().getFirst().studentNo()).isEqualTo("S2");
 
         QuestionStat stat = result.questionStats().stream()
                 .filter(item -> item.questionId().equals(1L)).findFirst().orElseThrow();
-        assertThat(stat.optionCounts()).containsEntry("A", 2).containsEntry("B", 0);
-        assertThat(stat.totalAnswers()).isEqualTo(2);
-        assertThat(result.dimensionStats()).singleElement().satisfies(dimension -> {
-            assertThat(dimension.code()).isEqualTo("R");
-            assertThat(dimension.mean()).isEqualTo(5.0);
-            assertThat(dimension.answeredCount()).isEqualTo(3);
-            assertThat(dimension.expectedCount()).isEqualTo(4);
-        });
+        assertThat(stat.optionCounts()).containsEntry("A", 2).containsEntry("B", 1);
+        assertThat(stat.totalAnswers()).isEqualTo(3);
+        assertThat(result.questionStats().stream()
+                .filter(item -> item.questionId().equals(3L)).findFirst().orElseThrow()
+                .totalAnswers()).isEqualTo(2);
+        assertThat(result.crossTabs()).containsExactlyInAnyOrder(
+                new com.opencode.teachingplatform.survey.dto.CrossTabCell(1L, "A", "A", 1),
+                new com.opencode.teachingplatform.survey.dto.CrossTabCell(1L, "B", "B", 1));
+        assertThat(result.textAnswers()).extracting("textValue")
+                .containsExactlyInAnyOrder("很好", "一般");
 
         String csv = new String(service.exportCsv(survey, questions, responses).bytes(),
                 StandardCharsets.UTF_8);
-        assertThat(csv).startsWith("\uFEFF学号,提交时间,有效标记");
-        assertThat(csv).contains("S1", "S3").doesNotContain("S2");
+        assertThat(csv).startsWith("\uFEFF学号,提交时间");
+        assertThat(csv).contains("S1", "S2", "S3").doesNotContain("有效标记");
     }
 
     @Test
@@ -88,20 +87,19 @@ class SurveyStatsServiceTests {
         Survey survey = new Survey();
         ReflectionTestUtils.setField(survey, "id", 10L);
         survey.setStatus(SurveyStatus.PUBLISHED);
-        SurveyQuestion unknown = choiceQuestion(9, "未知题型", "D");
+        SurveyQuestion unknown = choiceQuestion(9, "未知题型");
         unknown.setType("RANKING");
         assertThatThrownBy(() -> service.buildResult(
-                survey, List.of(unknown), List.of(), null, 0))
+                survey, List.of(unknown), List.of(), null))
                 .isInstanceOf(BusinessException.class)
                 .extracting("code").isEqualTo(40000);
     }
 
-    private SurveyQuestion choiceQuestion(long id, String stem, String dimension) {
+    private SurveyQuestion choiceQuestion(long id, String stem) {
         SurveyQuestion question = new SurveyQuestion();
         ReflectionTestUtils.setField(question, "id", id);
         question.setType("SINGLE");
         question.setStem(stem);
-        question.setDimensionCode(dimension);
         question.setOptionsJson(jsonSupport.write(List.of(
                 new com.opencode.teachingplatform.survey.dto.SurveyQuestionOption("A", "高"),
                 new com.opencode.teachingplatform.survey.dto.SurveyQuestionOption("B", "低"))));
@@ -109,22 +107,38 @@ class SurveyStatsServiceTests {
         return question;
     }
 
-    private SurveyStatsService.AnsweredResponse answered(long id, String studentNo, boolean valid,
-                                                         Map<Long, List<String>> answers) {
+    private SurveyQuestion textQuestion(long id, String stem) {
+        SurveyQuestion question = new SurveyQuestion();
+        ReflectionTestUtils.setField(question, "id", id);
+        question.setType("TEXT");
+        question.setStem(stem);
+        return question;
+    }
+
+    private SurveyStatsService.AnsweredResponse answered(long id, String studentNo,
+                                                         Map<Long, List<String>> answers,
+                                                         Map<Long, String> texts) {
         SurveyResponse response = new SurveyResponse();
         ReflectionTestUtils.setField(response, "id", id);
         response.setSurveyId(10L);
         response.setStudentNo(studentNo);
         response.setStatus(ResponseStatus.SUBMITTED);
-        response.setValid(valid);
         response.setSubmittedAt(OffsetDateTime.parse("2026-12-07T10:00:00Z"));
-        List<SurveyAnswer> rows = answers.entrySet().stream().map(entry -> {
+        List<SurveyAnswer> rows = new ArrayList<>();
+        answers.forEach((questionId, keys) -> {
             SurveyAnswer answer = new SurveyAnswer();
             answer.setResponseId(id);
-            answer.setQuestionId(entry.getKey());
-            answer.setOptionKeysJson(jsonSupport.write(entry.getValue()));
-            return answer;
-        }).toList();
+            answer.setQuestionId(questionId);
+            answer.setOptionKeysJson(jsonSupport.write(keys));
+            rows.add(answer);
+        });
+        texts.forEach((questionId, text) -> {
+            SurveyAnswer answer = new SurveyAnswer();
+            answer.setResponseId(id);
+            answer.setQuestionId(questionId);
+            answer.setTextValue(text);
+            rows.add(answer);
+        });
         return new SurveyStatsService.AnsweredResponse(response, rows);
     }
 }

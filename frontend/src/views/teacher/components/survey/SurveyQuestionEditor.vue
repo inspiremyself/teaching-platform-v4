@@ -36,7 +36,12 @@
       <div class="survey-question-editor__options">
         <div v-for="(option, index) in options" :key="`${option.key}-${index}`" class="survey-question-editor__option">
           <el-input :model-value="option.key" placeholder="选项键" @update:model-value="(value: string) => updateOption(index, 'key', value)" />
-          <el-input :model-value="option.label" placeholder="选项文案" @update:model-value="(value: string) => updateOption(index, 'label', value)" />
+          <el-input
+            class="survey-question-editor__option-label"
+            :model-value="option.label"
+            placeholder="选项文案"
+            @update:model-value="(value: string) => updateOption(index, 'label', value)"
+          />
           <el-input-number
             :model-value="scores[option.key] ?? 0"
             :min="0"
@@ -44,7 +49,7 @@
             controls-position="right"
             @update:model-value="(value: number | undefined) => updateScore(option.key, value)"
           />
-          <el-button link type="danger" @click="removeOption(index)">移除</el-button>
+          <el-button link type="danger" class="survey-question-editor__option-remove" @click="removeOption(index)">移除</el-button>
         </div>
         <el-button link type="primary" @click="addOption">新增选项</el-button>
       </div>
@@ -84,17 +89,6 @@
           <el-option v-for="mode in scoringModes" :key="mode" :label="mode" :value="mode" />
         </el-select>
       </label>
-      <label class="app-filter-field">
-        <span>维度代码</span>
-        <el-select
-          :model-value="question.dimensionCode ?? ''"
-          clearable
-          placeholder="未分组"
-          @change="(value: unknown) => patch({ dimensionCode: value ? String(value) : null })"
-        >
-          <el-option v-for="dimension in dimensions" :key="dimension.code" :label="`${dimension.code} ${dimension.name}`" :value="dimension.code" />
-        </el-select>
-      </label>
     </div>
   </div>
 </template>
@@ -105,7 +99,6 @@ import { SURVEY_QUESTION_TYPE } from '@/types/enums';
 import type { SurveyQuestionType, SurveyRenderMode } from '@/types/enums';
 import { isMatrixRequiredLocked, isMatrixSection } from '@/utils/surveyForm';
 import type {
-  SurveyDimension,
   SurveyQuestionDraft,
   SurveyQuestionOption,
   SurveyScoringMode,
@@ -114,7 +107,6 @@ import type {
 const props = defineProps<{
   question: SurveyQuestionDraft;
   renderMode: SurveyRenderMode;
-  dimensions: SurveyDimension[];
 }>();
 
 const emit = defineEmits<{
@@ -188,8 +180,16 @@ const updateScore = (key: string, value: number | undefined) => {
 
 .survey-question-editor__option {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 120px auto;
+  grid-template-columns: 80px minmax(0, 1fr) 96px 64px;
   gap: var(--space-2);
   align-items: center;
+}
+
+.survey-question-editor__option-label {
+  max-width: 480px;
+}
+
+.survey-question-editor__option-remove {
+  justify-self: end;
 }
 </style>

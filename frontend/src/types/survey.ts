@@ -2,7 +2,6 @@ import type {
   SurveyIdentityMode,
   SurveyQuestionType,
   SurveyRenderMode,
-  SurveyRuleType,
   SurveyStatus,
   SurveyTargetType,
 } from '@/types/enums';
@@ -20,22 +19,6 @@ export type SurveyScoringMode = 'NONE' | 'LIKERT' | 'CUSTOM';
 export type SurveyAnswerValue = string | string[] | undefined;
 export type SurveyAnswerMap = Record<number, SurveyAnswerValue>;
 
-export interface SurveyDimension {
-  code: string;
-  name: string;
-}
-
-export interface SurveyValidationRule {
-  ruleType: SurveyRuleType;
-  questionId?: number | null;
-  optionKey?: string | null;
-  consecutiveCount?: number | null;
-  compareQuestionId?: number | null;
-  compareOptionKey?: string | null;
-  /** 规则引用题目被删后由后端提示失效，前端只做展示。 */
-  invalid?: boolean;
-}
-
 export interface SurveyQuestionView {
   id?: number;
   sourceQuestionId?: number | null;
@@ -48,7 +31,6 @@ export interface SurveyQuestionView {
   required: boolean;
   scoringMode: SurveyScoringMode;
   optionScores: Record<string, number>;
-  dimensionCode?: string | null;
   /** 来源题目库已删除时由后端或列表接口给出提示。 */
   sourceDeleted?: boolean;
 }
@@ -92,8 +74,6 @@ export interface SurveyDetailView {
   identityMode: SurveyIdentityMode;
   startAt?: string | null;
   endAt?: string | null;
-  dimensions: SurveyDimension[];
-  rules: SurveyValidationRule[];
   sections: SurveySectionView[];
   targets: SurveyTargetView[];
   sourceSurveyId?: number | null;
@@ -144,7 +124,6 @@ export interface SurveyResponseItem {
   studentNo: string;
   studentUserId?: number | null;
   status: string;
-  valid: boolean;
   submittedAt: string;
   answers?: SurveyAnswerView[];
 }
@@ -158,7 +137,6 @@ export interface LibraryQuestionItem {
   exclusiveOptionKey?: string | null;
   scoringMode: SurveyScoringMode;
   optionScores: Record<string, number>;
-  dimensionHint?: string | null;
   createdBy?: number;
 }
 
@@ -180,14 +158,6 @@ export interface SurveyQuestionStat {
   totalAnswers: number;
 }
 
-export interface SurveyDimensionStat {
-  code: string;
-  name: string;
-  mean: number;
-  answeredCount: number;
-  expectedCount: number;
-}
-
 export interface SurveyCrossTab {
   groupQuestionId: number;
   groupOptionKey: string;
@@ -202,28 +172,14 @@ export interface SurveyTextQuote {
   textValue: string;
 }
 
-export interface SurveyInvalidResponseItem {
-  responseId: number;
-  studentNo: string;
-  submittedAt: string;
-  reason: string;
-}
-
 export interface SurveyResultView {
   surveyId: number;
   title: string;
   status: SurveyStatus;
   responseCount: number;
-  validCount: number;
-  invalidCount: number;
-  effectiveRate: number;
   questionStats?: SurveyQuestionStat[];
-  dimensionStats?: SurveyDimensionStat[];
   crossTabs?: SurveyCrossTab[];
   textAnswers?: SurveyTextQuote[];
-  invalidResponses?: SurveyInvalidResponseItem[];
-  /** 规则引用题被删后失效的条数。 */
-  disabledRuleCount?: number;
   crossTabQuestionId?: number | null;
 }
 
@@ -232,9 +188,6 @@ export interface SurveySummaryView {
   title: string;
   status: SurveyStatus;
   responseCount: number;
-  validCount: number;
-  invalidCount: number;
-  effectiveRate: number;
 }
 
 export interface CreateSurveyPayload {
@@ -243,8 +196,6 @@ export interface CreateSurveyPayload {
   identityMode: SurveyIdentityMode;
   startAt?: string | null;
   endAt?: string | null;
-  dimensions: SurveyDimension[];
-  rules: SurveyValidationRule[];
   sections: SurveySectionDraft[];
   targets: SurveyTargetView[];
 }
@@ -254,8 +205,6 @@ export interface UpdateSurveyPayload {
   description?: string | null;
   startAt?: string | null;
   endAt?: string | null;
-  dimensions: SurveyDimension[];
-  rules: SurveyValidationRule[];
   sections: SurveySectionDraft[];
   targets: SurveyTargetView[];
 }
@@ -278,10 +227,8 @@ export interface SaveLibraryQuestionPayload {
   exclusiveOptionKey?: string | null;
   scoringMode: SurveyScoringMode;
   optionScores: Record<string, number>;
-  dimensionHint?: string | null;
 }
 
 export interface SurveyMatrixTemplateGroup {
-  dimensionCode: string;
   stems: string;
 }

@@ -11,6 +11,7 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -18,7 +19,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** V36：7 张表、5 个唯一键与 8 个索引由 Flyway 在 H2 mem 中真实创建。 */
+/** V37：7 张表、5 个唯一键与 8 个索引由 Flyway 真实创建，维度/质检列已删除。 */
 @SpringBootTest
 @ActiveProfiles("test")
 class SurveyMigrationTests {
@@ -88,6 +89,41 @@ class SurveyMigrationTests {
     }
 
     @Test
+    void v37DropsDimensionAndValidationColumnsAndRebuildsResponseIndex() throws Exception {
+        List<String> droppedColumns = List.of(
+                "survey.dimensions_json", "survey.validation_rules_json",
+                "survey_question_library.dimension_hint", "survey_question.dimension_code",
+                "survey_response.valid");
+        try (Connection connection = dataSource.getConnection()) {
+            DatabaseMetaData meta = connection.getMetaData();
+            for (String target : droppedColumns) {
+                String[] parts = target.split("\\.");
+                Set<String> columns = new HashSet<>();
+                try (ResultSet rs = meta.getColumns(null, null, parts[0], null)) {
+                    while (rs.next()) {
+                        columns.add(rs.getString("COLUMN_NAME").toLowerCase(Locale.ROOT));
+                    }
+                }
+                assertThat(columns).as(target).doesNotContain(parts[1]);
+            }
+
+            List<String> indexColumns = new ArrayList<>();
+            try (ResultSet rs = meta.getIndexInfo(null, null, "survey_response", false, false)) {
+                while (rs.next()) {
+                    String name = rs.getString("INDEX_NAME");
+                    if (name != null && name.equalsIgnoreCase("IDX_SURVEY_RESPONSE_SURVEY")) {
+                        String column = rs.getString("COLUMN_NAME");
+                        if (column != null) {
+                            indexColumns.add(column.toLowerCase(Locale.ROOT));
+                        }
+                    }
+                }
+            }
+            assertThat(indexColumns).containsExactly("survey_id");
+        }
+    }
+
+    @Test
     void nullableStudentIdAllowsMultipleNullsInUniqueKey() {
         jdbcTemplate.update("""
                 INSERT INTO survey (id, school_id, title, status, identity_mode, is_template,
@@ -98,8 +134,8 @@ class SurveyMigrationTests {
         for (String studentNo : List.of("NULL-A", "NULL-B")) {
             jdbcTemplate.update("""
                     INSERT INTO survey_response (survey_id, student_user_id, student_no, status,
-                                                 valid, submitted_at, created_at, updated_at)
-                    VALUES (990001, NULL, ?, 'SUBMITTED', TRUE, CURRENT_TIMESTAMP,
+                                                 submitted_at, created_at, updated_at)
+                    VALUES (990001, NULL, ?, 'SUBMITTED', CURRENT_TIMESTAMP,
                             CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                     """, studentNo);
         }

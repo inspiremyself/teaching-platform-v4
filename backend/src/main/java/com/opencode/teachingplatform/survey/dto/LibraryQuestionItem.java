@@ -11,7 +11,6 @@ public record LibraryQuestionItem(
         Integer maxSelect,
         String exclusiveOptionKey,
         String scoringMode,
-        Map<String, Integer> optionScores,
-        String dimensionHint
+        Map<String, Integer> optionScores
 ) {
 }

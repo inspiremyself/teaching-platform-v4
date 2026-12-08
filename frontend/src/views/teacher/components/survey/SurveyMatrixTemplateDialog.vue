@@ -6,37 +6,41 @@
     @update:model-value="(value: unknown) => emit('update:visible', Boolean(value))"
   >
     <div class="survey-matrix-template">
-      <p class="survey-matrix-template__hint">按维度分组粘贴题干，每行一题；编号按维度代码与组内顺序生成。</p>
+      <p class="survey-matrix-template__hint">按组粘贴题干，每行一题；编号按录入顺序连续生成。</p>
 
       <div class="survey-matrix-template__options">
         <span class="survey-matrix-template__label">统一选项</span>
         <div v-for="(option, index) in options" :key="option.key" class="survey-matrix-template__option">
           <el-input :model-value="option.key" @update:model-value="(value: string) => updateOptionKey(index, value)" />
-          <el-input :model-value="option.label" @update:model-value="(value: string) => updateOptionLabel(index, value)" />
+          <el-input
+            class="survey-matrix-template__option-label"
+            :model-value="option.label"
+            @update:model-value="(value: string) => updateOptionLabel(index, value)"
+          />
         </div>
         <el-button link type="primary" @click="addOption">新增档位</el-button>
       </div>
 
       <div v-for="(group, index) in groups" :key="index" class="survey-matrix-template__group">
-        <el-input
-          v-model="group.dimensionCode"
-          class="app-filter-field"
-          placeholder="维度代码，例如 D"
-        />
-        <el-input
-          v-model="group.stems"
-          type="textarea"
-          :rows="5"
-          placeholder="每行一道题干"
-        />
-        <el-button link type="danger" :disabled="groups.length === 1" @click="groups.splice(index, 1)">移除组</el-button>
+        <div class="survey-matrix-template__group-row">
+          <el-input
+            v-model="group.stems"
+            type="textarea"
+            :rows="3"
+            placeholder="每行一道题干"
+          />
+          <el-button
+            link
+            type="danger"
+            class="survey-matrix-template__group-remove"
+            :disabled="groups.length === 1"
+            @click="groups.splice(index, 1)"
+          >移除组</el-button>
+        </div>
       </div>
 
-      <el-button link type="primary" @click="addGroup">新增维度组</el-button>
+      <el-button link type="primary" @click="addGroup">新增组</el-button>
       <p class="survey-matrix-template__summary">{{ generatedCount }} 题量表（{{ groups.length }} 组）</p>
-      <p v-if="dimensions.length" class="survey-matrix-template__hint">
-        当前维度：{{ dimensions.map(item => item.code).join('、') }}
-      </p>
     </div>
 
     <template #footer>
@@ -50,19 +54,12 @@
 import { computed, ref, watch } from 'vue';
 import { generateMatrixQuestions } from '@/utils/surveyForm';
 import type {
-  SurveyDimension,
   SurveyMatrixTemplateGroup,
   SurveyQuestionDraft,
   SurveyQuestionOption,
 } from '@/types/survey';
 
-const props = withDefaults(
-  defineProps<{
-    visible: boolean;
-    dimensions?: SurveyDimension[];
-  }>(),
-  { dimensions: () => [] },
-);
+const props = defineProps<{ visible: boolean }>();
 
 const emit = defineEmits<{
   'update:visible': [visible: boolean];
@@ -72,10 +69,7 @@ const emit = defineEmits<{
 const defaultOptions = (): SurveyQuestionOption[] =>
   ['A', 'B', 'C', 'D', 'E'].map(key => ({ key, label: `档位 ${key}` }));
 
-const createGroup = (): SurveyMatrixTemplateGroup => ({
-  dimensionCode: props.dimensions[0]?.code ?? 'D',
-  stems: '',
-});
+const createGroup = (): SurveyMatrixTemplateGroup => ({ stems: '' });
 
 const options = ref<SurveyQuestionOption[]>(defaultOptions());
 const groups = ref<SurveyMatrixTemplateGroup[]>([createGroup()]);
@@ -114,7 +108,7 @@ const addOption = () => {
 };
 
 const addGroup = () => {
-  groups.value = [...groups.value, { dimensionCode: '', stems: '' }];
+  groups.value = [...groups.value, createGroup()];
 };
 
 const confirmGenerate = () => {
@@ -151,5 +145,20 @@ const confirmGenerate = () => {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
   gap: var(--space-2);
+}
+
+.survey-matrix-template__option-label {
+  max-width: 320px;
+}
+
+.survey-matrix-template__group-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px;
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.survey-matrix-template__group-remove {
+  justify-self: end;
 }
 </style>

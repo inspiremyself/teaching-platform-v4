@@ -2,32 +2,8 @@
   <div class="survey-results-panel">
     <section class="survey-results-panel__summary">
       <div><strong>{{ results.responseCount }}</strong><span>答卷总数</span></div>
-      <div><strong>{{ results.validCount }}</strong><span>有效卷</span></div>
-      <div><strong>{{ results.invalidCount }}</strong><span>无效卷</span></div>
-      <div><strong>{{ (results.effectiveRate * 100).toFixed(1) }}%</strong><span>有效率</span></div>
       <el-button type="primary" :loading="exporting" @click="downloadCsv">导出 CSV</el-button>
     </section>
-
-    <p v-if="results.disabledRuleCount" class="survey-results-panel__notice">
-      有 {{ results.disabledRuleCount }} 条质检规则因题目删除而失效，已忽略。
-    </p>
-
-    <AppTableCard>
-      <template #header><h2>维度均分</h2></template>
-      <el-table :data="dimensions" empty-text="暂无维度统计">
-        <el-table-column prop="code" label="维度" min-width="140" />
-        <el-table-column prop="name" label="名称" min-width="200" />
-        <el-table-column label="均分" min-width="140">
-          <template #default="{ row }">{{ row.mean.toFixed(1) }}</template>
-        </el-table-column>
-        <el-table-column label="进阶幅度" min-width="140">
-          <template #default="{ row }">{{ dimensionImprovement(row.mean) }}</template>
-        </el-table-column>
-        <el-table-column label="有效率" min-width="140">
-          <template #default="{ row }">{{ (dimensionEffectiveRate(row) * 100).toFixed(1) }}%</template>
-        </el-table-column>
-      </el-table>
-    </AppTableCard>
 
     <AppTableCard>
       <template #header><h2>逐题频次与提及率</h2></template>
@@ -65,30 +41,20 @@
       </ul>
       <AppEmptyState v-else description="暂无文本答案" />
     </AppTableCard>
-
-    <AppTableCard>
-      <template #header><h2>无效卷</h2></template>
-      <el-table :data="results.invalidResponses ?? []" empty-text="暂无无效卷">
-        <el-table-column prop="studentNo" label="学号" min-width="140" />
-        <el-table-column prop="submittedAt" label="提交时间" min-width="200" />
-        <el-table-column prop="reason" label="失效原因" min-width="320" />
-      </el-table>
-    </AppTableCard>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import { exportSurveyCsv } from '@/api/surveys';
-import { dimensionEffectiveRate, dimensionImprovement, toFrequencyRows } from '@/utils/surveyForm';
-import type { SurveyDimensionStat, SurveyResultView } from '@/types/survey';
+import { toFrequencyRows } from '@/utils/surveyForm';
+import type { SurveyResultView } from '@/types/survey';
 
 const props = defineProps<{ results: SurveyResultView }>();
 const exporting = ref(false);
-const dimensions = computed<SurveyDimensionStat[]>(() => props.results.dimensionStats ?? []);
 
 const downloadCsv = async () => {
   exporting.value = true;
@@ -127,11 +93,6 @@ const downloadCsv = async () => {
 
 .survey-results-panel__summary span {
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.survey-results-panel__notice {
-  color: var(--color-warning-strong);
   font-size: var(--font-size-xs);
 }
 

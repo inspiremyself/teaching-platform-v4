@@ -399,3 +399,16 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
     });
   });
 });
+
+describe('问卷列表时间口径与列宽', () => {
+  it('创建时间格式化且列宽总和不超过 888px', () => {
+    const survey = read('../Surveys.vue');
+    expect(survey).toContain('formatDateTime(row.createdAt)');
+    expect(survey).not.toContain('prop="createdAt"');
+    expect(survey).toContain('label="问卷标题" min-width="240"');
+    expect(survey).toContain('label="状态" min-width="100"');
+    expect(survey).toContain('label="答卷数" min-width="100"');
+    expect(survey).toContain('label="创建时间" min-width="180"');
+    expect(survey).toContain('label="操作" width="220"');
+  });
+});

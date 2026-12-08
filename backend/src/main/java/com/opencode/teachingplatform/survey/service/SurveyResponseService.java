@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 一次提交落答卷与答案；必答、多选上限与排他项前置校验，质检规则只影响 valid。 */
+/** 一次提交落答卷与答案；必答、多选上限与排他项前置校验。 */
 @Service
 public class SurveyResponseService {
 
@@ -40,7 +40,6 @@ public class SurveyResponseService {
     private final SurveyAnswerRepository answerRepository;
     private final SurveyTargetService targetService;
     private final SurveyAccessService accessService;
-    private final SurveyValidationService validationService;
     private final SurveyJsonSupport jsonSupport;
 
     public SurveyResponseService(SurveyRepository surveyRepository,
@@ -49,7 +48,6 @@ public class SurveyResponseService {
                                  SurveyAnswerRepository answerRepository,
                                  SurveyTargetService targetService,
                                  SurveyAccessService accessService,
-                                 SurveyValidationService validationService,
                                  SurveyJsonSupport jsonSupport) {
         this.surveyRepository = surveyRepository;
         this.questionRepository = questionRepository;
@@ -57,7 +55,6 @@ public class SurveyResponseService {
         this.answerRepository = answerRepository;
         this.targetService = targetService;
         this.accessService = accessService;
-        this.validationService = validationService;
         this.jsonSupport = jsonSupport;
     }
 
@@ -94,12 +91,10 @@ public class SurveyResponseService {
         response.setStudentUserId(currentUser.id());
         response.setStudentNo(currentUser.username());
         response.setStatus(ResponseStatus.SUBMITTED);
-        response.setValid(Boolean.TRUE);
         response.setSubmittedAt(now);
         SurveyResponse saved;
         try {
             saved = responseRepository.save(response);
-            List<SurveyAnswer> answers = new ArrayList<>();
             for (SurveyQuestion question : questions) {
                 AnswerInput answer = submitted.get(question.getId());
                 if (answer == null) {
@@ -110,12 +105,8 @@ public class SurveyResponseService {
                 row.setQuestionId(question.getId());
                 row.setOptionKeysJson(jsonSupport.write(normalizeKeys(answer.optionKeys())));
                 row.setTextValue(answer.textValue());
-                answers.add(answerRepository.save(row));
+                answerRepository.save(row);
             }
-            SurveyValidationService.ValidationOutcome outcome =
-                    validationService.evaluate(survey, questions, answers);
-            saved.setValid(outcome.valid());
-            responseRepository.save(saved);
             List<SurveyAnswer> persisted = answerRepository.findByResponseId(saved.getId());
             return SurveyStatsService.responseItems(List.of(
                     new SurveyStatsService.AnsweredResponse(saved, persisted))).getFirst();

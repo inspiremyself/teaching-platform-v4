@@ -33,9 +33,6 @@
         <el-table-column label="题型" min-width="140">
           <template #default="{ row }">{{ typeLabel(row.type) }}</template>
         </el-table-column>
-        <el-table-column label="维度提示" min-width="140">
-          <template #default="{ row }">{{ row.dimensionHint || '—' }}</template>
-        </el-table-column>
       </el-table>
       <AppListPagination
         :page="page"

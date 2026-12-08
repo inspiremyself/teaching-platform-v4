@@ -75,8 +75,7 @@ public class SurveyQuestionLibraryService {
                 request.exclusiveOptionKey(), request.scoringMode());
         SurveyQuestionLibrary question = new SurveyQuestionLibrary();
         applyConfig(question, request.type(), request.stem(), request.options(), request.maxSelect(),
-                request.exclusiveOptionKey(), request.scoringMode(), request.optionScores(),
-                request.dimensionHint());
+                request.exclusiveOptionKey(), request.scoringMode(), request.optionScores());
         question.setSchoolId(currentUser.schoolId());
         question.setOwnerScope(SurveyTypeCodes.TEACHER);
         question.setOwnerId(currentUser.id());
@@ -90,8 +89,7 @@ public class SurveyQuestionLibraryService {
         validateConfig(request.type(), request.options(), request.maxSelect(),
                 request.exclusiveOptionKey(), request.scoringMode());
         applyConfig(question, request.type(), request.stem(), request.options(), request.maxSelect(),
-                request.exclusiveOptionKey(), request.scoringMode(), request.optionScores(),
-                request.dimensionHint());
+                request.exclusiveOptionKey(), request.scoringMode(), request.optionScores());
         return toItem(repository.save(question));
     }
 
@@ -123,13 +121,12 @@ public class SurveyQuestionLibraryService {
                 question.getExclusiveOptionKey(),
                 Boolean.TRUE,
                 question.getScoringMode(),
-                scores,
-                question.getDimensionHint());
+                scores);
     }
 
     private void applyConfig(SurveyQuestionLibrary question, String type, String stem,
                              List<OptionInput> options, Integer maxSelect, String exclusiveOptionKey,
-                             String scoringMode, Map<String, Integer> optionScores, String dimensionHint) {
+                             String scoringMode, Map<String, Integer> optionScores) {
         question.setType(type);
         question.setStem(stem);
         question.setOptionsJson(jsonSupport.serializeOptions(options));
@@ -137,7 +134,6 @@ public class SurveyQuestionLibraryService {
         question.setExclusiveOptionKey(exclusiveOptionKey);
         question.setScoringMode(scoringMode);
         question.setOptionScoresJson(optionScores == null ? null : jsonSupport.write(optionScores));
-        question.setDimensionHint(dimensionHint);
     }
 
     private void validateConfig(String type, List<OptionInput> options, Integer maxSelect,
@@ -186,7 +182,6 @@ public class SurveyQuestionLibraryService {
                 question.getMaxSelect(),
                 question.getExclusiveOptionKey(),
                 question.getScoringMode(),
-                jsonSupport.optionScores(question.getOptionScoresJson()),
-                question.getDimensionHint());
+                jsonSupport.optionScores(question.getOptionScoresJson()));
     }
 }

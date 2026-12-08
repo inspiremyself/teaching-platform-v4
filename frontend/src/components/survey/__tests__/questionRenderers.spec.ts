@@ -21,25 +21,34 @@ describe('问卷题型渲染器注册表', () => {
     expect(source('../renderers/UnknownQuestionRenderer.vue')).toContain('暂不支持的题型');
   });
 
-  it('单选渲染器声明 question/modelValue/readonly 与 update:modelValue', () => {
+  it('单选渲染器包含题干与选项的可访问名称', () => {
     const code = source('../renderers/SingleChoiceRenderer.vue');
     expect(code).toContain('el-radio-group');
-    expect(code).toContain('modelValue?: string');
-    expect(code).toContain('readonly?: boolean');
+    expect(code).toContain(':aria-label="`${question.stem}，${option.label}`"');
+    expect(code).toContain('class="survey-sr-only">{{ question.stem }}，</span>');
+    expect(code).toContain(':disabled="readonly"');
     expect(code).toContain("'update:modelValue': [value: string]");
   });
 
-  it('多选渲染器声明复选框组与剩余可选数', () => {
+  it('多选渲染器仅在可编辑态显示剩余可选数', () => {
     const code = source('../renderers/MultiChoiceRenderer.vue');
     expect(code).toContain('el-checkbox-group');
+    expect(code).toContain('v-if="!readonly" class="survey-multi__hint"');
     expect(code).toContain('还可选择 {{ remaining }} 项');
+    expect(code).toContain(':aria-label="`${question.stem}，${option.label}`"');
+    expect(code).toContain('class="survey-sr-only">{{ question.stem }}，</span>');
+    expect(code).toContain(':disabled="readonly"');
     expect(code).toContain('applyMultiSelection');
   });
 
-  it('文本渲染器统一使用 textarea', () => {
+  it('文本渲染器只读态为静态文本并保留可访问名称', () => {
     const code = source('../renderers/TextRenderer.vue');
+    expect(code).toContain('v-if="readonly" class="survey-text__value"');
+    expect(code).toContain('v-else');
     expect(code).toContain('type="textarea"');
-    expect(code).not.toContain('v-if');
+    expect(code).toContain(':aria-label="question.stem"');
+    expect(code).not.toContain('role="text"');
+    expect(code).not.toContain("placeholder=\"readonly ? '' : '请输入答案'\"");
   });
 
   it('勾选排他项清空其它项，取消勾选不恢复', () => {

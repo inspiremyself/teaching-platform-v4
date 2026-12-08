@@ -2,10 +2,7 @@ package com.opencode.teachingplatform.survey.service;
 
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.survey.dto.CrossTabCell;
-import com.opencode.teachingplatform.survey.dto.DimensionStat;
-import com.opencode.teachingplatform.survey.dto.InvalidResponseView;
 import com.opencode.teachingplatform.survey.dto.QuestionStat;
-import com.opencode.teachingplatform.survey.dto.SurveyDimension;
 import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
 import com.opencode.teachingplatform.survey.dto.SurveyResponseAnswerView;
 import com.opencode.teachingplatform.survey.dto.SurveyResponseItem;
@@ -27,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 按题型分发的描述统计与 CSV 导出；无效卷不进任何统计与导出行。 */
+/** 按题型分发的描述统计与 CSV 导出。 */
 @Service
 public class SurveyStatsService {
 
@@ -55,79 +52,50 @@ public class SurveyStatsService {
     }
 
     public SurveyResultView buildResult(Survey survey, List<SurveyQuestion> questions,
-                                        List<AnsweredResponse> responses, Long crossTabQuestionId,
-                                        int disabledRuleCount) {
-        List<AnsweredResponse> valid = validResponses(responses);
+                                        List<AnsweredResponse> responses, Long crossTabQuestionId) {
         List<QuestionStat> questionStats = new ArrayList<>();
         for (SurveyQuestion question : questions) {
             SurveyStatStrategy strategy = strategyFor(question.getType());
-            questionStats.addAll(strategy.compute(List.of(question), valid));
+            questionStats.addAll(strategy.compute(List.of(question), responses));
         }
-        List<DimensionStat> dimensionStats = new ArrayList<>();
         List<CrossTabCell> crossTabs = new ArrayList<>();
         List<TextAnswerView> textAnswers = new ArrayList<>();
         for (SurveyStatStrategy strategy : strategies) {
-            dimensionStats.addAll(strategy.dimensionStats(
-                    jsonSupport.dimensions(survey.getDimensionsJson()), questions, valid));
-            crossTabs.addAll(strategy.crossTabs(questions, valid, crossTabQuestionId));
-            textAnswers.addAll(strategy.textAnswers(questions, valid));
-        }
-        List<InvalidResponseView> invalidViews = new ArrayList<>();
-        for (AnsweredResponse answered : responses) {
-            if (Boolean.TRUE.equals(answered.response().getValid())) {
-                continue;
-            }
-            invalidViews.add(new InvalidResponseView(
-                    answered.response().getId(),
-                    answered.response().getStudentNo(),
-                    answered.response().getSubmittedAt(),
-                    "质检规则命中"));
+            crossTabs.addAll(strategy.crossTabs(questions, responses, crossTabQuestionId));
+            textAnswers.addAll(strategy.textAnswers(questions, responses));
         }
         return new SurveyResultView(
                 survey.getId(),
                 survey.getTitle(),
                 survey.getStatus() == null ? null : survey.getStatus().name(),
                 responses.size(),
-                valid.size(),
-                responses.size() - valid.size(),
-                percent(valid.size(), responses.size()),
                 questionStats,
-                dimensionStats,
                 crossTabs,
                 textAnswers,
-                invalidViews,
-                disabledRuleCount,
-                responseItems(responses),
                 crossTabQuestionId);
     }
 
     public SurveySummaryView buildSummary(Survey survey, List<AnsweredResponse> responses) {
-        List<AnsweredResponse> valid = validResponses(responses);
         return new SurveySummaryView(
                 survey.getId(),
                 survey.getTitle(),
                 survey.getStatus() == null ? null : survey.getStatus().name(),
-                responses.size(),
-                valid.size(),
-                responses.size() - valid.size(),
-                percent(valid.size(), responses.size()));
+                responses.size());
     }
 
-    /** UTF-8 BOM + 逐题一列；无效卷不进导出。 */
+    /** UTF-8 BOM + 逐题一列。 */
     public Download exportCsv(Survey survey, List<SurveyQuestion> questions,
                               List<AnsweredResponse> responses) {
-        StringBuilder csv = new StringBuilder("\uFEFF学号,提交时间,有效标记");
+        StringBuilder csv = new StringBuilder("\uFEFF学号,提交时间");
         for (SurveyQuestion question : questions) {
             csv.append(',').append(escape(question.getStem() == null ? "" : question.getStem()));
         }
-        for (AnsweredResponse answered : validResponses(responses)) {
+        for (AnsweredResponse answered : responses) {
             SurveyResponse response = answered.response();
             csv.append('\n').append(escape(response.getStudentNo() == null ? "" : response.getStudentNo()))
                     .append(',')
                     .append(escape(response.getSubmittedAt() == null
-                            ? "" : response.getSubmittedAt().format(TIME_FORMATTER)))
-                    .append(',')
-                    .append(Boolean.TRUE.equals(response.getValid()) ? "是" : "否");
+                            ? "" : response.getSubmittedAt().format(TIME_FORMATTER)));
             Map<Long, List<String>> options = optionKeys(answered);
             Map<Long, String> texts = textValues(answered);
             for (SurveyQuestion question : questions) {
@@ -143,16 +111,6 @@ public class SurveyStatsService {
         }
         return new Download("survey-" + survey.getId() + ".csv",
                 csv.toString().getBytes(StandardCharsets.UTF_8));
-    }
-
-    public List<AnsweredResponse> validResponses(List<AnsweredResponse> responses) {
-        if (responses == null) {
-            return List.of();
-        }
-        return responses.stream()
-                .filter(answered -> answered != null && answered.response() != null
-                        && Boolean.TRUE.equals(answered.response().getValid()))
-                .toList();
     }
 
     public static Map<Long, List<String>> optionKeys(AnsweredResponse answered) {
@@ -193,7 +151,7 @@ public class SurveyStatsService {
                     response.getId(), response.getSurveyId(), response.getStudentNo(),
                     response.getStudentUserId(),
                     response.getStatus() == null ? null : response.getStatus().name(),
-                    response.getValid(), response.getSubmittedAt(), answers));
+                    response.getSubmittedAt(), answers));
         }
         return items;
     }

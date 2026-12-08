@@ -54,7 +54,6 @@ class SurveyQuestionLibraryServiceTests {
                 new com.opencode.teachingplatform.survey.dto.SurveyQuestionOption("B", "乙"))));
         library.setOptionScoresJson(jsonSupport.write(Map.of("A", 5, "B", 1)));
         library.setScoringMode("LIKERT");
-        library.setDimensionHint("R");
         when(repository.findByIdAndSchoolId(7L, 1L)).thenReturn(java.util.Optional.of(library));
 
         QuestionInput snapshot = service.snapshot(7L, 1L, 1L);
@@ -62,7 +61,6 @@ class SurveyQuestionLibraryServiceTests {
         assertThat(snapshot.stem()).isEqualTo("原始题干");
         assertThat(snapshot.type()).isEqualTo("SINGLE");
         assertThat(snapshot.optionScores()).containsEntry("A", 5);
-        assertThat(snapshot.dimensionCode()).isEqualTo("R");
 
         SurveyQuestion question = new SurveyQuestion();
         question.setSourceQuestionId(snapshot.sourceQuestionId());
@@ -71,7 +69,6 @@ class SurveyQuestionLibraryServiceTests {
         question.setOptionsJson(jsonSupport.serializeOptions(snapshot.options()));
         question.setOptionScoresJson(jsonSupport.write(snapshot.optionScores()));
         question.setScoringMode(snapshot.scoringMode());
-        question.setDimensionCode(snapshot.dimensionCode());
 
         // 模拟题库被编辑后被删除：问卷题与快照值均不回写。
         library.setStem("修改后的题干");

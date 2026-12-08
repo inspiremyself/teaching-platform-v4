@@ -1,5 +1,5 @@
 <template>
-  <div class="student-surveys-page workbench-page" v-loading="loading">
+  <div class="student-surveys-page workbench-page survey-compact-sticky" v-loading="loading">
     <div class="sticky-page-head sticky-page-header">
       <section class="workbench-header student-surveys-header">
         <div class="workbench-header__top">
@@ -31,7 +31,7 @@
             <div class="student-surveys__item-main">
               <h3>{{ item.title }}</h3>
               <p v-if="item.description">{{ item.description }}</p>
-              <span v-if="item.startAt || item.endAt">有效期：{{ item.startAt || '不限' }} 至 {{ item.endAt || '不限' }}</span>
+              <span v-if="item.startAt || item.endAt">有效期：{{ formatDateTime(item.startAt, { fallback: '不限' }) }} 至 {{ formatDateTime(item.endAt, { fallback: '不限' }) }}</span>
             </div>
             <AppStatusTag :tone="group.tone" :label="group.label" />
             <el-button type="primary" @click="router.push(`/student/surveys/${item.id}`)">
@@ -53,6 +53,7 @@ import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { listStudentSurveys } from '@/api/surveys';
+import { formatDateTime } from '@/utils/format';
 import type { SurveyGroupedView } from '@/types/survey';
 
 const router = useRouter();

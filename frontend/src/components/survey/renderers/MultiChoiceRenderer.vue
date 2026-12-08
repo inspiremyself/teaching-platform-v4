@@ -1,6 +1,6 @@
 <template>
   <div class="survey-multi">
-    <div class="survey-multi__hint">
+    <div v-if="!readonly" class="survey-multi__hint">
       <span v-if="question.maxSelect">还可选择 {{ remaining }} 项</span>
       <span v-else>可多选</span>
       <span v-if="exclusiveLabel" class="survey-multi__exclusive">含排他项：{{ exclusiveLabel }}</span>
@@ -11,8 +11,13 @@
       @change="onChange"
     >
       <div class="survey-multi__options">
-        <el-checkbox v-for="option in question.options" :key="option.key" :value="option.key">
-          {{ option.label }}
+        <el-checkbox
+          v-for="option in question.options"
+          :key="option.key"
+          :value="option.key"
+          :aria-label="`${question.stem}，${option.label}`"
+        >
+          <span class="survey-sr-only">{{ question.stem }}，</span>{{ option.label }}
         </el-checkbox>
       </div>
     </el-checkbox-group>
@@ -70,5 +75,14 @@ const onChange = (value: unknown) => {
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-2);
+}
+
+.survey-sr-only {
+  position: absolute;
+  width: var(--space-1);
+  height: var(--space-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 </style>

@@ -8,7 +8,6 @@ import type {
   SurveyAnswerMap,
   SurveyAnswerValue,
   SurveyDetailView,
-  SurveyDimension,
   SurveyMatrixTemplateGroup,
   SurveyOptionFrequencyRow,
   SurveyQuestionDraft,
@@ -49,7 +48,6 @@ export function normalizeQuestion(
     required: isMatrixSection(renderMode) ? true : draft.required ?? false,
     scoringMode: draft.scoringMode ?? 'NONE',
     optionScores: draft.optionScores ?? {},
-    dimensionCode: draft.dimensionCode ?? null,
     sourceDeleted: draft.sourceDeleted,
   };
 }
@@ -67,12 +65,13 @@ export function normalizeSections(sections: SurveySectionDraft[]): SurveySection
   }));
 }
 
-/** 量表模板：按维度分组生成 `${dimensionCode}${index}` 编号并写入 dimensionCode。 */
+/** 量表模板：跨组连续编号生成题干，档位分值按选项顺序递减。 */
 export function generateMatrixQuestions(
   groups: SurveyMatrixTemplateGroup[],
   options: SurveyQuestionOption[],
   scoringMode: 'NONE' | 'LIKERT' | 'CUSTOM' = 'LIKERT',
 ): SurveyQuestionDraft[] {
+  let number = 0;
   const scores = Object.fromEntries(
     options.map((option, index) => [option.key, options.length - index]),
   );
@@ -81,9 +80,8 @@ export function generateMatrixQuestions(
       .split('\n')
       .map(stem => stem.trim())
       .filter(Boolean);
-    const code = group.dimensionCode.trim();
-    return stems.map((stem, index) => {
-      const number = `${code}${index + 1}`;
+    return stems.map(stem => {
+      number += 1;
       return {
         type: SURVEY_QUESTION_TYPE.SINGLE,
         stem: `${number} ${stem}`,
@@ -91,7 +89,6 @@ export function generateMatrixQuestions(
         required: true,
         scoringMode,
         optionScores: { ...scores },
-        dimensionCode: code,
       };
     });
   });
@@ -199,7 +196,6 @@ export function mergeClassTargets(
 /** 发布前置校验：与后端 saveDesign / publish 的硬约束保持一致。 */
 export function validateSurveyForPublish(
   detail: PublishableSurvey | null | undefined,
-  dimensionsOverride?: SurveyDimension[],
 ): string[] {
   if (!detail) return ['问卷不存在或加载失败'];
   const problems: string[] = [];
@@ -207,14 +203,8 @@ export function validateSurveyForPublish(
   if (!detail.targets?.length) problems.push('请至少选择一个发布目标');
   const sections = (detail.sections ?? []) as SurveySectionDraft[];
   if (!sections.some(section => section.questions.length > 0)) problems.push('请至少添加一道题目');
-  const dimensions = dimensionsOverride ?? detail.dimensions ?? [];
-  const codes = new Set(dimensions.map(item => item.code));
-  if (codes.size !== dimensions.length) problems.push('维度代码不能重复');
   sections.forEach(section => {
     section.questions.forEach(question => {
-      if (question.dimensionCode && !codes.has(question.dimensionCode)) {
-        problems.push(`题目“${question.stem || '未命名'}”的维度代码不在维度集合中`);
-      }
       if (isMatrixSection(section.renderMode) && !question.required) {
         problems.push('矩阵章节题目必须必填');
       }
@@ -260,11 +250,3 @@ export function toFrequencyRows(stat: SurveyQuestionStat): SurveyOptionFrequency
     percent: stat.percent?.[option.key] ?? 0,
   }));
 }
-
-export const dimensionEffectiveRate = (stat: {
-  answeredCount: number;
-  expectedCount: number;
-}): number => (stat.expectedCount > 0 ? stat.answeredCount / stat.expectedCount : 0);
-
-/** D17：进阶幅度 = 维度均分 − 3，由前端展示。 */
-export const dimensionImprovement = (mean: number): number => Number((mean - 3).toFixed(1));

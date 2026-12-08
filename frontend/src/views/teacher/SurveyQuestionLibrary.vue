@@ -38,9 +38,6 @@
         <el-table-column label="题型" min-width="140">
           <template #default="{ row }">{{ typeLabel(row.type) }}</template>
         </el-table-column>
-        <el-table-column label="维度提示" min-width="140">
-          <template #default="{ row }">{{ row.dimensionHint || '—' }}</template>
-        </el-table-column>
         <el-table-column label="选项数" min-width="140">
           <template #default="{ row }">{{ row.options?.length ?? 0 }}</template>
         </el-table-column>
@@ -80,10 +77,6 @@
           <el-select v-model="draft.type">
             <el-option v-for="option in typeOptions" :key="option.value" :label="option.label" :value="option.value" />
           </el-select>
-        </label>
-        <label class="app-filter-field">
-          <span>维度提示</span>
-          <el-input v-model="draft.dimensionHint" />
         </label>
         <label class="app-filter-field">
           <span>计分口径</span>
@@ -169,7 +162,6 @@ const createDraft = (): SaveLibraryQuestionPayload => ({
   exclusiveOptionKey: null,
   scoringMode: 'NONE',
   optionScores: {},
-  dimensionHint: null,
 });
 
 const draft = reactive<SaveLibraryQuestionPayload>(createDraft());
@@ -212,7 +204,6 @@ const resetDraft = (item?: LibraryQuestionItem) => {
     exclusiveOptionKey: item.exclusiveOptionKey ?? null,
     scoringMode: item.scoringMode,
     optionScores: { ...item.optionScores },
-    dimensionHint: item.dimensionHint ?? null,
   });
 };
 

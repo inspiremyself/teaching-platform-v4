@@ -118,6 +118,22 @@ describe('request.ts 解包与登录态', () => {
     expect(h.location.href).toBe('/login');
   });
 
+  it('强制登录抑制期内 40102 不清 token、不跳登录', async () => {
+    const mod = await load();
+    mod.setKickedOutSuppression(true);
+    await expect(h.resOk[0](envelope(40102))).rejects.toMatchObject({ code: 40102 });
+    expect(h.session.setItem).not.toHaveBeenCalled();
+    expect(h.storage.removeItem).not.toHaveBeenCalled();
+    expect(h.location.href).toBe('');
+    mod.setKickedOutSuppression(false);
+  });
+
+  it('clearKickedOutNotice 删除旧下线提示', async () => {
+    const mod = await load();
+    mod.clearKickedOutNotice();
+    expect(h.session.removeItem).toHaveBeenCalledWith('kicked_out_notice');
+  });
+
   it('无响应体的网络错误原样抛出', async () => {
     await load();
     const networkError = { message: 'network down', config: {} };

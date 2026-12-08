@@ -3,11 +3,8 @@ package com.opencode.teachingplatform.survey.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.opencode.teachingplatform.survey.dto.SurveyDimension;
 import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
-import com.opencode.teachingplatform.survey.dto.ValidationRuleView;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.OptionInput;
-import com.opencode.teachingplatform.survey.dto.SurveyRequests.ValidationRuleInput;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -42,21 +39,6 @@ public class SurveyJsonSupport {
         } catch (JsonProcessingException exception) {
             return fallback;
         }
-    }
-
-    public List<SurveyDimension> dimensions(String json) {
-        List<SurveyDimension> parsed = read(json, new TypeReference<List<SurveyDimension>>() {}, List.of());
-        return parsed == null ? List.of() : parsed;
-    }
-
-    public List<ValidationRuleView> ruleViews(String json) {
-        List<ValidationRuleView> parsed = read(json, new TypeReference<List<ValidationRuleView>>() {}, List.of());
-        return parsed == null ? List.of() : parsed;
-    }
-
-    public List<ValidationRuleInput> rules(String json) {
-        List<ValidationRuleInput> parsed = read(json, new TypeReference<List<ValidationRuleInput>>() {}, List.of());
-        return parsed == null ? List.of() : parsed;
     }
 
     public List<SurveyQuestionOption> options(String json) {

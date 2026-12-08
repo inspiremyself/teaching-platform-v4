@@ -9,7 +9,6 @@ public record SurveyResponseItem(
         String studentNo,
         Long studentUserId,
         String status,
-        Boolean valid,
         OffsetDateTime submittedAt,
         List<SurveyResponseAnswerView> answers
 ) {

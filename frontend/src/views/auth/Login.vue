@@ -150,7 +150,8 @@ import type { FormInstance, InputInstance } from 'element-plus';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { ApiError } from '@/utils/request';
+import { getToken } from '@/utils/authToken';
+import { ApiError, clearKickedOutNotice, setKickedOutSuppression } from '@/utils/request';
 
 const KICKED_OUT_NOTICE_KEY = 'kicked_out_notice';
 
@@ -241,6 +242,7 @@ const handleLogin = async () => {
     errorMessage.value = '';
     try {
       await performLogin();
+      clearKickedOutNotice();
       ElMessage.success('登录成功');
       router.push(authStore.homePath);
     } catch (error) {
@@ -259,9 +261,15 @@ const handleLogin = async () => {
             confirmButtonText: '继续登录',
             cancelButtonText: '取消'
           });
-          await performLogin(true);
-          ElMessage.success('登录成功');
-          router.push(authStore.homePath);
+          setKickedOutSuppression(true);
+          try {
+            await performLogin(true);
+            clearKickedOutNotice();
+            ElMessage.success('登录成功');
+            await router.push(authStore.homePath);
+          } finally {
+            setKickedOutSuppression(false);
+          }
           return;
         } catch (confirmError) {
           if (!isMessageBoxCancel(confirmError)) {
@@ -326,6 +334,9 @@ onMounted(async () => {
     return;
   }
   sessionStorage.removeItem(KICKED_OUT_NOTICE_KEY);
+  if (getToken()) {
+    return;
+  }
   errorMessage.value = `${kickedOutNotice}，当前设备已退出登录。`;
   await ElMessageBox.alert(
     '你的账号已在其他设备继续登录，当前设备已被强制下线。若这不是你的操作，请尽快修改密码或联系管理员。',

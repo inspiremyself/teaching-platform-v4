@@ -164,6 +164,26 @@ describe('列表页顶部头与冗余收敛', () => {
     expect(scores).not.toContain('scores-header__summary')
   })
 
+  it('问卷 5 页使用统一 sticky 与紧凑滚动避让', () => {
+    const css = source('../../assets/global.css')
+    const tokens = source('../../assets/tokens.css')
+    expect(tokens).toContain('--sticky-page-offset: calc(var(--space-5) * 10 + var(--space-7))')
+    expect(css).toContain('scroll-padding-top: var(--sticky-page-offset)')
+    expect(css).toContain('.survey-compact-sticky .sticky-page-head')
+
+    for (const file of [
+      '../teacher/Surveys.vue',
+      '../teacher/SurveyEditor.vue',
+      '../teacher/SurveyResults.vue',
+      '../student/Surveys.vue',
+      '../student/SurveyDetail.vue',
+    ]) {
+      const s = source(file)
+      expect(s).toContain('sticky-page-head sticky-page-header')
+      expect(s).toContain('survey-compact-sticky')
+    }
+  })
+
   it('8 个排除页不新增 sticky 整块', () => {
     for (const file of [
       '../teacher/StudentLabSubmissions.vue',

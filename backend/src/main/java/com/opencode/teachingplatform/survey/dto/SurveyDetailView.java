@@ -11,8 +11,6 @@ public record SurveyDetailView(
         String identityMode,
         OffsetDateTime startAt,
         OffsetDateTime endAt,
-        List<SurveyDimension> dimensions,
-        List<ValidationRuleView> rules,
         List<SurveySectionView> sections,
         List<SurveyTargetView> targets,
         Long sourceSurveyId,

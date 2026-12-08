@@ -22,6 +22,11 @@
   src: url('/fonts/material-symbols-outlined-subset.woff2') format('woff2');
 }
 
+/* 锚点定位避让 sticky 页头，偏移量由 --sticky-page-offset 单点定义 */
+html {
+  scroll-padding-top: var(--sticky-page-offset);
+}
+
 /* Element Plus 主题覆盖（变量定义已迁入 tokens.css） */
 
 body {
@@ -332,6 +337,20 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+/* 问卷页 sticky 区压缩：只作用于显式挂载 survey-compact-sticky 的页面 */
+.survey-compact-sticky .sticky-page-head {
+  gap: var(--space-2);
+}
+
+.survey-compact-sticky .workbench-header {
+  padding: var(--space-3) var(--space-4);
+}
+
+.survey-compact-sticky .workbench-toolbar {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
 }
 
 .workbench-toolbar {

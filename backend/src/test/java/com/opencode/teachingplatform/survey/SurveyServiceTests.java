@@ -35,10 +35,10 @@ import com.opencode.teachingplatform.survey.service.SurveyResponseService;
 import com.opencode.teachingplatform.survey.service.SurveyService;
 import com.opencode.teachingplatform.survey.service.SurveyStatsService;
 import com.opencode.teachingplatform.survey.service.SurveyTargetService;
-import com.opencode.teachingplatform.survey.service.SurveyValidationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -86,7 +86,6 @@ class SurveyServiceTests {
     @Mock private SurveyDesignService designService;
     @Mock private SurveyResponseService responseService;
     @Mock private SurveyStatsService statsService;
-    @Mock private SurveyValidationService validationService;
     @Mock private SurveyJsonSupport jsonSupport;
     @Mock private ClassRoomRepository classRoomRepository;
     @Mock private SysUserRepository sysUserRepository;
@@ -100,8 +99,6 @@ class SurveyServiceTests {
         when(questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(anyLong())).thenReturn(List.of());
         when(targetRepository.findBySurveyId(anyLong())).thenReturn(List.of());
         when(responseRepository.countBySurveyId(anyLong())).thenReturn(0L);
-        when(jsonSupport.dimensions(any())).thenReturn(List.of());
-        when(jsonSupport.ruleViews(any())).thenReturn(List.of());
     }
 
     @Test
@@ -124,10 +121,13 @@ class SurveyServiceTests {
         when(questionRepository.countBySurveyId(10L)).thenReturn(1L);
 
         SurveyDetailView created = surveyService.create(TEACHER, new CreateSurveyRequest(
-                "问卷", "", "BIND_LOGIN", null, null, List.of(), List.of(), List.of(),
+                "问卷", "", "BIND_LOGIN", null, null, List.of(),
                 List.of(new TargetInput("CLASS", 11L))));
         assertThat(created.id()).isEqualTo(10L);
         assertThat(created.status()).isEqualTo("DRAFT");
+        ArgumentCaptor<Survey> savedSurvey = ArgumentCaptor.forClass(Survey.class);
+        verify(surveyRepository, org.mockito.Mockito.atLeastOnce()).save(savedSurvey.capture());
+        assertThat(savedSurvey.getAllValues().getFirst().getTitle()).isEqualTo("问卷");
 
         assertThat(surveyService.publish(TEACHER, 10L).status()).isEqualTo("PUBLISHED");
         assertThat(surveyService.close(TEACHER, 10L).status()).isEqualTo("CLOSED");
@@ -187,7 +187,7 @@ class SurveyServiceTests {
         when(surveyRepository.findByIdAndSchoolId(12L, 1L)).thenReturn(Optional.of(draft));
         when(responseService.loadAnswered(10L)).thenReturn(List.of());
         when(statsService.buildSummary(eq(published), anyList())).thenReturn(
-                new SurveySummaryView(10L, "问卷", "PUBLISHED", 0, 0, 0, 0.0));
+                new SurveySummaryView(10L, "问卷", "PUBLISHED", 0));
 
         PagedResult<com.opencode.teachingplatform.survey.dto.SurveyListItem> page =
                 surveyService.adminList(ADMIN, ListQuery.of(1, 10, null, null), null);
@@ -207,7 +207,7 @@ class SurveyServiceTests {
     void duplicateSubmitReturns40000() {
         SurveyResponseService responseServiceUnderTest = new SurveyResponseService(
                 surveyRepository, questionRepository, responseRepository, answerRepository,
-                targetService, accessService, validationService, jsonSupport);
+                targetService, accessService, jsonSupport);
         Survey published = survey(10L, SurveyStatus.PUBLISHED);
         SurveyResponse existing = new SurveyResponse();
         ReflectionTestUtils.setField(existing, "id", 100L);
@@ -215,7 +215,6 @@ class SurveyServiceTests {
         existing.setStudentUserId(2L);
         existing.setStudentNo("20260001");
         existing.setStatus(ResponseStatus.SUBMITTED);
-        existing.setValid(Boolean.TRUE);
 
         when(targetService.visibleSurveyIds(1L, 2L)).thenReturn(Set.of(10L));
         when(surveyRepository.findByIdAndSchoolId(10L, 1L)).thenReturn(Optional.of(published));

@@ -15,7 +15,6 @@ public record SurveyQuestionView(
         Boolean required,
         String scoringMode,
         Map<String, Integer> optionScores,
-        String dimensionCode,
         Boolean sourceDeleted
 ) {
 }

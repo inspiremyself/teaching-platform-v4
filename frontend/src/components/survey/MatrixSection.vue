@@ -112,6 +112,7 @@ const onAnswer = (question: SurveyQuestionView, value: SurveyAnswerValue) => {
 .survey-matrix__row {
   padding: var(--space-3) 0;
   border-top: 1px solid var(--color-border);
+  scroll-margin-top: var(--sticky-page-offset);
 }
 
 .survey-matrix__stem {

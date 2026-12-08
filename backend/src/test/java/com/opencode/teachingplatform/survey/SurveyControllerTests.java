@@ -67,7 +67,7 @@ class SurveyControllerTests {
     @BeforeEach
     void setUp() {
         SurveyDetailView detail = new SurveyDetailView(10L, "问卷", "", "DRAFT", "BIND_LOGIN",
-                null, null, List.of(), List.of(), List.of(), List.of(), null, 1L, false, null);
+                null, null, List.of(), List.of(), null, 1L, false, null);
         PagedResult<SurveyListItem> page = new PagedResult<>(List.of(), 1, 10, 0);
         when(surveyService.teacherList(any(), any(), any())).thenReturn(page);
         when(surveyService.create(any(), any())).thenReturn(detail);
@@ -78,8 +78,7 @@ class SurveyControllerTests {
         when(surveyService.copy(any(), anyLong())).thenReturn(detail);
         when(surveyService.preview(any(), anyLong())).thenReturn(detail);
         when(surveyService.results(any(), anyLong(), any())).thenReturn(new SurveyResultView(
-                10L, "问卷", "DRAFT", 0, 0, 0, 0.0, List.of(), List.of(), List.of(), List.of(),
-                List.of(), 0, List.of(), null));
+                10L, "问卷", "DRAFT", 0, List.of(), List.of(), List.of(), null));
         when(surveyService.responsePage(any(), anyLong(), any())).thenReturn(
                 new PagedResult<SurveyResponseItem>(List.of(), 1, 10, 0));
         when(surveyService.export(any(), anyLong())).thenReturn(
@@ -89,10 +88,10 @@ class SurveyControllerTests {
         when(surveyService.studentDetail(any(), anyLong())).thenReturn(detail);
         when(surveyService.adminList(any(), any(), any())).thenReturn(page);
         when(surveyService.adminSummary(any(), anyLong())).thenReturn(
-                new SurveySummaryView(10L, "问卷", "DRAFT", 0, 0, 0, 0.0));
+                new SurveySummaryView(10L, "问卷", "DRAFT", 0));
         when(surveyResponseService.submit(any(), anyLong(), any())).thenReturn(
                 new SurveyResponseItem(1L, 10L, "20260001", 2L, "SUBMITTED",
-                        true, null, List.of()));
+                        null, List.of()));
     }
 
     @AfterEach

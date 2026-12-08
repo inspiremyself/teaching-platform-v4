@@ -1,5 +1,5 @@
 <template>
-  <div class="survey-editor-page workbench-page" v-loading="loading">
+  <div class="survey-editor-page workbench-page survey-compact-sticky" v-loading="loading">
     <div class="sticky-page-head sticky-page-header">
       <section class="workbench-header survey-editor-header">
         <div class="workbench-header__top">
@@ -30,17 +30,29 @@
             <span>问卷标题</span>
             <el-input v-model="form.title" placeholder="请输入问卷标题" />
           </label>
-          <label class="app-filter-field--wide">
-            <span>说明</span>
-            <el-input v-model="form.description" type="textarea" :rows="2" placeholder="可选" />
-          </label>
           <label class="app-filter-field">
             <span>开始时间</span>
-            <el-input v-model="form.startAt" placeholder="ISO 时间，可空" />
+            <el-date-picker
+              v-model="form.startAt"
+              type="datetime"
+              clearable
+              value-format="YYYY-MM-DDTHH:mm:ssZ"
+              placeholder="选择开始时间"
+            />
           </label>
           <label class="app-filter-field">
             <span>结束时间</span>
-            <el-input v-model="form.endAt" placeholder="ISO 时间，可空" />
+            <el-date-picker
+              v-model="form.endAt"
+              type="datetime"
+              clearable
+              value-format="YYYY-MM-DDTHH:mm:ssZ"
+              placeholder="选择结束时间"
+            />
+          </label>
+          <label class="app-filter-field--wide survey-editor__basic-description">
+            <span>说明</span>
+            <el-input v-model="form.description" type="textarea" :rows="2" placeholder="可选" />
           </label>
         </div>
       </AppToolbarCard>
@@ -50,53 +62,6 @@
         <SurveyTargetSelector v-model="form.targets" />
       </AppTableCard>
 
-      <AppTableCard>
-        <template #header><h2>维度与质检规则</h2></template>
-        <div class="survey-editor__dimensions">
-          <div v-for="(dimension, index) in form.dimensions" :key="`${dimension.code}-${index}`" class="survey-editor__dimension">
-            <el-input v-model="dimension.code" placeholder="维度代码" />
-            <el-input v-model="dimension.name" placeholder="维度名称" />
-            <el-button link type="danger" @click="form.dimensions.splice(index, 1)">移除</el-button>
-          </div>
-          <el-button link type="primary" @click="addDimension">新增维度</el-button>
-        </div>
-        <div class="survey-editor__rules">
-          <div v-for="(rule, index) in form.rules" :key="index" class="survey-editor__rule">
-            <el-select
-              :model-value="rule.ruleType"
-              @change="(value: unknown) => updateRule(index, { ruleType: value as SurveyRuleType })"
-            >
-              <el-option v-for="option in ruleTypeOptions" :key="option.value" :label="option.label" :value="option.value" />
-            </el-select>
-            <el-input-number
-              :model-value="rule.questionId ?? undefined"
-              placeholder="题目 ID"
-              :min="1"
-              controls-position="right"
-              @change="(value: number | undefined) => updateRule(index, { questionId: value ?? null })"
-            />
-            <el-input :model-value="rule.optionKey ?? ''" placeholder="选项键" @update:model-value="(value: string) => updateRule(index, { optionKey: value || null })" />
-            <el-input-number
-              :model-value="rule.consecutiveCount ?? undefined"
-              placeholder="连续题数"
-              :min="2"
-              controls-position="right"
-              @change="(value: number | undefined) => updateRule(index, { consecutiveCount: value ?? null })"
-            />
-            <el-input-number
-              :model-value="rule.compareQuestionId ?? undefined"
-              placeholder="对比题 ID"
-              :min="1"
-              controls-position="right"
-              @change="(value: number | undefined) => updateRule(index, { compareQuestionId: value ?? null })"
-            />
-            <el-input :model-value="rule.compareOptionKey ?? ''" placeholder="对比选项" @update:model-value="(value: string) => updateRule(index, { compareOptionKey: value || null })" />
-            <el-button link type="danger" @click="form.rules.splice(index, 1)">移除</el-button>
-          </div>
-          <el-button link type="primary" @click="addRule">新增规则</el-button>
-        </div>
-      </AppTableCard>
-
       <AppToolbarCard>
         <div class="survey-editor__section-actions">
           <el-button @click="openLibraryPicker(activeSectionIndex)">从题库选题</el-button>
@@ -104,49 +69,65 @@
           <el-button type="primary" @click="addSection(SURVEY_RENDER_MODE.LIST)">新增普通章节</el-button>
           <el-button @click="addSection(SURVEY_RENDER_MODE.MATRIX)">新增量表章节</el-button>
         </div>
+        <div class="survey-editor__section-anchors">
+          <el-button
+            v-for="(section, index) in form.sections"
+            :key="section.id ?? index"
+            link
+            type="primary"
+            @click="goToSection(index)"
+          >{{ section.title || `第 ${index + 1} 节` }}</el-button>
+        </div>
       </AppToolbarCard>
 
       <AppEmptyState v-if="!form.sections.length" description="尚未添加章节" />
 
-      <AppTableCard v-for="(section, sectionIndex) in form.sections" :key="section.id ?? sectionIndex">
-        <template #header>
-          <div class="survey-editor__section-head">
-            <el-input v-model="section.title" class="survey-editor__section-title" placeholder="章节标题" />
-            <el-select
-              :model-value="section.renderMode"
-              class="app-filter-field"
-              @change="(value: unknown) => onRenderModeChange(sectionIndex, value as SurveyRenderMode)"
-            >
-              <el-option label="普通题目" :value="SURVEY_RENDER_MODE.LIST" />
-              <el-option label="量表矩阵" :value="SURVEY_RENDER_MODE.MATRIX" />
-            </el-select>
-            <span v-if="isMatrixSection(section.renderMode)" class="survey-editor__matrix-summary">
-              {{ section.questions.length }} 题量表（{{ matrixGroupCount(section) }} 组）
-            </span>
-            <el-button link type="primary" @click="activeSectionIndex = sectionIndex; openLibraryPicker(sectionIndex)">从题库选题</el-button>
-            <el-button link type="danger" @click="form.sections.splice(sectionIndex, 1)">删除章节</el-button>
-          </div>
-        </template>
-
-        <div class="survey-editor__section-body">
-          <SurveyQuestionEditor
-            v-for="(question, questionIndex) in section.questions"
-            :key="question.id ?? question.sourceQuestionId ?? questionIndex"
-            :question="question"
-            :render-mode="section.renderMode"
-            :dimensions="form.dimensions"
-            @update:question="value => updateQuestion(sectionIndex, questionIndex, value)"
-            @remove="section.questions.splice(questionIndex, 1)"
-          />
-          <AppEmptyState v-if="!section.questions.length" description="该章节暂无题目" />
-          <el-button link type="primary" @click="addQuestion(sectionIndex)">新增题目</el-button>
+      <el-collapse v-model="expandedSections" class="survey-editor__sections">
+        <div
+          v-for="(section, sectionIndex) in form.sections"
+          :id="`survey-editor-section-${sectionIndex}`"
+          :key="section.id ?? sectionIndex"
+          class="survey-editor__section-anchor"
+        >
+          <el-collapse-item :name="String(sectionIndex)">
+            <template #title>
+              <div class="survey-editor__section-summary">
+                <strong>{{ section.title || `第 ${sectionIndex + 1} 节` }}</strong>
+                <span>{{ section.questions.length }} 题</span>
+                <el-button link type="primary" @click.stop="activeSectionIndex = sectionIndex; openLibraryPicker(sectionIndex)">从题库选题</el-button>
+                <el-button link type="danger" @click.stop="form.sections.splice(sectionIndex, 1)">删除章节</el-button>
+              </div>
+            </template>
+            <div class="survey-editor__section-head">
+              <el-input v-model="section.title" class="survey-editor__section-title" placeholder="章节标题" />
+              <el-select
+                :model-value="section.renderMode"
+                class="app-filter-field"
+                @change="(value: unknown) => onRenderModeChange(sectionIndex, value as SurveyRenderMode)"
+              >
+                <el-option label="普通题目" :value="SURVEY_RENDER_MODE.LIST" />
+                <el-option label="量表矩阵" :value="SURVEY_RENDER_MODE.MATRIX" />
+              </el-select>
+            </div>
+            <div class="survey-editor__section-body">
+              <SurveyQuestionEditor
+                v-for="(question, questionIndex) in section.questions"
+                :key="question.id ?? question.sourceQuestionId ?? questionIndex"
+                :question="question"
+                :render-mode="section.renderMode"
+                @update:question="value => updateQuestion(sectionIndex, questionIndex, value)"
+                @remove="section.questions.splice(questionIndex, 1)"
+              />
+              <AppEmptyState v-if="!section.questions.length" description="该章节暂无题目" />
+              <el-button link type="primary" @click="addQuestion(sectionIndex)">新增题目</el-button>
+            </div>
+          </el-collapse-item>
         </div>
-      </AppTableCard>
+      </el-collapse>
     </template>
 
     <SurveyMatrixTemplateDialog
       v-model:visible="matrixDialogVisible"
-      :dimensions="form.dimensions"
       @confirm="onMatrixGenerated"
     />
     <SurveyLibraryPicker v-model:visible="libraryDialogVisible" @select="onLibrarySelected" />
@@ -180,7 +161,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -203,10 +184,9 @@ import {
   SURVEY_IDENTITY_MODE,
   SURVEY_QUESTION_TYPE,
   SURVEY_RENDER_MODE,
-  SURVEY_RULE_TYPE,
   SURVEY_STATUS,
 } from '@/types/enums';
-import type { SurveyRenderMode, SurveyRuleType } from '@/types/enums';
+import type { SurveyRenderMode } from '@/types/enums';
 import {
   createLibraryQuestionDrafts,
   isMatrixSection,
@@ -216,10 +196,8 @@ import {
 import type {
   CreateSurveyPayload,
   SurveyDetailView,
-  SurveyDimension,
   SurveyQuestionDraft,
   SurveySectionDraft,
-  SurveyValidationRule,
 } from '@/types/survey';
 
 type EditorForm = Omit<SurveyDetailView, 'sections'> & { sections: SurveySectionDraft[] };
@@ -230,8 +208,6 @@ const createEmptyForm = (): EditorForm => ({
   description: '',
   status: SURVEY_STATUS.DRAFT,
   identityMode: SURVEY_IDENTITY_MODE.BIND_LOGIN,
-  dimensions: [],
-  rules: [],
   sections: [],
   targets: [],
 });
@@ -248,16 +224,22 @@ const activeSectionIndex = ref(0);
 const matrixDialogVisible = ref(false);
 const libraryDialogVisible = ref(false);
 const previewVisible = ref(false);
+const expandedSections = ref<string[]>(['0']);
 
 const isNew = computed(() => !route.params.id);
-const ruleTypeOptions = [
-  { label: '必选指定选项', value: SURVEY_RULE_TYPE.REQUIRED_OPTION },
-  { label: '连续同选项', value: SURVEY_RULE_TYPE.STRAIGHT_LINE },
-  { label: '跨题矛盾', value: SURVEY_RULE_TYPE.CONSISTENCY },
-];
 const previewSections = computed(() => normalizeSections(form.value.sections));
 
+const goToSection = async (index: number) => {
+  const name = String(index);
+  if (!expandedSections.value.includes(name)) {
+    expandedSections.value = [...expandedSections.value, name];
+  }
+  await nextTick();
+  document.getElementById(`survey-editor-section-${index}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+};
+
 const loadDetail = async () => {
+  expandedSections.value = ['0'];
   if (isNew.value) {
     form.value = createEmptyForm();
     loadError.value = '';
@@ -309,7 +291,6 @@ const addQuestion = (sectionIndex: number) => {
     required: isMatrixSection(section.renderMode),
     scoringMode: 'NONE',
     optionScores: {},
-    dimensionCode: null,
   });
 };
 
@@ -320,21 +301,6 @@ const updateQuestion = (sectionIndex: number, questionIndex: number, question: S
     ? { ...question, required: true }
     : question;
 };
-
-const addDimension = () => {
-  form.value.dimensions.push({ code: '', name: '' } as SurveyDimension);
-};
-
-const addRule = () => {
-  form.value.rules.push({ ruleType: SURVEY_RULE_TYPE.REQUIRED_OPTION } as SurveyValidationRule);
-};
-
-const updateRule = (index: number, patch: Partial<SurveyValidationRule>) => {
-  form.value.rules[index] = { ...form.value.rules[index], ...patch };
-};
-
-const matrixGroupCount = (section: SurveySectionDraft): number =>
-  new Set(section.questions.map(question => question.dimensionCode).filter(Boolean)).size || 1;
 
 const onMatrixGenerated = (questions: SurveyQuestionDraft[]) => {
   let sectionIndex = form.value.sections.findIndex(section => isMatrixSection(section.renderMode));
@@ -367,8 +333,6 @@ const buildPayload = () => {
     description: form.value.description ?? null,
     startAt: form.value.startAt ?? null,
     endAt: form.value.endAt ?? null,
-    dimensions: form.value.dimensions,
-    rules: form.value.rules,
     sections,
     targets: form.value.targets,
   };
@@ -442,21 +406,48 @@ onMounted(loadDetail);
   padding: var(--space-5);
 }
 
-.survey-editor__basic,
-.survey-editor__dimensions,
-.survey-editor__rules,
+.survey-editor__basic {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.2fr) minmax(160px, 1fr) minmax(160px, 1fr);
+  gap: var(--space-3);
+}
+
+.survey-editor__basic-description {
+  grid-column: 1 / -1;
+}
+
 .survey-editor__section-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
 }
 
-.survey-editor__dimension,
-.survey-editor__rule {
+.survey-editor__add-row {
+  grid-column: 1 / -1;
+}
+
+.survey-editor__section-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.survey-editor__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.survey-editor__section-anchor {
+  scroll-margin-top: var(--sticky-page-offset);
+}
+
+.survey-editor__section-summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  width: 100%;
 }
 
 .survey-editor__section-head {

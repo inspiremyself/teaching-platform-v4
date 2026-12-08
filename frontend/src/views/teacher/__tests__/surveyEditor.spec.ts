@@ -21,14 +21,14 @@ const options: SurveyQuestionOption[] = [
 ];
 
 describe('教师问卷编辑器约束', () => {
-  it('量表模板按维度生成 R1/R2/S1 编号并写入 dimensionCode', () => {
+  it('批量录入全局连续编号且不写 dimensionCode', () => {
     const questions = generateMatrixQuestions([
-      { dimensionCode: 'R', stems: '第一题\n第二题' },
-      { dimensionCode: 'S', stems: '第三题' },
+      { stems: '第一题\n第二题' },
+      { stems: '第三题' },
     ], options);
     expect(questions).toHaveLength(3);
-    expect(questions.map(item => item.dimensionCode)).toEqual(['R', 'R', 'S']);
-    expect(questions.map(item => item.stem?.split(' ')[0])).toEqual(['R1', 'R2', 'S1']);
+    expect(questions.map(item => item.stem?.split(' ')[0])).toEqual(['1', '2', '3']);
+    expect(questions.every(item => !('dimensionCode' in item))).toBe(true);
     expect(questions.map(item => item.optionScores?.A)).toEqual([5, 5, 5]);
   });
 
@@ -43,8 +43,6 @@ describe('教师问卷编辑器约束', () => {
       title: '示例问卷',
       status: SURVEY_STATUS.DRAFT,
       identityMode: SURVEY_IDENTITY_MODE.BIND_LOGIN,
-      dimensions: [],
-      rules: [],
       targets: [],
       sections: [],
     };
@@ -79,5 +77,43 @@ describe('教师问卷编辑器约束', () => {
     expect(code).toContain('SurveyLibraryPicker');
     expect(code).toContain('validateSurveyForPublish');
     expect(code).toContain('createLibraryQuestionDrafts');
+  });
+
+  it('编辑器使用日期控件与章节折叠，且不含维度与质检规则区块', () => {
+    const code = source('../SurveyEditor.vue');
+    expect(code).toContain('el-date-picker');
+    expect(code).toContain('value-format="YYYY-MM-DDTHH:mm:ssZ"');
+    expect(code).not.toContain('placeholder="ISO 时间，可空"');
+    expect(code).not.toContain('维度与质检规则');
+    expect(code).toContain('el-collapse');
+    expect(code).toContain('expandedSections');
+    expect(code).toContain('goToSection');
+    const payload = code.slice(code.indexOf('const buildPayload'), code.indexOf('const persist'));
+    expect(payload).not.toContain('expandedSections');
+    expect(code).toContain("const goToSection = async (index: number) => {");
+    expect(code).toContain('survey-editor-section-${index}');
+  });
+
+  it('选项行、批量录入与发布目标栅格', () => {
+    const question = source('../components/survey/SurveyQuestionEditor.vue');
+    expect(question).toContain('80px minmax(0, 1fr) 96px 64px');
+    expect(question).toContain('max-width: 480px');
+    const dialog = source('../components/survey/SurveyMatrixTemplateDialog.vue');
+    expect(dialog).toContain('max-width: 320px');
+    expect(dialog).toContain(':rows="3"');
+    expect(dialog).toContain('minmax(0, 1fr) 64px');
+    const target = source('../components/survey/SurveyTargetSelector.vue');
+    expect(target).toContain('repeat(auto-fit, minmax(min(100%, 260px), 320px))');
+  });
+
+  it('基本信息说明独占第二行、发布目标响应式', () => {
+    const editor = source('../SurveyEditor.vue');
+    expect(editor).toContain('minmax(200px, 1.2fr) minmax(160px, 1fr) minmax(160px, 1fr)');
+    expect(editor).toContain('survey-editor__basic-description');
+    expect(editor).toContain('grid-column: 1 / -1;');
+    const basic = editor.slice(editor.indexOf('<div class="survey-editor__basic">'), editor.indexOf('</AppToolbarCard>'));
+    expect(basic.indexOf('结束时间')).toBeLessThan(basic.indexOf('>说明<'));
+    const target = source('../components/survey/SurveyTargetSelector.vue');
+    expect(target).not.toContain('repeat(2, minmax(360px, 1fr))');
   });
 });

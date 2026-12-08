@@ -20,8 +20,6 @@ public final class SurveyRequests {
             String identityMode,
             OffsetDateTime startAt,
             OffsetDateTime endAt,
-            @Valid List<DimensionInput> dimensions,
-            @Valid List<ValidationRuleInput> rules,
             @Valid List<SectionInput> sections,
             @Valid List<TargetInput> targets
     ) {
@@ -32,8 +30,6 @@ public final class SurveyRequests {
             String description,
             OffsetDateTime startAt,
             OffsetDateTime endAt,
-            @Valid List<DimensionInput> dimensions,
-            @Valid List<ValidationRuleInput> rules,
             @Valid List<SectionInput> sections,
             @Valid List<TargetInput> targets
     ) {
@@ -56,8 +52,7 @@ public final class SurveyRequests {
             String exclusiveOptionKey,
             Boolean required,
             String scoringMode,
-            Map<String, Integer> optionScores,
-            String dimensionCode
+            Map<String, Integer> optionScores
     ) {
     }
 
@@ -73,22 +68,6 @@ public final class SurveyRequests {
     ) {
     }
 
-    public record DimensionInput(
-            @NotBlank(message = "维度代码不能为空") String code,
-            String name
-    ) {
-    }
-
-    public record ValidationRuleInput(
-            String ruleType,
-            Long questionId,
-            String optionKey,
-            Integer consecutiveCount,
-            Long compareQuestionId,
-            String compareOptionKey
-    ) {
-    }
-
     public record SubmitSurveyRequest(
             @Valid List<AnswerInput> answers
     ) {
@@ -101,7 +80,7 @@ public final class SurveyRequests {
     ) {
     }
 
-    /** 题目库的 8 个可配置字段；题库不含 required 与 dimensionCode，由问卷章节决定。 */
+    /** 题目库的可配置字段；题库不含 required，由问卷章节决定。 */
     public record CreateLibraryQuestionRequest(
             String type,
             @NotBlank(message = "题干不能为空") String stem,
@@ -109,8 +88,7 @@ public final class SurveyRequests {
             Integer maxSelect,
             String exclusiveOptionKey,
             String scoringMode,
-            Map<String, Integer> optionScores,
-            String dimensionHint
+            Map<String, Integer> optionScores
     ) {
     }
 
@@ -122,8 +100,7 @@ public final class SurveyRequests {
             Integer maxSelect,
             String exclusiveOptionKey,
             String scoringMode,
-            Map<String, Integer> optionScores,
-            String dimensionHint
+            Map<String, Integer> optionScores
     ) {
     }
 }

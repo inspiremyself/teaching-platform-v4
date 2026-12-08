@@ -17,9 +17,6 @@ public final class SurveyTypeCodes {
     public static final String CLASS = "CLASS";
     public static final String STUDENT = "STUDENT";
     public static final String BIND_LOGIN = "BIND_LOGIN";
-    public static final String REQUIRED_OPTION = "REQUIRED_OPTION";
-    public static final String STRAIGHT_LINE = "STRAIGHT_LINE";
-    public static final String CONSISTENCY = "CONSISTENCY";
 
     public static final String NONE = "NONE";
     public static final String LIKERT = "LIKERT";
@@ -36,7 +33,7 @@ public final class SurveyTypeCodes {
         }
         return switch (code) {
             case SINGLE, MULTI, TEXT, LIST, MATRIX, CLASS, STUDENT, BIND_LOGIN,
-                    REQUIRED_OPTION, STRAIGHT_LINE, CONSISTENCY, NONE, LIKERT, CUSTOM, TEACHER -> code;
+                    NONE, LIKERT, CUSTOM, TEACHER -> code;
             default -> throw new BusinessException(40000, field + "取值不支持：" + code);
         };
     }

@@ -36,12 +36,6 @@ public class Survey extends BaseEntity {
     @Column(name = "end_at")
     private OffsetDateTime endAt;
 
-    @Column(name = "dimensions_json", columnDefinition = "TEXT")
-    private String dimensionsJson;
-
-    @Column(name = "validation_rules_json", columnDefinition = "TEXT")
-    private String validationRulesJson;
-
     @Column(name = "is_template", nullable = false)
     private Boolean isTemplate;
 
@@ -65,10 +59,6 @@ public class Survey extends BaseEntity {
     public void setStartAt(OffsetDateTime startAt) { this.startAt = startAt; }
     public OffsetDateTime getEndAt() { return endAt; }
     public void setEndAt(OffsetDateTime endAt) { this.endAt = endAt; }
-    public String getDimensionsJson() { return dimensionsJson; }
-    public void setDimensionsJson(String dimensionsJson) { this.dimensionsJson = dimensionsJson; }
-    public String getValidationRulesJson() { return validationRulesJson; }
-    public void setValidationRulesJson(String validationRulesJson) { this.validationRulesJson = validationRulesJson; }
     public Boolean getIsTemplate() { return isTemplate; }
     public void setIsTemplate(Boolean isTemplate) { this.isTemplate = isTemplate; }
     public Long getSourceSurveyId() { return sourceSurveyId; }

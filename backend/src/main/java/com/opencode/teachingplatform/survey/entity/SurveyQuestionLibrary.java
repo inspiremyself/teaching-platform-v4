@@ -39,9 +39,6 @@ public class SurveyQuestionLibrary extends BaseEntity {
     @Column(name = "option_scores_json", columnDefinition = "TEXT")
     private String optionScoresJson;
 
-    @Column(name = "dimension_hint", length = 32)
-    private String dimensionHint;
-
     @Column(name = "created_by", nullable = false)
     private Long createdBy;
 
@@ -65,8 +62,6 @@ public class SurveyQuestionLibrary extends BaseEntity {
     public void setScoringMode(String scoringMode) { this.scoringMode = scoringMode; }
     public String getOptionScoresJson() { return optionScoresJson; }
     public void setOptionScoresJson(String optionScoresJson) { this.optionScoresJson = optionScoresJson; }
-    public String getDimensionHint() { return dimensionHint; }
-    public void setDimensionHint(String dimensionHint) { this.dimensionHint = dimensionHint; }
     public Long getCreatedBy() { return createdBy; }
     public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
 }

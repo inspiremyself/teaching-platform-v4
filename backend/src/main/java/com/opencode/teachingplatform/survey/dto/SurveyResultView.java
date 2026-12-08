@@ -7,16 +7,9 @@ public record SurveyResultView(
         String title,
         String status,
         Integer responseCount,
-        Integer validCount,
-        Integer invalidCount,
-        Double effectiveRate,
         List<QuestionStat> questionStats,
-        List<DimensionStat> dimensionStats,
         List<CrossTabCell> crossTabs,
         List<TextAnswerView> textAnswers,
-        List<InvalidResponseView> invalidResponses,
-        Integer disabledRuleCount,
-        List<SurveyResponseItem> responses,
         Long crossTabQuestionId
 ) {
 }

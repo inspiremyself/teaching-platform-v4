@@ -84,4 +84,17 @@ describe('学生问卷作答约束', () => {
     expect(source).toContain(':readonly="readOnly"');
     expect(source).toContain('问卷加载失败');
   });
+
+  it('长问卷提供进度、章节锚点、双提交入口与滚动避让', () => {
+    const source = detailSource();
+    expect(source).toContain('el-progress');
+    expect(source).toContain('progressPercent');
+    expect(source).toContain('sectionAnchors');
+    expect(source).toContain('goToSection');
+    expect(source).toContain('survey-section-${sectionIndex}');
+    expect(source.match(/type="primary" :loading="submitting" @click="submit"/g) ?? []).toHaveLength(2);
+    expect(source).toContain('scroll-margin-top: var(--sticky-page-offset)');
+    expect(source).toContain('formatDateTime');
+    expect(source).toContain('behavior: \'smooth\'');
+  });
 });

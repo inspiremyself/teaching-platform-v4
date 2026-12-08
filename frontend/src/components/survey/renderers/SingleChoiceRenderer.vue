@@ -6,8 +6,13 @@
     @change="onChange"
   >
     <div class="survey-single__options">
-      <el-radio v-for="option in question.options" :key="option.key" :value="option.key">
-        {{ option.label }}
+      <el-radio
+        v-for="option in question.options"
+        :key="option.key"
+        :value="option.key"
+        :aria-label="`${question.stem}，${option.label}`"
+      >
+        <span class="survey-sr-only">{{ question.stem }}，</span>{{ option.label }}
       </el-radio>
     </div>
   </el-radio-group>
@@ -42,5 +47,14 @@ const onChange = (value: unknown) => emit('update:modelValue', typeof value === 
   display: grid;
   grid-template-columns: repeat(var(--survey-option-count, 1), minmax(0, 1fr));
   gap: var(--space-2);
+}
+
+.survey-sr-only {
+  position: absolute;
+  width: var(--space-1);
+  height: var(--space-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 </style>

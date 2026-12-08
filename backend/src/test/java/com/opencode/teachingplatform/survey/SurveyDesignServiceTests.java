@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opencode.teachingplatform.auth.UserRole;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.common.exception.BusinessException;
-import com.opencode.teachingplatform.survey.dto.SurveyRequests.DimensionInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.OptionInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.QuestionInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.SectionInput;
@@ -42,7 +41,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** 设计保存：维度/矩阵必答/多选校验、整组替换、有答卷只读。 */
+/** 设计保存：矩阵必答/多选校验、整组替换、有答卷只读。 */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class SurveyDesignServiceTests {
@@ -83,30 +82,22 @@ class SurveyDesignServiceTests {
     }
 
     @Test
-    void saveDesignValidatesDimensionsMatrixRequiredAndMultiSelect() {
-        assertThatThrownBy(() -> service.saveDesign(TEACHER, 10L,
-                request(List.of(new DimensionInput("R", "反思")),
-                        List.of(section("LIST", question("SINGLE", "X", 1, false))))))
-                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
-
+    void saveDesignValidatesMatrixRequiredAndMultiSelect() {
         service.saveDesign(TEACHER, 10L,
-                request(List.of(new DimensionInput("R", "反思")),
-                        List.of(section("MATRIX", question("SINGLE", "R", 1, false)))));
+                request(List.of(section("MATRIX", question("SINGLE", 1, false)))));
         ArgumentCaptor<SurveyQuestion> captor = ArgumentCaptor.forClass(SurveyQuestion.class);
         verify(questionRepository).save(captor.capture());
         assertThat(captor.getValue().getRequired()).isTrue();
 
         assertThatThrownBy(() -> service.saveDesign(TEACHER, 10L,
-                request(List.of(new DimensionInput("R", "反思")),
-                        List.of(section("LIST", question("MULTI", "R", 5, false))))))
+                request(List.of(section("LIST", question("MULTI", 5, false))))))
                 .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
 
         QuestionInput badExclusive = new QuestionInput(null, "MULTI", "题2",
                 List.of(new OptionInput("A", "甲"), new OptionInput("B", "乙")),
-                2, "Z", true, "NONE", Map.of(), "R");
+                2, "Z", true, "NONE", Map.of());
         assertThatThrownBy(() -> service.saveDesign(TEACHER, 10L,
-                request(List.of(new DimensionInput("R", "反思")),
-                        List.of(new SectionInput("章节", "", "LIST", List.of(badExclusive))))))
+                request(List.of(new SectionInput("章节", "", "LIST", List.of(badExclusive))))))
                 .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
     }
 
@@ -116,16 +107,14 @@ class SurveyDesignServiceTests {
                 .when(targetService).parseAndValidate(any(), any());
 
         assertThatThrownBy(() -> service.saveDesign(TEACHER, 10L,
-                request(List.of(new DimensionInput("R", "反思")),
-                        List.of(section("LIST", question("SINGLE", "R", 1, true))))))
+                request(List.of(section("LIST", question("SINGLE", 1, true))))))
                 .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
         verify(questionRepository, never()).deleteBySurveyId(anyLong());
         verify(sectionRepository, never()).deleteBySurveyId(anyLong());
         verify(sectionRepository, never()).save(any(SurveySection.class));
 
         org.mockito.Mockito.doNothing().when(targetService).parseAndValidate(any(), any());
-        service.saveDesign(TEACHER, 10L, request(List.of(new DimensionInput("R", "反思")),
-                List.of(section("LIST", question("SINGLE", "R", 1, true)))));
+        service.saveDesign(TEACHER, 10L, request(List.of(section("LIST", question("SINGLE", 1, true)))));
         verify(questionRepository).deleteBySurveyId(10L);
         verify(sectionRepository).deleteBySurveyId(10L);
         verify(targetService).replaceTargets(any(), org.mockito.ArgumentMatchers.eq(10L), any());
@@ -137,8 +126,7 @@ class SurveyDesignServiceTests {
                 .when(targetService).assertTargetsEditable(10L);
 
         assertThatThrownBy(() -> service.saveDesign(TEACHER, 10L,
-                request(List.of(new DimensionInput("R", "反思")),
-                        List.of(section("LIST", question("SINGLE", "R", 1, true))))))
+                request(List.of(section("LIST", question("SINGLE", 1, true))))))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(exception -> {
                     BusinessException business = (BusinessException) exception;
@@ -150,8 +138,7 @@ class SurveyDesignServiceTests {
         verify(questionRepository, never()).deleteBySurveyId(anyLong());
 
         org.mockito.Mockito.doNothing().when(targetService).assertTargetsEditable(10L);
-        service.saveDesign(TEACHER, 10L, request(List.of(new DimensionInput("R", "反思")),
-                List.of(section("LIST", question("SINGLE", "R", 1, true)))));
+        service.saveDesign(TEACHER, 10L, request(List.of(section("LIST", question("SINGLE", 1, true)))));
         verify(questionRepository).deleteBySurveyId(10L);
     }
 
@@ -164,8 +151,8 @@ class SurveyDesignServiceTests {
         return survey;
     }
 
-    private UpdateSurveyRequest request(List<DimensionInput> dimensions, List<SectionInput> sections) {
-        return new UpdateSurveyRequest("问卷", "", null, null, dimensions, List.of(),
+    private UpdateSurveyRequest request(List<SectionInput> sections) {
+        return new UpdateSurveyRequest("问卷", "", null, null,
                 sections, List.of(new TargetInput("CLASS", 11L)));
     }
 
@@ -173,9 +160,9 @@ class SurveyDesignServiceTests {
         return new SectionInput("章节", "", renderMode, List.of(question));
     }
 
-    private QuestionInput question(String type, String dimension, int maxSelect, boolean required) {
+    private QuestionInput question(String type, int maxSelect, boolean required) {
         return new QuestionInput(null, type, "题干",
                 List.of(new OptionInput("A", "甲"), new OptionInput("B", "乙")),
-                maxSelect, "A", required, "NONE", Map.of("A", 5, "B", 1), dimension);
+                maxSelect, "A", required, "NONE", Map.of("A", 5, "B", 1));
     }
 }

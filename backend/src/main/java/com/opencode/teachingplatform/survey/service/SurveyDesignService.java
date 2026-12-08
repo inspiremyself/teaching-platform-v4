@@ -2,7 +2,6 @@ package com.opencode.teachingplatform.survey.service;
 
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.common.exception.BusinessException;
-import com.opencode.teachingplatform.survey.dto.SurveyRequests.DimensionInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.OptionInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.QuestionInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.SectionInput;
@@ -55,10 +54,8 @@ public class SurveyDesignService {
         Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
         targetService.assertTargetsEditable(surveyId);
 
-        Set<String> dimensionCodes = validateDimensions(request.dimensions());
-        validateRules(request.rules());
         List<ValidatedSection> validatedSections = validateSections(
-                currentUser, survey, request.sections(), dimensionCodes);
+                currentUser, survey, request.sections());
         // 目标必须在任何删除动作之前完成全量校验。
         targetService.parseAndValidate(currentUser, request.targets());
 
@@ -66,8 +63,6 @@ public class SurveyDesignService {
         survey.setDescription(request.description());
         survey.setStartAt(request.startAt());
         survey.setEndAt(request.endAt());
-        survey.setDimensionsJson(jsonSupport.write(request.dimensions()));
-        survey.setValidationRulesJson(jsonSupport.write(request.rules()));
 
         questionRepository.deleteBySurveyId(surveyId);
         sectionRepository.deleteBySurveyId(surveyId);
@@ -95,44 +90,8 @@ public class SurveyDesignService {
         targetService.assertTargetsEditable(surveyId);
     }
 
-    private Set<String> validateDimensions(List<DimensionInput> dimensions) {
-        Set<String> codes = new HashSet<>();
-        if (dimensions == null) {
-            return codes;
-        }
-        for (DimensionInput dimension : dimensions) {
-            if (dimension == null || dimension.code() == null || dimension.code().isBlank()) {
-                throw new BusinessException(40000, "维度代码不能为空");
-            }
-            if (!codes.add(dimension.code())) {
-                throw new BusinessException(40000, "维度代码不能重复");
-            }
-        }
-        return codes;
-    }
-
-    private void validateRules(List<com.opencode.teachingplatform.survey.dto.SurveyRequests.ValidationRuleInput> rules) {
-        if (rules == null) {
-            return;
-        }
-        for (com.opencode.teachingplatform.survey.dto.SurveyRequests.ValidationRuleInput rule : rules) {
-            if (rule == null) {
-                continue;
-            }
-            String type = SurveyTypeCodes.requireKnown(rule.ruleType(), "规则类型");
-            if (!SurveyTypeCodes.REQUIRED_OPTION.equals(type)
-                    && !SurveyTypeCodes.STRAIGHT_LINE.equals(type)
-                    && !SurveyTypeCodes.CONSISTENCY.equals(type)) {
-                throw new BusinessException(40000, "规则类型取值不支持：" + type);
-            }
-            if (rule.consecutiveCount() != null && rule.consecutiveCount() < 2) {
-                throw new BusinessException(40000, "连续题数必须至少为 2");
-            }
-        }
-    }
-
     private List<ValidatedSection> validateSections(CurrentUser currentUser, Survey survey,
-                                                    List<SectionInput> sections, Set<String> dimensionCodes) {
+                                                    List<SectionInput> sections) {
         List<ValidatedSection> result = new ArrayList<>();
         if (sections == null || sections.isEmpty()) {
             return result;
@@ -153,12 +112,12 @@ public class SurveyDesignService {
                     throw new BusinessException(40000, "题目不能为空");
                 }
                 QuestionInput resolved = resolveQuestion(currentUser, survey, input);
-                validateQuestion(resolved, dimensionCodes);
+                validateQuestion(resolved);
                 questions.add(new QuestionInput(
                         resolved.sourceQuestionId(), resolved.type(), resolved.stem(), resolved.options(),
                         resolved.maxSelect(), resolved.exclusiveOptionKey(),
                         SurveyTypeCodes.MATRIX.equals(renderMode) ? Boolean.TRUE : resolved.required(),
-                        resolved.scoringMode(), resolved.optionScores(), resolved.dimensionCode()));
+                        resolved.scoringMode(), resolved.optionScores()));
             }
             result.add(new ValidatedSection(section.title(), section.description(),
                     sectionIndex + 1, renderMode, questions));
@@ -172,16 +131,14 @@ public class SurveyDesignService {
         }
         QuestionInput snapshot = libraryService.snapshot(
                 input.sourceQuestionId(), survey.getSchoolId(), currentUser.id());
-        String dimensionCode = input.dimensionCode() == null
-                ? snapshot.dimensionCode() : input.dimensionCode();
         Boolean required = input.required() == null ? snapshot.required() : input.required();
         return new QuestionInput(
                 snapshot.sourceQuestionId(), snapshot.type(), snapshot.stem(), snapshot.options(),
                 snapshot.maxSelect(), snapshot.exclusiveOptionKey(), required, snapshot.scoringMode(),
-                snapshot.optionScores(), dimensionCode);
+                snapshot.optionScores());
     }
 
-    private void validateQuestion(QuestionInput input, Set<String> dimensionCodes) {
+    private void validateQuestion(QuestionInput input) {
         String type = SurveyTypeCodes.requireKnown(input.type(), "题型");
         if (!SurveyTypeCodes.SINGLE.equals(type)
                 && !SurveyTypeCodes.MULTI.equals(type)
@@ -193,10 +150,6 @@ public class SurveyDesignService {
                 && !SurveyTypeCodes.LIKERT.equals(scoringMode)
                 && !SurveyTypeCodes.CUSTOM.equals(scoringMode)) {
             throw new BusinessException(40000, "计分方式取值不支持：" + scoringMode);
-        }
-        if (input.dimensionCode() != null && !input.dimensionCode().isBlank()
-                && !dimensionCodes.contains(input.dimensionCode())) {
-            throw new BusinessException(40000, "题目维度代码不在问卷维度集合中");
         }
         Set<String> optionKeys = new HashSet<>();
         List<OptionInput> options = input.options() == null ? List.of() : input.options();
@@ -235,7 +188,6 @@ public class SurveyDesignService {
         question.setScoringMode(input.scoringMode());
         question.setOptionScoresJson(input.optionScores() == null
                 ? null : jsonSupport.write(input.optionScores()));
-        question.setDimensionCode(input.dimensionCode());
         return question;
     }
 

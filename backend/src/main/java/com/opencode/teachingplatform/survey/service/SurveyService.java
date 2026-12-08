@@ -7,7 +7,6 @@ import com.opencode.teachingplatform.common.api.ListQuery;
 import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.survey.dto.SurveyDetailView;
-import com.opencode.teachingplatform.survey.dto.SurveyDimension;
 import com.opencode.teachingplatform.survey.dto.SurveyGroupedView;
 import com.opencode.teachingplatform.survey.dto.SurveyListItem;
 import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
@@ -17,7 +16,6 @@ import com.opencode.teachingplatform.survey.dto.SurveyResultView;
 import com.opencode.teachingplatform.survey.dto.SurveySectionView;
 import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
 import com.opencode.teachingplatform.survey.dto.StudentSurveyItem;
-import com.opencode.teachingplatform.survey.dto.ValidationRuleView;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyRequest;
 import com.opencode.teachingplatform.survey.entity.Survey;
@@ -61,7 +59,6 @@ public class SurveyService {
     private final SurveyDesignService designService;
     private final SurveyResponseService responseService;
     private final SurveyStatsService statsService;
-    private final SurveyValidationService validationService;
     private final SurveyJsonSupport jsonSupport;
     private final ClassRoomRepository classRoomRepository;
     private final SysUserRepository sysUserRepository;
@@ -77,7 +74,6 @@ public class SurveyService {
                          SurveyDesignService designService,
                          SurveyResponseService responseService,
                          SurveyStatsService statsService,
-                         SurveyValidationService validationService,
                          SurveyJsonSupport jsonSupport,
                          ClassRoomRepository classRoomRepository,
                          SysUserRepository sysUserRepository) {
@@ -92,7 +88,6 @@ public class SurveyService {
         this.designService = designService;
         this.responseService = responseService;
         this.statsService = statsService;
-        this.validationService = validationService;
         this.jsonSupport = jsonSupport;
         this.classRoomRepository = classRoomRepository;
         this.sysUserRepository = sysUserRepository;
@@ -107,6 +102,7 @@ public class SurveyService {
         }
         Survey survey = new Survey();
         survey.setSchoolId(currentUser.schoolId());
+        survey.setTitle(request.title());
         survey.setCreatedBy(currentUser.id());
         survey.setStatus(SurveyStatus.DRAFT);
         survey.setIdentityMode(SurveyTypeCodes.BIND_LOGIN);
@@ -115,7 +111,7 @@ public class SurveyService {
         Long surveyId = saved == null ? survey.getId() : saved.getId();
         designService.saveDesign(currentUser, surveyId, new UpdateSurveyRequest(
                 request.title(), request.description(), request.startAt(), request.endAt(),
-                request.dimensions(), request.rules(), request.sections(), request.targets()));
+                request.sections(), request.targets()));
         return detail(currentUser, surveyId);
     }
 
@@ -176,8 +172,6 @@ public class SurveyService {
         copy.setDescription(source.getDescription());
         copy.setStartAt(source.getStartAt());
         copy.setEndAt(source.getEndAt());
-        copy.setDimensionsJson(source.getDimensionsJson());
-        copy.setValidationRulesJson(source.getValidationRulesJson());
         copy.setIsTemplate(Boolean.FALSE);
         copy.setSourceSurveyId(source.getId());
         Survey savedCopy = surveyRepository.save(copy);
@@ -216,7 +210,6 @@ public class SurveyService {
                 questionCopy.setRequired(question.getRequired());
                 questionCopy.setScoringMode(question.getScoringMode());
                 questionCopy.setOptionScoresJson(question.getOptionScoresJson());
-                questionCopy.setDimensionCode(question.getDimensionCode());
                 questionRepository.save(questionCopy);
             }
         }
@@ -236,8 +229,7 @@ public class SurveyService {
         Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
         List<SurveyQuestion> questions = questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(surveyId);
         List<SurveyStatsService.AnsweredResponse> responses = responseService.loadAnswered(surveyId);
-        int disabled = validationService.countDisabledRules(survey, questions);
-        return statsService.buildResult(survey, questions, responses, crossTabQuestionId, disabled);
+        return statsService.buildResult(survey, questions, responses, crossTabQuestionId);
     }
 
     public PagedResult<SurveyResponseItem> responsePage(CurrentUser currentUser, Long surveyId,
@@ -378,20 +370,17 @@ public class SurveyService {
                         jsonSupport.options(question.getOptionsJson()), question.getMaxSelect(),
                         question.getExclusiveOptionKey(), question.getRequired(), question.getScoringMode(),
                         jsonSupport.optionScores(question.getOptionScoresJson()),
-                        question.getDimensionCode(),
                         question.getSourceQuestionId() != null
                                 && !existingSourceIds.contains(question.getSourceQuestionId())));
             }
             sections.add(new SurveySectionView(section.getId(), section.getTitle(), section.getDescription(),
                     section.getSortOrder(), section.getRenderMode(), questionViews));
         }
-        List<SurveyDimension> dimensions = jsonSupport.dimensions(survey.getDimensionsJson());
-        List<ValidationRuleView> rules = jsonSupport.ruleViews(survey.getValidationRulesJson());
         return new SurveyDetailView(
                 surveyId, survey.getTitle(), survey.getDescription(),
                 survey.getStatus() == null ? null : survey.getStatus().name(),
                 survey.getIdentityMode(), survey.getStartAt(), survey.getEndAt(),
-                dimensions, rules, sections, describeTargets(surveyId),
+                sections, describeTargets(surveyId),
                 survey.getSourceSurveyId(), survey.getCreatedBy(), submitted, studentNo);
     }
 

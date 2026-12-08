@@ -45,9 +45,6 @@ public class SurveyQuestion extends BaseEntity {
     @Column(name = "option_scores_json", columnDefinition = "TEXT")
     private String optionScoresJson;
 
-    @Column(name = "dimension_code", length = 32)
-    private String dimensionCode;
-
     public Long getSurveyId() { return surveyId; }
     public void setSurveyId(Long surveyId) { this.surveyId = surveyId; }
     public Long getSectionId() { return sectionId; }
@@ -72,6 +69,4 @@ public class SurveyQuestion extends BaseEntity {
     public void setScoringMode(String scoringMode) { this.scoringMode = scoringMode; }
     public String getOptionScoresJson() { return optionScoresJson; }
     public void setOptionScoresJson(String optionScoresJson) { this.optionScoresJson = optionScoresJson; }
-    public String getDimensionCode() { return dimensionCode; }
-    public void setDimensionCode(String dimensionCode) { this.dimensionCode = dimensionCode; }
 }

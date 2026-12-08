@@ -154,6 +154,8 @@
   --z-sidebar: 40;
   --z-sticky-header: 10; /* 页头 sticky：高于页内卡片 1/2，低于 sidebar 40 与 mobile-nav 45 */
   --z-mobile-nav: 45;
+  --sticky-page-offset: calc(var(--space-5) * 10 + var(--space-7)); /* sticky top 12 + 高度上限 200 + 间距 16 = 232 */
+
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --ease-standard: ease;

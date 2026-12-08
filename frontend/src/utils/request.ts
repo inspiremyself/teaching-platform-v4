@@ -15,6 +15,18 @@ export const API_BASE_URL = '/api/v1';
 
 const KICKED_OUT_NOTICE_KEY = 'kicked_out_notice';
 
+let kickedOutSuppressed = false;
+
+/** 40901 强制登录确认期间抑制旧会话 40102，避免新登录态被旧请求清掉。 */
+export const setKickedOutSuppression = (value: boolean) => {
+  kickedOutSuppressed = value;
+};
+
+/** 登录成功后清除上一次被踢出的提示，避免旧弹层残留。 */
+export const clearKickedOutNotice = () => {
+  sessionStorage.removeItem(KICKED_OUT_NOTICE_KEY);
+};
+
 /** toast 静默码：这些错误由调用方自行呈现，不弹全局提示。 */
 export const SILENT_CODES = new Set([40901, 40101, 40103, 40903, 40102]);
 
@@ -72,7 +84,9 @@ instance.interceptors.response.use(
         ElMessage.error(res.message || '请求失败');
       }
       if (res.code === 40102) {
-        handleKickedOut(res.message);
+        if (!kickedOutSuppressed) {
+          handleKickedOut(res.message);
+        }
       } else if (AUTH_FAILURE_CODES.has(res.code)) {
         clearToken();
         window.location.href = '/login';
@@ -89,7 +103,9 @@ instance.interceptors.response.use(
         ElMessage.error(responseData.message || '请求失败');
       }
       if (responseData.code === 40102) {
-        handleKickedOut(responseData.message);
+        if (!kickedOutSuppressed) {
+          handleKickedOut(responseData.message);
+        }
       } else if (AUTH_FAILURE_CODES.has(responseData.code)) {
         clearToken();
         window.location.href = '/login';

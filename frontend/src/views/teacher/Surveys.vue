@@ -1,5 +1,5 @@
 <template>
-  <div class="teacher-surveys-page workbench-page">
+  <div class="teacher-surveys-page workbench-page survey-compact-sticky">
     <div class="sticky-page-head sticky-page-header">
       <section class="workbench-header survey-list-header">
         <div class="workbench-header__top">
@@ -35,17 +35,19 @@
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无问卷" @sort-change="onSortChange">
         <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
-        <el-table-column prop="title" label="问卷标题" min-width="280" sortable="custom" show-overflow-tooltip />
-        <el-table-column label="状态" min-width="140">
+        <el-table-column prop="title" label="问卷标题" min-width="240" sortable="custom" show-overflow-tooltip />
+        <el-table-column label="状态" min-width="100">
           <template #default="{ row }">
             <AppStatusTag :tone="surveyStatusTone(row.status)" :label="surveyStatusLabel(row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="答卷数" min-width="140">
+        <el-table-column label="答卷数" min-width="100">
           <template #default="{ row }">{{ row.responseCount ?? 0 }}</template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" min-width="200" />
-        <el-table-column label="操作" width="320">
+        <el-table-column label="创建时间" min-width="180" show-overflow-tooltip>
+          <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="220">
           <template #default="{ row }">
             <div class="app-action-cell">
               <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/edit`)">编辑</el-button>
@@ -93,6 +95,7 @@ import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { copySurvey, listTeacherSurveys } from '@/api/surveys';
 import { SURVEY_STATUS } from '@/types/enums';
 import { indexWithPage } from '@/utils/tableIndex';
+import { formatDateTime } from '@/utils/format';
 import { sortPayloadToQuery } from '@/utils/listQuery';
 import { surveyStatusLabel, surveyStatusTone } from '@/utils/surveyForm';
 import type { SurveyListItem } from '@/types/survey';

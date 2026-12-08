@@ -1,5 +1,5 @@
 <template>
-  <div class="survey-results-page workbench-page" v-loading="loading">
+  <div class="survey-results-page workbench-page survey-compact-sticky" v-loading="loading">
     <div class="sticky-page-head sticky-page-header">
       <section class="workbench-header survey-results-header">
         <div class="workbench-header__top">
@@ -28,11 +28,8 @@
         <el-table :data="responses" empty-text="暂无答卷">
           <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
           <el-table-column prop="studentNo" label="学号" min-width="140" />
-          <el-table-column prop="submittedAt" label="提交时间" min-width="200" />
-          <el-table-column label="有效性" min-width="140">
-            <template #default="{ row }">
-              <AppStatusTag :tone="row.valid ? 'success' : 'danger'" :label="row.valid ? '有效' : '无效'" />
-            </template>
+          <el-table-column label="提交时间" min-width="180">
+            <template #default="{ row }">{{ formatDateTime(row.submittedAt) }}</template>
           </el-table-column>
           <el-table-column type="expand">
             <template #default="{ row }">
@@ -62,11 +59,11 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
-import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import SurveyResultsPanel from '@/views/teacher/components/survey/SurveyResultsPanel.vue';
 import { getSurveyResults, listSurveyResponses } from '@/api/surveys';
 import { indexWithPage } from '@/utils/tableIndex';
+import { formatDateTime } from '@/utils/format';
 import type { SurveyAnswerView, SurveyResponseItem, SurveyResultView } from '@/types/survey';
 
 const route = useRoute();
