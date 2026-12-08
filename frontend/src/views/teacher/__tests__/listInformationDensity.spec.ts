@@ -424,5 +424,29 @@ describe('问卷列表时间口径与列宽', () => {
     expect(survey).toContain('const closingId = ref<number | null>(null)');
     expect(survey).toContain('class="app-action-cell survey-list__actions"');
     expect(survey).toContain('.survey-list__actions {\n  gap: var(--space-1);\n}');
+    expect(survey).toContain('.survey-list__actions .el-button + .el-button {\n  margin-left: 0;\n}');
+  });
+});
+
+describe('问卷结果页汇总与逐题子卡', () => {
+  it('汇总使用 AppToolbarCard，逐题子卡保留频次表与 CSV', () => {
+    const panel = read('../components/survey/SurveyResultsPanel.vue');
+    expect(panel).toContain("import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'");
+    expect(panel).toContain('<AppToolbarCard class="survey-results-panel__summary">');
+    expect(panel).toContain('答卷总数');
+    expect(panel).toContain('导出 CSV');
+    expect(panel).toContain('downloadCsv');
+    expect(panel).toContain('exportSurveyCsv');
+    expect(panel).toContain('class="survey-results-panel__question"');
+    expect(panel).toContain('v-for="stat in results.questionStats ?? []"');
+    expect(panel).toContain('class="survey-results-panel__question-card"');
+    expect(panel).toContain('<h3>{{ stat.stem }}</h3>');
+    expect(panel).toContain(':data="toFrequencyRows(stat)"');
+    expect(panel).toContain('empty-text="该题暂无选项统计"');
+    expect(panel).toContain('.survey-results-panel__question-card {');
+    expect(panel).toContain('padding: var(--space-4);');
+    expect(panel).toContain('border: 1px solid var(--color-border);');
+    expect(panel).toContain('border-radius: var(--radius-md);');
+    expect(panel).toContain('.survey-results-panel__question {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
   });
 });

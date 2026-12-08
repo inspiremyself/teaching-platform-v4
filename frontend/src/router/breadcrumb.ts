@@ -8,9 +8,9 @@ export interface BreadcrumbSegment {
   to?: RouteLocationRaw
 }
 
-/** 配置项：to 为函数，带参路由从当前路由取参。 */
+/** 配置项：label / to 均支持函数，带参路由与模式文案从当前路由取参。 */
 export interface BreadcrumbConfigItem {
-  label: string
+  label: string | ((route: RouteLocationNormalizedLoaded) => string)
   to?: (route: RouteLocationNormalizedLoaded) => RouteLocationRaw
 }
 
@@ -138,7 +138,7 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   ],
   'teacher-survey-edit': [
     { label: '问卷', to: () => '/teacher/surveys' },
-    { label: '编辑问卷' },
+    { label: route => route.query.mode === 'view' ? '查看问卷' : '编辑问卷' },
   ],
   'teacher-survey-results': [
     { label: '问卷', to: () => '/teacher/surveys' },
@@ -218,6 +218,9 @@ export function resolveBreadcrumbTrail(
     : []
   return [
     ...root,
-    ...config.map(item => ({ label: item.label, to: item.to?.(route) })),
+    ...config.map(item => {
+      const label = typeof item.label === 'function' ? item.label(route) : item.label
+      return { label, to: item.to?.(route) }
+    }),
   ]
 }

@@ -164,7 +164,7 @@ describe('列表页顶部头与冗余收敛', () => {
     expect(scores).not.toContain('scores-header__summary')
   })
 
-  it('问卷 5 页使用统一 sticky 与紧凑滚动避让', () => {
+  it('问卷 6 页使用统一 sticky 与紧凑滚动避让', () => {
     const css = source('../../assets/global.css')
     const tokens = source('../../assets/tokens.css')
     expect(tokens).toContain('--sticky-page-offset: calc(var(--space-5) * 10 + var(--space-7))')

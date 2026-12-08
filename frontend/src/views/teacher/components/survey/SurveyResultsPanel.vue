@@ -1,22 +1,28 @@
 <template>
   <div class="survey-results-panel">
-    <section class="survey-results-panel__summary">
+    <AppToolbarCard class="survey-results-panel__summary">
       <div><strong>{{ results.responseCount }}</strong><span>答卷总数</span></div>
       <el-button type="primary" :loading="exporting" @click="downloadCsv">导出 CSV</el-button>
-    </section>
+    </AppToolbarCard>
 
     <AppTableCard>
       <template #header><h2>逐题频次与提及率</h2></template>
-      <div v-for="stat in results.questionStats ?? []" :key="stat.questionId" class="survey-results-panel__question">
-        <h3>{{ stat.stem }}</h3>
-        <el-table :data="toFrequencyRows(stat)" empty-text="该题暂无选项统计">
-          <el-table-column prop="optionKey" label="选项" min-width="140" />
-          <el-table-column prop="label" label="文案" min-width="240" />
-          <el-table-column prop="count" label="频次" min-width="140" />
-          <el-table-column label="百分比 / 提及率" min-width="140">
-            <template #default="{ row }">{{ row.percent.toFixed(1) }}%</template>
-          </el-table-column>
-        </el-table>
+      <div class="survey-results-panel__question">
+        <section
+          v-for="stat in results.questionStats ?? []"
+          :key="stat.questionId"
+          class="survey-results-panel__question-card"
+        >
+          <h3>{{ stat.stem }}</h3>
+          <el-table :data="toFrequencyRows(stat)" empty-text="该题暂无选项统计">
+            <el-table-column prop="optionKey" label="选项" min-width="140" />
+            <el-table-column prop="label" label="文案" min-width="240" />
+            <el-table-column prop="count" label="频次" min-width="140" />
+            <el-table-column label="百分比 / 提及率" min-width="140">
+              <template #default="{ row }">{{ row.percent.toFixed(1) }}%</template>
+            </el-table-column>
+          </el-table>
+        </section>
       </div>
       <AppEmptyState v-if="!(results.questionStats ?? []).length" description="暂无逐题统计" />
     </AppTableCard>
@@ -49,6 +55,7 @@ import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { exportSurveyCsv } from '@/api/surveys';
 import { toFrequencyRows } from '@/utils/surveyForm';
 import type { SurveyResultView } from '@/types/survey';
@@ -81,9 +88,6 @@ const downloadCsv = async () => {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-5);
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
 }
 
 .survey-results-panel__summary div {
@@ -99,8 +103,20 @@ const downloadCsv = async () => {
 .survey-results-panel__question {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
+}
+
+.survey-results-panel__question-card {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.survey-results-panel__question-card h3 {
+  margin: 0;
 }
 
 .survey-results-panel__quotes {

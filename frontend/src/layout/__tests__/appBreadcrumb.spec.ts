@@ -6,7 +6,8 @@ import { resolveBreadcrumbTrail } from '@/router/breadcrumb'
 const makeRoute = (
   name: string,
   params: Record<string, string> = {},
-): RouteLocationNormalizedLoaded => ({ name, params }) as unknown as RouteLocationNormalizedLoaded
+  query: Record<string, string> = {},
+): RouteLocationNormalizedLoaded => ({ name, params, query }) as unknown as RouteLocationNormalizedLoaded
 
 const componentSource = (): string =>
   readFileSync(new URL('../AppBreadcrumb.vue', import.meta.url), 'utf8')
@@ -70,6 +71,24 @@ describe('resolveBreadcrumbTrail', () => {
     expect(trail.map(item => item.label)).toEqual([...labels])
     expect(trail[0].to).toBe(homePath)
     if (labels.length === 3) expect(trail[1].to).toBe(role === 'TEACHER' ? '/teacher/surveys' : '/student/surveys')
+  })
+
+  it('问卷编辑页按 mode 显示查看/编辑末段且不链接末段', () => {
+    const viewTrail = resolveBreadcrumbTrail(
+      makeRoute('teacher-survey-edit', {}, { mode: 'view' }),
+      'TEACHER',
+      '/teacher/dashboard',
+    )
+    expect(viewTrail.map(item => item.label)).toEqual(['教学工作台', '问卷', '查看问卷'])
+    expect(viewTrail[1].to).toBe('/teacher/surveys')
+    expect(viewTrail[2].to).toBeUndefined()
+    const editTrail = resolveBreadcrumbTrail(
+      makeRoute('teacher-survey-edit'),
+      'TEACHER',
+      '/teacher/dashboard',
+    )
+    expect(editTrail.map(item => item.label)).toEqual(['教学工作台', '问卷', '编辑问卷'])
+    expect(editTrail[2].to).toBeUndefined()
   })
 })
 

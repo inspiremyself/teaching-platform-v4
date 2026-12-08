@@ -213,6 +213,10 @@ onMounted(fetchData);
   gap: var(--space-1);
 }
 
+.survey-list__actions .el-button + .el-button {
+  margin-left: 0;
+}
+
 .survey-list__error {
   padding: var(--space-4);
 }

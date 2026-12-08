@@ -9,7 +9,6 @@
           </div>
           <div class="workbench-header__actions">
             <el-button @click="router.push('/teacher/surveys')">返回列表</el-button>
-            <el-button @click="openPreview">预览</el-button>
             <template v-if="!viewing && !closed">
               <el-button :loading="saving" @click="save">保存草稿</el-button>
               <el-button type="primary" :loading="publishing" @click="publish">发布</el-button>
@@ -22,7 +21,7 @@
                 :label="surveyStatusLabel(form.status)"
               />
               <el-button
-                v-if="form.status === SURVEY_STATUS.PUBLISHED || form.status === SURVEY_STATUS.CLOSED"
+                v-if="closed"
                 type="primary"
                 :loading="copying"
                 @click="copyAsDraft"
@@ -39,13 +38,49 @@
       </AppEmptyState>
     </div>
 
-    <AppEmptyState
-      v-else-if="closed"
-      class="survey-editor__view-empty"
-      title="问卷已结束"
-      description="问卷已结束，请复制为新草稿后编辑。"
-    />
-    <template v-else-if="!viewing">
+    <template v-else-if="viewing || closed">
+      <AppToolbarCard v-if="closed" class="survey-editor__view-tip-card">
+        <div class="survey-editor__view-tip">问卷已结束，仅可查看；如需修改请复制为新草稿。</div>
+      </AppToolbarCard>
+      <AppTableCard>
+        <template #header><h2>问卷内容</h2></template>
+        <div class="survey-editor__preview">
+          <p v-if="form.description" class="survey-editor__view-description">{{ form.description }}</p>
+          <section
+            v-for="(section, index) in previewSections"
+            :key="section.id ?? index"
+            class="survey-editor__view-section"
+          >
+            <MatrixSection
+              v-if="isMatrixSection(section.renderMode)"
+              :section="section"
+              :answers="{}"
+              readonly
+            />
+            <template v-else>
+              <h3>{{ section.title }}</h3>
+              <div class="survey-editor__view-questions">
+                <div
+                  v-for="question in section.questions"
+                  :key="question.id ?? question.stem"
+                  class="survey-editor__view-question"
+                >
+                  <p>{{ question.stem }}</p>
+                  <component
+                    :is="resolveRenderer(question.type)"
+                    :question="question"
+                    :model-value="question.type === 'MULTI' ? [] : ''"
+                    readonly
+                  />
+                </div>
+              </div>
+            </template>
+          </section>
+          <AppEmptyState v-if="!previewSections.length" description="暂无可查看题目" />
+        </div>
+      </AppTableCard>
+    </template>
+    <template v-else>
       <AppToolbarCard>
         <div class="survey-editor__basic">
           <label class="app-filter-field--wide">
@@ -153,32 +188,6 @@
       @confirm="onMatrixGenerated"
     />
     <SurveyLibraryPicker v-model:visible="libraryDialogVisible" @select="onLibrarySelected" />
-
-    <el-dialog v-model="previewVisible" title="学生视图预览" width="820px">
-      <div class="survey-editor__preview">
-        <template v-for="(section, index) in previewSections" :key="section.id ?? index">
-          <MatrixSection
-            v-if="isMatrixSection(section.renderMode)"
-            :section="section"
-            :answers="{}"
-            readonly
-          />
-          <div v-else class="survey-editor__preview-list">
-            <h2>{{ section.title }}</h2>
-            <div v-for="question in section.questions" :key="question.id ?? question.stem" class="survey-editor__preview-question">
-              <p>{{ question.stem }}</p>
-              <component
-                :is="resolveRenderer(question.type)"
-                :question="question"
-                :model-value="question.type === 'MULTI' ? [] : ''"
-                readonly
-              />
-            </div>
-          </div>
-        </template>
-        <AppEmptyState v-if="!previewSections.length" description="暂无可预览题目" />
-      </div>
-    </el-dialog>
   </div>
 </template>
 
@@ -250,12 +259,11 @@ const loadError = ref('');
 const activeSectionIndex = ref(0);
 const matrixDialogVisible = ref(false);
 const libraryDialogVisible = ref(false);
-const previewVisible = ref(false);
 const expandedSections = ref<string[]>(['0']);
 
 const isNew = computed(() => !route.params.id);
 const closed = computed(() => form.value.status === SURVEY_STATUS.CLOSED);
-const viewing = computed(() => route.query.mode === 'view' && !closed.value && form.value.status !== SURVEY_STATUS.DRAFT);
+const viewing = computed(() => route.query.mode === 'view' && form.value.status !== SURVEY_STATUS.DRAFT);
 const previewSections = computed(() => normalizeSections(form.value.sections));
 
 const goToSection = async (index: number) => {
@@ -438,10 +446,6 @@ const copyAsDraft = async () => {
   }
 };
 
-const openPreview = () => {
-  previewVisible.value = true;
-};
-
 onMounted(loadDetail);
 </script>
 
@@ -450,8 +454,14 @@ onMounted(loadDetail);
   padding: var(--space-5);
 }
 
-.survey-editor__view-empty {
-  padding: var(--space-5);
+.survey-editor__view-tip {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.survey-editor__view-description {
+  margin: 0;
+  color: var(--color-text-secondary);
 }
 
 .survey-editor__view-status {
@@ -528,13 +538,34 @@ onMounted(loadDetail);
 .survey-editor__preview {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
-.survey-editor__preview-list,
-.survey-editor__preview-question {
+.survey-editor__view-section {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.survey-editor__view-section h3 {
+  margin: 0;
+}
+
+.survey-editor__view-questions {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.survey-editor__view-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.survey-editor__view-section :deep(.survey-matrix) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 </style>

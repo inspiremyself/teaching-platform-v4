@@ -111,7 +111,8 @@ describe('教师问卷编辑器约束', () => {
     expect(editor).toContain('minmax(200px, 1.2fr) minmax(160px, 1fr) minmax(160px, 1fr)');
     expect(editor).toContain('survey-editor__basic-description');
     expect(editor).toContain('grid-column: 1 / -1;');
-    const basic = editor.slice(editor.indexOf('<div class="survey-editor__basic">'), editor.indexOf('</AppToolbarCard>'));
+    const basicStart = editor.indexOf('<div class="survey-editor__basic">');
+    const basic = editor.slice(basicStart, editor.indexOf('</AppToolbarCard>', basicStart));
     expect(basic.indexOf('结束时间')).toBeLessThan(basic.indexOf('>说明<'));
     const target = source('../components/survey/SurveyTargetSelector.vue');
     expect(target).not.toContain('repeat(2, minmax(360px, 1fr))');
@@ -126,25 +127,60 @@ describe('教师问卷编辑器约束', () => {
     expect(question).toContain('justify-self: end');
   });
 
-  it('编辑器显式查看态、返回列表与复制新草稿', () => {
+  it('编辑器模式化标题、唯一只读来源与按钮精简', () => {
     const editor = source('../SurveyEditor.vue');
-    expect(editor).toContain("route.query.mode === 'view'");
-    expect(editor).toContain('const closed = computed');
+    expect(editor).toContain("isNew ? '新建问卷' : viewing ? '查看问卷' : closed ? '问卷已结束' : '编辑问卷'");
+    expect(editor).toContain("const viewing = computed(() => route.query.mode === 'view' && form.value.status !== SURVEY_STATUS.DRAFT)");
+    expect(editor).toContain('>返回列表</el-button>');
     expect(editor).toContain('v-if="!viewing && !closed"');
-    expect(editor).toContain('v-else-if="!viewing"');
+    expect(editor).toContain('v-else-if="viewing || closed"');
     expect(editor).toContain('if (viewing.value || closed.value) return;');
-    expect(editor).toContain('返回列表');
+    expect(editor).toContain('v-if="closed"');
+    expect(editor).not.toContain('form.status === SURVEY_STATUS.PUBLISHED || form.status === SURVEY_STATUS.CLOSED');
     expect(editor).toContain('copySurvey');
     expect(editor).toContain('复制为新草稿');
-    expect(editor).toContain('问卷已结束，请复制为新草稿后编辑。');
+    expect(editor).toContain('问卷内容');
+    expect(editor).toContain('readonly');
+    expect(editor).toContain('暂无可查看题目');
+    expect(editor).toContain('问卷已结束，仅可查看；如需修改请复制为新草稿。');
+    expect(editor).not.toContain('v-else-if="closed"');
+    expect(editor).not.toContain('previewVisible');
+    expect(editor).not.toContain('openPreview');
+    expect(editor).not.toContain('学生视图预览');
+    expect(editor).not.toContain('>预览</el-button>');
   });
 
-  it('结果页按状态返回编辑或查看', () => {
+  it('查看态章节使用统一子卡且矩阵样式仅在子卡内中和', () => {
+    const editor = source('../SurveyEditor.vue');
+    const viewStart = editor.indexOf('<div class="survey-editor__preview">');
+    const view = editor.slice(viewStart, editor.indexOf('</AppTableCard>', viewStart));
+    expect(view).toContain('class="survey-editor__view-section"');
+    expect(view).toContain('<h3>{{ section.title }}</h3>');
+    expect(view).toContain('class="survey-editor__view-questions"');
+    expect(view).toContain('class="survey-editor__view-question"');
+    expect(view).toContain(':model-value="question.type === \'MULTI\' ? [] : \'\'"');
+    expect(view).toContain(':answers="{}"');
+    expect(view).not.toContain('survey-editor__preview-list');
+    expect(view).not.toContain('survey-editor__preview-question');
+    expect(editor).toContain('.survey-editor__preview {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
+    expect(editor).toContain('.survey-editor__view-section {');
+    expect(editor).toContain('padding: var(--space-4);');
+    expect(editor).toContain('border: 1px solid var(--color-border);');
+    expect(editor).toContain('border-radius: var(--radius-md);');
+    expect(editor).toContain('.survey-editor__view-questions {');
+    expect(editor).toContain('.survey-editor__view-question {');
+    expect(editor).toContain('.survey-editor__view-section :deep(.survey-matrix) {');
+    expect(editor).toContain('box-shadow: none;');
+    expect(editor).not.toContain('.survey-editor__preview-list,');
+    expect(editor).not.toContain('.survey-editor__preview-question {');
+  });
+
+  it('结果页只返回列表', () => {
     const results = source('../SurveyResults.vue');
-    expect(results).toContain("import { SURVEY_STATUS } from '@/types/enums'");
-    expect(results).toContain('result.status === SURVEY_STATUS.DRAFT');
-    expect(results).toContain('返回编辑');
-    expect(results).toContain('返回查看');
-    expect(results).toContain('/edit?mode=view');
+    expect(results).toContain('<el-button @click="router.push(\'/teacher/surveys\')">返回列表</el-button>');
+    expect(results).not.toContain("import { SURVEY_STATUS } from '@/types/enums'");
+    expect(results).not.toContain('返回编辑');
+    expect(results).not.toContain('返回查看');
+    expect(results).not.toContain('/edit?mode=view');
   });
 });
