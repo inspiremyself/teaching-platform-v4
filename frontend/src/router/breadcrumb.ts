@@ -31,6 +31,11 @@ export type BreadcrumbRouteName =
   | 'teacher-homework-submissions'
   | 'teacher-exams'
   | 'teacher-exam-results'
+  | 'teacher-surveys'
+  | 'teacher-survey-new'
+  | 'teacher-survey-edit'
+  | 'teacher-survey-results'
+  | 'teacher-survey-questions'
   | 'teacher-analysis'
   | 'teacher-student-lab-submissions'
   | 'teacher-lab-report-view'
@@ -44,6 +49,8 @@ export type BreadcrumbRouteName =
   | 'student-exams'
   | 'student-exam-detail'
   | 'student-scores'
+  | 'student-surveys'
+  | 'student-survey-detail'
   | 'admin-dashboard'
   | 'admin-teachers'
   | 'admin-subjects'
@@ -55,7 +62,7 @@ export type BreadcrumbRouteName =
   | 'admin-platform-content'
   | 'profile'
 
-/** 39 条业务路由的面包屑配置（不含角色根；角色根由 resolveBreadcrumbTrail 注入）。 */
+/** 46 条业务路由的面包屑配置（不含角色根；角色根由 resolveBreadcrumbTrail 注入）。 */
 export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbConfigItem[]> = {
   // 教师端
   'teacher-dashboard': [{ label: '总览' }],
@@ -124,6 +131,23 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
     { label: '考试', to: () => '/teacher/exams' },
     { label: '考试结果' },
   ],
+  'teacher-surveys': [{ label: '问卷' }],
+  'teacher-survey-new': [
+    { label: '问卷', to: () => '/teacher/surveys' },
+    { label: '新建问卷' },
+  ],
+  'teacher-survey-edit': [
+    { label: '问卷', to: () => '/teacher/surveys' },
+    { label: '编辑问卷' },
+  ],
+  'teacher-survey-results': [
+    { label: '问卷', to: () => '/teacher/surveys' },
+    { label: '问卷结果' },
+  ],
+  'teacher-survey-questions': [
+    { label: '问卷', to: () => '/teacher/surveys' },
+    { label: '题目库' },
+  ],
   'teacher-analysis': [{ label: '分析报表' }],
   'teacher-student-lab-submissions': [
     { label: '实验', to: () => '/teacher/labs' },
@@ -153,6 +177,11 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
     { label: '考试详情' },
   ],
   'student-scores': [{ label: '成绩反馈' }],
+  'student-surveys': [{ label: '调研问卷' }],
+  'student-survey-detail': [
+    { label: '调研问卷', to: () => '/student/surveys' },
+    { label: '问卷详情' },
+  ],
   // 校管端 / 平台超管
   'admin-dashboard': [{ label: '总览' }],
   'admin-teachers': [{ label: '教师管理' }],

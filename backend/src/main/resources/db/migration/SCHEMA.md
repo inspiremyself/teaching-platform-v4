@@ -723,6 +723,115 @@
 | `exam` | `subject_id BIGINT NULL` | 同上 |
 | `course_material` | `subject_id BIGINT NULL` | 同上 |
 
+### 8. 通用问卷平台表（V36）
+
+问卷定义、题目库快照、发布目标、答卷与答案共 7 张表。五类判别字段（`type` / `render_mode` / `target_type` / `identity_mode` / `validation_rules_json.ruleType`）均为 VARCHAR，扩展取值不改表；多态列 `target_id` / `source_question_id` / `source_survey_id` 不建外键，完整性由服务层校验。
+
+#### `survey`
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `school_id` | `BIGINT` | 否 |  | 学校 ID，所有读写显式按校过滤 |
+| `title` | `VARCHAR(200)` | 否 |  | 问卷标题 |
+| `description` | `TEXT` | 是 |  | 问卷说明 |
+| `status` | `VARCHAR(16)` | 否 |  | `DRAFT` / `PUBLISHED` / `CLOSED` |
+| `identity_mode` | `VARCHAR(16)` | 否 |  | 一期仅 `BIND_LOGIN` |
+| `start_at` / `end_at` | `TIMESTAMP` | 是 |  | 有效期闭区间，空表示不限 |
+| `dimensions_json` | `TEXT` | 是 |  | `[{"code":"R","name":"..."}]` |
+| `validation_rules_json` | `TEXT` | 是 |  | `[{"ruleType":"REQUIRED_OPTION","questionId":12,"optionKey":"C"}]` |
+| `is_template` | `BOOLEAN` | 否 | `FALSE` | 模板标记 |
+| `source_survey_id` | `BIGINT` | 是 |  | 复制来源，多态不建外键 |
+| `created_by` | `BIGINT` | 否 |  | 创建教师 ID |
+| `created_at` / `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 审计列 |
+
+#### `survey_section`
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `survey_id` | `BIGINT` | 否 |  | 所属问卷 |
+| `title` | `VARCHAR(200)` | 否 |  | 章节标题 |
+| `description` | `TEXT` | 是 |  | 章节说明（矩阵共享表头来源） |
+| `sort_order` | `INT` | 否 |  | 章节顺序，同问卷内唯一 |
+| `render_mode` | `VARCHAR(16)` | 否 |  | `LIST` / `MATRIX` |
+| `created_at` / `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 审计列 |
+
+#### `survey_question_library`
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `school_id` | `BIGINT` | 否 |  | 学校 ID |
+| `owner_scope` | `VARCHAR(16)` | 否 |  | 一期仅 `TEACHER` |
+| `owner_id` | `BIGINT` | 否 |  | 所属教师 ID |
+| `type` | `VARCHAR(16)` | 否 |  | `SINGLE` / `MULTI` / `TEXT` |
+| `stem` | `TEXT` | 否 |  | 题干 |
+| `options_json` | `TEXT` | 是 |  | `[{"key":"A","label":"..."}]` |
+| `max_select` | `INT` | 是 |  | 多选上限，仅 `MULTI` 生效 |
+| `exclusive_option_key` | `VARCHAR(32)` | 是 |  | 排他选项 key |
+| `scoring_mode` | `VARCHAR(16)` | 否 |  | `NONE` / `LIKERT` / `CUSTOM` |
+| `option_scores_json` | `TEXT` | 是 |  | `{"A":5,"B":4}` |
+| `dimension_hint` | `VARCHAR(32)` | 是 |  | 维度代码提示 |
+| `created_by` | `BIGINT` | 否 |  | 创建教师 ID |
+| `created_at` / `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 审计列 |
+
+#### `survey_question`
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `survey_id` | `BIGINT` | 否 |  | 所属问卷 |
+| `section_id` | `BIGINT` | 否 |  | 所属章节 |
+| `source_question_id` | `BIGINT` | 是 |  | 题库来源题 ID，不建外键；运行时不读取 |
+| `type` | `VARCHAR(16)` | 否 |  | `SINGLE` / `MULTI` / `TEXT` |
+| `stem` | `TEXT` | 否 |  | 题干 |
+| `sort_order` | `INT` | 否 |  | 章节内顺序，同章节内唯一 |
+| `options_json` | `TEXT` | 是 |  | 选项 JSON |
+| `max_select` | `INT` | 是 |  | 多选上限 |
+| `exclusive_option_key` | `VARCHAR(32)` | 是 |  | 排他选项 key |
+| `required` | `BOOLEAN` | 否 |  | 是否必答；MATRIX 章节恒为 true |
+| `scoring_mode` | `VARCHAR(16)` | 否 |  | 计分方式 |
+| `option_scores_json` | `TEXT` | 是 |  | 选项分值映射 |
+| `dimension_code` | `VARCHAR(32)` | 是 |  | 必须属于 `dimensions_json` 的 code 集合 |
+| `created_at` / `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 审计列 |
+
+#### `survey_target`
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `school_id` | `BIGINT` | 否 |  | 学校 ID |
+| `survey_id` | `BIGINT` | 否 |  | 所属问卷 |
+| `target_type` | `VARCHAR(16)` | 否 |  | `CLASS` / `STUDENT` |
+| `target_id` | `BIGINT` | 否 |  | 班级 ID 或学生用户 ID，多态不建外键 |
+| `created_by` | `BIGINT` | 否 |  | 创建教师 ID |
+| `created_at` / `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 审计列 |
+
+#### `survey_response`
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `survey_id` | `BIGINT` | 否 |  | 所属问卷 |
+| `student_user_id` | `BIGINT` | 是 |  | 一期 service 强制非空；为二期匿名预留，唯一键允许多个 NULL |
+| `student_no` | `VARCHAR(64)` | 否 |  | `CurrentUser.username()` 快照 |
+| `status` | `VARCHAR(16)` | 否 |  | 一期只写 `SUBMITTED`，`SAVED` 为预留枚举值 |
+| `valid` | `BOOLEAN` | 否 | `TRUE` | 质检规则命中后置 false |
+| `submitted_at` | `TIMESTAMP` | 否 |  | 提交时间 |
+| `created_at` / `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 审计列 |
+
+#### `survey_answer`
+
+| 字段 | 类型 | 可空 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `id` | `BIGINT` | 否 | 自增 | 主键 |
+| `response_id` | `BIGINT` | 否 |  | 所属答卷 |
+| `question_id` | `BIGINT` | 否 |  | 问卷题 ID |
+| `option_keys_json` | `TEXT` | 是 |  | 所选选项 key 数组 |
+| `text_value` | `TEXT` | 是 |  | 文本题原话 |
+| `created_at` / `updated_at` | `TIMESTAMP` | 否 | `CURRENT_TIMESTAMP` | 审计列 |
+
 ---
 
 ## 二、最终版数据库的关键约束汇总
@@ -756,6 +865,11 @@
 - `content_mount (content_type, content_id, mount_type, mount_target_id)`（`uk_content_mount`）
 - `content_share_grant (content_type, content_id, school_id)`（`uk_content_share_grant`）
 - `exam_integrity_event.event_uuid`（`uk_exam_integrity_event_uuid`，V34）
+- `survey_section (survey_id, sort_order)`（`uk_survey_section_order`，V36）
+- `survey_question (section_id, sort_order)`（`uk_survey_question_order`，V36）
+- `survey_target (survey_id, target_type, target_id)`（`uk_survey_target`，V36）
+- `survey_response (survey_id, student_user_id)`（`uk_survey_response_once`，V36；MySQL/H2 均允许多个 NULL）
+- `survey_answer (response_id, question_id)`（`uk_survey_answer_question`，V36）
 
 ### 显式索引
 
@@ -779,6 +893,14 @@
 - `idx_exam_integrity_type_time ON exam_integrity_event (event_type, occurred_at)`
 - `idx_task_assignment_task ON task_assignment_target (school_id, task_type, task_id)`
 - `idx_task_assignment_target ON task_assignment_target (school_id, task_type, target_type, target_id)`
+- `idx_survey_school_status ON survey (school_id, status, id)`
+- `idx_survey_creator ON survey (school_id, created_by)`
+- `idx_survey_lib_owner ON survey_question_library (school_id, owner_id, id)`
+- `idx_survey_lib_type ON survey_question_library (school_id, type)`
+- `idx_survey_question_survey ON survey_question (survey_id)`
+- `idx_survey_target_target ON survey_target (school_id, target_type, target_id)`
+- `idx_survey_response_survey ON survey_response (survey_id, valid)`
+- `idx_survey_answer_response ON survey_answer (response_id)`
 
 ---
 
@@ -822,3 +944,4 @@
 | 2026-11-11 | V31 内容目录与三层归属：新增 9 张内容表、7 个显式唯一约束（含 `uk_question_bank_scope_creator_code` 换键）、10 个显式索引；`question_bank` 加 3 列，`t_experiment` / `homework` / `exam` / `course_material` 各加 `subject_id` 1 列；按阶段 2 主方案补 §一 §7 段与存量表加列说明、§二 约束 / 索引清单 |
 | 2026-12-03 | V34 考试防作弊：`exam` 加 7 个考试模式配置列，`exam_submission` 加 `session_key`，新增 `exam_integrity_event` 表与 3 个索引、1 个唯一约束 |
 | 2026-12-05 | V35 三域布置目标：新增 `task_assignment_target` 表与 2 个索引、1 个唯一约束；历史主表不改、不回填 |
+| 2026-12-07 | V36 通用问卷平台：新增 `survey` / `survey_section` / `survey_question_library` / `survey_question` / `survey_target` / `survey_response` / `survey_answer` 7 张表、5 个唯一约束与 8 个索引；判别字段 VARCHAR、多态列不建外键；不写 seed、历史脚本不改 |

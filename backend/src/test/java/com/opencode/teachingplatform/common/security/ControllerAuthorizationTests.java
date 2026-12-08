@@ -5,6 +5,8 @@ import com.opencode.teachingplatform.auth.controller.AuthController;
 import com.opencode.teachingplatform.exam.controller.ExamController;
 import com.opencode.teachingplatform.lab.controller.LabController;
 import com.opencode.teachingplatform.material.controller.MaterialController;
+import com.opencode.teachingplatform.survey.controller.SurveyController;
+import com.opencode.teachingplatform.survey.controller.SurveyQuestionLibraryController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -89,6 +92,70 @@ class ControllerAuthorizationTests {
         assertThat(annotation.value()).isEqualTo("hasRole('TEACHER')");
         assertThat(controller.getAnnotation(RequestMapping.class).value())
                 .containsExactly("/api/v1/teacher/classes");
+    }
+
+    @Test
+    void surveyControllersAuthorizationMatchesTechnicalSpec() {
+        Class<?> survey = SurveyController.class;
+        assertThat(survey.getAnnotation(RequestMapping.class).value()).containsExactly("/api/v1");
+        Map<String, String> roles = Map.ofEntries(
+                Map.entry("teacherList", "hasRole('TEACHER')"),
+                Map.entry("create", "hasRole('TEACHER')"),
+                Map.entry("detail", "hasRole('TEACHER')"),
+                Map.entry("update", "hasRole('TEACHER')"),
+                Map.entry("delete", "hasRole('TEACHER')"),
+                Map.entry("publish", "hasRole('TEACHER')"),
+                Map.entry("close", "hasRole('TEACHER')"),
+                Map.entry("copy", "hasRole('TEACHER')"),
+                Map.entry("preview", "hasRole('TEACHER')"),
+                Map.entry("results", "hasRole('TEACHER')"),
+                Map.entry("responses", "hasRole('TEACHER')"),
+                Map.entry("export", "hasRole('TEACHER')"),
+                Map.entry("studentList", "hasRole('STUDENT')"),
+                Map.entry("studentDetail", "hasRole('STUDENT')"),
+                Map.entry("submit", "hasRole('STUDENT')"),
+                Map.entry("adminList", "hasRole('SCHOOL_ADMIN')"),
+                Map.entry("adminSummary", "hasRole('SCHOOL_ADMIN')"));
+        roles.forEach((methodName, role) ->
+                assertThat(valueOf(survey, methodName)).as(methodName).isEqualTo(role));
+        Map<String, String> paths = Map.ofEntries(
+                Map.entry("teacherList", "/surveys/teacher"),
+                Map.entry("create", "/surveys"),
+                Map.entry("detail", "/surveys/{id}"),
+                Map.entry("update", "/surveys/{id}"),
+                Map.entry("delete", "/surveys/{id}"),
+                Map.entry("publish", "/surveys/{id}/publish"),
+                Map.entry("close", "/surveys/{id}/close"),
+                Map.entry("copy", "/surveys/{id}/copy"),
+                Map.entry("preview", "/surveys/{id}/preview"),
+                Map.entry("results", "/surveys/{id}/results"),
+                Map.entry("responses", "/surveys/{id}/responses"),
+                Map.entry("export", "/surveys/{id}/export"),
+                Map.entry("studentList", "/student/surveys"),
+                Map.entry("studentDetail", "/student/surveys/{id}"),
+                Map.entry("submit", "/student/surveys/{id}/responses"),
+                Map.entry("adminList", "/admin/surveys"),
+                Map.entry("adminSummary", "/admin/surveys/{id}/summary"));
+        paths.forEach((methodName, path) -> assertThat(pathOf(survey, methodName))
+                .as(methodName).containsExactly(path));
+
+        Class<?> library = SurveyQuestionLibraryController.class;
+        assertThat(library.getAnnotation(RequestMapping.class).value())
+                .containsExactly("/api/v1/teacher/survey-questions");
+        for (String methodName : List.of("list", "create", "update", "delete")) {
+            assertThat(valueOf(library, methodName)).as(methodName).isEqualTo("hasRole('TEACHER')");
+        }
+    }
+
+    private String[] pathOf(Class<?> controller, String methodName) {
+        for (Method method : controller.getDeclaredMethods()) {
+            if (method.getName().equals(methodName)) {
+                RequestMapping mapping = AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class);
+                assertThat(mapping).as(controller.getSimpleName() + "#" + methodName).isNotNull();
+                return mapping.value();
+            }
+        }
+        throw new AssertionError("method not found: " + controller.getSimpleName() + "#" + methodName);
     }
 
     private List<Class<?>> controllers() throws ClassNotFoundException {

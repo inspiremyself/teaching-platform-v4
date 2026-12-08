@@ -43,9 +43,9 @@ const LEGACY_EYEBROWS: Array<[string, string]> = [
 ]
 
 describe('ROUTE_BREADCRUMBS 配置完整性', () => {
-  it('覆盖 39 条业务路由且每段数组非空', () => {
+  it('覆盖 46 条业务路由且每段数组非空', () => {
     const entries = Object.entries(ROUTE_BREADCRUMBS)
-    expect(entries).toHaveLength(39)
+    expect(entries).toHaveLength(46)
     entries.forEach(([, items]) => expect(items.length).toBeGreaterThan(0))
   })
 
@@ -71,7 +71,7 @@ describe('ROUTE_BREADCRUMBS 配置完整性', () => {
 })
 
 describe('router/index.ts 接入', () => {
-  it('39 条路由均引用配置表', () => {
+  it('46 条路由均引用配置表', () => {
     const router = routeSource()
     Object.keys(ROUTE_BREADCRUMBS).forEach(key => {
       expect(router).toContain(`breadcrumb: ROUTE_BREADCRUMBS['${key}']`)

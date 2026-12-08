@@ -46,6 +46,11 @@ const router = createRouter({
         { path: 'homeworks/:id/submissions', name: 'teacher-homework-submissions', component: () => import('@/views/teacher/HomeworkSubmissions.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['teacher-homework-submissions'] } },
         { path: 'exams', name: 'teacher-exams', component: () => import('@/views/teacher/exams/List.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['teacher-exams'] } },
         { path: 'exams/:id/results', name: 'teacher-exam-results', component: () => import('@/views/teacher/exams/Results.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['teacher-exam-results'] } },
+        { path: 'surveys', name: 'teacher-surveys', component: () => import('@/views/teacher/Surveys.vue'), meta: { roles: ['TEACHER'], title: '问卷管理', breadcrumb: ROUTE_BREADCRUMBS['teacher-surveys'] } },
+        { path: 'surveys/new', name: 'teacher-survey-new', component: () => import('@/views/teacher/SurveyEditor.vue'), meta: { roles: ['TEACHER'], title: '新建问卷', breadcrumb: ROUTE_BREADCRUMBS['teacher-survey-new'] } },
+        { path: 'surveys/:id/edit', name: 'teacher-survey-edit', component: () => import('@/views/teacher/SurveyEditor.vue'), meta: { roles: ['TEACHER'], title: '编辑问卷', breadcrumb: ROUTE_BREADCRUMBS['teacher-survey-edit'] } },
+        { path: 'surveys/:id/results', name: 'teacher-survey-results', component: () => import('@/views/teacher/SurveyResults.vue'), meta: { roles: ['TEACHER'], title: '问卷结果', breadcrumb: ROUTE_BREADCRUMBS['teacher-survey-results'] } },
+        { path: 'survey-questions', name: 'teacher-survey-questions', component: () => import('@/views/teacher/SurveyQuestionLibrary.vue'), meta: { roles: ['TEACHER'], title: '问卷题目库', breadcrumb: ROUTE_BREADCRUMBS['teacher-survey-questions'] } },
         { path: 'analysis', name: 'teacher-analysis', component: () => import('@/views/teacher/Analysis.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['teacher-analysis'] } }
       ]
     },
@@ -70,7 +75,9 @@ const router = createRouter({
         { path: 'homeworks/:id', name: 'student-homework-detail', component: () => import('@/views/student/HomeworkDetail.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['student-homework-detail'] } },
         { path: 'exams', name: 'student-exams', component: () => import('@/views/student/exams/List.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['student-exams'] } },
         { path: 'exams/:id', name: 'student-exam-detail', component: () => import('@/views/student/exams/Detail.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['student-exam-detail'] } },
-        { path: 'scores', name: 'student-scores', component: () => import('@/views/student/Scores.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['student-scores'] } }
+        { path: 'scores', name: 'student-scores', component: () => import('@/views/student/Scores.vue'), meta: { breadcrumb: ROUTE_BREADCRUMBS['student-scores'] } },
+        { path: 'surveys', name: 'student-surveys', component: () => import('@/views/student/Surveys.vue'), meta: { roles: ['STUDENT'], title: '调研问卷', breadcrumb: ROUTE_BREADCRUMBS['student-surveys'] } },
+        { path: 'surveys/:id', name: 'student-survey-detail', component: () => import('@/views/student/SurveyDetail.vue'), meta: { roles: ['STUDENT'], title: '问卷详情', breadcrumb: ROUTE_BREADCRUMBS['student-survey-detail'] } }
       ]
     },
     {

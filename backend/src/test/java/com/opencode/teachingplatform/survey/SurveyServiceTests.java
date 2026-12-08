@@ -1,0 +1,282 @@
+package com.opencode.teachingplatform.survey;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.opencode.teachingplatform.auth.UserRole;
+import com.opencode.teachingplatform.auth.security.CurrentUser;
+import com.opencode.teachingplatform.clazz.repository.ClassRoomRepository;
+import com.opencode.teachingplatform.auth.repository.SysUserRepository;
+import com.opencode.teachingplatform.common.api.ListQuery;
+import com.opencode.teachingplatform.common.api.PagedResult;
+import com.opencode.teachingplatform.common.exception.BusinessException;
+import com.opencode.teachingplatform.survey.dto.SurveyDetailView;
+import com.opencode.teachingplatform.survey.dto.SurveyGroupedView;
+import com.opencode.teachingplatform.survey.dto.SurveyRequests.AnswerInput;
+import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
+import com.opencode.teachingplatform.survey.dto.SurveyRequests.SubmitSurveyRequest;
+import com.opencode.teachingplatform.survey.dto.SurveyRequests.TargetInput;
+import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
+import com.opencode.teachingplatform.survey.entity.Survey;
+import com.opencode.teachingplatform.survey.entity.SurveyQuestion;
+import com.opencode.teachingplatform.survey.entity.SurveyResponse;
+import com.opencode.teachingplatform.survey.entity.SurveySection;
+import com.opencode.teachingplatform.survey.enums.ResponseStatus;
+import com.opencode.teachingplatform.survey.enums.SurveyStatus;
+import com.opencode.teachingplatform.survey.repository.SurveyAnswerRepository;
+import com.opencode.teachingplatform.survey.repository.SurveyQuestionLibraryRepository;
+import com.opencode.teachingplatform.survey.repository.SurveyQuestionRepository;
+import com.opencode.teachingplatform.survey.repository.SurveyRepository;
+import com.opencode.teachingplatform.survey.repository.SurveyResponseRepository;
+import com.opencode.teachingplatform.survey.repository.SurveySectionRepository;
+import com.opencode.teachingplatform.survey.repository.SurveyTargetRepository;
+import com.opencode.teachingplatform.survey.service.SurveyAccessService;
+import com.opencode.teachingplatform.survey.service.SurveyDesignService;
+import com.opencode.teachingplatform.survey.service.SurveyJsonSupport;
+import com.opencode.teachingplatform.survey.service.SurveyResponseService;
+import com.opencode.teachingplatform.survey.service.SurveyService;
+import com.opencode.teachingplatform.survey.service.SurveyStatsService;
+import com.opencode.teachingplatform.survey.service.SurveyTargetService;
+import com.opencode.teachingplatform.survey.service.SurveyValidationService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** 主表状态机、学生可见性、校管汇总范围与重复提交。 */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class SurveyServiceTests {
+
+    private static final CurrentUser TEACHER =
+            new CurrentUser(1L, "t9001", "教师", UserRole.TEACHER, 1L, "session");
+    private static final CurrentUser STUDENT =
+            new CurrentUser(2L, "20260001", "学生", UserRole.STUDENT, 1L, "session");
+    private static final CurrentUser ADMIN =
+            new CurrentUser(3L, "admin9001", "校管", UserRole.SCHOOL_ADMIN, 1L, "session");
+
+    @Mock private SurveyRepository surveyRepository;
+    @Mock private SurveySectionRepository sectionRepository;
+    @Mock private SurveyQuestionRepository questionRepository;
+    @Mock private SurveyQuestionLibraryRepository libraryRepository;
+    @Mock private SurveyTargetRepository targetRepository;
+    @Mock private SurveyResponseRepository responseRepository;
+    @Mock private SurveyAnswerRepository answerRepository;
+    @Mock private SurveyAccessService accessService;
+    @Mock private SurveyTargetService targetService;
+    @Mock private SurveyDesignService designService;
+    @Mock private SurveyResponseService responseService;
+    @Mock private SurveyStatsService statsService;
+    @Mock private SurveyValidationService validationService;
+    @Mock private SurveyJsonSupport jsonSupport;
+    @Mock private ClassRoomRepository classRoomRepository;
+    @Mock private SysUserRepository sysUserRepository;
+
+    @InjectMocks
+    private SurveyService surveyService;
+
+    @BeforeEach
+    void setUp() {
+        when(sectionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(anyLong())).thenReturn(List.of());
+        when(questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(anyLong())).thenReturn(List.of());
+        when(targetRepository.findBySurveyId(anyLong())).thenReturn(List.of());
+        when(responseRepository.countBySurveyId(anyLong())).thenReturn(0L);
+        when(jsonSupport.dimensions(any())).thenReturn(List.of());
+        when(jsonSupport.ruleViews(any())).thenReturn(List.of());
+    }
+
+    @Test
+    void teacherCreatesPublishesClosesAndCopiesSurvey() {
+        AtomicLong ids = new AtomicLong(10L);
+        java.util.concurrent.atomic.AtomicReference<Survey> savedCopy = new java.util.concurrent.atomic.AtomicReference<>();
+        when(surveyRepository.save(any(Survey.class))).thenAnswer(invocation -> {
+            Survey survey = invocation.getArgument(0);
+            if (survey.getId() == null) {
+                ReflectionTestUtils.setField(survey, "id", ids.getAndIncrement());
+            }
+            if (survey.getSourceSurveyId() != null) {
+                savedCopy.set(survey);
+            }
+            return survey;
+        });
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(survey(10L, SurveyStatus.DRAFT));
+        when(accessService.requireTeacherOwner(TEACHER, 11L)).thenAnswer(invocation -> savedCopy.get());
+        when(targetRepository.existsBySurveyId(10L)).thenReturn(true);
+        when(questionRepository.countBySurveyId(10L)).thenReturn(1L);
+
+        SurveyDetailView created = surveyService.create(TEACHER, new CreateSurveyRequest(
+                "问卷", "", "BIND_LOGIN", null, null, List.of(), List.of(), List.of(),
+                List.of(new TargetInput("CLASS", 11L))));
+        assertThat(created.id()).isEqualTo(10L);
+        assertThat(created.status()).isEqualTo("DRAFT");
+
+        assertThat(surveyService.publish(TEACHER, 10L).status()).isEqualTo("PUBLISHED");
+        assertThat(surveyService.close(TEACHER, 10L).status()).isEqualTo("CLOSED");
+        SurveyDetailView copy = surveyService.copy(TEACHER, 10L);
+        assertThat(copy.status()).isEqualTo("DRAFT");
+        assertThat(copy.sourceSurveyId()).isEqualTo(10L);
+
+        CurrentUser other = new CurrentUser(9L, "other", "他人", UserRole.TEACHER, 1L, "session");
+        when(accessService.requireTeacherOwner(other, 10L))
+                .thenThrow(new BusinessException(40300, "无权限访问该问卷"));
+        assertThatThrownBy(() -> surveyService.detail(other, 10L))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40300);
+    }
+
+    @Test
+    void studentOnlySeesPublishedTargetsInEffectivePeriod() {
+        OffsetDateTime now = OffsetDateTime.now();
+        Survey upcoming = survey(10L, SurveyStatus.PUBLISHED);
+        upcoming.setStartAt(now.plusDays(1));
+        Survey ongoing = survey(11L, SurveyStatus.PUBLISHED);
+        Survey draft = survey(12L, SurveyStatus.DRAFT);
+        Survey expired = survey(13L, SurveyStatus.PUBLISHED);
+        expired.setEndAt(now.minusSeconds(1));
+
+        when(targetService.visibleSurveyIds(1L, 2L)).thenReturn(Set.of(10L, 11L, 12L, 13L));
+        when(surveyRepository.findByIdIn(Set.of(10L, 11L, 12L, 13L)))
+                .thenReturn(List.of(upcoming, ongoing, draft, expired));
+        when(responseRepository.findBySurveyIdAndStudentUserId(anyLong(), eq(2L)))
+                .thenReturn(Optional.empty());
+
+        SurveyGroupedView grouped = surveyService.groupedForStudent(STUDENT);
+        assertThat(grouped.todo()).extracting("id").containsExactly(10L);
+        assertThat(grouped.ongoing()).extracting("id").containsExactly(11L);
+        assertThat(grouped.closed()).extracting("id").containsExactly(13L);
+        assertThat(grouped.submitted()).isEmpty();
+        List<Long> allShownIds = new java.util.ArrayList<>();
+        grouped.todo().forEach(item -> allShownIds.add(item.id()));
+        grouped.ongoing().forEach(item -> allShownIds.add(item.id()));
+        grouped.submitted().forEach(item -> allShownIds.add(item.id()));
+        grouped.closed().forEach(item -> allShownIds.add(item.id()));
+        assertThat(allShownIds).doesNotContain(12L);
+
+        CurrentUser outsider = new CurrentUser(4L, "20260004", "旁人", UserRole.STUDENT, 1L, "s");
+        when(targetService.visibleSurveyIds(1L, 4L)).thenReturn(Set.of());
+        assertThatThrownBy(() -> surveyService.studentDetail(outsider, 10L))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40300);
+    }
+
+    @Test
+    void schoolAdminSummaryExcludesDrafts() {
+        Survey published = survey(10L, SurveyStatus.PUBLISHED);
+        Survey draft = survey(12L, SurveyStatus.DRAFT);
+        when(surveyRepository.findBySchoolIdAndStatusInOrderByIdDesc(
+                1L, List.of(SurveyStatus.PUBLISHED, SurveyStatus.CLOSED)))
+                .thenReturn(List.of(published));
+        when(surveyRepository.findByIdAndSchoolId(10L, 1L)).thenReturn(Optional.of(published));
+        when(surveyRepository.findByIdAndSchoolId(12L, 1L)).thenReturn(Optional.of(draft));
+        when(responseService.loadAnswered(10L)).thenReturn(List.of());
+        when(statsService.buildSummary(eq(published), anyList())).thenReturn(
+                new SurveySummaryView(10L, "问卷", "PUBLISHED", 0, 0, 0, 0.0));
+
+        PagedResult<com.opencode.teachingplatform.survey.dto.SurveyListItem> page =
+                surveyService.adminList(ADMIN, ListQuery.of(1, 10, null, null), null);
+        assertThat(page.items()).extracting("id").containsExactly(10L);
+        verify(surveyRepository).findBySchoolIdAndStatusInOrderByIdDesc(
+                1L, List.of(SurveyStatus.PUBLISHED, SurveyStatus.CLOSED));
+        assertThat(surveyService.adminSummary(ADMIN, 10L).surveyId()).isEqualTo(10L);
+        assertThatThrownBy(() -> surveyService.adminSummary(ADMIN, 12L))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40400);
+
+        List<String> components = Arrays.stream(SurveySummaryView.class.getRecordComponents())
+                .map(component -> component.getName()).toList();
+        assertThat(components).doesNotContain("responses", "answers", "export");
+    }
+
+    @Test
+    void duplicateSubmitReturns40000() {
+        SurveyResponseService responseServiceUnderTest = new SurveyResponseService(
+                surveyRepository, questionRepository, responseRepository, answerRepository,
+                targetService, accessService, validationService, jsonSupport);
+        Survey published = survey(10L, SurveyStatus.PUBLISHED);
+        SurveyResponse existing = new SurveyResponse();
+        ReflectionTestUtils.setField(existing, "id", 100L);
+        existing.setSurveyId(10L);
+        existing.setStudentUserId(2L);
+        existing.setStudentNo("20260001");
+        existing.setStatus(ResponseStatus.SUBMITTED);
+        existing.setValid(Boolean.TRUE);
+
+        when(targetService.visibleSurveyIds(1L, 2L)).thenReturn(Set.of(10L));
+        when(surveyRepository.findByIdAndSchoolId(10L, 1L)).thenReturn(Optional.of(published));
+        when(responseRepository.findBySurveyIdAndStudentUserId(10L, 2L))
+                .thenReturn(Optional.of(existing));
+        when(questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(10L)).thenReturn(List.of());
+
+        assertThatThrownBy(() -> responseServiceUnderTest.submit(STUDENT, 10L,
+                new SubmitSurveyRequest(List.of(new AnswerInput(1L, List.of("A"), null)))))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(exception -> {
+                    BusinessException business = (BusinessException) exception;
+                    assertThat(business.getCode()).isEqualTo(40000);
+                    assertThat(business.getMessage()).isEqualTo("该问卷已提交");
+                });
+
+        SurveyDetailView detail = surveyService.studentDetail(STUDENT, 10L);
+        assertThat(detail.submitted()).isTrue();
+        assertThat(detail.studentNo()).isEqualTo("20260001");
+    }
+
+    @Test
+    void detailMarksDeletedLibrarySource() {
+        Survey survey = survey(10L, SurveyStatus.PUBLISHED);
+        SurveySection section = new SurveySection();
+        ReflectionTestUtils.setField(section, "id", 5L);
+        section.setSurveyId(10L);
+        section.setTitle("章节");
+        section.setSortOrder(1);
+        section.setRenderMode("LIST");
+        SurveyQuestion question = new SurveyQuestion();
+        ReflectionTestUtils.setField(question, "id", 50L);
+        question.setSurveyId(10L);
+        question.setSectionId(5L);
+        question.setSourceQuestionId(7L);
+        question.setType("SINGLE");
+        question.setStem("题目");
+        question.setSortOrder(1);
+        question.setRequired(Boolean.TRUE);
+        question.setScoringMode("NONE");
+
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(survey);
+        when(sectionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(10L)).thenReturn(List.of(section));
+        when(questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(10L)).thenReturn(List.of(question));
+        when(libraryRepository.findByIdInAndSchoolId(eq(Set.of(7L)), eq(1L))).thenReturn(List.of());
+
+        SurveyDetailView detail = surveyService.detail(TEACHER, 10L);
+        assertThat(detail.sections()).hasSize(1);
+        assertThat(detail.sections().get(0).questions()).hasSize(1);
+        assertThat(detail.sections().get(0).questions().get(0).sourceDeleted()).isTrue();
+    }
+
+    private Survey survey(long id, SurveyStatus status) {
+        Survey survey = new Survey();
+        ReflectionTestUtils.setField(survey, "id", id);
+        survey.setSchoolId(1L);
+        survey.setCreatedBy(1L);
+        survey.setTitle("问卷" + id);
+        survey.setStatus(status);
+        survey.setIdentityMode("BIND_LOGIN");
+        survey.setIsTemplate(Boolean.FALSE);
+        return survey;
+    }
+}

@@ -112,3 +112,53 @@ export const PLATFORM_SUBJECT_STATUS = {
   ACTIVE: 'ACTIVE',
   DISABLED: 'DISABLED',
 } as const;
+
+/** 通用问卷状态：DRAFT → PUBLISHED → CLOSED */
+export type SurveyStatus = LiteralUnion<'DRAFT' | 'PUBLISHED' | 'CLOSED'>;
+
+/** 问卷题目类型：矩阵章节复用 SINGLE，不新增 MATRIX 题型 */
+export type SurveyQuestionType = LiteralUnion<'SINGLE' | 'MULTI' | 'TEXT'>;
+
+/** 章节渲染模式：MATRIX 按单选题集合渲染为量表 */
+export type SurveyRenderMode = LiteralUnion<'LIST' | 'MATRIX'>;
+
+/** 问卷发布目标类型：一期只支持班级与指定学生 */
+export type SurveyTargetType = LiteralUnion<'CLASS' | 'STUDENT'>;
+
+/** 身份模式：一期只支持登录绑定学号 */
+export type SurveyIdentityMode = LiteralUnion<'BIND_LOGIN'>;
+
+/** 质检规则类型：命中只标记无效卷 */
+export type SurveyRuleType = LiteralUnion<'REQUIRED_OPTION' | 'STRAIGHT_LINE' | 'CONSISTENCY'>;
+
+export const SURVEY_STATUS = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  CLOSED: 'CLOSED',
+} as const;
+
+export const SURVEY_QUESTION_TYPE = {
+  SINGLE: 'SINGLE',
+  MULTI: 'MULTI',
+  TEXT: 'TEXT',
+} as const;
+
+export const SURVEY_RENDER_MODE = {
+  LIST: 'LIST',
+  MATRIX: 'MATRIX',
+} as const;
+
+export const SURVEY_TARGET_TYPE = {
+  CLASS: 'CLASS',
+  STUDENT: 'STUDENT',
+} as const;
+
+export const SURVEY_IDENTITY_MODE = {
+  BIND_LOGIN: 'BIND_LOGIN',
+} as const;
+
+export const SURVEY_RULE_TYPE = {
+  REQUIRED_OPTION: 'REQUIRED_OPTION',
+  STRAIGHT_LINE: 'STRAIGHT_LINE',
+  CONSISTENCY: 'CONSISTENCY',
+} as const;

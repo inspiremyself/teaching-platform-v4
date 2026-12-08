@@ -25,6 +25,7 @@ export const SIDEBAR_NAV: Record<AppRole, NavItem[]> = {
     { to: '/teacher/labs', label: '实验', icon: 'science' },
     { to: '/teacher/homeworks', label: '作业', icon: 'assignment' },
     { to: '/teacher/exams', label: '考试', icon: 'quiz' },
+    { to: '/teacher/surveys', label: '问卷', icon: 'fact_check' },
     { to: '/teacher/analysis', label: '分析报表', icon: 'analytics' },
   ],
   STUDENT: [
@@ -35,6 +36,7 @@ export const SIDEBAR_NAV: Record<AppRole, NavItem[]> = {
     { to: '/student/homeworks', label: '作业任务', icon: 'assignment_turned_in' },
     { to: '/student/exams', label: '考试任务', icon: 'quiz' },
     { to: '/student/scores', label: '成绩反馈', icon: 'grade' },
+    { to: '/student/surveys', label: '调研问卷', icon: 'fact_check' },
   ],
   PLATFORM_ADMIN: [
     { to: '/admin/schools', label: '学校管理', icon: 'domain' },
@@ -57,6 +59,7 @@ export const MOBILE_NAV: Record<AppRole, NavItem[]> = {
     { to: '/teacher/labs', label: '实验', icon: 'science' },
     { to: '/teacher/homeworks', label: '作业', icon: 'assignment' },
     { to: '/teacher/exams', label: '考试', icon: 'quiz' },
+    { to: '/teacher/surveys', label: '问卷', icon: 'fact_check' },
     { to: '/profile', label: '我的', icon: 'person' },
   ],
   STUDENT: [
@@ -65,6 +68,7 @@ export const MOBILE_NAV: Record<AppRole, NavItem[]> = {
     { to: '/student/content', label: '内容', icon: 'auto_stories' },
     { to: '/student/labs', label: '实验', icon: 'science' },
     { to: '/student/homeworks', label: '作业', icon: 'assignment_turned_in' },
+    { to: '/student/surveys', label: '调研问卷', icon: 'fact_check' },
     { to: '/profile', label: '我的', icon: 'person' },
   ],
   PLATFORM_ADMIN: [

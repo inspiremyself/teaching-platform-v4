@@ -1,0 +1,87 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  buildSubmitAnswerInputs,
+  firstUnansweredQuestion,
+  isSurveyReadOnly,
+} from '@/utils/surveyForm';
+import { SURVEY_QUESTION_TYPE, SURVEY_RENDER_MODE, SURVEY_STATUS } from '@/types/enums';
+import type { SurveyAnswerMap, SurveyQuestionView, SurveySectionView } from '@/types/survey';
+
+const detailSource = (): string =>
+  readFileSync(new URL('../SurveyDetail.vue', import.meta.url), 'utf8');
+
+const question = (
+  id: number,
+  type: SurveyQuestionView['type'] = SURVEY_QUESTION_TYPE.SINGLE,
+  required = true,
+): SurveyQuestionView => ({
+  id,
+  type,
+  stem: `题目 ${id}`,
+  required,
+  options: [
+    { key: 'A', label: 'A' },
+    { key: 'B', label: 'B' },
+    { key: 'C', label: 'C' },
+  ],
+  scoringMode: 'NONE',
+  optionScores: {},
+});
+
+const matrixSections = (): SurveySectionView[] => [
+  {
+    title: '量表',
+    sortOrder: 1,
+    renderMode: SURVEY_RENDER_MODE.MATRIX,
+    questions: [question(1), question(2), question(3)],
+  },
+];
+
+describe('学生问卷作答约束', () => {
+  it('MATRIX 全行必填且定位首个未答行', () => {
+    const answers: SurveyAnswerMap = { 1: 'A' };
+    expect(firstUnansweredQuestion(matrixSections(), answers)).toBe(2);
+    answers[2] = 'B';
+    answers[3] = 'C';
+    expect(firstUnansweredQuestion(matrixSections(), answers)).toBeNull();
+  });
+
+  it('普通章节只校验 required 题', () => {
+    const sections: SurveySectionView[] = [{
+      title: '普通',
+      sortOrder: 1,
+      renderMode: SURVEY_RENDER_MODE.LIST,
+      questions: [question(4, SURVEY_QUESTION_TYPE.TEXT, false), question(5, SURVEY_QUESTION_TYPE.TEXT, true)],
+    }];
+    expect(firstUnansweredQuestion(sections, {})).toBe(5);
+    expect(firstUnansweredQuestion(sections, { 5: '反馈' })).toBeNull();
+  });
+
+  it('多选上限由提交载荷统一构造', () => {
+    const sections: SurveySectionView[] = [{
+      title: '多选',
+      sortOrder: 1,
+      renderMode: SURVEY_RENDER_MODE.LIST,
+      questions: [{ ...question(6, SURVEY_QUESTION_TYPE.MULTI), maxSelect: 3 }],
+    }];
+    const payload = buildSubmitAnswerInputs(sections, { 6: ['A', 'B', 'C'] });
+    expect(payload).toEqual([{ questionId: 6, optionKeys: ['A', 'B', 'C'] }]);
+    expect(payload[0].optionKeys?.length).toBeLessThanOrEqual(3);
+  });
+
+  it('提交后或已关闭问卷只读', () => {
+    expect(isSurveyReadOnly({ status: SURVEY_STATUS.PUBLISHED, submitted: true })).toBe(true);
+    expect(isSurveyReadOnly({ status: SURVEY_STATUS.CLOSED, submitted: false })).toBe(true);
+    expect(isSurveyReadOnly({ status: SURVEY_STATUS.PUBLISHED, submitted: false })).toBe(false);
+  });
+
+  it('页面接入首答定位、只读回看与加载失败文案', () => {
+    const source = detailSource();
+    expect(source).toContain('firstUnansweredQuestion');
+    expect(source).toContain('focusQuestion');
+    expect(source).toContain('buildSubmitAnswerInputs');
+    expect(source).toContain(':readonly="readOnly"');
+    expect(source).toContain('问卷加载失败');
+  });
+});

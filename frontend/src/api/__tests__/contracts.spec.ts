@@ -1,21 +1,31 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => ({
   urls: [] as string[],
   bodies: [] as unknown[],
-  getResponse: {} as Record<string, unknown>,
+  configs: [] as Array<Record<string, unknown> | undefined>,
+  getResponse: {} as unknown,
 }));
 
 vi.mock('@/utils/request', () => {
-  const record = (url: string, body?: unknown) => {
+  const record = (url: string, body?: unknown, config?: Record<string, unknown>) => {
     calls.urls.push(url);
+    calls.configs.push(config);
     if (body !== undefined) {
       calls.bodies.push(body);
     }
     return Promise.resolve(calls.getResponse);
   };
   return {
-    default: { get: record, post: record, put: record, delete: record },
+    default: {
+      get: (url: string, config?: Record<string, unknown>) => record(url, undefined, config),
+      post: (url: string, body?: unknown, config?: Record<string, unknown>) => record(url, body, config),
+      put: (url: string, body?: unknown, config?: Record<string, unknown>) => record(url, body, config),
+      delete: (url: string, config?: Record<string, unknown>) => record(url, undefined, config),
+    },
   };
 });
 
@@ -67,12 +77,44 @@ import {
   listStudentAssignments,
   readStudentAsset,
 } from '@/api/studentContent';
+import {
+  closeSurvey,
+  copySurvey,
+  createSurvey,
+  createSurveyLibraryQuestion,
+  deleteSurvey,
+  deleteSurveyLibraryQuestion,
+  exportSurveyCsv,
+  getAdminSurveySummary,
+  getStudentSurveyDetail,
+  getSurveyDetail,
+  getSurveyResults,
+  listAdminSurveys,
+  listStudentSurveys,
+  listSurveyLibraryQuestions,
+  listSurveyResponses,
+  listTeacherSurveys,
+  previewSurvey,
+  publishSurvey,
+  submitStudentSurvey,
+  updateSurvey,
+  updateSurveyLibraryQuestion,
+} from '@/api/surveys';
 import type { CreatePlatformSubjectPayload, UpdatePlatformSubjectPayload } from '@/types/platformContent';
+import type { CreateSurveyPayload, SaveLibraryQuestionPayload, SubmitSurveyPayload } from '@/types/survey';
+
+const SRC_ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const walkSource = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const full = join(dir, entry.name);
+    return entry.isDirectory() ? walkSource(full) : [full];
+  });
 
 describe('api 端点契约', () => {
   beforeEach(() => {
     calls.urls.length = 0;
     calls.bodies.length = 0;
+    calls.configs.length = 0;
     calls.getResponse = {};
   });
 
@@ -291,5 +333,78 @@ describe('api 端点契约', () => {
       '/student/content/coursewares/5/sections/1',
       '/student/content/coursewares/5/assets/3',
     ]);
+  });
+
+  it('问卷 17 个端点与题目库端点路径', async () => {
+    await listTeacherSurveys();
+    await createSurvey({} as CreateSurveyPayload);
+    await getSurveyDetail(1);
+    await updateSurvey(1, {} as CreateSurveyPayload);
+    await deleteSurvey(1);
+    await publishSurvey(1);
+    await closeSurvey(1);
+    await copySurvey(1);
+    await previewSurvey(1);
+    await getSurveyResults(1);
+    await listSurveyResponses(1);
+    await listStudentSurveys();
+    await getStudentSurveyDetail(2);
+    await submitStudentSurvey(2, { answers: [] } as SubmitSurveyPayload);
+    await listAdminSurveys();
+    await getAdminSurveySummary(3);
+    await listSurveyLibraryQuestions();
+    await createSurveyLibraryQuestion({} as SaveLibraryQuestionPayload);
+    await updateSurveyLibraryQuestion(4, {} as SaveLibraryQuestionPayload);
+    await deleteSurveyLibraryQuestion(4);
+    expect(calls.urls).toEqual([
+      '/surveys/teacher',
+      '/surveys',
+      '/surveys/1',
+      '/surveys/1',
+      '/surveys/1',
+      '/surveys/1/publish',
+      '/surveys/1/close',
+      '/surveys/1/copy',
+      '/surveys/1/preview',
+      '/surveys/1/results',
+      '/surveys/1/responses',
+      '/student/surveys',
+      '/student/surveys/2',
+      '/student/surveys/2/responses',
+      '/admin/surveys',
+      '/admin/surveys/3/summary',
+      '/teacher/survey-questions',
+      '/teacher/survey-questions',
+      '/teacher/survey-questions/4',
+      '/teacher/survey-questions/4',
+    ]);
+  });
+
+  it('问卷分页在 api 层映射为 list/total', async () => {
+    calls.getResponse = { items: [{ id: 7 }], total: 11, page: 1, pageSize: 10 };
+    const teacher = await listTeacherSurveys();
+    const admin = await listAdminSurveys();
+    const responses = await listSurveyResponses(7);
+    expect(teacher).toEqual({ list: [{ id: 7 }], total: 11 });
+    expect(admin).toEqual({ list: [{ id: 7 }], total: 11 });
+    expect(responses).toEqual({ list: [{ id: 7 }], total: 11 });
+  });
+
+  it('CSV 导出走 blob 配置且不扩大 fetch 白名单', async () => {
+    calls.getResponse = new Blob(['csv']);
+    await exportSurveyCsv(9);
+    expect(calls.urls).toEqual(['/surveys/9/export']);
+    expect(calls.configs.at(-1)).toMatchObject({ responseType: 'blob' });
+  });
+
+  it('/api/v1 字面量只出现在 request.ts', () => {
+    const requestSource = readFileSync(join(SRC_ROOT, 'utils/request.ts'), 'utf8');
+    expect(requestSource.match(/\/api\/v1/g)).toHaveLength(1);
+    const offenders = walkSource(SRC_ROOT).filter(file => {
+      if (!/\.(ts|vue)$/.test(file)) return false;
+      if (file.includes(`${sep}__tests__${sep}`) || file.endsWith(`${sep}request.ts`)) return false;
+      return readFileSync(file, 'utf8').includes('/api/v1');
+    });
+    expect(offenders).toEqual([]);
   });
 });

@@ -56,6 +56,21 @@ describe('resolveBreadcrumbTrail', () => {
     const middle = trail[2].to as { params?: Record<string, string> }
     expect(middle.params?.labId).toBe('L2')
   })
+
+  it.each([
+    ['teacher-surveys', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷']],
+    ['teacher-survey-new', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '新建问卷']],
+    ['teacher-survey-edit', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '编辑问卷']],
+    ['teacher-survey-results', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '问卷结果']],
+    ['teacher-survey-questions', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '题目库']],
+    ['student-surveys', 'STUDENT', '/student/dashboard', ['学习工作台', '调研问卷']],
+    ['student-survey-detail', 'STUDENT', '/student/dashboard', ['学习工作台', '调研问卷', '问卷详情']],
+  ] as const)('%s 面包屑与角色守卫', (name, role, homePath, labels) => {
+    const trail = resolveBreadcrumbTrail(makeRoute(name), role, homePath)
+    expect(trail.map(item => item.label)).toEqual([...labels])
+    expect(trail[0].to).toBe(homePath)
+    if (labels.length === 3) expect(trail[1].to).toBe(role === 'TEACHER' ? '/teacher/surveys' : '/student/surveys')
+  })
 })
 
 describe('AppBreadcrumb.vue', () => {

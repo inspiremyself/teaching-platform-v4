@@ -61,6 +61,10 @@ instance.interceptors.request.use(
 
 instance.interceptors.response.use(
   response => {
+    // CSV 等二进制下载端点不包 ApiResponse，直接透传 Blob。
+    if (response.config.responseType === 'blob') {
+      return response.data;
+    }
     const res: ApiResponse<unknown> = response.data;
     const silent = response.config.silent === true;
     if (res.code !== 0) {
