@@ -483,6 +483,18 @@ describe('设计体系门禁', () => {
       'views/teacher/LabBlankRegradeBatch.vue',
       'views/teacher/LabSubmissionOverview.vue',
       'views/student/Dashboard.vue',
+      'views/teacher/Surveys.vue',
+      'views/teacher/SurveyEditor.vue',
+      'views/teacher/SurveyResults.vue',
+      'views/teacher/SurveyQuestionLibrary.vue',
+      'views/teacher/components/survey/SurveyResultsPanel.vue',
+      'views/teacher/components/survey/SurveyTargetSelector.vue',
+      'views/teacher/components/survey/SurveyQuestionEditor.vue',
+      'views/teacher/components/survey/SurveyLibraryPicker.vue',
+      'views/teacher/components/survey/SurveyMatrixTemplateDialog.vue',
+      'views/student/Surveys.vue',
+      'views/student/SurveyDetail.vue',
+      'components/survey/MatrixSection.vue',
     ].map(relative => join(SRC, relative));
     const spacingPattern =
       /\b((padding|margin)(-(top|right|bottom|left|inline|block))?|gap|border-radius):\s*[^;]*\b(\d+)px/g;

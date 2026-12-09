@@ -5,7 +5,7 @@
       <el-button type="primary" :loading="exporting" @click="downloadCsv">导出 CSV</el-button>
     </AppToolbarCard>
 
-    <AppTableCard>
+    <AppSectionCard>
       <template #header><h2>逐题频次与提及率</h2></template>
       <div class="survey-results-panel__question">
         <section
@@ -25,7 +25,7 @@
         </section>
       </div>
       <AppEmptyState v-if="!(results.questionStats ?? []).length" description="暂无逐题统计" />
-    </AppTableCard>
+    </AppSectionCard>
 
     <AppTableCard>
       <template #header><h2>交叉表</h2></template>
@@ -37,7 +37,7 @@
       </el-table>
     </AppTableCard>
 
-    <AppTableCard>
+    <AppSectionCard>
       <template #header><h2>文本原话</h2></template>
       <ul v-if="(results.textAnswers ?? []).length" class="survey-results-panel__quotes">
         <li v-for="(item, index) in results.textAnswers" :key="`${item.questionId}-${index}`">
@@ -46,7 +46,7 @@
         </li>
       </ul>
       <AppEmptyState v-else description="暂无文本答案" />
-    </AppTableCard>
+    </AppSectionCard>
   </div>
 </template>
 
@@ -54,6 +54,7 @@
 import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { exportSurveyCsv } from '@/api/surveys';
@@ -106,13 +107,23 @@ const downloadCsv = async () => {
   gap: var(--space-3);
 }
 
+.survey-results-panel__quotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .survey-results-panel__question-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.survey-results-panel__question-card:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 
 .survey-results-panel__question-card h3 {

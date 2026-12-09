@@ -444,10 +444,10 @@ describe('问卷结果页汇总与逐题子卡', () => {
     expect(panel).toContain('<h3>{{ stat.stem }}</h3>');
     expect(panel).toContain(':data="toFrequencyRows(stat)"');
     expect(panel).toContain('empty-text="该题暂无选项统计"');
+    expect(panel).toContain('<AppSectionCard>');
     expect(panel).toContain('.survey-results-panel__question-card {');
-    expect(panel).toContain('padding: var(--space-4);');
-    expect(panel).toContain('border: 1px solid var(--color-border);');
-    expect(panel).toContain('border-radius: var(--radius-md);');
+    expect(panel).toContain('padding: var(--space-4) 0;');
+    expect(panel).toContain('border-top: 1px solid var(--color-border-soft);');
     expect(panel).toContain('.survey-results-panel__question {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
   });
 });

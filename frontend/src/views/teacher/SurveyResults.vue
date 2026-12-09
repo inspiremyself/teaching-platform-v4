@@ -7,9 +7,6 @@
             <h1>问卷结果</h1>
             <p>{{ result?.title ?? '问卷统计与答卷明细' }}</p>
           </div>
-          <div v-if="result" class="workbench-header__actions">
-            <el-button @click="router.push('/teacher/surveys')">返回列表</el-button>
-          </div>
         </div>
       </section>
     </div>
@@ -25,38 +22,41 @@
 
       <AppTableCard>
         <template #header><h2>答卷明细</h2></template>
-        <el-table :data="responses" empty-text="暂无答卷">
-          <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
-          <el-table-column prop="studentNo" label="学号" min-width="140" />
-          <el-table-column label="提交时间" min-width="180">
-            <template #default="{ row }">{{ formatDateTime(row.submittedAt) }}</template>
-          </el-table-column>
-          <el-table-column type="expand">
-            <template #default="{ row }">
-              <ul class="survey-results-page__answers">
-                <li v-for="answer in row.answers ?? []" :key="answer.questionId">
-                  <span>{{ questionStem(answer.questionId) }}</span>
-                  <strong>{{ answerText(answer) }}</strong>
-                </li>
-              </ul>
-            </template>
-          </el-table-column>
-        </el-table>
-        <AppListPagination
-          :page="page"
-          :page-size="pageSize"
-          :total="total"
-          @update:page="value => { page = value; void loadResponses() }"
-          @size-change="value => { pageSize = value; page = 1; void loadResponses() }"
-        />
+        <div class="survey-results-page__table-body">
+          <el-table :data="responses" empty-text="暂无答卷">
+            <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
+            <el-table-column prop="studentNo" label="学号" min-width="140" />
+            <el-table-column label="提交时间" min-width="180">
+              <template #default="{ row }">{{ formatDateTime(row.submittedAt) }}</template>
+            </el-table-column>
+            <el-table-column type="expand">
+              <template #default="{ row }">
+                <ul class="survey-results-page__answers">
+                  <li v-for="answer in row.answers ?? []" :key="answer.questionId">
+                    <span>{{ questionStem(answer.questionId) }}</span>
+                    <strong>{{ answerText(answer) }}</strong>
+                  </li>
+                </ul>
+              </template>
+            </el-table-column>
+          </el-table>
+          <AppListPagination
+            :page="page"
+            :page-size="pageSize"
+            :total="total"
+            @update:page="value => { page = value; void loadResponses() }"
+            @size-change="value => { pageSize = value; page = 1; void loadResponses() }"
+          />
+        </div>
       </AppTableCard>
     </template>
+    <AppEmptyState v-else description="暂无数据" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
@@ -67,7 +67,6 @@ import { formatDateTime } from '@/utils/format';
 import type { SurveyAnswerView, SurveyResponseItem, SurveyResultView } from '@/types/survey';
 
 const route = useRoute();
-const router = useRouter();
 const surveyId = computed(() => route.params.id as string);
 const result = ref<SurveyResultView | null>(null);
 const responses = ref<SurveyResponseItem[]>([]);
@@ -109,6 +108,10 @@ onMounted(fetchData);
 </script>
 
 <style scoped>
+.survey-results-page__table-body {
+  padding: 0 var(--space-4);
+}
+
 .survey-results-page__error {
   padding: var(--space-5);
 }

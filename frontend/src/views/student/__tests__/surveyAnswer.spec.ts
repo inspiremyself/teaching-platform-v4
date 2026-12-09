@@ -96,6 +96,7 @@ describe('学生问卷作答约束', () => {
     expect(source).toContain('ApiError');
     expect(source).toContain("error.message.includes('该问卷已提交')");
     expect(source).toContain('await loadDetail()');
+    expect(source).toContain('setBreadcrumbLabel(route, detail.value.title)');
   });
 
   it('页面接入首答定位、只读回看与加载失败文案', () => {

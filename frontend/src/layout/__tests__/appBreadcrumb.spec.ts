@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { describe, expect, it } from 'vitest'
-import { resolveBreadcrumbTrail } from '@/router/breadcrumb'
+import { clearBreadcrumbLabel, resolveBreadcrumbTrail, setBreadcrumbLabel } from '@/router/breadcrumb'
 
 const makeRoute = (
   name: string,
   params: Record<string, string> = {},
   query: Record<string, string> = {},
-): RouteLocationNormalizedLoaded => ({ name, params, query }) as unknown as RouteLocationNormalizedLoaded
+): RouteLocationNormalizedLoaded => ({ name, params, query, meta: {} }) as unknown as RouteLocationNormalizedLoaded
 
 const componentSource = (): string =>
   readFileSync(new URL('../AppBreadcrumb.vue', import.meta.url), 'utf8')
@@ -89,6 +89,15 @@ describe('resolveBreadcrumbTrail', () => {
     )
     expect(editTrail.map(item => item.label)).toEqual(['教学工作台', '问卷', '编辑问卷'])
     expect(editTrail[2].to).toBeUndefined()
+  })
+
+  it('学生问卷详情加载后以问卷标题作为面包屑末段', () => {
+    const route = makeRoute('student-survey-detail', { id: '7' })
+    setBreadcrumbLabel(route, '未开始问卷核验（副本）')
+    const trail = resolveBreadcrumbTrail(route, 'STUDENT', '/student/dashboard')
+    expect(trail.map(item => item.label)).toEqual(['学习工作台', '调研问卷', '未开始问卷核验（副本）'])
+    expect(trail[2].to).toBeUndefined()
+    clearBreadcrumbLabel(route)
   })
 })
 

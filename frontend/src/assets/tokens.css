@@ -120,6 +120,19 @@
   --list-columns-simple-narrow: 48px minmax(0, 1fr) auto;
   --list-columns-question-config: 48px minmax(0, 1fr) 320px;
 
+  /* 问卷域栅格 / 限宽 / 弹窗宽度（2026-12-09 UI 规范整改 D3） */
+  --survey-columns-basic: minmax(200px, 1.2fr) minmax(160px, 1fr) minmax(160px, 1fr);
+  --survey-columns-question-head: 80px minmax(0, 1fr) 96px 64px;
+  --survey-columns-question-meta: 80px minmax(0, 1fr) 64px 64px;
+  --survey-columns-matrix-option: 120px minmax(0, 1fr);
+  --survey-columns-matrix-group: minmax(0, 1fr) 64px;
+  --survey-columns-library: 120px minmax(0, 1fr) 120px auto;
+  --survey-max-title: 480px;
+  --survey-max-select: 280px;
+  --survey-max-option: 320px;
+  --survey-dialog-library: 860px;
+  --survey-dialog-matrix: 720px;
+
   /* 渐变 */
   --gradient-kpi-blue: linear-gradient(135deg, #1E40AF, #3B82F6);
   --gradient-kpi-orange: linear-gradient(135deg, #F59E0B, #F97316);

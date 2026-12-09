@@ -4,11 +4,10 @@
       <section class="workbench-header survey-editor-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1>{{ isNew ? '新建问卷' : viewing ? '查看问卷' : closed ? '问卷已结束' : '编辑问卷' }}</h1>
+            <h1 class="text-page-title">{{ isNew ? '新建问卷' : viewing ? '查看问卷' : '编辑问卷' }}</h1>
             <p>{{ form.title || '未命名问卷' }}</p>
           </div>
           <div class="workbench-header__actions">
-            <el-button @click="router.push('/teacher/surveys')">返回列表</el-button>
             <template v-if="!viewing && !closed">
               <el-button :loading="saving" @click="save">保存草稿</el-button>
               <el-button type="primary" :loading="publishing" @click="publish">发布</el-button>
@@ -42,21 +41,19 @@
       <AppToolbarCard v-if="closed" class="survey-editor__view-tip-card">
         <div class="survey-editor__view-tip">问卷已结束，仅可查看；如需修改请复制为新草稿。</div>
       </AppToolbarCard>
-      <AppTableCard>
+      <AppSectionCard>
         <template #header><h2>问卷内容</h2></template>
-        <div class="survey-editor__preview survey-editor__card-body">
+        <div class="survey-editor__preview">
           <p v-if="form.description" class="survey-editor__view-description">{{ form.description }}</p>
           <section
             v-for="(section, index) in previewSections"
             :key="section.id ?? index"
             class="survey-editor__view-section"
           >
-            <MatrixSection
-              v-if="isMatrixSection(section.renderMode)"
-              :section="section"
-              :answers="{}"
-              readonly
-            />
+            <template v-if="isMatrixSection(section.renderMode)">
+              <h3>{{ section.title }}</h3>
+              <MatrixSection :section="section" :answers="{}" readonly />
+            </template>
             <template v-else>
               <h3>{{ section.title }}</h3>
               <div class="survey-editor__view-questions">
@@ -78,7 +75,7 @@
           </section>
           <AppEmptyState v-if="!previewSections.length" description="暂无可查看题目" />
         </div>
-      </AppTableCard>
+      </AppSectionCard>
     </template>
     <template v-else>
       <AppToolbarCard>
@@ -114,10 +111,10 @@
         </div>
       </AppToolbarCard>
 
-      <AppTableCard>
+      <AppSectionCard>
         <template #header><h2>发布目标</h2></template>
-        <SurveyTargetSelector v-model="form.targets" class="survey-editor__card-body" />
-      </AppTableCard>
+        <SurveyTargetSelector v-model="form.targets" />
+      </AppSectionCard>
 
       <AppToolbarCard>
         <div class="survey-editor__section-actions">
@@ -196,8 +193,8 @@ import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
-import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import MatrixSection from '@/components/survey/MatrixSection.vue';
 import { resolveRenderer } from '@/components/survey/renderers';
@@ -263,7 +260,7 @@ const expandedSections = ref<string[]>(['0']);
 
 const isNew = computed(() => !route.params.id);
 const closed = computed(() => form.value.status === SURVEY_STATUS.CLOSED);
-const viewing = computed(() => route.query.mode === 'view' && form.value.status !== SURVEY_STATUS.DRAFT);
+const viewing = computed(() => route.query.mode === 'view');
 const previewSections = computed(() => normalizeSections(form.value.sections));
 
 const goToSection = async (index: number) => {
@@ -462,6 +459,7 @@ onMounted(loadDetail);
 .survey-editor__view-description {
   margin: 0;
   color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .survey-editor__view-status {
@@ -470,7 +468,7 @@ onMounted(loadDetail);
 
 .survey-editor__basic {
   display: grid;
-  grid-template-columns: minmax(200px, 1.2fr) minmax(160px, 1fr) minmax(160px, 1fr);
+  grid-template-columns: var(--survey-columns-basic);
   gap: var(--space-3);
 }
 
@@ -504,6 +502,11 @@ onMounted(loadDetail);
   scroll-margin-top: var(--sticky-page-offset);
 }
 
+.survey-editor__section-anchor :deep(.el-collapse-item__header) {
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+}
+
 .survey-editor__section-summary {
   display: flex;
   flex-wrap: wrap;
@@ -517,26 +520,29 @@ onMounted(loadDetail);
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
 }
 
 .survey-editor__section-title {
-  flex: 2 1 240px;
+  flex: 2 1 calc(var(--space-4) * 15);
   width: auto;
+  max-width: var(--survey-max-title);
+}
+
+.survey-editor__section-head :deep(.el-select) {
+  max-width: var(--survey-max-select);
 }
 
 .survey-editor__matrix-summary {
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 .survey-editor__section-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.survey-editor__card-body {
-  padding: var(--space-4);
 }
 
 .survey-editor__preview {
@@ -570,6 +576,33 @@ onMounted(loadDetail);
 .survey-editor__view-section :deep(.survey-matrix) {
   padding: 0;
   background: transparent;
-  box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  .survey-editor__basic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .survey-editor__basic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.survey-editor-page :deep(.survey-library-picker-dialog) {
+  width: var(--survey-dialog-library);
+}
+
+.survey-editor-page :deep(.survey-matrix-template-dialog) {
+  width: var(--survey-dialog-matrix);
+}
+
+@media (max-width: 640px) {
+  .survey-editor-page :deep(.survey-library-picker-dialog),
+  .survey-editor-page :deep(.survey-matrix-template-dialog) {
+    width: calc(100vw - var(--space-7));
+    max-width: var(--survey-dialog-matrix);
+  }
 }
 </style>

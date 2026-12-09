@@ -98,6 +98,27 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* L1 骨架：问卷等页面的非表格内容区块（D1/D2：AppTableCard 禁止承载非表格内容） */
+.app-section-card {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.app-section-card__header {
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-section-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 /* ===== 元信息胶囊 ===== */
 .app-meta-chip {
   display: inline-flex;

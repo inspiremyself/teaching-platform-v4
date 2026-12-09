@@ -2,7 +2,7 @@
   <el-dialog
     :model-value="visible"
     title="从题目库选题"
-    width="860px"
+    class="survey-library-picker-dialog"
     @update:model-value="(value: unknown) => emit('update:visible', Boolean(value))"
   >
     <AppToolbarCard>
@@ -145,7 +145,7 @@ watch(
 .survey-library-picker__count,
 .survey-library-picker__error {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 .survey-library-picker__error {

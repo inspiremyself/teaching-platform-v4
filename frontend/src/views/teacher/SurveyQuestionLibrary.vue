@@ -8,7 +8,6 @@
             <p>维护本校本人的可复用题目，问卷引用后生成独立快照。</p>
           </div>
           <div class="workbench-header__actions">
-            <el-button @click="router.push('/teacher/surveys')">返回问卷</el-button>
             <el-button type="primary" @click="openCreate">新增题目</el-button>
           </div>
         </div>
@@ -66,7 +65,7 @@
       @size-change="value => { pageSize = value; page = 1; void fetchData() }"
     />
 
-    <el-dialog v-model="dialogVisible" :title="editingId ? '编辑题目' : '新增题目'" width="720px">
+    <el-dialog v-model="dialogVisible" :title="editingId ? '编辑题目' : '新增题目'" class="survey-question-library-dialog">
       <div class="survey-library-form">
         <label class="app-filter-field--wide">
           <span>题干</span>
@@ -115,7 +114,6 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
@@ -131,7 +129,6 @@ import { SURVEY_QUESTION_TYPE } from '@/types/enums';
 import { indexWithPage } from '@/utils/tableIndex';
 import type { LibraryQuestionItem, SaveLibraryQuestionPayload, SurveyScoringMode } from '@/types/survey';
 
-const router = useRouter();
 const rows = ref<LibraryQuestionItem[]>([]);
 const keyword = ref('');
 const type = ref('');
@@ -273,8 +270,19 @@ onMounted(fetchData);
 
 .survey-library-form__option {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 120px auto;
+  grid-template-columns: var(--survey-columns-library);
   gap: var(--space-2);
   align-items: center;
+}
+
+.survey-library-page :deep(.survey-question-library-dialog) {
+  width: var(--survey-dialog-matrix);
+}
+
+@media (max-width: 640px) {
+  .survey-library-page :deep(.survey-question-library-dialog) {
+    width: calc(100vw - var(--space-7));
+    max-width: var(--survey-dialog-matrix);
+  }
 }
 </style>

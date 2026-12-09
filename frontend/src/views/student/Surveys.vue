@@ -24,7 +24,7 @@
     </div>
 
     <template v-else>
-      <AppTableCard v-for="group in groups" :key="group.key">
+      <AppSectionCard v-for="group in groups" :key="group.key">
         <template #header><h2>{{ group.label }}</h2></template>
         <div v-if="group.items.value.length" class="student-surveys__list">
           <article v-for="item in group.items.value" :key="item.id" class="student-surveys__item">
@@ -40,7 +40,7 @@
           </article>
         </div>
         <AppEmptyState v-else :description="`暂无${group.label}问卷`" />
-      </AppTableCard>
+      </AppSectionCard>
     </template>
   </div>
 </template>
@@ -49,8 +49,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
-import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { listStudentSurveys } from '@/api/surveys';
 import { formatDateTime } from '@/utils/format';
@@ -108,14 +108,15 @@ onMounted(fetchData);
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
 }
 
 .student-surveys__item-main {
   display: flex;
-  flex: 1 1 320px;
+  flex: 1 1 var(--survey-max-option);
   flex-direction: column;
   gap: var(--space-1);
 }

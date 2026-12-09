@@ -2,7 +2,7 @@
   <el-dialog
     :model-value="visible"
     title="量表模板批量录入"
-    width="720px"
+    class="survey-matrix-template-dialog"
     @update:model-value="(value: unknown) => emit('update:visible', Boolean(value))"
   >
     <div class="survey-matrix-template">
@@ -128,32 +128,33 @@ const confirmGenerate = () => {
 .survey-matrix-template__summary,
 .survey-matrix-template__label {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 .survey-matrix-template__options,
 .survey-matrix-template__group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
 }
 
 .survey-matrix-template__option {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: var(--survey-columns-matrix-option);
   gap: var(--space-2);
 }
 
 .survey-matrix-template__option-label {
-  max-width: 320px;
+  max-width: var(--survey-max-option);
 }
 
 .survey-matrix-template__group-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px;
+  grid-template-columns: var(--survey-columns-matrix-group);
   gap: var(--space-2);
   align-items: start;
 }

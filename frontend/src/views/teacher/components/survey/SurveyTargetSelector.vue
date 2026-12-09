@@ -176,7 +176,7 @@ onMounted(() => {
 
 .survey-target-selector__row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 320px));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-4) * 16 + var(--space-1))), var(--survey-max-option)));
   gap: var(--space-4);
 }
 
@@ -189,7 +189,7 @@ onMounted(() => {
 .survey-target-selector__hint,
 .survey-target-selector__error {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
 }
 
 .survey-target-selector__error {

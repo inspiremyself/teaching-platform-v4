@@ -1,8 +1,7 @@
 <template>
   <section class="survey-matrix">
-    <div class="survey-matrix__caption">
-      <h2>{{ section.title }}</h2>
-      <p v-if="section.description">{{ section.description }}</p>
+    <div v-if="section.description" class="survey-matrix__caption">
+      <p>{{ section.description }}</p>
     </div>
 
     <div v-if="!options.length" class="survey-matrix__placeholder">该量表章节未配置选项</div>
@@ -68,9 +67,9 @@ const onAnswer = (question: SurveyQuestionView, value: SurveyAnswerValue) => {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .survey-matrix__caption {

@@ -1,3 +1,4 @@
+import { reactive } from 'vue'
 import type { RouteLocationNormalizedLoaded, RouteLocationRaw } from 'vue-router'
 import type { AppRole } from '@/layout/navigation'
 import { resolveRoleView } from '@/layout/roleView'
@@ -12,6 +13,19 @@ export interface BreadcrumbSegment {
 export interface BreadcrumbConfigItem {
   label: string | ((route: RouteLocationNormalizedLoaded) => string)
   to?: (route: RouteLocationNormalizedLoaded) => RouteLocationRaw
+}
+
+const dynamicLabels = reactive<Record<string, string>>({})
+
+const dynamicLabelKey = (route: RouteLocationNormalizedLoaded): string =>
+  `${typeof route.name === 'string' ? route.name : ''}:${String(route.params.id ?? '')}`
+
+export const setBreadcrumbLabel = (route: RouteLocationNormalizedLoaded, label: string): void => {
+  dynamicLabels[dynamicLabelKey(route)] = label
+}
+
+export const clearBreadcrumbLabel = (route: RouteLocationNormalizedLoaded): void => {
+  delete dynamicLabels[dynamicLabelKey(route)]
 }
 
 export type BreadcrumbRouteName =
@@ -180,7 +194,9 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   'student-surveys': [{ label: '调研问卷' }],
   'student-survey-detail': [
     { label: '调研问卷', to: () => '/student/surveys' },
-    { label: '问卷详情' },
+    {
+      label: route => dynamicLabels[dynamicLabelKey(route)] || '问卷详情',
+    },
   ],
   // 校管端 / 平台超管
   'admin-dashboard': [{ label: '总览' }],

@@ -96,19 +96,19 @@ describe('教师问卷编辑器约束', () => {
 
   it('选项行、批量录入与发布目标栅格', () => {
     const question = source('../components/survey/SurveyQuestionEditor.vue');
-    expect(question).toContain('80px minmax(0, 1fr) 96px 64px');
-    expect(question).toContain('max-width: 480px');
+    expect(question).toContain('var(--survey-columns-question-head)');
+    expect(question).toContain('max-width: var(--survey-max-title);');
     const dialog = source('../components/survey/SurveyMatrixTemplateDialog.vue');
-    expect(dialog).toContain('max-width: 320px');
+    expect(dialog).toContain('max-width: var(--survey-max-option);');
     expect(dialog).toContain(':rows="3"');
-    expect(dialog).toContain('minmax(0, 1fr) 64px');
+    expect(dialog).toContain('var(--survey-columns-matrix-group)');
     const target = source('../components/survey/SurveyTargetSelector.vue');
-    expect(target).toContain('repeat(auto-fit, minmax(min(100%, 260px), 320px))');
+    expect(target).toContain('var(--survey-max-option)');
   });
 
   it('基本信息说明独占第二行、发布目标响应式', () => {
     const editor = source('../SurveyEditor.vue');
-    expect(editor).toContain('minmax(200px, 1.2fr) minmax(160px, 1fr) minmax(160px, 1fr)');
+    expect(editor).toContain('grid-template-columns: var(--survey-columns-basic);');
     expect(editor).toContain('survey-editor__basic-description');
     expect(editor).toContain('grid-column: 1 / -1;');
     const basicStart = editor.indexOf('<div class="survey-editor__basic">');
@@ -122,16 +122,18 @@ describe('教师问卷编辑器约束', () => {
     const question = source('../components/survey/SurveyQuestionEditor.vue');
     expect(question).toContain('.survey-question-editor__head {');
     expect(question).toContain('.survey-question-editor__meta {');
-    expect(question.match(/grid-template-columns: 80px minmax\(0, 1fr\) 96px 64px/g) ?? []).toHaveLength(2);
-    expect(question).toContain('grid-template-columns: 80px minmax(0, 1fr) 64px 64px');
+    expect(question.match(/grid-template-columns: var\(--survey-columns-question-head\)/g) ?? []).toHaveLength(2);
+    expect(question).toContain('grid-template-columns: var(--survey-columns-question-meta)');
     expect(question).toContain('justify-self: end');
+    expect(question).toContain('.survey-question-editor__option .el-input-number {\n  width: 100%;\n}');
+    expect(question).toContain('white-space: nowrap');
   });
 
   it('编辑器模式化标题、唯一只读来源与按钮精简', () => {
     const editor = source('../SurveyEditor.vue');
-    expect(editor).toContain("isNew ? '新建问卷' : viewing ? '查看问卷' : closed ? '问卷已结束' : '编辑问卷'");
-    expect(editor).toContain("const viewing = computed(() => route.query.mode === 'view' && form.value.status !== SURVEY_STATUS.DRAFT)");
-    expect(editor).toContain('>返回列表</el-button>');
+    expect(editor).toContain("isNew ? '新建问卷' : viewing ? '查看问卷' : '编辑问卷'");
+    expect(editor).toContain("const viewing = computed(() => route.query.mode === 'view');");
+    expect(editor).not.toContain('>返回列表</el-button>');
     expect(editor).toContain('v-if="!viewing && !closed"');
     expect(editor).toContain('v-else-if="viewing || closed"');
     expect(editor).toContain('if (viewing.value || closed.value) return;');
@@ -152,8 +154,8 @@ describe('教师问卷编辑器约束', () => {
 
   it('查看态章节使用统一子卡且矩阵样式仅在子卡内中和', () => {
     const editor = source('../SurveyEditor.vue');
-    const viewStart = editor.indexOf('<div class="survey-editor__preview survey-editor__card-body">');
-    const view = editor.slice(viewStart, editor.indexOf('</AppTableCard>', viewStart));
+    const viewStart = editor.indexOf('<div class="survey-editor__preview">');
+    const view = editor.slice(viewStart, editor.indexOf('</AppSectionCard>', viewStart));
     expect(view).toContain('class="survey-editor__view-section"');
     expect(view).toContain('<h3>{{ section.title }}</h3>');
     expect(view).toContain('class="survey-editor__view-questions"');
@@ -170,7 +172,7 @@ describe('教师问卷编辑器约束', () => {
     expect(editor).toContain('.survey-editor__view-questions {');
     expect(editor).toContain('.survey-editor__view-question {');
     expect(editor).toContain('.survey-editor__view-section :deep(.survey-matrix) {');
-    expect(editor).toContain('box-shadow: none;');
+    expect(editor).toContain('.survey-editor__view-section :deep(.survey-matrix) {\n  padding: 0;\n  background: transparent;\n}');
     expect(editor).not.toContain('.survey-editor__preview-list,');
     expect(editor).not.toContain('.survey-editor__preview-question {');
   });
@@ -198,11 +200,12 @@ describe('教师问卷编辑器约束', () => {
     expect(publishButton).not.toContain('router.push(');
   });
 
-  it('编辑页非表格卡片正文统一内边距', () => {
+  it('编辑页非表格卡片统一使用 AppSectionCard', () => {
     const editor = source('../SurveyEditor.vue');
-    expect(editor).toContain('.survey-editor__card-body {\n  padding: var(--space-4);\n}');
-    expect(editor).toContain('<SurveyTargetSelector v-model="form.targets" class="survey-editor__card-body" />');
-    expect(editor).toContain('<div class="survey-editor__preview survey-editor__card-body">');
+    expect(editor).toContain("import AppSectionCard from '@/components/ui/AppSectionCard.vue'");
+    expect(editor).toContain('<SurveyTargetSelector v-model="form.targets" />');
+    expect(editor).toContain('<div class="survey-editor__preview">');
+    expect(editor).not.toContain('survey-editor__card-body');
   });
 
   it('编辑态题目块具备子卡边框', () => {
@@ -217,12 +220,156 @@ describe('教师问卷编辑器约束', () => {
     expect(editor).toContain('.survey-editor__section-body {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
   });
 
-  it('结果页只返回列表', () => {
+  it('结果页无页面级返回按钮', () => {
     const results = source('../SurveyResults.vue');
-    expect(results).toContain('<el-button @click="router.push(\'/teacher/surveys\')">返回列表</el-button>');
+    expect(results).not.toContain('返回列表');
+    expect(results).not.toContain("import { useRouter } from 'vue-router'");
     expect(results).not.toContain("import { SURVEY_STATUS } from '@/types/enums'");
     expect(results).not.toContain('返回编辑');
     expect(results).not.toContain('返回查看');
     expect(results).not.toContain('/edit?mode=view');
+  });
+
+  it('问卷域字号按语义分级且无页面级字号覆盖', () => {
+    const componentPaths = [
+      '../SurveyEditor.vue',
+      '../components/survey/SurveyQuestionEditor.vue',
+      '../components/survey/SurveyTargetSelector.vue',
+      '../components/survey/SurveyLibraryPicker.vue',
+      '../components/survey/SurveyMatrixTemplateDialog.vue',
+    ];
+    for (const path of componentPaths) {
+      const component = source(path);
+      expect(component).not.toContain('--el-font-size-');
+      expect(component).not.toMatch(/font-size:\s*[\d.]+px/);
+      expect(component).not.toContain('.text-card-title');
+      expect(component).not.toContain('.text-item-title');
+    }
+
+    const editor = source('../SurveyEditor.vue');
+    expect(editor).toContain('<h1 class="text-page-title">');
+    expect(editor).toContain('font-size: var(--font-size-sm)');
+
+    const question = source('../components/survey/SurveyQuestionEditor.vue');
+    expect(question).toContain('.survey-question-editor__option .el-input-number {\n  width: 100%;\n}');
+    expect(question).toContain('white-space: nowrap');
+
+    const tokens = source('../../../assets/tokens.css');
+    const globalStyles = source('../../../assets/global.css');
+    expect(tokens).toContain('--font-size-sm: 16px;');
+    expect(tokens).toContain('--font-size-base: 18px;');
+    expect(globalStyles).not.toContain('survey-editor');
+    const surveyDetail = source('../../student/SurveyDetail.vue');
+    expect(surveyDetail).toContain('<h1 class="text-page-title">');
+  });
+
+  it('编辑器章节区与答卷明细布局按规范内收', () => {
+    const block = (source: string, marker: string): string => {
+      const start = source.indexOf(marker);
+      return source.slice(start, source.indexOf('}', start));
+    };
+    const editor = source('../SurveyEditor.vue');
+    expect(editor).toContain('.survey-editor__section-anchor :deep(.el-collapse-item__header) {\n  padding-left: var(--space-4);\n  padding-right: var(--space-4);\n}');
+    expect(block(editor, '.survey-editor__section-head {')).toContain('padding-left: var(--space-4);');
+    expect(block(editor, '.survey-editor__section-head {')).toContain('padding-right: var(--space-4);');
+    expect(block(editor, '.survey-editor__section-title {')).toContain('max-width: var(--survey-max-title);');
+    expect(block(editor, '.survey-editor__section-head :deep(.el-select)')).toContain('max-width: var(--survey-max-select);');
+
+    const question = source('../components/survey/SurveyQuestionEditor.vue');
+    expect(block(question, '.survey-question-editor__stem {')).toContain('max-width: var(--survey-max-title);');
+    expect(block(question, '.survey-question-editor__option-label {')).toContain('max-width: var(--survey-max-option);');
+    expect(question).toContain('grid-template-columns: var(--survey-columns-question-head)');
+    expect(question).toContain('.survey-question-editor__option .el-input-number {\n  width: 100%;\n}');
+    expect(question).toContain('white-space: nowrap');
+
+    const results = source('../SurveyResults.vue');
+    expect(results).toContain('<div class="survey-results-page__table-body">');
+    expect(results).toContain('.survey-results-page__table-body {\n  padding: 0 var(--space-4);\n}');
+    const footer = results.slice(results.indexOf('class="survey-results-page__table-body"'));
+    expect(footer.indexOf('<el-table')).toBeLessThan(footer.indexOf('<AppListPagination'));
+    expect(footer.indexOf('<AppListPagination')).toBeLessThan(footer.indexOf('</div>'));
+
+    const tokens = source('../../../assets/tokens.css');
+    const globalStyles = source('../../../assets/global.css');
+    const layout = source('../../../assets/layout.css');
+    expect(tokens).toContain('--space-4: 16px;');
+    expect(tokens).not.toContain('survey-results-page__table-body');
+    expect(globalStyles).not.toContain('survey-results-page__table-body');
+    expect(layout).not.toContain('survey-results-page__table-body');
+  });
+
+  it('非表格区块统一使用 AppSectionCard，保留表格容器使用 AppTableCard', () => {
+    const sectionConsumers = [
+      '../SurveyEditor.vue',
+      '../components/survey/SurveyResultsPanel.vue',
+      '../../student/Surveys.vue',
+      '../../student/SurveyDetail.vue',
+    ];
+    for (const path of sectionConsumers) {
+      const component = source(path);
+      expect(component).toContain('AppSectionCard');
+    }
+    const editor = source('../SurveyEditor.vue');
+    expect(editor).not.toContain('<AppTableCard>');
+    const results = source('../SurveyResults.vue');
+    expect(results).toContain('<AppTableCard>');
+    expect(results).toContain('<AppEmptyState v-else description="暂无数据" />');
+  });
+
+  it('页面级返回按钮已删除，回退统一由面包屑承担', () => {
+    const pagePaths = [
+      '../SurveyEditor.vue',
+      '../SurveyResults.vue',
+      '../SurveyQuestionLibrary.vue',
+      '../../student/SurveyDetail.vue',
+    ];
+    for (const path of pagePaths) {
+      const component = source(path);
+      expect(component).not.toContain('返回列表');
+      expect(component).not.toContain('返回问卷');
+    }
+  });
+
+  it('矩阵章节标题唯一且草稿 view 态只读', () => {
+    const matrix = source('../../../components/survey/MatrixSection.vue');
+    expect(matrix).not.toContain('<h2>{{ section.title }}</h2>');
+    const editor = source('../SurveyEditor.vue');
+    expect(editor).toContain("const viewing = computed(() => route.query.mode === 'view');");
+    expect(editor).toContain('<h3>{{ section.title }}</h3>');
+  });
+
+  it('问卷域裸尺寸走 token，弹窗宽度由 class 控制', () => {
+    const tokens = source('../../../assets/tokens.css');
+    for (const token of [
+      '--survey-columns-basic',
+      '--survey-columns-question-head',
+      '--survey-columns-question-meta',
+      '--survey-columns-matrix-option',
+      '--survey-columns-matrix-group',
+      '--survey-columns-library',
+      '--survey-max-title',
+      '--survey-max-select',
+      '--survey-max-option',
+      '--survey-dialog-library',
+      '--survey-dialog-matrix',
+    ]) {
+      expect(tokens).toContain(token);
+    }
+    const componentPaths = [
+      '../SurveyEditor.vue',
+      '../SurveyQuestionLibrary.vue',
+      '../components/survey/SurveyQuestionEditor.vue',
+      '../components/survey/SurveyMatrixTemplateDialog.vue',
+      '../components/survey/SurveyLibraryPicker.vue',
+      '../components/survey/SurveyTargetSelector.vue',
+      '../../student/Surveys.vue',
+      '../../student/SurveyDetail.vue',
+    ];
+    for (const path of componentPaths) {
+      const component = source(path);
+      expect(component).not.toMatch(/^\s+max-width:\s*\d+px/m);
+      expect(component).not.toMatch(/^\s+grid-template-columns:[^;]*\b\d+px/m);
+      expect(component).not.toMatch(/width="\d+px"/);
+    }
   });
 });

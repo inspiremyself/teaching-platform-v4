@@ -4,12 +4,11 @@
       <section class="workbench-header student-survey-detail-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1>{{ detail?.title ?? '问卷详情' }}</h1>
+            <h1 class="text-page-title">{{ detail?.title ?? '问卷详情' }}</h1>
             <p v-if="detail?.description">{{ detail.description }}</p>
           </div>
           <div class="workbench-header__actions">
-            <AppStatusTag :tone="surveyStatusTone(detail?.status ?? '')" :label="readOnly ? '只读' : surveyStatusLabel(detail?.status ?? '')" />
-            <el-button @click="router.push('/student/surveys')">返回列表</el-button>
+            <AppStatusTag :tone="surveyStatusTone(detail?.status ?? '')" :label="surveyStatusLabel(detail?.status ?? '')" />
           </div>
         </div>
         <div class="workbench-meta">
@@ -50,7 +49,7 @@
         :key="section.id ?? sectionIndex"
         class="student-survey-detail__section"
       >
-        <AppTableCard>
+        <AppSectionCard>
           <template #header><h2>{{ section.title }}</h2></template>
           <MatrixSection
             v-if="isMatrixSection(section.renderMode)"
@@ -80,7 +79,7 @@
               />
             </div>
           </div>
-        </AppTableCard>
+        </AppSectionCard>
       </section>
 
       <AppEmptyState v-if="!detail.sections.length" description="该问卷暂无题目" />
@@ -96,12 +95,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
-import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import MatrixSection from '@/components/survey/MatrixSection.vue';
 import { resolveRenderer } from '@/components/survey/renderers';
@@ -121,7 +121,6 @@ import {
 import type { SurveyAnswerMap, SurveyAnswerValue, SurveyDetailView } from '@/types/survey';
 
 const route = useRoute();
-const router = useRouter();
 const authStore = useAuthStore();
 const detail = ref<SurveyDetailView | null>(null);
 const answers = ref<SurveyAnswerMap>({});
@@ -153,8 +152,10 @@ const sectionAnchors = computed(() =>
 const loadDetail = async () => {
   loading.value = true;
   loadError.value = '';
+  clearBreadcrumbLabel(route);
   try {
     detail.value = await getStudentSurveyDetail(surveyId.value);
+    setBreadcrumbLabel(route, detail.value.title);
     answers.value = Object.fromEntries(
       (detail.value.answers ?? [])
         .filter(answer => answer.questionId != null)
@@ -166,6 +167,10 @@ const loadDetail = async () => {
     loading.value = false;
   }
 };
+
+onUnmounted(() => {
+  clearBreadcrumbLabel(route);
+});
 
 const onAnswer = (questionId: number | undefined, value: SurveyAnswerValue) => {
   if (questionId === undefined || readOnly.value) return;
@@ -213,6 +218,8 @@ const submit = async () => {
       if (error.code === 40000 && error.message.includes('该问卷已提交')) {
         detail.value = { ...detail.value, submitted: true };
         await loadDetail();
+      } else {
+        ElMessage.error(error.message || '提交失败');
       }
     } else {
       ElMessage.error(error instanceof Error ? error.message : '提交失败');
@@ -242,7 +249,7 @@ onMounted(loadDetail);
 
 .student-survey-detail-progress {
   display: flex;
-  flex: 1 1 240px;
+  flex: 1 1 calc(var(--space-4) * 15);
   flex-direction: column;
   gap: var(--space-2);
 }
@@ -260,7 +267,7 @@ onMounted(loadDetail);
 .student-survey-detail__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .student-survey-detail__question {
