@@ -32,11 +32,11 @@
         <el-table-column prop="notStartedCount" label="未开始" width="90" />
         <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="scope">
-            <div class="app-action-cell">
+            <AppActionCell>
               <el-button link type="primary" @click="openDetail(row.businessType, scope.row.businessId)">
                 查看名单
               </el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -78,6 +78,7 @@ import { useTeacherParticipation } from '@/composables/useTeacherParticipation';
 import type { TeacherParticipationOverview } from '@/types/analysis';
 import { formatScore } from '@/utils/format';
 import { plainIndex } from '@/utils/tableIndex';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 

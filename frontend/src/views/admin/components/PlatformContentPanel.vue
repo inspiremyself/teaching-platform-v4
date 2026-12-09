@@ -46,11 +46,11 @@
         </el-table-column>
         <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell">
-              <el-button link type="primary" @click="onToggleSubject(row)">
+            <AppActionCell>
+              <el-button link :type="row.status === 'ACTIVE' ? 'danger' : 'primary'" @click="onToggleSubject(row)">
                 {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
               </el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -130,9 +130,9 @@
         </el-table-column>
         <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell">
+            <AppActionCell>
               <el-button link type="primary" @click="onPickTextbook(row.id)">小节</el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -189,13 +189,12 @@
         </el-table-column>
         <el-table-column label="操作" width="440" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell">
+            <AppActionCell>
               <el-button link type="primary" :disabled="row.status !== 'DRAFT'" @click="onEdit(row.id)">
                 编辑
               </el-button>
               <el-button link type="primary" @click="onPreview(row.id)">预览</el-button>
               <el-button
-                link
                 type="primary"
                 :disabled="row.status !== 'DRAFT'"
                 @click="onPublish(row.id)"
@@ -216,7 +215,7 @@
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -380,9 +379,9 @@
         </el-table-column>
         <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell">
+            <AppActionCell>
               <el-button link type="danger" @click="onRevoke(row.schoolId)">取消授权</el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -459,6 +458,7 @@
 <script setup lang="ts">
 import { inject, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';

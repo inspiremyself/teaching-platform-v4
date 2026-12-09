@@ -67,12 +67,14 @@
       </div>
     </template>
 
-    <div class="workbench-table-card" v-loading="loading">
-      <div class="workbench-table-card__header">
-        <div>
-          <h2>作业清单</h2>
+    <AppTableCard v-loading="loading">
+      <template #header>
+        <div class="workbench-table-card__header">
+          <div>
+            <h2>作业清单</h2>
+          </div>
         </div>
-      </div>
+      </template>
       <el-table
         :data="p.rows.value"
         empty-text="暂无作业"
@@ -103,15 +105,14 @@
 
         <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="workbench-actions app-action-cell">
-              <ActionButton
+            <AppActionCell>
+              <el-button
                 v-for="item in workbench.actionsOf(row)"
                 :key="item.key"
-                :label="item.label"
-                :tone="item.tone"
+                v-bind="actionButtonProps(item.variant)"
                 @click="item.handler(row)"
-              />
-            </div>
+              >{{ item.label }}</el-button>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -122,7 +123,7 @@
         @update:page="value => { p.page.value = value; void p.load() }"
         @size-change="value => p.onPageSizeChange(value)"
       />
-    </div>
+    </AppTableCard>
     </WorkbenchShell>
 
     <TaskEditorDialog v-model="dialogVisible" :title="editingId ? '编辑作业配置' : '新建作业'">
@@ -282,6 +283,9 @@ import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
+import { actionButtonProps } from './workbench/taskActionStrategies';
 const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, saveToQuestionBank, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, resetFilters, openCreateDialog, openEditDialog, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, workbench, p } = inject(HomeworksKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);

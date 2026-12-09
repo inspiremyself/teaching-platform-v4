@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * 设计体系门禁（PRD FR-20 / FR-22 / 技术方案 §5.1）
  *
- * 17 条断言把「token 唯一来源、骨架类去重、断点收敛、图标统一、尺寸阶梯、排版归一、组件唯一化、按钮语义与间距收敛」变成可执行约束。
+ * 20 条断言把「token 唯一来源、骨架类去重、断点收敛、图标统一、尺寸阶梯、排版归一、组件唯一化、按钮语义、间距与阴影收敛、表格边缘 / 表头 / 嵌套间距、全站表格操作列组件」变成可执行约束。
  * 历史遗留量记录在 designTokenBaseline.json，只允许下降；新增违规会直接让 npm test 失败。
  */
 
@@ -615,5 +615,290 @@ describe('设计体系门禁', () => {
     expect(positions[3]).toBeGreaterThan(positions[2]);
     expect(positions[4]).toBeGreaterThan(positions[3]);
     expect(positions[5]).toBeGreaterThan(positions[4]);
+  });
+
+  /** FR-10：仅实心主按钮用共享轻阴影；link 保持无阴影，问卷 SFC 不写局部覆盖。 */
+  it('#18 实心主按钮阴影', () => {
+    const layout = read(join(SRC, 'assets/layout.css'));
+    const tokens = read(join(SRC, 'assets/tokens.css'));
+    const surveyButtonFiles = [
+      'views/teacher/Surveys.vue',
+      'views/teacher/SurveyEditor.vue',
+      'views/teacher/SurveyQuestionLibrary.vue',
+      'views/teacher/SurveyResults.vue',
+      'views/teacher/components/survey/SurveyResultsPanel.vue',
+      'views/teacher/components/survey/SurveyTargetSelector.vue',
+      'views/teacher/components/survey/SurveyLibraryPicker.vue',
+      'views/teacher/components/survey/SurveyMatrixTemplateDialog.vue',
+      'views/teacher/components/survey/SurveyQuestionEditor.vue',
+      'views/student/Surveys.vue',
+      'views/student/SurveyDetail.vue',
+      'components/survey/MatrixSection.vue',
+    ].map(relative => join(SRC, relative));
+
+    expect(layout).toContain('.el-button--primary:not(.is-link) { box-shadow: var(--shadow-sm); }');
+    expect(layout).not.toMatch(/\.el-button--primary:not\(\.is-link\)\s*\{[^}]*!important/);
+    expect(tokens).toContain('--shadow-sm: 0 1px 3px rgba(0, 0, 0, .08);');
+    for (const file of surveyButtonFiles) {
+      expect(read(file), file).not.toContain('box-shadow');
+    }
+  });
+
+  /** #19：表格边缘、表头 nowrap 与嵌套间距只由共享层提供。 */
+  it('#19 表格边缘与嵌套间距', () => {
+    const cssBlock = (source: string, selector: string): string => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const match = source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+      expect(match, selector).not.toBeNull();
+      return match?.[1] ?? '';
+    };
+
+    const layout = read(join(SRC, 'assets/layout.css'));
+    const globalStyles = read(join(SRC, 'assets/global.css'));
+    const tableCard = cssBlock(layout, '.table-card');
+    expect(tableCard).toContain('padding: 0 var(--space-4) var(--space-2);');
+    expect(tableCard).not.toContain('!important');
+
+    const tableHeader = cssBlock(layout, '.app-table-card__header');
+    expect(tableHeader).toContain('padding: 14px 0;');
+    expect(tableHeader).not.toContain('padding: 14px 16px;');
+
+    expect(cssBlock(globalStyles, '.el-table')).not.toContain('border-radius: var(--radius-lg) !important;');
+    const innerTable = cssBlock(globalStyles, '.table-card .el-table');
+    expect(innerTable).toContain('border-radius: 0;');
+    expect(innerTable).not.toContain('!important');
+
+    const headerCell = cssBlock(globalStyles, '.el-table th.el-table__cell > .cell');
+    expect(headerCell).toContain('white-space: nowrap;');
+    expect(headerCell).toContain('padding: 0 var(--space-1);');
+    expect(headerCell).not.toContain('!important');
+
+    expect(cssBlock(globalStyles, '.el-collapse-item__content')).toContain('padding-bottom: 0;');
+
+    let sequenceColumns = 0;
+    for (const file of walk(SRC).filter(path => path.endsWith('.vue'))) {
+      for (const match of matchAll(read(file), /<el-table-column\b[^>]*>/g)) {
+        if (match[0].includes('label="序号"')) {
+          sequenceColumns += 1;
+          expect(match[0], file).toContain('width="48"');
+        }
+      }
+    }
+    expect(sequenceColumns).toBe(31);
+
+    const tableCardFiles = [
+      'views/admin/AuditLogs.vue',
+      'views/admin/Classes.vue',
+      'views/admin/Schools.vue',
+      'views/admin/Students.vue',
+      'views/admin/Subjects.vue',
+      'views/admin/Teachers.vue',
+      'views/teacher/LabSubmissionOverview.vue',
+      'views/teacher/Questions.vue',
+      'views/teacher/SurveyQuestionLibrary.vue',
+      'views/teacher/SurveyResults.vue',
+      'views/teacher/Surveys.vue',
+      'views/teacher/components/survey/SurveyLibraryPicker.vue',
+      'views/teacher/components/survey/SurveyResultsPanel.vue',
+    ].map(relative => join(SRC, relative));
+    for (const file of tableCardFiles) {
+      expect(read(file), file).toContain('<AppTableCard');
+    }
+
+    const surveyResults = read(join(SRC, 'views/teacher/SurveyResults.vue'));
+    expect(surveyResults).not.toContain('survey-results-page__table-body');
+
+    const editor = read(join(SRC, 'views/teacher/SurveyEditor.vue'));
+    const sectionBody = cssBlock(editor, '.survey-editor__section-body');
+    expect(sectionBody).toContain('padding: 0 var(--space-4) var(--space-4);');
+    expect(sectionBody).toContain('gap: var(--space-3);');
+    const viewSection = cssBlock(editor, '.survey-editor__view-section');
+    expect(viewSection).toContain('padding: 0;');
+    expect(viewSection).not.toContain('border:');
+    expect(viewSection).not.toContain('border-radius:');
+    expect(viewSection).not.toContain('background:');
+
+    const question = read(join(SRC, 'views/teacher/components/survey/SurveyQuestionEditor.vue'));
+    const questionRoot = cssBlock(question, '.survey-question-editor');
+    expect(questionRoot).toContain('padding: 0;');
+    expect(questionRoot).not.toContain('border:');
+    expect(questionRoot).not.toContain('border-radius:');
+    expect(questionRoot).not.toContain('background:');
+
+    const resultsPanel = read(join(SRC, 'views/teacher/components/survey/SurveyResultsPanel.vue'));
+    const questionCard = cssBlock(resultsPanel, '.survey-results-panel__question-card');
+    expect(questionCard).toContain('gap: var(--space-3);');
+    expect(questionCard).not.toContain('border-top:');
+    expect(questionCard).not.toContain('padding:');
+  });
+
+  /** #20：全站表格操作列动态纳管，按钮组件 / 语义 / 尺寸只由 L1 与 AppActionCell 提供。 */
+  it('#20 全站表格操作列与按钮组件', () => {
+    const cssBlock = (source: string, selector: string): string => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const match = source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+      expect(match, selector).not.toBeNull();
+      return match?.[1] ?? '';
+    };
+
+    const actionCell = read(join(SRC, 'components/ui/AppActionCell.vue'));
+    expect(actionCell).toContain('class="app-action-cell app-action-cell--tight"');
+    expect(actionCell).not.toContain('<style');
+
+    const layout = read(join(SRC, 'assets/layout.css'));
+    const tokens = read(join(SRC, 'assets/tokens.css'));
+    expect(cssBlock(layout, '.app-list-head > span')).toContain('white-space: nowrap;');
+    expect(cssBlock(layout, '.app-list-index')).toContain('white-space: nowrap;');
+    expect(cssBlock(layout, '.app-action-cell')).toContain('gap: var(--space-2);');
+    expect(cssBlock(layout, '.app-action-cell--tight')).toContain('gap: var(--space-1);');
+    expect(cssBlock(layout, '.app-action-cell .el-button')).toContain('min-height: var(--control-height-md);');
+    expect(cssBlock(layout, '.app-action-cell .el-button + .el-button')).toContain('margin-left: 0;');
+    expect(tokens).toContain('--control-height-md: 38px;');
+
+    const strategySource = read(join(SRC, 'views/teacher/components/workbench/taskActionStrategies.ts'));
+    for (const token of [
+      "steps: 'link-primary'",
+      "viewResult: 'link-primary'",
+      "edit: 'link-primary'",
+      "publish: 'solid-primary'",
+      "close: 'link-danger'",
+      'actionButtonProps',
+    ]) {
+      expect(strategySource, token).toContain(token);
+    }
+
+    const listPanels = [
+      'views/teacher/components/HomeworkListPanel.vue',
+      'views/teacher/components/ExamListPanel.vue',
+      'views/teacher/components/LabListPanel.vue',
+    ];
+    for (const relative of listPanels) {
+      const source = read(join(SRC, relative));
+      expect(source, relative).not.toContain('class="workbench-table-card"');
+      expect(source, relative).not.toContain('workbench-actions');
+    }
+
+    const expectedButtonVariants = new Map<string, string>([
+      ['编辑', 'link:primary'],
+      ['查看', 'link:primary'],
+      ['结果', 'link:primary'],
+      ['详情', 'link:primary'],
+      ['复制', 'link:primary'],
+      ['查看 JSON', 'link:primary'],
+      ['小节', 'link:primary'],
+      ['预览', 'link:primary'],
+      ['更多', 'link:primary'],
+      ['启用', 'link:primary'],
+      ['恢复', 'link:primary'],
+      ['重置密码', 'link:primary'],
+      ['刷新', 'link:primary'],
+      ['重判', 'link:primary'],
+      ['确认', 'link:primary'],
+      ['采纳参考分', 'link:primary'],
+      ['查看名单', 'link:primary'],
+      ['批改报告', 'link:primary'],
+      ['实验报告', 'link:primary'],
+      ['编辑题目', 'link:primary'],
+      ['复制编码', 'link:primary'],
+      ['发布', 'solid:primary'],
+      ['提交', 'solid:primary'],
+      ['关闭', 'link:danger'],
+      ['停用', 'link:danger'],
+      ['归档', 'link:danger'],
+      ['下架', 'link:danger'],
+      ['删除', 'link:danger'],
+      ['删除题目', 'link:danger'],
+      ['取消授权', 'link:danger'],
+    ]);
+    const buttonVariantOf = (head: string): string => {
+      const link = /\blink\b/.test(head);
+      const type = head.match(/\btype="([^"]+)"/)?.[1] ?? 'default';
+      return `${link ? 'link' : 'solid'}:${type}`;
+    };
+    const staticLabelOf = (fragment: string): string => {
+      const head = fragment.match(/^<el-button\b[^>]*>/)?.[0] ?? '';
+      const title = head.match(/\btitle="([^"]+)"/)?.[1];
+      if (title) return title;
+      const body = fragment.slice(head.length).replace(/<\/el-button>$/, '');
+      return body.replace(/<[^>]*>/g, ' ').replace(/\{\{[^}]*\}\}/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+
+    const tableFiles = walk(SRC)
+      .filter(file => file.endsWith('.vue') && read(file).includes('<el-table'));
+    let actionBlocks = 0;
+    const existingImportantCounts: Record<string, number> = {
+      'views/teacher/components/LabListPanel.vue': 7,
+    };
+    for (const file of tableFiles) {
+      const source = read(file);
+      const relative = file.replace(SRC, '').replace(/^[\\/]/, '');
+      const blocks = matchAll(source, /<el-table\b[\s\S]*?<\/el-table>/g).map(hit => hit[0]);
+      for (const block of blocks) {
+        const operationColumns = matchAll(block, /<el-table-column\b([^>]*)>([\s\S]*?)<\/el-table-column>/g);
+        const labelOfColumn = (attrs: string): string => attrs.match(/label="([^"]*)"/)?.[1] ?? '';
+        const hasNativeOperationButton = operationColumns.some(
+          column => labelOfColumn(column[1]).includes('操作') && /<button\b/.test(column[2]),
+        );
+        if (!/<el-button\b|<ActionButton\b/.test(block) && !hasNativeOperationButton) continue;
+        actionBlocks += 1;
+        expect(block, `${relative}: 表格操作按钮必须包在 AppActionCell 中`).toContain('<AppActionCell');
+        expect(block, `${relative}: 表格操作列不得使用 ActionButton`).not.toContain('<ActionButton');
+        expect(block, `${relative}: 表格操作列不得使用 roomy`).not.toContain('size="roomy"');
+        for (const column of operationColumns) {
+          if (labelOfColumn(column[1]).includes('操作')) {
+            expect(column[2], `${relative}: 操作列不得残留原生 button`).not.toContain('<button');
+          }
+        }
+        for (const fragment of matchAll(block, /<el-button\b[\s\S]*?<\/el-button>/g)) {
+          const label = staticLabelOf(fragment[0]);
+          const expected = expectedButtonVariants.get(label);
+          if (expected) {
+            const head = fragment[0].match(/^<el-button\b[^>]*>/)?.[0] ?? '';
+            expect(buttonVariantOf(head), `${relative}: ${label}`).toBe(expected);
+          }
+        }
+      }
+
+      const scoped = matchAll(source, /<style[^>]*scoped[^>]*>([\s\S]*?)<\/style>/g)
+        .map(hit => hit[1])
+        .join('\n');
+      for (const selector of ['.el-table', '.el-table__cell', '.cell', '.app-action-cell']) {
+        const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        expect(scoped, `${relative}: scoped 不得覆盖 ${selector} 的全局规格`).not.toMatch(
+          new RegExp(`${escaped}[^{}]*\\{[^}]*(?:white-space|padding|gap|margin-left):`),
+        );
+      }
+      expect(countImportant(source), `${relative}: 不新增 !important`).toBe(existingImportantCounts[relative] ?? 0);
+    }
+    expect(actionBlocks).toBeGreaterThan(0);
+
+    const auditLogs = read(join(SRC, 'views/admin/AuditLogs.vue'));
+    expect(auditLogs).toContain('<AppActionCell');
+    const classes = read(join(SRC, 'views/admin/Classes.vue'));
+    expect(matchAll(classes, /<AppActionCell\b/g).length).toBeGreaterThanOrEqual(2);
+    for (const relative of [
+      'views/admin/Subjects.vue',
+      'views/admin/Teachers.vue',
+      'views/admin/Students.vue',
+      'views/admin/Schools.vue',
+      'views/admin/Classes.vue',
+      'views/admin/components/PlatformContentPanel.vue',
+    ]) {
+      const source = read(join(SRC, relative));
+      for (const block of matchAll(source, /<el-table\b[\s\S]*?<\/el-table>/g)) {
+        expect(block[0], relative).not.toMatch(/\btype="(warning|success)"/);
+      }
+    }
+
+    let sequenceColumns = 0;
+    for (const file of tableFiles) {
+      for (const match of matchAll(read(file), /<el-table-column\b[^>]*>/g)) {
+        if (match[0].includes('label="序号"')) {
+          sequenceColumns += 1;
+          expect(match[0], file).toContain('width="48"');
+        }
+      }
+    }
+    expect(sequenceColumns).toBe(31);
   });
 });

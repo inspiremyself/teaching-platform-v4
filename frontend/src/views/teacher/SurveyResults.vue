@@ -22,32 +22,30 @@
 
       <AppTableCard>
         <template #header><h2>答卷明细</h2></template>
-        <div class="survey-results-page__table-body">
-          <el-table :data="responses" empty-text="暂无答卷">
-            <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
-            <el-table-column prop="studentNo" label="学号" min-width="140" />
-            <el-table-column label="提交时间" min-width="180">
-              <template #default="{ row }">{{ formatDateTime(row.submittedAt) }}</template>
-            </el-table-column>
-            <el-table-column type="expand">
-              <template #default="{ row }">
-                <ul class="survey-results-page__answers">
-                  <li v-for="answer in row.answers ?? []" :key="answer.questionId">
-                    <span>{{ questionStem(answer.questionId) }}</span>
-                    <strong>{{ answerText(answer) }}</strong>
-                  </li>
-                </ul>
-              </template>
-            </el-table-column>
-          </el-table>
-          <AppListPagination
-            :page="page"
-            :page-size="pageSize"
-            :total="total"
-            @update:page="value => { page = value; void loadResponses() }"
-            @size-change="value => { pageSize = value; page = 1; void loadResponses() }"
-          />
-        </div>
+        <el-table :data="responses" empty-text="暂无答卷">
+          <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
+          <el-table-column prop="studentNo" label="学号" min-width="140" />
+          <el-table-column label="提交时间" min-width="180">
+            <template #default="{ row }">{{ formatDateTime(row.submittedAt) }}</template>
+          </el-table-column>
+          <el-table-column type="expand">
+            <template #default="{ row }">
+              <ul class="survey-results-page__answers">
+                <li v-for="answer in row.answers ?? []" :key="answer.questionId">
+                  <span>{{ questionStem(answer.questionId) }}</span>
+                  <strong>{{ answerText(answer) }}</strong>
+                </li>
+              </ul>
+            </template>
+          </el-table-column>
+        </el-table>
+        <AppListPagination
+          :page="page"
+          :page-size="pageSize"
+          :total="total"
+          @update:page="value => { page = value; void loadResponses() }"
+          @size-change="value => { pageSize = value; page = 1; void loadResponses() }"
+        />
       </AppTableCard>
     </template>
     <AppEmptyState v-else description="暂无数据" />
@@ -108,10 +106,6 @@ onMounted(fetchData);
 </script>
 
 <style scoped>
-.survey-results-page__table-body {
-  padding: 0 var(--space-4);
-}
-
 .survey-results-page__error {
   padding: var(--space-5);
 }

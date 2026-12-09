@@ -42,10 +42,10 @@
         </el-table-column>
         <el-table-column label="操作" width="220">
           <template #default="{ row }">
-            <div class="app-action-cell app-action-cell--tight">
+            <AppActionCell>
               <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
               <el-button link type="danger" @click="remove(row.id)">删除</el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -115,6 +115,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';

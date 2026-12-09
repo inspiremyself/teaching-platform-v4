@@ -38,7 +38,7 @@
 }
 
 .table-card {
-  padding: 0 0 var(--space-2);
+  padding: 0 var(--space-4) var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -94,7 +94,7 @@
 }
 
 .app-table-card__header {
-  padding: 14px 16px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -217,6 +217,10 @@
   gap: var(--space-2);
 }
 
+.app-action-cell .el-button {
+  min-height: var(--control-height-md);
+}
+
 .app-action-cell .el-button + .el-button {
   margin-left: 0;
 }
@@ -224,6 +228,9 @@
 .app-action-cell--tight {
   gap: var(--space-1);
 }
+
+/* 实心主按钮统一轻阴影；link 按钮保持无阴影 */
+.el-button--primary:not(.is-link) { box-shadow: var(--shadow-sm); }
 
 /* 列表表头 / 序号 / 行外壳：表头与行共用 --app-list-columns（2026-12-06） */
 .app-list-table {
@@ -267,6 +274,7 @@
   width: var(--table-index-width);
   color: var(--color-text-muted);
   font-size: var(--table-header-font-size);
+  white-space: nowrap;
 }
 
 /* 工具栏筛选控件统一弹性比例：搜索 flex:2 / 下限 240px，下拉 flex:1 / 下限 140px */

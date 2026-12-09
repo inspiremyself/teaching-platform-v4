@@ -165,10 +165,12 @@ describe('教师问卷编辑器约束', () => {
     expect(view).not.toContain('survey-editor__preview-list');
     expect(view).not.toContain('survey-editor__preview-question');
     expect(editor).toContain('.survey-editor__preview {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
-    expect(editor).toContain('.survey-editor__view-section {');
-    expect(editor).toContain('padding: var(--space-4);');
-    expect(editor).toContain('border: 1px solid var(--color-border);');
-    expect(editor).toContain('border-radius: var(--radius-md);');
+    const viewSectionStart = editor.indexOf('.survey-editor__view-section {');
+    const viewSection = editor.slice(viewSectionStart, editor.indexOf('}', viewSectionStart));
+    expect(viewSection).toContain('padding: 0;');
+    expect(viewSection).not.toContain('border:');
+    expect(viewSection).not.toContain('border-radius:');
+    expect(viewSection).not.toContain('background:');
     expect(editor).toContain('.survey-editor__view-questions {');
     expect(editor).toContain('.survey-editor__view-question {');
     expect(editor).toContain('.survey-editor__view-section :deep(.survey-matrix) {');
@@ -208,16 +210,16 @@ describe('教师问卷编辑器约束', () => {
     expect(editor).not.toContain('survey-editor__card-body');
   });
 
-  it('编辑态题目块具备子卡边框', () => {
+  it('编辑态题目块作为嵌套内容块无自身边框', () => {
     const question = source('../components/survey/SurveyQuestionEditor.vue');
     const rootStart = question.indexOf('.survey-question-editor {');
     const root = question.slice(rootStart, question.indexOf('}', rootStart));
-    expect(root).toContain('border: 1px solid var(--color-border);');
-    expect(root).toContain('border-radius: var(--radius-md);');
-    expect(root).toContain('padding: var(--space-4);');
-    expect(root).not.toContain('--radius-lg');
+    expect(root).toContain('padding: 0;');
+    expect(root).not.toContain('border:');
+    expect(root).not.toContain('border-radius:');
+    expect(root).not.toContain('background:');
     const editor = source('../SurveyEditor.vue');
-    expect(editor).toContain('.survey-editor__section-body {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
+    expect(editor).toContain('.survey-editor__section-body {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n  padding: 0 var(--space-4) var(--space-4);\n}');
   });
 
   it('结果页无页面级返回按钮', () => {
@@ -283,11 +285,10 @@ describe('教师问卷编辑器约束', () => {
     expect(question).toContain('white-space: nowrap');
 
     const results = source('../SurveyResults.vue');
-    expect(results).toContain('<div class="survey-results-page__table-body">');
-    expect(results).toContain('.survey-results-page__table-body {\n  padding: 0 var(--space-4);\n}');
-    const footer = results.slice(results.indexOf('class="survey-results-page__table-body"'));
-    expect(footer.indexOf('<el-table')).toBeLessThan(footer.indexOf('<AppListPagination'));
-    expect(footer.indexOf('<AppListPagination')).toBeLessThan(footer.indexOf('</div>'));
+    expect(results).not.toContain('survey-results-page__table-body');
+    const cardStart = results.indexOf('<AppTableCard>');
+    const card = results.slice(cardStart, results.indexOf('</AppTableCard>', cardStart));
+    expect(card.indexOf('<el-table')).toBeLessThan(card.indexOf('<AppListPagination'));
 
     const tokens = source('../../../assets/tokens.css');
     const globalStyles = source('../../../assets/global.css');

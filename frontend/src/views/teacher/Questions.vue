@@ -155,17 +155,17 @@
 
         <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="question-row__actions app-action-cell">
-              <button type="button" class="question-row__icon-button" title="编辑题目" @click="openEditDialog(row)">
+            <AppActionCell>
+              <el-button link type="primary" title="编辑题目" @click="openEditDialog(row)">
                 <span class="material-symbols-outlined">edit</span>
-              </button>
-              <button type="button" class="question-row__icon-button question-row__icon-button--neutral" title="复制编码" @click="copyCode(row.code)">
+              </el-button>
+              <el-button link type="primary" title="复制编码" @click="copyCode(row.code)">
                 <span class="material-symbols-outlined">content_copy</span>
-              </button>
-              <button type="button" class="question-row__icon-button question-row__icon-button--danger" title="删除题目" @click="remove(row.id)">
+              </el-button>
+              <el-button link type="danger" title="删除题目" @click="remove(row.id)">
                 <span class="material-symbols-outlined">delete</span>
-              </button>
-            </div>
+              </el-button>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -207,6 +207,7 @@ import { listSubjects } from '@/api/admin';
 import type { AdminSubject } from '@/types/admin';
 import QuestionConfigList from '@/components/question-config/QuestionConfigList.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
@@ -990,37 +991,6 @@ onMounted(() => {
   display: block;
   height: 100%;
   border-radius: inherit;
-}
-
-.question-row__icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid #ccfbf1;
-  border-radius: 12px;
-  background: var(--color-brand-teacher-soft);
-  color: var(--color-brand-teacher);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.question-row__icon-button:hover {
-  transform: translateY(-1px);
-  background: #ccfbf1;
-}
-
-.question-row__icon-button--neutral {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-}
-
-.question-row__icon-button--danger {
-  border-color: #fecaca;
-  background: #fff1f2;
-  color: var(--color-danger-strong);
 }
 
 @media (max-width: 1280px) {

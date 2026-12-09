@@ -549,6 +549,7 @@ onMounted(loadDetail);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 .survey-editor__preview {
@@ -558,9 +559,7 @@ onMounted(loadDetail);
 }
 
 .survey-editor__view-section {
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  padding: 0;
 }
 
 .survey-editor__view-section h3 {
@@ -570,7 +569,7 @@ onMounted(loadDetail);
 .survey-editor__view-questions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .survey-editor__view-question {

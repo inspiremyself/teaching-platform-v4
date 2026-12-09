@@ -75,7 +75,8 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).not.toContain('暂无统计');
       // 主操作保留且左对齐、按钮单行
       expect(s).toContain('workbench.actionsOf(row)');
-      expect(s).toContain('class="workbench-actions app-action-cell"');
+      expect(s).toContain('<AppActionCell>');
+      expect(s).not.toContain('workbench-actions');
       expect(s).toContain('align="left" fixed="right"');
       // 真实数据链路保留
       expect(s).toContain(':data="p.rows.value"');
@@ -152,7 +153,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('label="资产标识" min-width="280" fixed sortable="custom"');
       expect(s).toContain('label="校验状态" min-width="140"');
       expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
-      expect(s).toContain('class="question-row__actions app-action-cell"');
+      expect(s).toContain('<AppActionCell>');
       // 主操作保留：编辑 / 复制 / 删除
       expect(s).toContain('openEditDialog(row)');
       expect(s).toContain('copyCode');
@@ -273,7 +274,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 操作列按 3 按钮分档并左对齐，首列固定
       expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
       expect(s).toContain('label="题项" min-width="280" fixed sortable="custom"');
-      expect(s).toContain('class="blank-batch-row-actions app-action-cell"');
+      expect(s).toContain('<AppActionCell>');
       // 关键证据与操作保留：答案分布 / 可接受答案 / 详情 / 刷新 / 重判
       expect(s).toContain('答案分布');
       expect(s).toContain('可接受答案');
@@ -324,7 +325,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 主操作可达：查看名单左对齐、按钮单行
       expect(s).toContain('查看名单');
       expect(s).toContain('label="操作" width="120" align="left" fixed="right"');
-      expect(s).toContain('class="app-action-cell"');
+      expect(s).toContain('<AppActionCell>');
       // 空态保留
       expect(s).toContain('暂无活动数据');
     });
@@ -359,7 +360,8 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
         expect(s).toContain('label="状态" min-width="140"');
         expect(s).toContain('label="进度" min-width="200"');
         expect(s).toContain(key === 'lab' ? 'label="操作" width="440" align="left" fixed="right"' : 'label="操作" width="320" align="left" fixed="right"');
-        expect(s).toContain('class="workbench-actions app-action-cell"');
+        expect(s).toContain('<AppActionCell>');
+        expect(s).not.toContain('workbench-actions');
         expect(s).not.toContain('min-width="340"');
         expect(s).not.toContain('align="right"');
       });
@@ -371,12 +373,13 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(overview).toContain('label="提交状态" min-width="140"');
       expect(overview).toContain('label="风险" min-width="140"');
       expect(overview).toContain('label="批改操作" width="220" align="left" fixed="right"');
-      expect(overview).toContain('class="workbench-actions app-action-cell"');
+      expect(overview).toContain('<AppActionCell>');
+      expect(overview).not.toContain('workbench-actions');
 
       const report = read('../LabReportBatchGrade.vue');
       expect(report).toContain('label="题项" min-width="280" fixed');
       expect(report).toContain('label="操作" width="320" align="left" fixed="right"');
-      expect(report).toContain('class="batch-row-actions app-action-cell"');
+      expect(report).toContain('<AppActionCell>');
 
       const regrade = src('regrade');
       expect(regrade).toContain('label="当前判对" min-width="140"');
@@ -423,7 +426,7 @@ describe('问卷列表时间口径与列宽', () => {
     expect(survey).toContain('>关闭</el-button>');
     expect(survey).toContain('/edit?mode=view');
     expect(survey).toContain('const closingId = ref<number | null>(null)');
-    expect(survey).toContain('class="app-action-cell app-action-cell--tight"');
+    expect(survey).toContain('<AppActionCell>');
     expect(survey).not.toContain('survey-list__actions');
     expect(survey).not.toMatch(/\.app-action-cell[^{]*\{[^}]*(gap|margin-left):/);
   });
@@ -434,7 +437,7 @@ describe('问卷列表时间口径与列宽', () => {
     expect(layout).toContain('.app-action-cell--tight {\n  gap: var(--space-1);\n}');
 
     const library = read('../SurveyQuestionLibrary.vue');
-    expect(library).toContain('class="app-action-cell app-action-cell--tight"');
+    expect(library).toContain('<AppActionCell>');
     expect(library).not.toMatch(/\.app-action-cell[^{]*\{[^}]*(gap|margin-left):/);
 
     const editor = read('../SurveyEditor.vue');
@@ -464,8 +467,8 @@ describe('问卷结果页汇总与逐题子卡', () => {
     expect(panel).toContain('empty-text="该题暂无选项统计"');
     expect(panel).toContain('<AppSectionCard>');
     expect(panel).toContain('.survey-results-panel__question-card {');
-    expect(panel).toContain('padding: var(--space-4) 0;');
-    expect(panel).toContain('border-top: 1px solid var(--color-border-soft);');
+    expect(panel).not.toContain('padding: var(--space-4) 0;');
+    expect(panel).not.toContain('border-top: 1px solid var(--color-border-soft);');
     expect(panel).toContain('.survey-results-panel__question {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
   });
 });

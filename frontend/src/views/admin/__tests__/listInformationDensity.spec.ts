@@ -341,13 +341,21 @@ describe('校管 R3 真实操作列：分档宽度、左对齐与按钮单行', 
     }
   });
 
-  it('每个真实操作列均使用 app-action-cell 包裹按钮，且无右对齐', () => {
+  it('每个真实操作列均使用 AppActionCell 包裹按钮，且无右对齐', () => {
     for (const [file, expected] of Object.entries(operationColumns)) {
       const source = allFiles[file]!;
-      expect((source.match(/class="app-action-cell"/g) ?? []).length, file).toBe(expected.length);
+      const expectedCount = file === 'Classes.vue' ? expected.length + 1 : expected.length;
+      expect((source.match(/<AppActionCell\b/g) ?? []).length, file).toBe(expectedCount);
+      expect(source, file).not.toMatch(/\btype="(warning|success)"/);
     }
     for (const [file, source] of Object.entries(allFiles)) {
       expect(source, file).not.toContain('align="right"');
+    }
+    for (const file of ['Subjects.vue', 'Teachers.vue', 'Students.vue', 'Schools.vue', 'Classes.vue']) {
+      const source = allFiles[file]!;
+      expect(source, file).toContain("row.status === 'ACTIVE'");
+      expect(source, file).toContain("'danger'");
+      expect(source, file).toContain("'primary'");
     }
   });
 

@@ -117,13 +117,6 @@ const downloadCsv = async () => {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--color-border-soft);
-}
-
-.survey-results-panel__question-card:first-child {
-  border-top: 0;
-  padding-top: 0;
 }
 
 .survey-results-panel__question-card h3 {

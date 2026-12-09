@@ -74,7 +74,7 @@
         </el-table-column>
         <el-table-column label="操作" width="120" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell">
+            <AppActionCell>
               <el-button
                 link
                 :type="row.status === 'ACTIVE' ? 'danger' : 'primary'"
@@ -82,7 +82,7 @@
               >
                 {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
               </el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -121,6 +121,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';

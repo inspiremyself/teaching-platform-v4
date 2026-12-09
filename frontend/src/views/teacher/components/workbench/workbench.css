@@ -55,20 +55,12 @@
   font-size: var(--font-size-sm);
 }
 
-.workbench-table-card {
-  padding: 18px;
-  border: 1px solid var(--wb-border);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-}
-
 .workbench-table-card__header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 14px;
+  margin-bottom: 0;
 }
 
 .workbench-table-card__header h2 {
@@ -154,14 +146,6 @@
   display: block;
   color: var(--wb-muted);
   font-size: var(--font-size-sm);
-}
-
-.workbench-actions {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-2);
 }
 
 .status-pill {

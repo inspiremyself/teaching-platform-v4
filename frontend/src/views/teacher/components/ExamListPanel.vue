@@ -69,12 +69,14 @@
       </div>
     </template>
 
-    <div class="workbench-table-card">
-      <div class="workbench-table-card__header">
-        <div>
-          <h2>考试清单</h2>
+    <AppTableCard>
+      <template #header>
+        <div class="workbench-table-card__header">
+          <div>
+            <h2>考试清单</h2>
+          </div>
         </div>
-      </div>
+      </template>
       <el-table
         :data="p.rows.value"
         v-loading="loading"
@@ -104,16 +106,14 @@
 
         <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="workbench-actions app-action-cell">
-              <ActionButton
+            <AppActionCell>
+              <el-button
                 v-for="item in workbench.actionsOf(row)"
                 :key="item.key"
-                :label="item.label"
-                :tone="item.tone"
-                size="roomy"
+                v-bind="actionButtonProps(item.variant)"
                 @click="item.handler(row)"
-              />
-            </div>
+              >{{ item.label }}</el-button>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -124,7 +124,7 @@
         @update:page="value => { p.page.value = value; void p.load() }"
         @size-change="value => p.onPageSizeChange(value)"
       />
-    </div>
+    </AppTableCard>
     </WorkbenchShell>
 
     <TaskEditorDialog v-model="dialogVisible" :title="editingId ? '编辑考试配置' : '创建考试'">
@@ -333,6 +333,9 @@ import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
+import { actionButtonProps } from './workbench/taskActionStrategies';
 const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, legacyInlineQuestions, form, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, durationExceedsWindow, windowTruncationHint, fetchExams, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, workbench, p } = inject(ExamListKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);

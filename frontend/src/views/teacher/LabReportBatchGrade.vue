@@ -96,11 +96,11 @@
         </el-table-column>
         <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="scope">
-            <div class="batch-row-actions app-action-cell">
+            <AppActionCell>
               <el-button link type="primary" @click="goDetail(itemKey(scope.row))">详情</el-button>
               <el-button link type="primary" :disabled="!gradeFormMap[gradeKey(scope.row)]?.answerId || isReadOnly" @click="confirmSingleStep(scope.row, false)">确认</el-button>
               <el-button link type="primary" :disabled="!gradeFormMap[gradeKey(scope.row)]?.answerId || scope.row.suggestedScore == null || isReadOnly" @click="confirmSingleStep(scope.row, true)">采纳参考分</el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -128,6 +128,7 @@
 <script setup lang="ts">
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { computed, reactive, ref, watch } from 'vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';

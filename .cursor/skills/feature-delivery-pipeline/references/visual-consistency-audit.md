@@ -38,8 +38,10 @@
 | 门禁盲区 | 读 `frontend/src/assets/__tests__/designTokens.spec.ts` 的 `styleScopeFiles` / 白名单 / `designTokenBaseline.json`，把硬编码所在文件标记为「扫描内」或「盲区」；特别注意 `#16` 的 spacing px 只扫 10 个固定文件 | 盲区文件清单 |
 | 共享组件选型 | 列 `components/ui/` 清单，grep 新页面的 `App*` import 与骨架类；核对 `AppTableCard` 的 `<slot />` 是否被塞入表单 / 章节 / 预览等非表格内容 | 组件选型表 + 误用清单 |
 | 卡片规格与层级 | 清点同业务域同层级子卡的 border / radius / padding / gap，检查卡中卡与自绘第二套卡片 | 同类元素总数 + 规格差异清单 |
+| 表格卡边缘与表头 | 清点 `AppTableCard` 实例、direct table 与局部 wrapper padding；扫描 `<el-table-column label="序号">` 的列宽与表头 `.cell` 的 nowrap / padding | 表格卡实例数、序号列数 / 文件数、边缘与圆角差异清单 |
 | 语义与状态 | 核对 H1 / 面包屑 / 状态标签 / 返回按钮 / 操作列在各状态下的文案，检查同一只读内容是否有两套模板 | 语义分叉与重复模板清单 |
 | 按钮变体与排列 | 清点域内全部 `<el-button>` 的文案、`type` / `link`、相邻 `gap` / `margin-left`、排列顺序；核对只读导航 / 轻操作、主流程确认 / 提交、终止 / 删除、中性取消四类是否唯一，同文案跨页是否分叉 | 按钮清单 + 同语义分叉与局部间距补丁清单 |
+| 表格 × 按钮二维矩阵 | 对每个含 `<el-table` 的文件提取完整表块，按“页面 × 表块 × 操作按钮”记录卡片 / 表头 / 序号列 / 操作列组件 / 按钮变体；不按 `label="操作"` 过滤，必须覆盖“批改操作”、无表头删除列与弹窗内表格 | 页面 × 表格 × 按钮矩阵；跨页漏检清单 |
 | 页面级规格门禁 | 读 `stickyPageHeader.spec.ts` / `listInformationDensity.spec.ts` / `appBreadcrumb.spec.ts` 等页面级断言是否覆盖新页面 | 未纳管页面清单（问卷首版 5 页全部未纳管） |
 | rem / em / zoom / scale | `grep -RniE 'font-size:[[:space:]]*[0-9.]+(rem\|em)\|zoom:\|transform:[[:space:]]*scale' frontend/src` | 非 token 字号来源清单 |
 | Element Plus | 查 `--el-font-size-*` / `--el-component-size*` 映射，以及 `size="small"` / `size="large"` 控件 | EP 字号与高度来源清单 |
@@ -115,6 +117,8 @@
 - **U1 设计体系四层与组件选型**：`assets/tokens.css` → `assets/layout.css` → `components/ui/` → `views/**` 单向依赖；页面 scoped CSS 不重复定义骨架类；逐块点名 `AppToolbarCard` / `AppTableCard` / `AppStatusTag` / `AppEmptyState` / `AppListPagination`。**重点查 `AppTableCard` 是否被当成通用容器**：其 `<slot />` 无 padding 包裹层，塞入表单 / 章节 / 预览必然「标题有 16px 内边距、正文贴左边界」；自绘卡片须见方案里的不适用理由。
 - **U2 同层级卡片规格**：相同层级子卡的 border / radius / padding / gap 一致（本仓口径 `1px solid var(--color-border)` / `var(--radius-md)` / `var(--space-4)` / `var(--space-3)`）；按钮组、状态标签、空态、页头在同一业务域同口径；操作列 / 锚点组用 `.app-action-cell--tight`（`gap: var(--space-1)` = 4px），全局 `.app-action-cell .el-button + .el-button { margin-left: 0; }` 中和 Element Plus 默认边距，页面不得再写局部 gap / margin 补丁；无卡中卡；改一处必须审计同类元素总数。
 - **U3 / U4 token 化**：新增色值 / 字号 / 圆角 / 间距 / `max-width` / 栅格只用 token 或方案写死规格，无新增 px 字面量；字号无 `font-size: Npx`；图标统一 `material-symbols-outlined`。
+- **表格卡 / 表头 / 嵌套专项（U1/U2/U3/U7/U8）**：`.table-card` 左右 `var(--space-4)` 是唯一横向缩进来源，header 横向 padding 为 0；表格外框与卡片头文字 left 偏差 ≤1px，卡片是唯一圆角来源，内部表格 `border-radius: 0`；全局表头 `.cell` 必须 `white-space: nowrap` + `padding: 0 var(--space-1)`，序号列仍 48px；嵌套内容块不得同时保留父级 16px 与自身 16px 横向 padding，同级 gap `var(--space-3)`，禁止卡中卡。
+- **表格 × 按钮交叉专项（U1/U2/U5/U7/U8）**：每个含 `<el-button` / `<ActionButton` 的完整 `<el-table>` 块必须包 `AppActionCell`，块内不得有 `ActionButton` 或 `size="roomy"`；页头按钮可保留 `ActionButton`，但不算表格操作列；重点复核“批改操作”、无表头删除列、弹窗内表格、平台下拉菜单四类易漏场景；逐按钮 computed `gap` 4px、高度 38px、`margin-left` 0、`boxShadow` 与语义一致。
 - **U5 语义一致与去重**：页面 H1、面包屑末段、状态标签、返回按钮、列表操作入口表达同一状态语义；任一处改文案或 `mode` 口径，必须同步其余入口与测试。按钮变体按四类唯一：只读导航 / 轻操作 `link type="primary"`、主流程确认 / 提交实心 `type="primary"`、终止 / 删除 `link type="danger"`、中性取消 default；同文案跨页变体分叉即计问题点。同一只读 / 预览内容不得保留两套模板；删除入口时同步清理 ref、函数、弹窗、CSS 与测试，避免“按钮没了但代码还在”。
 - **U6 边界态**：空列表、加载失败、只读态、草稿 / 进行中 / 已结束、复制为新草稿等都要按方案有可验证表现，不能只验证主路径；只读态隐藏全部写操作。
 - **U7 响应式**：在 1080px 主验收视口外，按风险检查 900px / 640px 的横向滚动、按钮换行、操作列溢出；列表操作列必须验证 `gap` / `margin-left` 不被 Element Plus 默认间距破坏；逐颗记录按钮文案顺序、`color` / `background-color`、computed `font-size`、`scrollWidth` / `clientWidth`。
@@ -130,9 +134,10 @@
 
 1. 用 `bash scripts/dev/env-up.sh` 确认服务就绪；按 PRD 的演示账号登录，记录访问路径与视口（主验收 1080px，必要时补 900 / 640px）。
 2. 采集页面截图，至少覆盖用户反馈区域及其父容器；禁止只截局部红框而丢失上下文。
-3. 用浏览器 DOM / computed style 记录：`H1`、`面包屑末段`、`按钮文案与跳转`、按钮级 `text` / `color` / `background-color` / `gap` / `margin-left` / `font-size` / `scrollWidth` / `clientWidth` / 排列顺序、子卡 `border` / `border-radius` / `padding`、容器 `gap`、矩阵是否仍有 `box-shadow` / 内边距、`scrollWidth <= clientWidth`、空态文案。
+3. 用浏览器 DOM / computed style 记录：`H1`、`面包屑末段`、`按钮文案与跳转`、按钮级 `text` / `color` / `background-color` / `gap` / `margin-left` / `font-size` / `boxShadow` / `scrollWidth` / `clientWidth` / 排列顺序、子卡 `border` / `border-radius` / `padding`、容器 `gap`、矩阵是否仍有 `box-shadow` / 内边距、`scrollWidth <= clientWidth`、空态文案；表格 / 嵌套页另记卡片头与表格外框 `left`、`border-radius`、表头 `white-space` / `clientHeight` / 列宽、嵌套块 padding / gap。
 4. 证据路径写入交付报告「交接信息」；截图存会话临时目录或用户指定路径，**禁止写入 `data/` 受保护目录**。
 5. 浏览器不可用、登录失败或截图不可判读时，状态标 `待人工验收`，停在 Stage 6 并请用户确认；禁止把 `expect(code).toContain(...)` 当作浏览器视觉证据。
+6. 表格与按钮必须同页同视口同时采集：表格四项（left / radius / 表头 nowrap·clientHeight·列宽 / scrollWidth·clientWidth）与按钮证据字段（text / type / link / color / background-color / gap / margin-left / font-size / boxShadow / 顺序）不得分属两轮；交付报告中任一 I 为 `待人工验收` / `未完成` 时，对应 A 项不得标“通过”。
 
 ---
 
@@ -151,5 +156,7 @@
 | 状态驱动的操作入口缺失 | 列表对所有状态显示「编辑 / 结果 / 复制」，已结束仍可编辑、无「查看」；草稿「发布」点击仍跳编辑页 | U5 / U6 | 方案「状态机 × 操作列」矩阵 + 全状态截图 |
 | 反复定点补丁 | 12-08 单日 9 份 PRD / 9 份方案；累计 10 份 PRD / 10 份方案与 6 次提交；最后一轮交付报告仍留「序号列表头两行」未闭环 | §2.5 熔断 | Stage 0 第 2 次同类反馈即回 Stage 1 覆盖审计 |
 | 按钮变体 / 间距分叉 | 12-09 截图反馈：教师问卷列表红框内查看 / 结果 / 复制 / 关闭 / 编辑 / 发布全为 link primary，关闭无危险语义；同语义跨页变体不一；题库操作列仍为 8px 且未中和 EP `margin-left` | U2 / U5 / U7 / U8 | Stage 1 按钮清单 + Stage 2 D1 / D3 决策 + Stage 6 按钮级 computed |
+| 表格边缘 / 序号表头 / 嵌套双缩进 | 12-09 第 3 次同类反馈：表格卡左侧 0px 与局部 16px wrapper 并存、双圆角；“序号”两字因 EP `.cell` 12px padding 在 48px 列内换行；嵌套块父级 16px 与自身 16px / 边框叠加 | U1 / U2 / U3 / U7 / U8 | Stage 1 覆盖审计 + Stage 2 L1 写死 + Stage 6 三视口 computed |
+| 表格与按钮跨轮交叉盲区 | 12-09 第 4 次同类反馈：问卷列表仍用 `el-button`、作业 / 考试 / 实验列表仍用绿色 `ActionButton`；门禁只按 `label="操作"` 扫描，漏掉“批改操作”与无表头删除列；表格证据与按钮证据分属两轮，无法证明同页已对齐 | U1 / U2 / U5 / U7 / U8 | Stage 1 页面 × 表格 × 按钮矩阵 + Stage 2 全表块动态门禁 + Stage 6 同页 computed |
 
 **判定**：命中任一条即视为「UI 规范未对齐」，不得因 `gate.sh` PASS 或静态断言通过而判定交付完成；按 `SKILL.md §2.5` 回 Stage 1 做模块级覆盖审计。

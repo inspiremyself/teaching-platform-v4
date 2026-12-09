@@ -71,7 +71,7 @@
         </el-table-column>
         <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="scope">
-            <div class="blank-batch-row-actions app-action-cell">
+            <AppActionCell>
               <el-button link type="primary" @click="goDetail(scope.row.id)">详情</el-button>
               <el-button link type="primary" @click="refreshItemDistribution(scope.row.id)">刷新</el-button>
               <el-button
@@ -83,7 +83,7 @@
               >
                 重判
               </el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -102,6 +102,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
 import { indexWithPage } from '@/utils/tableIndex';

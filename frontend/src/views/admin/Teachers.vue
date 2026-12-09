@@ -57,12 +57,12 @@
         <el-table-column prop="classCount" label="关联班级" min-width="160" />
         <el-table-column label="操作" width="220" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell">
+            <AppActionCell>
               <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
-              <el-button link :type="row.status === 'ACTIVE' ? 'warning' : 'success'" @click="toggleStatus(row)">
+              <el-button link :type="row.status === 'ACTIVE' ? 'danger' : 'primary'" @click="toggleStatus(row)">
                 {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
               </el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -98,6 +98,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';

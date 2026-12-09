@@ -56,11 +56,19 @@ h1, h2, h3, h4, h5, h6 {
 /* 全局表格美化 */
 .el-table {
   border: 1px solid var(--table-border);
-  border-radius: var(--radius-lg) !important;
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 .table-card .el-table {
   border: 0;
+  border-radius: 0;
+}
+.el-table th.el-table__cell > .cell {
+  white-space: nowrap;
+  padding: 0 var(--space-1);
+}
+.el-collapse-item__content {
+  padding-bottom: 0;
 }
 .el-table th.el-table__cell {
   background-color: var(--table-header-bg) !important;

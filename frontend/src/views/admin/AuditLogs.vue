@@ -55,12 +55,14 @@
         </el-table-column>
         <el-table-column label="详情" min-width="160">
           <template #default="{ row }">
-            <el-popover v-if="row.detailJson" placement="left" width="360" trigger="click">
-              <template #reference>
-                <el-button link type="primary">查看 JSON</el-button>
-              </template>
-              <pre class="audit-json">{{ formatJson(row.detailJson) }}</pre>
-            </el-popover>
+            <AppActionCell v-if="row.detailJson">
+              <el-popover placement="left" width="360" trigger="click">
+                <template #reference>
+                  <el-button link type="primary">查看 JSON</el-button>
+                </template>
+                <pre class="audit-json">{{ formatJson(row.detailJson) }}</pre>
+              </el-popover>
+            </AppActionCell>
             <span v-else>—</span>
           </template>
         </el-table-column>
@@ -83,6 +85,7 @@ import { onMounted, ref } from 'vue';
 import { indexWithPage } from '@/utils/tableIndex';
 import { listAuditLogs } from '@/api/admin';
 import type { AuditLogListItem } from '@/types/admin';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';

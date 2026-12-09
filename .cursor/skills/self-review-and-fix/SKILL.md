@@ -183,8 +183,10 @@ PRD自查第 N 轮
 | 边界 | 加载失败、空列表、卸载中途回调 |
 | UI 意图覆盖 | 每条 I 编号是否有 diff 证据；用户点是否被合并或遗漏；推断项是否冒充用户明说 |
 | UI 规范符合性 | `frontend-code-style.mdc §4 U1–U9` 逐条：共享组件选型 / `AppTableCard` 未当通用容器 / 同层级卡片 border·radius·padding·gap 一致 / 无卡中卡 / 尺寸 token 化 / 语义唯一且只读模板只一套 / 状态与边界齐 / 1080·900·640 视口；`visual-consistency-audit.md §7` 是否扫过 |
-| 按钮变体 / 间距 / 顺序 | 按钮清单逐颗核对 `text` × `type` / `link` 与方案 D1 分类；同文案跨页 variant 是否唯一；操作列 / 锚点组是否用 `.app-action-cell--tight`（`gap: var(--space-1)`）且全局 EP `margin-left` 已中和；页面无局部 gap / margin 补丁；操作列文案顺序与方案一致；Stage 6 有按钮级 DOM computed 证据 |
+| 按钮变体 / 间距 / 顺序 | 按钮清单逐颗核对 `text` / `title` × `type` / `link` 与方案 D5 分类；同文案跨页 variant 是否唯一；操作列 / 锚点组是否用 `.app-action-cell--tight`（`gap: var(--space-1)`）且全局 EP `margin-left` 已中和；页面无局部 gap / margin 补丁；操作列文案顺序与方案一致；Stage 6 有按钮级 DOM computed 证据 |
+| 表格 × 按钮交叉纳管 | 对每个完整 `<el-table>` 块按按钮发现（含 `label` 含“操作”的列内原生 `<button`），核验 `AppActionCell` + `el-button`、无 `ActionButton` / `size="roomy"`、操作列无原生 `<button`；页头 `ActionButton`、非操作列链接式 `<button>`（学生名 / 题项标题）、`el-dropdown-item` 不算漏项；静态 `#20` 与 Stage 6 同页 computed 缺一即计问题点 |
 | 视觉证据 | Stage 6 浏览器截图 / DOM computed 证据清单是否已列出；门禁盲区是否补了该页静态断言；缺证据不得标「已验证」 |
+| 表格边缘 / 表头 / 嵌套 | `.table-card` 是否只剩一处 16px 横向缩进、header 横向 padding 是否为 0、内部表格圆角是否归零；表头 `.cell` 是否全局 nowrap + `var(--space-1)` padding、序号列是否仍 48px；嵌套内容块是否去掉自身 border / background / 横向 padding、同级 gap 是否 `var(--space-3)`；三视口是否有 left / padding / gap computed 证据 |
 | 测试 | 方案 §测试计划 用例名/断言、错误文案、删类后旧测试是否清除、迁移后测试 SQL 字段 |
 | 范围外 | 未开通能力语义不变 |
 | 文档 | 方案要求更新的 README/运维示例是否在 diff 中 |

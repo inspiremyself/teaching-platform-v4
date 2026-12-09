@@ -49,7 +49,7 @@
         </el-table-column>
         <el-table-column label="操作" width="220" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell app-action-cell--tight">
+            <AppActionCell>
               <el-button
                 v-if="row.status === SURVEY_STATUS.DRAFT"
                 link
@@ -79,7 +79,7 @@
                 :disabled="closingId !== null"
                 @click="closeRow(row.id)"
               >关闭</el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -105,6 +105,7 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';

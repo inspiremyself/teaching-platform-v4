@@ -1,5 +1,5 @@
 import { ACTIVITY_STATUS } from '@/types/enums'
-import type { ActionTone, TaskActionKey, TaskActionVM, TaskRowVM, WorkbenchDomain } from './types'
+import type { ActionTone, ActionVariant, TaskActionKey, TaskActionVM, TaskRowVM, WorkbenchDomain } from './types'
 
 export interface TaskActionHandlers {
   steps: (row: TaskRowVM) => void
@@ -30,8 +30,22 @@ const TONES: Record<TaskActionKey, ActionTone> = {
   close: 'warning',
 }
 
+const VARIANTS: Record<TaskActionKey, ActionVariant> = {
+  steps: 'link-primary',
+  viewResult: 'link-primary',
+  edit: 'link-primary',
+  publish: 'solid-primary',
+  close: 'link-danger',
+}
+
+export function actionButtonProps(variant: ActionVariant) {
+  if (variant === 'solid-primary') return { type: 'primary' as const }
+  if (variant === 'link-danger') return { link: true as const, type: 'danger' as const }
+  return { link: true as const, type: 'primary' as const }
+}
+
 function action(key: TaskActionKey, handlers: TaskActionHandlers): TaskActionVM {
-  return { key, label: LABELS[key], tone: TONES[key], handler: handlers[key] }
+  return { key, label: LABELS[key], tone: TONES[key], variant: VARIANTS[key], handler: handlers[key] }
 }
 
 export function taskActionStrategyOf(

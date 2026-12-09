@@ -51,10 +51,20 @@
         </el-table-column>
         <el-table-column label="批改操作" width="220" align="left" fixed="right">
           <template #default="{ row: student }">
-            <div class="workbench-actions app-action-cell">
-              <ActionButton v-if="student.submissionId != null" label="批改报告" tone="primary" @click="router.push({ name: 'teacher-lab-submission-overview', params: { labId: labId() }, query: { submissionId: student.submissionId } })" />
-              <ActionButton v-if="student.submissionId != null" label="实验报告" tone="ghost" @click="openReportView(student)" />
-            </div>
+            <AppActionCell>
+              <el-button
+                v-if="student.submissionId != null"
+                link
+                type="primary"
+                @click="router.push({ name: 'teacher-lab-submission-overview', params: { labId: labId() }, query: { submissionId: student.submissionId } })"
+              >批改报告</el-button>
+              <el-button
+                v-if="student.submissionId != null"
+                link
+                type="primary"
+                @click="openReportView(student)"
+              >实验报告</el-button>
+            </AppActionCell>
           </template>
         </el-table-column>
         <el-table-column label="作答行为" width="200">
@@ -90,6 +100,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { getTeacherLabSubmissionOverview } from '@/api/labs';
 import WorkbenchShell from './components/workbench/WorkbenchShell.vue';
 import ActionButton from './components/workbench/ActionButton.vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';

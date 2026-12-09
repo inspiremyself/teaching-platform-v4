@@ -25,11 +25,13 @@ export interface TaskFilterSnapshot {
 
 export type TaskActionKey = 'steps' | 'viewResult' | 'edit' | 'publish' | 'close'
 export type ActionTone = 'ghost' | 'success' | 'warning' | 'primary'
+export type ActionVariant = 'link-primary' | 'solid-primary' | 'link-danger'
 
 export interface TaskActionVM {
   key: TaskActionKey
   label: string
   tone: ActionTone
+  variant: ActionVariant
   handler: (row: TaskRowVM) => void
 }
 

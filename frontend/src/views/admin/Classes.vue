@@ -67,13 +67,13 @@
         </el-table-column>
         <el-table-column label="操作" width="320" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell">
+            <AppActionCell>
               <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
-              <el-button link type="warning" @click="toggleStatus(row)">
+              <el-button link :type="row.status === 'ACTIVE' ? 'danger' : 'primary'" @click="toggleStatus(row)">
                 {{ row.status === 'ACTIVE' ? '归档' : '恢复' }}
               </el-button>
               <el-button link type="danger" @click="remove(row.id)">删除</el-button>
-            </div>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -151,9 +151,11 @@
             </el-table-column>
             <el-table-column label="" width="60" align="center">
               <template #default="{ $index }">
-                <el-button link type="danger" :disabled="form.teachers.length <= 1" @click="removeTeacherRow($index)">
-                  删除
-                </el-button>
+                <AppActionCell>
+                  <el-button link type="danger" :disabled="form.teachers.length <= 1" @click="removeTeacherRow($index)">
+                    删除
+                  </el-button>
+                </AppActionCell>
               </template>
             </el-table-column>
           </el-table>
@@ -169,6 +171,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';

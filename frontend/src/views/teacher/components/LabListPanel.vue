@@ -67,12 +67,14 @@
       </div>
     </template>
 
-    <div class="workbench-table-card" v-loading="loading">
-      <div class="workbench-table-card__header">
-        <div>
-          <h2>实验台账</h2>
+    <AppTableCard v-loading="loading">
+      <template #header>
+        <div class="workbench-table-card__header">
+          <div>
+            <h2>实验台账</h2>
+          </div>
         </div>
-      </div>
+      </template>
       <el-table
         :data="p.rows.value"
         empty-text="暂无实验"
@@ -101,15 +103,14 @@
 
         <el-table-column label="操作" width="440" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="workbench-actions app-action-cell">
-              <ActionButton
+            <AppActionCell>
+              <el-button
                 v-for="item in workbench.actionsOf(row)"
                 :key="item.key"
-                :label="item.label"
-                :tone="item.tone"
+                v-bind="actionButtonProps(item.variant)"
                 @click="item.handler(row)"
-              />
-            </div>
+              >{{ item.label }}</el-button>
+            </AppActionCell>
           </template>
         </el-table-column>
       </el-table>
@@ -120,7 +121,7 @@
         @update:page="value => { p.page.value = value; void p.load() }"
         @size-change="value => p.onPageSizeChange(value)"
       />
-    </div>
+    </AppTableCard>
     </WorkbenchShell>
 
      <section class="labs-guidance-strip">
@@ -309,6 +310,9 @@ import StatusPill from './workbench/StatusPill.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
+import { actionButtonProps } from './workbench/taskActionStrategies';
 const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, sourceLabLabel, handleSourceLabChange, resetFilters, openCreateDialog, openEditDialog, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, workbench, p } = inject(LabsKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
