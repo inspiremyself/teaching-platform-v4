@@ -8,7 +8,7 @@
             <p>按填写状态查看已发布给自己的问卷。</p>
           </div>
           <div class="workbench-header__actions">
-            <el-button @click="fetchData">刷新</el-button>
+            <el-button type="primary" @click="fetchData">刷新</el-button>
           </div>
         </div>
       </section>
@@ -34,7 +34,7 @@
               <span v-if="item.startAt || item.endAt">有效期：{{ formatDateTime(item.startAt, { fallback: '不限' }) }} 至 {{ formatDateTime(item.endAt, { fallback: '不限' }) }}</span>
             </div>
             <AppStatusTag :tone="group.tone" :label="group.label" />
-            <el-button type="primary" @click="router.push(`/student/surveys/${item.id}`)">
+            <el-button link type="primary" @click="router.push(`/student/surveys/${item.id}`)">
               {{ group.key === 'ongoing' ? '填写' : '查看' }}
             </el-button>
           </article>

@@ -13,6 +13,9 @@ uploads/
 logs/
 *.log
 
+# delivery evidence
+docs/交付证据/
+
 # python
 __pycache__/
 *.py[cod]

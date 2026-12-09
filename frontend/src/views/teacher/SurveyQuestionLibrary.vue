@@ -8,7 +8,7 @@
             <p>维护本校本人的可复用题目，问卷引用后生成独立快照。</p>
           </div>
           <div class="workbench-header__actions">
-            <el-button type="primary" @click="openCreate">新增题目</el-button>
+            <el-button link type="primary" @click="openCreate">新增题目</el-button>
           </div>
         </div>
       </section>
@@ -25,7 +25,7 @@
           <el-select v-model="type" class="app-filter-field" clearable placeholder="全部题型" @change="reload">
             <el-option v-for="option in typeOptions" :key="option.value" :label="option.label" :value="option.value" />
           </el-select>
-          <el-button @click="reload">查询</el-button>
+          <el-button type="primary" @click="reload">查询</el-button>
         </div>
       </AppToolbarCard>
     </div>
@@ -42,7 +42,7 @@
         </el-table-column>
         <el-table-column label="操作" width="220">
           <template #default="{ row }">
-            <div class="app-action-cell">
+            <div class="app-action-cell app-action-cell--tight">
               <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
               <el-button link type="danger" @click="remove(row.id)">删除</el-button>
             </div>

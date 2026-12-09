@@ -423,9 +423,27 @@ describe('问卷列表时间口径与列宽', () => {
     expect(survey).toContain('>关闭</el-button>');
     expect(survey).toContain('/edit?mode=view');
     expect(survey).toContain('const closingId = ref<number | null>(null)');
-    expect(survey).toContain('class="app-action-cell survey-list__actions"');
-    expect(survey).toContain('.survey-list__actions {\n  gap: var(--space-1);\n}');
-    expect(survey).toContain('.survey-list__actions .el-button + .el-button {\n  margin-left: 0;\n}');
+    expect(survey).toContain('class="app-action-cell app-action-cell--tight"');
+    expect(survey).not.toContain('survey-list__actions');
+    expect(survey).not.toMatch(/\.app-action-cell[^{]*\{[^}]*(gap|margin-left):/);
+  });
+
+  it('问卷按钮组使用共享 tight 且无页面局部间距补丁', () => {
+    const layout = read('../../../assets/layout.css');
+    expect(layout).toContain('.app-action-cell .el-button + .el-button {\n  margin-left: 0;\n}');
+    expect(layout).toContain('.app-action-cell--tight {\n  gap: var(--space-1);\n}');
+
+    const library = read('../SurveyQuestionLibrary.vue');
+    expect(library).toContain('class="app-action-cell app-action-cell--tight"');
+    expect(library).not.toMatch(/\.app-action-cell[^{]*\{[^}]*(gap|margin-left):/);
+
+    const editor = read('../SurveyEditor.vue');
+    expect(editor).toContain('class="survey-editor__section-anchors app-action-cell app-action-cell--tight"');
+    expect(editor).not.toMatch(/\.survey-editor__section-anchors\s*\{[^}]*(gap|margin-left):/);
+
+    const detail = read('../../student/SurveyDetail.vue');
+    expect(detail).toContain('class="student-survey-detail-anchors app-action-cell app-action-cell--tight"');
+    expect(detail).not.toMatch(/\.student-survey-detail-anchors\s*\{[^}]*(gap|margin-left):/);
   });
 });
 

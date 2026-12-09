@@ -51,16 +51,16 @@ frontend/src/
 | 编号 | 规格（唯一结论） | 验收 / 证据 |
 |---|---|---|
 | U1 | **骨架与共享组件选型**：页头唯一 `assets/global.css` 的 `.workbench-header`；工具 / 表单区用 `AppToolbarCard`，表格列表用 `AppTableCard`，状态用 `AppStatusTag`，空态用 `AppEmptyState`，分页用 `AppListPagination`。`AppTableCard` 的 `<slot />` 无内边距包裹层（`.table-card` 仅 `padding: 0 0 var(--space-2)`，header 才有 16px），**禁止承载表单 / 章节 / 预览等非表格内容**；确需使用必须自行加 `padding: var(--space-4)` 并在方案写明理由。自绘卡片须在方案说明共享组件为何不适用。 | 方案点名每块区域所用组件；diff 与浏览器 DOM 均无「卡片标题有内边距、正文贴左边界」 |
-| U2 | **同层级卡片规格统一**：子卡统一 `1px solid var(--color-border)` / `var(--radius-md)` / `padding: var(--space-4)` / 相邻 `gap: var(--space-3)`；同业务域内列表 / 编辑 / 查看 / 结果态的同类子卡、按钮组、状态标签、空态、页头同口径；避免卡中卡；改一处必须审计同类元素总数 | 同类元素清单 + 浏览器 computed `border` / `border-radius` / `padding` / `gap` 一致 |
+| U2 | **同层级卡片规格统一**：子卡统一 `1px solid var(--color-border)` / `var(--radius-md)` / `padding: var(--space-4)` / 相邻 `gap: var(--space-3)`；同业务域内列表 / 编辑 / 查看 / 结果态的同类子卡、按钮组、状态标签、空态、页头同口径；操作列 / 锚点按钮组统一 `.app-action-cell--tight`（`gap: var(--space-1)` = 4px），全局 `.app-action-cell .el-button + .el-button { margin-left: 0; }` 中和 Element Plus 默认边距，页面不得重复写局部 gap / margin 补丁；避免卡中卡；改一处必须审计同类元素总数 | 同类元素清单 + 浏览器 computed `border` / `border-radius` / `padding` / `gap` 一致 |
 | U3 | **尺寸与间距只用 token**：`padding` / `margin` / `gap` / `border-radius` / `max-width` / `width` / `grid-template-columns` 一律走 `var(--space-*)` / `var(--radius-*)` 或方案写死的栅格规格，禁止裸 px。`designTokens.spec.ts #16` 只扫描固定 10 个文件，新页面属**门禁盲区** | 方案 §测试计划含该页面静态断言；浏览器实测 `scrollWidth <= clientWidth`、控件不超方案限宽 |
 | U4 | **文字与图标**：字号只用 `var(--font-size-*)`，禁止 `font-size: Npx`；字重 / 行高 / 字距按门禁白名单；图标统一 `material-symbols-outlined`；每文件 H1 唯一、无 `h5` / `h6` | `npm test` 设计门禁 + 浏览器 computed `font-size` 覆盖反馈区域 |
-| U5 | **语义唯一**：H1、面包屑末段、状态标签、列表操作入口、返回按钮表达同一状态语义；页面级返回由面包屑承担（本仓已定稿口径），不得按状态造「返回编辑 / 返回查看」两套；同一只读 / 预览内容只保留一套模板，删除入口同步清理 ref、函数、弹窗、CSS 与测试 | 全状态分支截图 + 动态面包屑 / 按钮文案断言；无「按钮没了但代码还在」 |
+| U5 | **语义唯一**：H1、面包屑末段、状态标签、列表操作入口、返回按钮表达同一状态语义；页面级返回由面包屑承担（本仓已定稿口径），不得按状态造「返回编辑 / 返回查看」两套；同一只读 / 预览内容只保留一套模板，删除入口同步清理 ref、函数、弹窗、CSS 与测试；按钮变体唯一：只读导航 / 轻操作 = `link type="primary"`，主流程确认 / 提交 = 实心 `type="primary"`，状态终止 / 删除 = `link type="danger"`，中性取消 = default；同文案跨页不得出现不同变体 | 全状态分支截图 + 动态面包屑 / 按钮文案断言；按钮清单按文案 × `type` / `link` 去分叉；无「按钮没了但代码还在」 |
 | U6 | **状态与边界覆盖**：加载中、加载失败、空列表、草稿、进行中、已结束、只读、复制为新草稿均须有方案写明的可验证表现；只读态隐藏全部写操作 | 每态至少一条静态断言 + 浏览器截图（含空态文案） |
-| U7 | **响应式**：1080px 为主验收视口，风险页补 900px / 640px；检查横向滚动、按钮换行 / 截断、操作列被 Element Plus 默认间距破坏 | 三视口 `scrollWidth <= clientWidth` 与截图 |
-| U8 | **验收证据**：静态断言只能防回退，**不能证明视觉达标**；UI 变更必须采集浏览器截图 + DOM / computed style（元素 x / 宽、border / radius / padding / gap、computed font-size、空态文案），证据路径写入交付报告。`gate.sh` / `npm test` PASS ≠ 视觉达标 | 交付报告逐条标注 `已浏览器验证` / `待人工验收`；禁止用 `expect(code).toContain(...)` 冒充 |
+| U7 | **响应式**：1080px 为主验收视口，风险页补 900px / 640px；检查横向滚动、按钮换行 / 截断、操作列被 Element Plus 默认间距破坏；记录按钮文案顺序、`color` / `background-color`、`gap`、`margin-left`、computed `font-size` 与 `scrollWidth <= clientWidth` | 三视口 `scrollWidth <= clientWidth` 与截图 + 按钮级 DOM computed |
+| U8 | **验收证据**：静态断言只能防回退，**不能证明视觉达标**；UI 变更必须采集浏览器截图 + DOM / computed style（元素 x / 宽、border / radius / padding / gap、computed font-size、空态文案）；按钮反馈另需记录每颗按钮的 `text` / `color` / `background-color` / `gap` / `margin-left` / `font-size` / `scrollWidth` / `clientWidth` 与排列顺序，证据路径写入交付报告。`gate.sh` / `npm test` PASS ≠ 视觉达标 | 交付报告逐条标注 `已浏览器验证` / `待人工验收`；禁止用 `expect(code).toContain(...)` 冒充 |
 | U9 | **方案阶段落笔**：凡新增 / 重构页面或视觉反馈，技术方案必须把 U1–U8 写成决策项（D 编号）并映射到页面 / 组件 / 验收 / 验证方式，禁止只写「复用共享组件、遵守样式纪律」；见 `tech-spec-decisive.mdc` 硬性要求 11 | 方案 §1「UI 规范对齐矩阵」逐行可查；`self-review-and-fix` 方案模式按 U1–U9 扫漏 |
 
-**门禁盲区清单（本仓实测）**：`designTokens.spec.ts` 16 条断言不校验共享组件用法、卡片语义 / 卡中卡、同层级规格、`max-width` / 栅格 px、单页 computed font-size、横向滚动、页面级 IA 语义；`#16` 的 spacing px 扫描只对 10 个固定文件生效。因此新增页面必须在方案 §测试计划里补该页静态断言，并按 U8 补浏览器证据，不得因门禁全绿就判定 UI 达标。
+**门禁盲区清单（本仓实测）**：`designTokens.spec.ts` 现为 17 条断言。原 `#16` 不校验共享组件用法、卡片语义 / 卡中卡、同层级规格、按钮变体 / 颜色 / 间距 / 顺序、`max-width` / 栅格 px、单页 computed font-size、横向滚动、页面级 IA 语义，其 spacing px 扫描只对 10 个固定文件生效；新增 `#17` 只覆盖问卷域按钮 `type` / `link`、同文案唯一性与静态顺序，computed 颜色 / 间距、问卷域外按钮仍是盲区。因此新增页面必须在方案 §测试计划里补该页静态断言，并按 U8 补浏览器证据，不得因门禁全绿就判定 UI 达标。
 
 ## 5. 反例
 

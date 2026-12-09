@@ -2,7 +2,7 @@
   <div class="survey-results-panel">
     <AppToolbarCard class="survey-results-panel__summary">
       <div><strong>{{ results.responseCount }}</strong><span>答卷总数</span></div>
-      <el-button type="primary" :loading="exporting" @click="downloadCsv">导出 CSV</el-button>
+      <el-button link type="primary" :loading="exporting" @click="downloadCsv">导出 CSV</el-button>
     </AppToolbarCard>
 
     <AppSectionCard>

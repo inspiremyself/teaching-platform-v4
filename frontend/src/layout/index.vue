@@ -174,6 +174,7 @@ const logout = async () => {
 .layout-body {
   display: flex;
   flex: 1;
+  min-width: 0;
 }
 
 /* Sidebar */
@@ -459,12 +460,14 @@ const logout = async () => {
   padding: 1.5rem 1.75rem 2rem;
   padding-bottom: 6.5rem;
   min-height: 0;
+  min-width: 0;
 }
 
 .main-content__shell {
   width: 100%;
   max-width: 1380px;
   margin: 0 auto;
+  min-width: 0;
 }
 
 .main-content__shell :deep(.workbench-page--locked) {

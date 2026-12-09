@@ -183,6 +183,7 @@ PRD自查第 N 轮
 | 边界 | 加载失败、空列表、卸载中途回调 |
 | UI 意图覆盖 | 每条 I 编号是否有 diff 证据；用户点是否被合并或遗漏；推断项是否冒充用户明说 |
 | UI 规范符合性 | `frontend-code-style.mdc §4 U1–U9` 逐条：共享组件选型 / `AppTableCard` 未当通用容器 / 同层级卡片 border·radius·padding·gap 一致 / 无卡中卡 / 尺寸 token 化 / 语义唯一且只读模板只一套 / 状态与边界齐 / 1080·900·640 视口；`visual-consistency-audit.md §7` 是否扫过 |
+| 按钮变体 / 间距 / 顺序 | 按钮清单逐颗核对 `text` × `type` / `link` 与方案 D1 分类；同文案跨页 variant 是否唯一；操作列 / 锚点组是否用 `.app-action-cell--tight`（`gap: var(--space-1)`）且全局 EP `margin-left` 已中和；页面无局部 gap / margin 补丁；操作列文案顺序与方案一致；Stage 6 有按钮级 DOM computed 证据 |
 | 视觉证据 | Stage 6 浏览器截图 / DOM computed 证据清单是否已列出；门禁盲区是否补了该页静态断言；缺证据不得标「已验证」 |
 | 测试 | 方案 §测试计划 用例名/断言、错误文案、删类后旧测试是否清除、迁移后测试 SQL 字段 |
 | 范围外 | 未开通能力语义不变 |

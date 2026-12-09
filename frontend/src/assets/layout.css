@@ -217,6 +217,14 @@
   gap: var(--space-2);
 }
 
+.app-action-cell .el-button + .el-button {
+  margin-left: 0;
+}
+
+.app-action-cell--tight {
+  gap: var(--space-1);
+}
+
 /* 列表表头 / 序号 / 行外壳：表头与行共用 --app-list-columns（2026-12-06） */
 .app-list-table {
   border: 1px solid var(--table-border);

@@ -50,4 +50,15 @@ describe('壳层去顶栏与账户区合并', () => {
     expect(footer).toContain('帮助中心');
     expect(footer).toContain('机构账号登录');
   });
+
+  it('共享壳层允许在窄视口收缩，避免文档横向滚动', () => {
+    const layout = read('layout/index.vue');
+    const ruleOf = (selector: string): string => {
+      const start = layout.indexOf(`\n${selector}`);
+      return layout.slice(start, layout.indexOf('}', start));
+    };
+    expect(ruleOf('.layout-body {')).toContain('min-width: 0');
+    expect(ruleOf('.main-content {')).toContain('min-width: 0');
+    expect(ruleOf('.main-content__shell {')).toContain('min-width: 0');
+  });
 });

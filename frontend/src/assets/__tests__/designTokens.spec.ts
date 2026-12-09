@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * 设计体系门禁（PRD FR-20 / FR-22 / 技术方案 §5.1）
  *
- * 16 条断言把「token 唯一来源、骨架类去重、断点收敛、图标统一、尺寸阶梯、排版归一、组件唯一化、按钮语义与间距收敛」变成可执行约束。
+ * 17 条断言把「token 唯一来源、骨架类去重、断点收敛、图标统一、尺寸阶梯、排版归一、组件唯一化、按钮语义与间距收敛」变成可执行约束。
  * 历史遗留量记录在 designTokenBaseline.json，只允许下降；新增违规会直接让 npm test 失败。
  */
 
@@ -512,5 +512,108 @@ describe('设计体系门禁', () => {
     }
 
     expect(problems).toEqual([]);
+  });
+
+  /** FR-1 / FR-3：问卷域 54 处按钮按 D1 四类唯一落地；同文案跨页不得分叉。 */
+  it('#17 问卷按钮变体与同文案唯一', () => {
+    const surveyButtonFiles = [
+      'views/teacher/Surveys.vue',
+      'views/teacher/SurveyEditor.vue',
+      'views/teacher/SurveyQuestionLibrary.vue',
+      'views/teacher/SurveyResults.vue',
+      'views/teacher/components/survey/SurveyResultsPanel.vue',
+      'views/teacher/components/survey/SurveyTargetSelector.vue',
+      'views/teacher/components/survey/SurveyLibraryPicker.vue',
+      'views/teacher/components/survey/SurveyMatrixTemplateDialog.vue',
+      'views/teacher/components/survey/SurveyQuestionEditor.vue',
+      'views/student/Surveys.vue',
+      'views/student/SurveyDetail.vue',
+      'components/survey/MatrixSection.vue',
+    ].map(relative => join(SRC, relative));
+
+    const expected: Array<[string, string, number]> = [
+      ['题目库', 'solid:default', 1],
+      ['新建问卷', 'solid:primary', 1],
+      ['查询', 'solid:primary', 3],
+      ['清空筛选', 'link:primary', 1],
+      ['编辑', 'link:primary', 2],
+      ['查看', 'link:primary', 1],
+      ['结果', 'link:primary', 1],
+      ['复制', 'link:primary', 1],
+      ['发布', 'solid:primary', 2],
+      ['关闭', 'link:danger', 2],
+      ['重新加载', 'solid:primary', 6],
+      ['保存草稿', 'solid:primary', 1],
+      ['复制为新草稿', 'link:primary', 1],
+      ['从题库选题', 'link:primary', 2],
+      ['量表模板批量录入', 'link:primary', 1],
+      ['新增普通章节', 'link:primary', 1],
+      ['新增量表章节', 'link:primary', 1],
+      ['章节锚点', 'link:primary', 2],
+      ['删除章节', 'link:danger', 1],
+      ['新增题目', 'link:primary', 2],
+      ['删除', 'link:danger', 2],
+      ['移除', 'link:danger', 2],
+      ['新增选项', 'link:primary', 2],
+      ['保存', 'solid:primary', 1],
+      ['导出 CSV', 'link:primary', 1],
+      ['重试', 'link:primary', 1],
+      ['加入问卷', 'solid:primary', 1],
+      ['新增档位', 'link:primary', 1],
+      ['新增组', 'link:primary', 1],
+      ['移除组', 'link:danger', 1],
+      ['生成题目', 'solid:primary', 1],
+      ['刷新', 'solid:primary', 1],
+      ['填写/查看', 'link:primary', 1],
+      ['提交问卷', 'solid:primary', 2],
+      ['取消', 'solid:default', 3],
+    ];
+    const expectedVariant = new Map(expected.map(([label, variant]) => [label, variant]));
+    const expectedCount = new Map(expected.map(([label, , count]) => [label, count]));
+    const actualCount = new Map<string, number>();
+
+    const normalizeLabel = (body: string): string => {
+      const compact = body.replace(/\s+/g, ' ').trim();
+      if (compact.includes('section.title')) return '章节锚点';
+      if (compact.includes('group.key')) return '填写/查看';
+      return compact;
+    };
+    const variantOf = (head: string): string => {
+      const link = /\blink\b/.test(head);
+      const type = head.match(/\btype="([^"]+)"/)?.[1] ?? 'default';
+      return `${link ? 'link' : 'solid'}:${type}`;
+    };
+
+    let total = 0;
+    for (const file of surveyButtonFiles) {
+      const source = read(file);
+      const fragments = matchAll(source, /<el-button\b[\s\S]*?<\/el-button>/g).map(hit => hit[0]);
+      if (file.endsWith('MatrixSection.vue')) {
+        expect(fragments, file).toHaveLength(0);
+        continue;
+      }
+      for (const fragment of fragments) {
+        total += 1;
+        const head = fragment.match(/^<el-button\b[^>]*>/)?.[0] ?? '';
+        const body = fragment.slice(head.length).replace(/<\/el-button>$/, '');
+        const label = normalizeLabel(body);
+        expect(expectedVariant.has(label), `${file}: 未分类按钮 ${label}`).toBe(true);
+        expect(variantOf(head), `${file}: ${label}`).toBe(expectedVariant.get(label));
+        actualCount.set(label, (actualCount.get(label) ?? 0) + 1);
+      }
+    }
+
+    expect(total).toBe(54);
+    for (const [label, count] of expectedCount) {
+      expect(actualCount.get(label) ?? 0, label).toBe(count);
+    }
+
+    const list = read(join(SRC, 'views/teacher/Surveys.vue'));
+    const labelsInOrder = ['编辑', '查看', '结果', '复制', '发布', '关闭'];
+    const positions = labelsInOrder.map(label => list.indexOf(`>${label}</el-button>`));
+    expect(positions.slice(0, 3).every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]))).toBe(true);
+    expect(positions[3]).toBeGreaterThan(positions[2]);
+    expect(positions[4]).toBeGreaterThan(positions[3]);
+    expect(positions[5]).toBeGreaterThan(positions[4]);
   });
 });

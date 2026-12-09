@@ -26,7 +26,7 @@
           <el-select v-model="status" class="app-filter-field" clearable placeholder="全部状态" @change="reload">
             <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
           </el-select>
-          <el-button @click="reload">查询</el-button>
+          <el-button type="primary" @click="reload">查询</el-button>
           <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
       </AppToolbarCard>
@@ -49,7 +49,7 @@
         </el-table-column>
         <el-table-column label="操作" width="220" align="left" fixed="right">
           <template #default="{ row }">
-            <div class="app-action-cell survey-list__actions">
+            <div class="app-action-cell app-action-cell--tight">
               <el-button
                 v-if="row.status === SURVEY_STATUS.DRAFT"
                 link
@@ -66,7 +66,6 @@
               <el-button link type="primary" :loading="copyingId === row.id" @click="copy(row.id)">复制</el-button>
               <el-button
                 v-if="row.status === SURVEY_STATUS.DRAFT"
-                link
                 type="primary"
                 :loading="publishingId === row.id"
                 :disabled="publishingId !== null"
@@ -75,7 +74,7 @@
               <el-button
                 v-else-if="row.status === SURVEY_STATUS.PUBLISHED"
                 link
-                type="primary"
+                type="danger"
                 :loading="closingId === row.id"
                 :disabled="closingId !== null"
                 @click="closeRow(row.id)"
@@ -258,14 +257,6 @@ onMounted(fetchData);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-
-.survey-list__actions {
-  gap: var(--space-1);
-}
-
-.survey-list__actions .el-button + .el-button {
-  margin-left: 0;
 }
 
 .survey-list__error {

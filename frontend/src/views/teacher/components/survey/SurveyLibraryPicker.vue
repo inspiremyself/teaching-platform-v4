@@ -17,7 +17,7 @@
         <el-select v-model="type" class="app-filter-field" clearable placeholder="全部题型" @change="reload">
           <el-option v-for="option in typeOptions" :key="option.value" :label="option.label" :value="option.value" />
         </el-select>
-        <el-button @click="reload">查询</el-button>
+        <el-button type="primary" @click="reload">查询</el-button>
       </div>
     </AppToolbarCard>
 

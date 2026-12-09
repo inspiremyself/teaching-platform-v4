@@ -39,6 +39,7 @@
 | 共享组件选型 | 列 `components/ui/` 清单，grep 新页面的 `App*` import 与骨架类；核对 `AppTableCard` 的 `<slot />` 是否被塞入表单 / 章节 / 预览等非表格内容 | 组件选型表 + 误用清单 |
 | 卡片规格与层级 | 清点同业务域同层级子卡的 border / radius / padding / gap，检查卡中卡与自绘第二套卡片 | 同类元素总数 + 规格差异清单 |
 | 语义与状态 | 核对 H1 / 面包屑 / 状态标签 / 返回按钮 / 操作列在各状态下的文案，检查同一只读内容是否有两套模板 | 语义分叉与重复模板清单 |
+| 按钮变体与排列 | 清点域内全部 `<el-button>` 的文案、`type` / `link`、相邻 `gap` / `margin-left`、排列顺序；核对只读导航 / 轻操作、主流程确认 / 提交、终止 / 删除、中性取消四类是否唯一，同文案跨页是否分叉 | 按钮清单 + 同语义分叉与局部间距补丁清单 |
 | 页面级规格门禁 | 读 `stickyPageHeader.spec.ts` / `listInformationDensity.spec.ts` / `appBreadcrumb.spec.ts` 等页面级断言是否覆盖新页面 | 未纳管页面清单（问卷首版 5 页全部未纳管） |
 | rem / em / zoom / scale | `grep -RniE 'font-size:[[:space:]]*[0-9.]+(rem\|em)\|zoom:\|transform:[[:space:]]*scale' frontend/src` | 非 token 字号来源清单 |
 | Element Plus | 查 `--el-font-size-*` / `--el-component-size*` 映射，以及 `size="small"` / `size="large"` 控件 | EP 字号与高度来源清单 |
@@ -112,12 +113,12 @@
 静态断言只能证明“写了什么”，不能证明“视觉已达标”；按 `frontend-code-style.mdc §4 U1–U9` 逐条给 diff 证据，缺项计问题点：
 
 - **U1 设计体系四层与组件选型**：`assets/tokens.css` → `assets/layout.css` → `components/ui/` → `views/**` 单向依赖；页面 scoped CSS 不重复定义骨架类；逐块点名 `AppToolbarCard` / `AppTableCard` / `AppStatusTag` / `AppEmptyState` / `AppListPagination`。**重点查 `AppTableCard` 是否被当成通用容器**：其 `<slot />` 无 padding 包裹层，塞入表单 / 章节 / 预览必然「标题有 16px 内边距、正文贴左边界」；自绘卡片须见方案里的不适用理由。
-- **U2 同层级卡片规格**：相同层级子卡的 border / radius / padding / gap 一致（本仓口径 `1px solid var(--color-border)` / `var(--radius-md)` / `var(--space-4)` / `var(--space-3)`）；按钮组、状态标签、空态、页头在同一业务域同口径；无卡中卡；改一处必须审计同类元素总数。
+- **U2 同层级卡片规格**：相同层级子卡的 border / radius / padding / gap 一致（本仓口径 `1px solid var(--color-border)` / `var(--radius-md)` / `var(--space-4)` / `var(--space-3)`）；按钮组、状态标签、空态、页头在同一业务域同口径；操作列 / 锚点组用 `.app-action-cell--tight`（`gap: var(--space-1)` = 4px），全局 `.app-action-cell .el-button + .el-button { margin-left: 0; }` 中和 Element Plus 默认边距，页面不得再写局部 gap / margin 补丁；无卡中卡；改一处必须审计同类元素总数。
 - **U3 / U4 token 化**：新增色值 / 字号 / 圆角 / 间距 / `max-width` / 栅格只用 token 或方案写死规格，无新增 px 字面量；字号无 `font-size: Npx`；图标统一 `material-symbols-outlined`。
-- **U5 语义一致与去重**：页面 H1、面包屑末段、状态标签、返回按钮、列表操作入口表达同一状态语义；任一处改文案或 `mode` 口径，必须同步其余入口与测试。同一只读 / 预览内容不得保留两套模板；删除入口时同步清理 ref、函数、弹窗、CSS 与测试，避免“按钮没了但代码还在”。
+- **U5 语义一致与去重**：页面 H1、面包屑末段、状态标签、返回按钮、列表操作入口表达同一状态语义；任一处改文案或 `mode` 口径，必须同步其余入口与测试。按钮变体按四类唯一：只读导航 / 轻操作 `link type="primary"`、主流程确认 / 提交实心 `type="primary"`、终止 / 删除 `link type="danger"`、中性取消 default；同文案跨页变体分叉即计问题点。同一只读 / 预览内容不得保留两套模板；删除入口时同步清理 ref、函数、弹窗、CSS 与测试，避免“按钮没了但代码还在”。
 - **U6 边界态**：空列表、加载失败、只读态、草稿 / 进行中 / 已结束、复制为新草稿等都要按方案有可验证表现，不能只验证主路径；只读态隐藏全部写操作。
-- **U7 响应式**：在 1080px 主验收视口外，按风险检查 900px / 640px 的横向滚动、按钮换行、操作列溢出；列表操作列必须验证 `gap` / `margin-left` 不被 Element Plus 默认间距破坏。
-- **U8 门禁盲区与证据**：`designTokens.spec.ts #16` 只扫 10 个固定文件，新页面须确认已补该页静态断言；页面级规格断言（`stickyPageHeader.spec.ts` / `listInformationDensity.spec.ts` / `appBreadcrumb.spec.ts`）是否覆盖新页面；Stage 6 浏览器截图 / DOM computed 证据清单是否已列出。静态断言、`gate.sh` PASS、`expect(code).toContain(...)` 均不得当作视觉已达标。
+- **U7 响应式**：在 1080px 主验收视口外，按风险检查 900px / 640px 的横向滚动、按钮换行、操作列溢出；列表操作列必须验证 `gap` / `margin-left` 不被 Element Plus 默认间距破坏；逐颗记录按钮文案顺序、`color` / `background-color`、computed `font-size`、`scrollWidth` / `clientWidth`。
+- **U8 门禁盲区与证据**：`designTokens.spec.ts #16` 只扫 10 个固定文件，新页面须确认已补该页静态断言；按钮 `type` / `link`、颜色、间距、顺序不在 #16 覆盖内，须有域级静态断言（问卷域静态变体 / 顺序现由 `#17` 覆盖，computed 颜色 / 间距仍需浏览器证据）；页面级规格断言（`stickyPageHeader.spec.ts` / `listInformationDensity.spec.ts` / `appBreadcrumb.spec.ts`）是否覆盖新页面；Stage 6 浏览器截图 / DOM computed 证据清单是否已列出按钮 `text` / `color` / `background-color` / `gap` / `margin-left` / `font-size` / `scrollWidth` / `clientWidth`。静态断言、`gate.sh` PASS、`expect(code).toContain(...)` 均不得当作视觉已达标。
 
 命中任一漏项即计问题点，并按 §9 判断是否属于问卷回归失效模式；≥2 轮同类反馈按 `SKILL.md §2.5` 熔断。
 
@@ -129,7 +130,7 @@
 
 1. 用 `bash scripts/dev/env-up.sh` 确认服务就绪；按 PRD 的演示账号登录，记录访问路径与视口（主验收 1080px，必要时补 900 / 640px）。
 2. 采集页面截图，至少覆盖用户反馈区域及其父容器；禁止只截局部红框而丢失上下文。
-3. 用浏览器 DOM / computed style 记录：`H1`、`面包屑末段`、`按钮文案与跳转`、子卡 `border` / `border-radius` / `padding`、容器 `gap`、矩阵是否仍有 `box-shadow` / 内边距、`scrollWidth <= clientWidth`、空态文案。
+3. 用浏览器 DOM / computed style 记录：`H1`、`面包屑末段`、`按钮文案与跳转`、按钮级 `text` / `color` / `background-color` / `gap` / `margin-left` / `font-size` / `scrollWidth` / `clientWidth` / 排列顺序、子卡 `border` / `border-radius` / `padding`、容器 `gap`、矩阵是否仍有 `box-shadow` / 内边距、`scrollWidth <= clientWidth`、空态文案。
 4. 证据路径写入交付报告「交接信息」；截图存会话临时目录或用户指定路径，**禁止写入 `data/` 受保护目录**。
 5. 浏览器不可用、登录失败或截图不可判读时，状态标 `待人工验收`，停在 Stage 6 并请用户确认；禁止把 `expect(code).toContain(...)` 当作浏览器视觉证据。
 
@@ -149,5 +150,6 @@
 | 门禁盲区被当成「已验证」 | `designTokens.spec.ts #16` spacing px 只扫 10 个固定文件；`stickyPageHeader.spec.ts` / `listInformationDensity.spec.ts` 未覆盖问卷 5 页；`surveyEditor.spec.ts` 初期只做字符串包含断言 | U3 / U8 / U9 | 方案 §测试计划补页面级断言 + Stage 6 浏览器证据 |
 | 状态驱动的操作入口缺失 | 列表对所有状态显示「编辑 / 结果 / 复制」，已结束仍可编辑、无「查看」；草稿「发布」点击仍跳编辑页 | U5 / U6 | 方案「状态机 × 操作列」矩阵 + 全状态截图 |
 | 反复定点补丁 | 12-08 单日 9 份 PRD / 9 份方案；累计 10 份 PRD / 10 份方案与 6 次提交；最后一轮交付报告仍留「序号列表头两行」未闭环 | §2.5 熔断 | Stage 0 第 2 次同类反馈即回 Stage 1 覆盖审计 |
+| 按钮变体 / 间距分叉 | 12-09 截图反馈：教师问卷列表红框内查看 / 结果 / 复制 / 关闭 / 编辑 / 发布全为 link primary，关闭无危险语义；同语义跨页变体不一；题库操作列仍为 8px 且未中和 EP `margin-left` | U2 / U5 / U7 / U8 | Stage 1 按钮清单 + Stage 2 D1 / D3 决策 + Stage 6 按钮级 computed |
 
 **判定**：命中任一条即视为「UI 规范未对齐」，不得因 `gate.sh` PASS 或静态断言通过而判定交付完成；按 `SKILL.md §2.5` 回 Stage 1 做模块级覆盖审计。

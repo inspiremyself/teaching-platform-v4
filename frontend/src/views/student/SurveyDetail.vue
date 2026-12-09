@@ -24,7 +24,7 @@
           </div>
           <el-button v-if="!readOnly" type="primary" :loading="submitting" @click="submit">提交问卷</el-button>
         </div>
-        <div class="student-survey-detail-anchors">
+        <div class="student-survey-detail-anchors app-action-cell app-action-cell--tight">
           <el-button
             v-for="section in sectionAnchors"
             :key="section.index"
@@ -257,7 +257,6 @@ onMounted(loadDetail);
 .student-survey-detail-anchors {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .student-survey-detail__section {

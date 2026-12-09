@@ -9,9 +9,15 @@
           </div>
           <div class="workbench-header__actions">
             <template v-if="!viewing && !closed">
-              <el-button :loading="saving" @click="save">保存草稿</el-button>
+              <el-button type="primary" :loading="saving" @click="save">保存草稿</el-button>
               <el-button type="primary" :loading="publishing" @click="publish">发布</el-button>
-              <el-button v-if="form.status === SURVEY_STATUS.PUBLISHED" :loading="closing" @click="close">关闭</el-button>
+              <el-button
+                v-if="form.status === SURVEY_STATUS.PUBLISHED"
+                link
+                type="danger"
+                :loading="closing"
+                @click="close"
+              >关闭</el-button>
             </template>
             <template v-else-if="viewing || closed">
               <AppStatusTag
@@ -21,6 +27,7 @@
               />
               <el-button
                 v-if="closed"
+                link
                 type="primary"
                 :loading="copying"
                 @click="copyAsDraft"
@@ -118,12 +125,12 @@
 
       <AppToolbarCard>
         <div class="survey-editor__section-actions">
-          <el-button @click="openLibraryPicker(activeSectionIndex)">从题库选题</el-button>
-          <el-button @click="matrixDialogVisible = true">量表模板批量录入</el-button>
-          <el-button type="primary" @click="addSection(SURVEY_RENDER_MODE.LIST)">新增普通章节</el-button>
-          <el-button @click="addSection(SURVEY_RENDER_MODE.MATRIX)">新增量表章节</el-button>
+          <el-button link type="primary" @click="openLibraryPicker(activeSectionIndex)">从题库选题</el-button>
+          <el-button link type="primary" @click="matrixDialogVisible = true">量表模板批量录入</el-button>
+          <el-button link type="primary" @click="addSection(SURVEY_RENDER_MODE.LIST)">新增普通章节</el-button>
+          <el-button link type="primary" @click="addSection(SURVEY_RENDER_MODE.MATRIX)">新增量表章节</el-button>
         </div>
-        <div class="survey-editor__section-anchors">
+        <div class="survey-editor__section-anchors app-action-cell app-action-cell--tight">
           <el-button
             v-for="(section, index) in form.sections"
             :key="section.id ?? index"
@@ -489,7 +496,6 @@ onMounted(loadDetail);
 .survey-editor__section-anchors {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .survey-editor__sections {
