@@ -43,8 +43,8 @@ alwaysApply: true
 |---|---|---|
 | 现网实现定位 | grep / 读源码，定位承载问题的文件、符号、行号、样式规则 | 改动面清单（文件 + 符号锚点） |
 | 上位授权边界 | 读对应 PRD / 已定稿方案，确认本次变更是否被授权；与上位口径冲突时写明「旧口径由本次覆盖」的依据 | 授权结论 + 覆盖项 |
-| 硬约束清单 | 读设计门禁（`designTokens.spec.ts` 与基线）、相关测试断言、类型 / API 契约、备份门禁 | 不可变项清单（字面量断言、token 阶梯、断点集合等） |
-| 可复用能力 | 查现有组件 / composable / token / 脚本，避免重复建设 | 复用清单 + 否决自建理由 |
+| 硬约束清单 | 读设计门禁（`designTokens.spec.ts` 与基线）、相关测试断言、类型 / API 契约、备份门禁；**前端 UI 变更另读 `frontend-code-style.mdc §4 U1–U9` 与本仓已定稿的「全站…」页面 / 交互规格** | 不可变项清单（字面量断言、token 阶梯、断点集合、**U1–U9 条款与门禁盲区清单**） |
+| 可复用能力 | 查现有组件 / composable / token / 脚本，避免重复建设；**前端 UI 变更必须清点 `components/ui/` 共享组件与 `assets/layout.css` 骨架类，逐块说明选型与不适用理由** | 复用清单 + 否决自建理由 |
 
 ### 0.3 初步方案与可实施性
 
@@ -60,7 +60,7 @@ alwaysApply: true
 1. 创建或更新 `docs/PRD/YYYY-MM-DD-<主题>PRD.md`（`docs/PRD/` 已存在，不新建目录），五节必填：现网问题与量化基线 / 目标与非目标 / 需求明细与验收 / 覆盖范围（同类元素审计结论）/ 调研结论与方向确认；可加实施顺序、风险与回滚。
 2. **PRD 写完后必须 invoke `self-review-and-fix` PRD 模式**，逐节核对 Stage 1 调研输入、方向确认、可验证验收口径与阶段输出对齐，收敛后才进入 §1 方案先行。
 3. 技术方案 §1 引用 PRD 路径及 G / FR 编号；冲突时以 PRD 的**问题定义与验收口径**为准，实现细节以技术方案为准。
-4. **豁免**：纯 bug 修复、纯文档、同一需求的续作（已有 PRD 覆盖）——豁免理由写入 todo，不得凭此跳过 §0.1 问题定义。
+4. **豁免**：纯 bug 修复、纯文档、同一需求的续作（已有 PRD 覆盖）——豁免理由写入 todo，不得凭此跳过 §0.1 问题定义；**特别小的改动**（单文件、极少行、纯文案 / 样式微调且无契约 / 行为 / 数据 / 权限变更）按 `feature-delivery-pipeline` §2.3 走快速通道，不进入 Stage 1–7，判定有歧义时按本节全流程。**可见布局 / 组件 / 尺寸 / 卡片规格 / 状态语义变更不属于快速通道**；同一页面 / 功能出现第 2 次视觉反馈时强制回全流程并做覆盖审计（见 `feature-delivery-pipeline` §2.5）。
 5. 用户已给出现成 PRD（`docs/PRD/` 既有文件）时，直接引用并确认其已自查收敛；未收敛先补 PRD 模式自查，不重复造卡。
 
 ### 何时 invoke 技能（触发清单）
@@ -106,12 +106,13 @@ alwaysApply: true
 3. 文首状态最终为 **已定稿（决策写死，可直接编码）**（收敛前可为草稿）。
 4. 正文靠前放 **已定决策清单**（表格：决策点 → 唯一结论）；正文只保留一条实现路径。
 5. 备选、否决项进附录；开放问题在定稿前闭环或标为非目标。
+6. **前端 UI 变更**：按 `tech-spec-decisive.mdc` 硬性要求 11 与 `frontend-code-style.mdc §4 U1–U9`，在方案正文新增「UI 实现规格」节并逐条写死；§1 附「UI 规范对齐矩阵」（I 编号 → D 编号 → 文件 → 验收 → 验证方式，见 `feature-delivery-pipeline` §2.4）；门禁盲区进 §测试计划。禁止一句「样式纪律」代替。
 
 ### 1.1 方案自查 N 轮（直至收敛）
 
 **写完技术方案后不得直接编码** → **invoke 技能·方案模式**（`self-review-and-fix` §3），直到收敛。
 
-技能每轮会：决策清单逐行 + 与 PRD G / FR 编号对齐 + **现网对照**（§3.2）+ **六透镜扫漏**（§3.3，兄弟操作/权限列表/测试连带/横表对齐/破坏性契约/规范合规）+ 歧义词搜索；列出编号问题点；修文档；判定收敛；收敛后文首改「已定稿」并更新 §修订记录。
+技能每轮会：决策清单逐行 + 与 PRD G / FR 编号对齐 + **现网对照**（§3.2）+ **七透镜扫漏**（§3.3，兄弟操作/权限列表/测试连带/横表对齐/破坏性契约/规范合规/**UI 规格**）+ 歧义词搜索；列出编号问题点；修文档；判定收敛；收敛后文首改「已定稿」并更新 §修订记录。
 
 **向用户汇报**：使用技能 §3.5 的「方案自查第 N 轮」模板（不得省略问题点编号与结论）。
 
@@ -132,6 +133,7 @@ alwaysApply: true
 3. **入口**：方案写死的唯一业务入口与挂载点；按方案「非目标」守口。
 4. **惯例与代码规范**：API 走 `request.ts`；不随意新建顶层目录；共享逻辑落方案指定路径；后端改动须有镜像测试。**编码时按 `code-conventions.mdc` §2 的改动路径读对应细则**：后端 `backend-code-style.mdc` / `backend-package-layout.mdc` / `backend-db-and-config.mdc`，前端 `frontend-code-style.mdc` / `frontend-api-contract.mdc`，测试与工具链 `toolchain-and-test-conventions.mdc`；方案里只引用规则，不复制规范正文。
 5. 方案写「无改动」则不得偷偷加接口/迁移假设。
+6. **前端 UI 编码**：动手前逐条对照 `frontend-code-style.mdc §4 U1–U9`，先确定每块区域的骨架 / 共享组件与卡片规格，再写模板与 scoped CSS；禁止把 `AppTableCard` 当通用容器、自绘第二套子卡、保留两套只读模板；新增 px 尺寸 / 栅格 / 限宽须在方案写死并补该页静态断言。
 
 ### 2.1 实现自查 N 轮（直至收敛）
 
@@ -154,6 +156,7 @@ alwaysApply: true
 | 边界 | 加载失败是否静默、空列表、并发重复 fetch、卸载中途回调 |
 | 范围外 | 未开通能力（如未传 `enable-images`）语义不变 |
 | 代码规范 / 分包 | 命名后缀与 record 请求体、构造器注入、落包与依赖方向、SFC 拆分、lint/format 门禁；违反 `code-conventions.mdc` 路由表里的细则计入本轮问题点 |
+| UI 规范符合性 | `frontend-code-style.mdc §4 U1–U9` 逐条对照：共享组件选型 / 同层级卡片规格 / token 化 / 语义唯一 / 状态与边界 / 响应式；按 `visual-consistency-audit.md §7` 扫漏、§8 列浏览器证据清单；门禁盲区是否补了该页静态断言；缺证据计问题点 |
 | 测试 | 方案 §测试计划用例名/断言是否落地；错误文案是否与方案一致 |
 
 常见实现轮次会修的点：`teleported` 遗漏、computed 未 `unref`、预览重挂载与 `initial-index`、竞态打开旧题预览、失败标记 `''` 阻断重试、Controller/JavaDoc 仍写旧语义。
@@ -171,6 +174,8 @@ cd backend && ./mvnw test             # 后端有改动
 ./scripts/path-b/frontend.sh          # 终端 2
 ./scripts/common/healthcheck-login.sh
 ```
+
+**前端 UI 变更的额外硬门槛**：`npm run build` / `npm test`（含 `designTokens.spec.ts`）与 `gate.sh` PASS 只是防回退，不构成视觉达标；必须按 `feature-delivery-pipeline` Stage 6 采集浏览器截图 + DOM / computed 证据（1080px 主视口，风险页补 900 / 640px；元素 x / 宽、边框 / 圆角 / 内边距 / 间距、computed font-size、`scrollWidth <= clientWidth`、空态），逐条标注到交付报告。浏览器不可用 / 截图不可判读时标「待人工验收」，不得标「已验证」。
 
 手工验收对照 PRD 的 G / FR 编号与技术方案 **§ 验收标准**（演示账号：教师 `t9001/123456`、学生 `20260001/123456`）。
 
@@ -200,3 +205,7 @@ cd backend && ./mvnw test             # 后端有改动
 - ❌ 只读 workflow 摘要、不 Read `self-review-and-fix/SKILL.md` 就执行自查
 - ❌ 涉及 Flyway/清库却未先跑 `backup-local-data.sh` 就删 `data/h2/` 或写迁移
 - ❌ 裸删 `data/`、`data/files/` 或 `data/backups/`（见 `protect-data-directory.mdc`）
+- ❌ 方案里只写一句「复用共享组件、遵守样式纪律」，未把 `frontend-code-style.mdc §4 U1–U9` / UI 规范对齐矩阵写死就开写页面
+- ❌ 把 `AppTableCard` 当通用容器、自绘第二套子卡、只读内容保留编辑态与预览弹窗两套模板
+- ❌ 用 `npm test` / 门禁 PASS 或源码字符串断言宣称视觉已达标
+- ❌ 同一页面第 2 次视觉反馈仍走快速通道 / 定点补丁，不做模块级覆盖审计

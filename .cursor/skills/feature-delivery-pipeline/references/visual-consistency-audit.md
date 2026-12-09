@@ -1,10 +1,29 @@
-# 视觉一致性审计（字号 / 尺寸类）
+# 视觉一致性审计（意图 / UI 规范 / 尺寸类）
 
 ## 何时加载
 
-- 用户给出截图或体验描述，例如「文字还是小」「某些元素没覆盖到」。
+- 用户给出截图或体验描述，例如「文字还是小」「某些元素没覆盖到」「太靠边了」「按钮还需要吗」。
 - 用户说「全面梳理」「统一规格和标准」「应用到所有页面」。
-- 交付后再次反馈同类视觉问题，需要判断是定点残留还是全局标准缺失。
+- 交付后再次反馈同类视觉问题，或明确指出「UI 优化没按意图完成」「实现没按 UI 规范」「反复修改成本太高」。
+- 新增 / 重构前端页面或组件（即使没有截图反馈）：按 §0 做规范驱动的 I1–In 对齐、按 §7 扫 U1–U9、按 §9 对照问卷回归失效模式。
+
+---
+
+## 0. UI 对齐项覆盖矩阵（前端 UI 变更必填）
+
+任何前端 UI 变更（截图 / 体验反馈、新增功能、重构）先拆成 **I1–In**，写入 PRD §覆盖范围；同一编号继续用于技术方案 §1、实现自查报告和交付报告。无截图的新增 / 重构以 UI 规范条款与同类元素审计作为对齐项来源；禁止把多个用户点合并成一条「优化 UI」。
+
+| 列 | 填写要求 |
+|---|---|
+| 编号 | `I1`、`I2`… 稳定编号，跨阶段不换 |
+| 用户原话或截图区域 | 原话逐字记录，截图描述到可定位区域 / 元素；无截图的新增 / 重构写 `N/A·规范驱动` |
+| 意图判定 | 用户真正要解决的问题；区分「用户明说」与「推断」，推断不得当既定需求 |
+| 可验证验收 | 写死尺寸、状态、文案、布局、交互或空态口径，禁止「更美观 / 更清爽」 |
+| UI 规范条款 | 引用可执行依据：`frontend-code-style.mdc` §2 设计体系四层 + §4 U1–U9（逐条点编号）、`designTokens.spec.ts` 门禁与盲区、`components/ui/` 共享组件清单、`views/<role>/AGENTS.md` 与已定稿「全站…」规格；禁止只写「符合规范 / 遵守样式纪律」 |
+| 现网锚点 | 文件 / 行号 / 组件 / CSS 规则 / 实测尺寸 |
+| 落地文件 | 本轮要改的文件清单 |
+| 验证方式 | `静态契约` / `gate` / `浏览器截图` / `DOM computed` / `人工验收`，可多选 |
+| 状态 | `已自动验证` / `已浏览器验证` / `待人工验收` / `未完成` |
 
 ---
 
@@ -16,7 +35,11 @@
 |---|---|---|
 | token 档位引用 | `grep -RhoE 'var\(--font-size-[a-z0-9]+\)' frontend/src \| sort \| uniq -c`，再按 `views/teacher`、`views/student`、`views/admin`、`components/**`、`layout/**` 分组统计 | 各档位总数与分布文件数 |
 | 文本 px 字面量 | `grep -RniE 'font-size:[[:space:]]*[0-9.]+px' frontend/src`，逐条标注是图标块还是文本 | 文本硬编码清单 + 图标例外清单 |
-| 门禁盲区 | 读 `frontend/src/assets/__tests__/designTokens.spec.ts` 的 `styleScopeFiles` / 白名单 / `designTokenBaseline.json`，把硬编码所在文件标记为「扫描内」或「盲区」 | 盲区文件清单 |
+| 门禁盲区 | 读 `frontend/src/assets/__tests__/designTokens.spec.ts` 的 `styleScopeFiles` / 白名单 / `designTokenBaseline.json`，把硬编码所在文件标记为「扫描内」或「盲区」；特别注意 `#16` 的 spacing px 只扫 10 个固定文件 | 盲区文件清单 |
+| 共享组件选型 | 列 `components/ui/` 清单，grep 新页面的 `App*` import 与骨架类；核对 `AppTableCard` 的 `<slot />` 是否被塞入表单 / 章节 / 预览等非表格内容 | 组件选型表 + 误用清单 |
+| 卡片规格与层级 | 清点同业务域同层级子卡的 border / radius / padding / gap，检查卡中卡与自绘第二套卡片 | 同类元素总数 + 规格差异清单 |
+| 语义与状态 | 核对 H1 / 面包屑 / 状态标签 / 返回按钮 / 操作列在各状态下的文案，检查同一只读内容是否有两套模板 | 语义分叉与重复模板清单 |
+| 页面级规格门禁 | 读 `stickyPageHeader.spec.ts` / `listInformationDensity.spec.ts` / `appBreadcrumb.spec.ts` 等页面级断言是否覆盖新页面 | 未纳管页面清单（问卷首版 5 页全部未纳管） |
 | rem / em / zoom / scale | `grep -RniE 'font-size:[[:space:]]*[0-9.]+(rem\|em)\|zoom:\|transform:[[:space:]]*scale' frontend/src` | 非 token 字号来源清单 |
 | Element Plus | 查 `--el-font-size-*` / `--el-component-size*` 映射，以及 `size="small"` / `size="large"` 控件 | EP 字号与高度来源清单 |
 | 壳层与全局 | 查 `layout/**`、`assets/global.css`、`assets/layout.css`、`workbench.css` 的固定高度 / 宽度 / 字号 | 全局联动点清单 |
@@ -81,3 +104,50 @@
 - 自动验证只走 `scripts/dev/gate.sh` 与 `scripts/dev/env-up.sh`，禁止现场拼 lint / test / build / 启动命令。
 - 视觉验收项可用浏览器自动化辅助核对；若登录失败、页面不可达或截图无法判读，保持「需浏览器人工验收」标注，不得标成「本次已自动验证」。
 - 交付报告必须逐条标注验收项，并说明前几轮未提交改动是否计入 diff 摘要。
+
+---
+
+## 7. UI 规范符合性扫漏（前端新增 / 重构 / 视觉反馈必做）
+
+静态断言只能证明“写了什么”，不能证明“视觉已达标”；按 `frontend-code-style.mdc §4 U1–U9` 逐条给 diff 证据，缺项计问题点：
+
+- **U1 设计体系四层与组件选型**：`assets/tokens.css` → `assets/layout.css` → `components/ui/` → `views/**` 单向依赖；页面 scoped CSS 不重复定义骨架类；逐块点名 `AppToolbarCard` / `AppTableCard` / `AppStatusTag` / `AppEmptyState` / `AppListPagination`。**重点查 `AppTableCard` 是否被当成通用容器**：其 `<slot />` 无 padding 包裹层，塞入表单 / 章节 / 预览必然「标题有 16px 内边距、正文贴左边界」；自绘卡片须见方案里的不适用理由。
+- **U2 同层级卡片规格**：相同层级子卡的 border / radius / padding / gap 一致（本仓口径 `1px solid var(--color-border)` / `var(--radius-md)` / `var(--space-4)` / `var(--space-3)`）；按钮组、状态标签、空态、页头在同一业务域同口径；无卡中卡；改一处必须审计同类元素总数。
+- **U3 / U4 token 化**：新增色值 / 字号 / 圆角 / 间距 / `max-width` / 栅格只用 token 或方案写死规格，无新增 px 字面量；字号无 `font-size: Npx`；图标统一 `material-symbols-outlined`。
+- **U5 语义一致与去重**：页面 H1、面包屑末段、状态标签、返回按钮、列表操作入口表达同一状态语义；任一处改文案或 `mode` 口径，必须同步其余入口与测试。同一只读 / 预览内容不得保留两套模板；删除入口时同步清理 ref、函数、弹窗、CSS 与测试，避免“按钮没了但代码还在”。
+- **U6 边界态**：空列表、加载失败、只读态、草稿 / 进行中 / 已结束、复制为新草稿等都要按方案有可验证表现，不能只验证主路径；只读态隐藏全部写操作。
+- **U7 响应式**：在 1080px 主验收视口外，按风险检查 900px / 640px 的横向滚动、按钮换行、操作列溢出；列表操作列必须验证 `gap` / `margin-left` 不被 Element Plus 默认间距破坏。
+- **U8 门禁盲区与证据**：`designTokens.spec.ts #16` 只扫 10 个固定文件，新页面须确认已补该页静态断言；页面级规格断言（`stickyPageHeader.spec.ts` / `listInformationDensity.spec.ts` / `appBreadcrumb.spec.ts`）是否覆盖新页面；Stage 6 浏览器截图 / DOM computed 证据清单是否已列出。静态断言、`gate.sh` PASS、`expect(code).toContain(...)` 均不得当作视觉已达标。
+
+命中任一漏项即计问题点，并按 §9 判断是否属于问卷回归失效模式；≥2 轮同类反馈按 `SKILL.md §2.5` 熔断。
+
+---
+
+## 8. 浏览器视觉验收证据（Stage 6 必采）
+
+视觉 / 截图类反馈，以及新增功能 / 重构涉及可见 UI 时，进入交付前必须为每条 I 编号采集可追溯证据：
+
+1. 用 `bash scripts/dev/env-up.sh` 确认服务就绪；按 PRD 的演示账号登录，记录访问路径与视口（主验收 1080px，必要时补 900 / 640px）。
+2. 采集页面截图，至少覆盖用户反馈区域及其父容器；禁止只截局部红框而丢失上下文。
+3. 用浏览器 DOM / computed style 记录：`H1`、`面包屑末段`、`按钮文案与跳转`、子卡 `border` / `border-radius` / `padding`、容器 `gap`、矩阵是否仍有 `box-shadow` / 内边距、`scrollWidth <= clientWidth`、空态文案。
+4. 证据路径写入交付报告「交接信息」；截图存会话临时目录或用户指定路径，**禁止写入 `data/` 受保护目录**。
+5. 浏览器不可用、登录失败或截图不可判读时，状态标 `待人工验收`，停在 Stage 6 并请用户确认；禁止把 `expect(code).toContain(...)` 当作浏览器视觉证据。
+
+---
+
+## 9. 回归样本：问卷功能 UI 失效模式（2026-12-07/08）
+
+来源：`docs/PRD/2026-12-07-通用问卷平台PRD.md`、12-08 的 8 份问卷 PRD / 技术方案与 `docs/交付报告/2026-12-09-问卷编辑器布局与答卷明细内边距优化交付报告.md`。每条都是「方案没写死 → 实现自由发挥 → 截图返工」的实例；新增页面或重构时逐条对照。
+
+| 失效模式 | 现网证据 | 对应条款 | 应在哪一步拦住 |
+|---|---|---|---|
+| 把 `AppTableCard` 当通用内容容器，正文贴左边界 | `AppTableCard.vue:1-6` `<slot />` 无包裹层；`layout.css` 的 `.table-card` 仅 `padding: 0 0 var(--space-2)`、header 才有 16px；问卷「发布目标」「问卷内容」卡被多轮截图指出「太靠边」 | U1 / U2 | Stage 2 UI 实现规格 + Stage 6 DOM computed |
+| 自绘第二套卡片、规格不一 | `SurveyResultsPanel.vue` 自绘 `question-card`、`<h3>` + `el-table` 直接排列，与查看态子卡 border / radius / padding 不一致 | U2 | Stage 2 决策清单 + 实现自查 §7 |
+| 同一只读内容保留两套模板 | `SurveyEditor.vue` 查看内容区 + 预览弹窗，空态文案「暂无可查看题目 / 暂无可预览题目」两套 | U5 | 方案去重决策 + 实现自查去重扫描 |
+| 页头 / 面包屑 / 返回按钮语义分叉 | `?mode=view` 面包屑仍写「编辑问卷」；结果页按状态显示「返回编辑 / 返回查看」，而全站口径是页面级返回由面包屑承担 | U5 | 方案状态语义表 + 动态面包屑断言 |
+| 控件过宽 / 删除按钮遮挡 / 字号不统一 | 选项行 `80px minmax(0,1fr) 96px 64px`、`max-width:480px`、章节标题与下拉字号不一；1080px 实测折叠头 x=268 而题目卡内容 x=285 | U3 / U4 / U7 | 浏览器 1080px DOM 实测 + 该页静态断言 |
+| 门禁盲区被当成「已验证」 | `designTokens.spec.ts #16` spacing px 只扫 10 个固定文件；`stickyPageHeader.spec.ts` / `listInformationDensity.spec.ts` 未覆盖问卷 5 页；`surveyEditor.spec.ts` 初期只做字符串包含断言 | U3 / U8 / U9 | 方案 §测试计划补页面级断言 + Stage 6 浏览器证据 |
+| 状态驱动的操作入口缺失 | 列表对所有状态显示「编辑 / 结果 / 复制」，已结束仍可编辑、无「查看」；草稿「发布」点击仍跳编辑页 | U5 / U6 | 方案「状态机 × 操作列」矩阵 + 全状态截图 |
+| 反复定点补丁 | 12-08 单日 9 份 PRD / 9 份方案；累计 10 份 PRD / 10 份方案与 6 次提交；最后一轮交付报告仍留「序号列表头两行」未闭环 | §2.5 熔断 | Stage 0 第 2 次同类反馈即回 Stage 1 覆盖审计 |
+
+**判定**：命中任一条即视为「UI 规范未对齐」，不得因 `gate.sh` PASS 或静态断言通过而判定交付完成；按 `SKILL.md §2.5` 回 Stage 1 做模块级覆盖审计。

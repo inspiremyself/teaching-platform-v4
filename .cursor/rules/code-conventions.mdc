@@ -27,9 +27,12 @@ alwaysApply: true
 | `frontend/src/api/**`、`types/**`、`utils/request.ts` | `frontend-api-contract.mdc` |
 | `frontend/package.json`、`*.config.*`、`.github/workflows/**`、`backend/src/test/**` | `toolchain-and-test-conventions.mdc` |
 | 写 / 改技术方案 | `tech-spec-decisive.mdc` + `feature-dev-workflow.mdc` |
+| `docs/PRD/**/*`、`docs/技术方案/**/*`（涉及前端 UI） | `frontend-code-style.mdc §4 U1–U9` + `tech-spec-decisive.mdc` + `feature-dev-workflow.mdc` |
 | 启动 / 联调 / 端口 / 数据目录 | `local-dev-startup.mdc` |
 | 迁移 / 清库 / 覆盖库 / 碰 `data/` | `path-b-data-backup-gate.mdc`、`path-b-no-direct-delete.mdc`、`protect-data-directory.mdc` |
 | `scripts/**`、`docs/运维文档/**` | `ops-docs-and-scripts.mdc` |
+
+前端 UI 规范在**写方案阶段**即须可读：`frontend-code-style.mdc` 的 `globs` 已含 `docs/PRD/**` 与 `docs/技术方案/**`；本总纲只做路由，不复制 §4 U1–U9 条款。
 
 ## 3. 硬约束（只引用，不复制）
 
