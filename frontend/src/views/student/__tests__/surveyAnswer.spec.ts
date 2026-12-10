@@ -4,6 +4,8 @@ import {
   buildSubmitAnswerInputs,
   firstUnansweredQuestion,
   isSurveyReadOnly,
+  questionMeta,
+  unansweredRequiredQuestions,
 } from '@/utils/surveyForm';
 import { SURVEY_QUESTION_TYPE, SURVEY_RENDER_MODE, SURVEY_STATUS } from '@/types/enums';
 import type { SurveyAnswerMap, SurveyQuestionView, SurveySectionView } from '@/types/survey';
@@ -99,13 +101,40 @@ describe('学生问卷作答约束', () => {
     expect(source).toContain('setBreadcrumbLabel(route, detail.value.title)');
   });
 
-  it('页面接入首答定位、只读回看与加载失败文案', () => {
+  it('页面接入未答清单、跳题、只读回看与加载失败文案', () => {
     const source = detailSource();
-    expect(source).toContain('firstUnansweredQuestion');
+    expect(source).toContain('unansweredRequiredQuestions');
     expect(source).toContain('focusQuestion');
     expect(source).toContain('buildSubmitAnswerInputs');
     expect(source).toContain(':readonly="readOnly"');
     expect(source).toContain('问卷加载失败');
+  });
+
+  it('题目元信息展平编号，未答必答题按全局序号列出', () => {
+    const sections: SurveySectionView[] = [
+      { title: '普通', sortOrder: 1, renderMode: SURVEY_RENDER_MODE.LIST,
+        questions: [question(4, SURVEY_QUESTION_TYPE.TEXT, false), question(5, SURVEY_QUESTION_TYPE.TEXT, true)] },
+      ...matrixSections(),
+    ];
+    const metas = questionMeta(sections);
+    expect(metas.map(meta => meta.globalIndex)).toEqual([1, 2, 3, 4, 5]);
+    expect(metas.filter(meta => meta.required).map(meta => meta.id)).toEqual([5, 1, 2, 3]);
+    const unanswered = unansweredRequiredQuestions(sections, { 1: 'A' });
+    expect(unanswered.map(meta => meta.globalIndex)).toEqual([2, 4, 5]);
+    expect(unanswered.map(meta => meta.id)).toEqual([5, 2, 3]);
+  });
+
+  it('题目面板 FAB、抽屉与状态样式由 token 驱动', () => {
+    const source = detailSource();
+    expect(source).toContain('survey-map-fab');
+    expect(source).toContain('survey-map-drawer');
+    expect(source).toContain('survey-map-grid');
+    expect(source).toContain('surveyMapTone');
+    expect(source).toContain('is-optional');
+    expect(source).toContain('还有 ${unanswered.length} 题未作答');
+    expect(source).toContain('必答 {{ questionCount }} 题');
+    expect(source).not.toMatch(/#ecfeff/i);
+    expect(source).toMatch(/font-size: var\(--font-size-/);
   });
 
   it('长问卷提供进度、章节锚点、双提交入口与滚动避让', () => {

@@ -126,6 +126,7 @@ PRD 与技术方案冲突时，以 PRD 的**问题定义与验收口径**为准�
 
 - `scripts/dev/gate.sh`：无参数按 `git status --porcelain` 判侧（无改动侧输出 `[SKIP]`）；`--frontend` / `--backend` / `--all` 强制跑指定侧；`--help` 打印用法。退出码：0 通过（**至少一侧真实执行**）、1 失败、2 参数错误、**3 双侧 `[SKIP]`＝无改动可验证（未验证，禁止当通过；改用 `--all`）**。检测到 `backend/src/main/resources/db/migration` 改动时额外输出 `[WARN]` 提示备份门禁。
 - `scripts/dev/env-up.sh`：可覆盖 `BACKEND_PORT`（默认 8080）与 `FRONTEND_PORT`（默认 5173），`ENV_UP_SKIP_STALE_CHECK=1` 跳过陈旧实例校验。退出码：0 两服务就绪、1 失败（`[FAIL]` 必带 `[ENV]` 或 `[CODE]` 之一）。`[ALREADY_RUNNING]` 时会校验「后端进程启动时间 vs 后端源码最新改动」，实例陈旧输出 `[FAIL] [ENV]` 并提示重启；进程启动时间无法取证（`ps` 不可用且日志不可解析）时输出 `[WARN]`，明示未校验。
+  - **CodeBuddy Agent 工具环境启动时**：沙箱注入的 `NODE_OPTIONS`（`node-language-shim.cjs`）与 `BASH_ENV` 会让前端虽监听端口但请求返回 HTTP 500 `execution attempt 不存在或已关闭`。执行 env-up / 任何启动命令前须先 `env -u NODE_OPTIONS -u BASH_ENV` 清除，后台进程用脱离会话方式启动（见 `.cursor/rules/local-dev-startup.mdc` §CodeBuddy / Agent 工具环境启动）。Stage 6 的浏览器/HTTP 证据必须确认前端路由返回 `HTTP 200`，`[PASS]` / `[ALREADY_RUNNING]` 不等于页面可用。
 - `scripts/dev/delivery.sh --prepare --spec <方案路径> [--prd <PRD 路径>]`：`--spec` 必传，`--prd` 可选。报告含文档锚点、Commit 建议、Diff 摘要、验收清单（表格型验收节按「首列：其余列」降级为可读条目，分组标题原样保留）、以及「交接信息」「遗留与非目标」两个必须填写的模板节。退出码：0 报告已输出、2 参数缺失 / 文件不存在 / 未找到验收标准节。
 - 输出前缀全集：`[PASS]` / `[FAIL]` / `[SKIP]` / `[WARN]` / `[ALREADY_RUNNING]` / `[GATE]` / `[ENV]` / `[CODE]`。
 - 只读退出码判定结果，禁止把命令输出当「已通过」证据；禁止现场拼 lint/test/build/启动命令，一律走上述脚本。

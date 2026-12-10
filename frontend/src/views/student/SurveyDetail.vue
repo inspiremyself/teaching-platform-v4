@@ -19,7 +19,7 @@
       <AppToolbarCard>
         <div class="student-survey-detail-toolbar">
           <div class="student-survey-detail-progress">
-            <span>共 {{ questionCount }} 题，已答 {{ answeredCount }} 题</span>
+            <span>必答 {{ questionCount }} 题，已答 {{ answeredCount }} 题</span>
             <el-progress :percentage="progressPercent" :show-text="false" />
           </div>
           <el-button v-if="!readOnly" type="primary" :loading="submitting" @click="submit">提交问卷</el-button>
@@ -86,16 +86,57 @@
 
       <AppToolbarCard v-if="detail.sections.length">
         <div class="student-survey-detail-toolbar">
-          <span>共 {{ questionCount }} 题，已答 {{ answeredCount }} 题</span>
+          <span>必答 {{ questionCount }} 题，已答 {{ answeredCount }} 题</span>
           <el-button v-if="!readOnly" type="primary" :loading="submitting" @click="submit">提交问卷</el-button>
         </div>
       </AppToolbarCard>
+    </template>
+
+    <template v-if="!readOnly && questionMetas.length">
+      <button
+        type="button"
+        class="survey-map-fab"
+        :aria-expanded="mapOpen ? 'true' : 'false'"
+        @click="toggleMap"
+      >
+        <span class="material-symbols-outlined">grid_view</span>题目导航
+      </button>
+      <section v-if="mapOpen" class="survey-map-drawer" aria-label="题目导航">
+        <header class="survey-map-drawer__header">
+          <h3>题目导航</h3>
+          <span>{{ progressPercent }}%</span>
+          <button type="button" class="survey-map-drawer__close" @click="mapOpen = false">关闭</button>
+        </header>
+        <div class="survey-map-progress"><div class="survey-map-progress__fill" :style="{ width: `${progressPercent}%` }"></div></div>
+        <div class="survey-map-grid">
+          <button
+            v-for="meta in questionMetas"
+            :key="meta.globalIndex"
+            type="button"
+            class="survey-map-item"
+            :class="surveyMapTone(meta)"
+            :aria-label="`第 ${meta.globalIndex} 题`"
+            @click="goToQuestion(meta)"
+          >{{ meta.globalIndex }}</button>
+        </div>
+        <div class="survey-map-legend">
+          <span><i class="survey-map-dot survey-map-dot--done"></i>已答</span>
+          <span><i class="survey-map-dot survey-map-dot--current"></i>当前题</span>
+          <span><i class="survey-map-dot survey-map-dot--empty"></i>未答</span>
+          <span><i class="survey-map-dot survey-map-dot--optional"></i>选填</span>
+        </div>
+        <div class="survey-map-stats">
+          <div><span>必答总数</span><strong>{{ questionCount }}</strong></div>
+          <div><span>已答</span><strong>{{ answeredCount }}</strong></div>
+          <div><span>未答</span><strong>{{ unansweredCount }}</strong></div>
+        </div>
+      </section>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
@@ -112,13 +153,16 @@ import { ApiError } from '@/utils/request';
 import { SURVEY_QUESTION_TYPE } from '@/types/enums';
 import {
   buildSubmitAnswerInputs,
-  firstUnansweredQuestion,
+  hasSurveyAnswer,
   isMatrixSection,
   isSurveyReadOnly,
+  questionMeta,
   surveyStatusLabel,
   surveyStatusTone,
+  unansweredRequiredQuestions,
 } from '@/utils/surveyForm';
 import type { SurveyAnswerMap, SurveyAnswerValue, SurveyDetailView } from '@/types/survey';
+import type { SurveyQuestionMeta } from '@/utils/surveyForm';
 
 const route = useRoute();
 const authStore = useAuthStore();
@@ -132,16 +176,25 @@ const studentNo = computed(() => detail.value?.studentNo || authStore.user?.user
 const readOnly = computed(() => isSurveyReadOnly(detail.value));
 const surveyId = computed(() => route.params.id as string);
 const questions = computed(() => (detail.value?.sections ?? []).flatMap(section => section.questions));
-const questionCount = computed(() => questions.value.length);
-const answeredCount = computed(() =>
-  questions.value.filter(question => {
-    const value = answers.value[question.id ?? -1];
-    return Array.isArray(value) ? value.length > 0 : typeof value === 'string' && value.trim().length > 0;
-  }).length,
-);
+const questionMetas = computed(() => questionMeta(detail.value?.sections ?? []));
+const requiredMetas = computed(() => questionMetas.value.filter(meta => meta.required));
+const questionCount = computed(() => requiredMetas.value.length);
+const answeredCount = computed(() => requiredMetas.value.filter(meta => {
+  const question = questions.value[meta.globalIndex - 1];
+  return question ? hasSurveyAnswer(question, answers.value[meta.id ?? -1]) : false;
+}).length);
+const unansweredCount = computed(() => Math.max(questionCount.value - answeredCount.value, 0));
 const progressPercent = computed(() =>
   questionCount.value ? Math.round((answeredCount.value / questionCount.value) * 100) : 0,
 );
+const mapOpen = ref(false);
+const currentQuestionIndex = ref(1);
+watch(readOnly, value => {
+  if (value) {
+    mapOpen.value = false;
+    currentQuestionIndex.value = 1;
+  }
+});
 const sectionAnchors = computed(() =>
   (detail.value?.sections ?? []).map((section, index) => ({
     index,
@@ -168,8 +221,30 @@ const loadDetail = async () => {
   }
 };
 
+const surveyMapTone = (meta: SurveyQuestionMeta): string => {
+  if (meta.globalIndex === currentQuestionIndex.value) return 'is-current';
+  if (!meta.required) return 'is-optional';
+  const question = questions.value[meta.globalIndex - 1];
+  return question && hasSurveyAnswer(question, answers.value[meta.id ?? -1]) ? 'is-done' : 'is-empty';
+};
+
+const toggleMap = () => {
+  mapOpen.value = !mapOpen.value;
+};
+
+const goToQuestion = (meta: SurveyQuestionMeta) => {
+  currentQuestionIndex.value = meta.globalIndex;
+  mapOpen.value = false;
+  focusQuestion(meta.id);
+};
+
+const closeMapOnEscape = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && mapOpen.value) mapOpen.value = false;
+};
+
 onUnmounted(() => {
   clearBreadcrumbLabel(route);
+  window.removeEventListener('keydown', closeMapOnEscape);
 });
 
 const onAnswer = (questionId: number | undefined, value: SurveyAnswerValue) => {
@@ -189,10 +264,12 @@ const focusQuestion = (questionId: number | null) => {
 
 const submit = async () => {
   if (!detail.value || readOnly.value) return;
-  const unanswered = firstUnansweredQuestion(detail.value.sections, answers.value);
-  if (unanswered !== null) {
-    ElMessage.error('请先完成首个未答题目');
-    focusQuestion(unanswered);
+  const unanswered = unansweredRequiredQuestions(detail.value.sections, answers.value);
+  if (unanswered.length) {
+    const labels = unanswered.slice(0, 8).map(meta => meta.globalIndex).join('、');
+    const suffix = unanswered.length > 8 ? ' 等' : '';
+    ElMessage.error(`还有 ${unanswered.length} 题未作答：第 ${labels} 题${suffix}`);
+    focusQuestion(unanswered[0].id);
     return;
   }
   const overLimit = questions.value.find(question =>
@@ -229,7 +306,10 @@ const submit = async () => {
   }
 };
 
-onMounted(loadDetail);
+onMounted(() => {
+  window.addEventListener('keydown', closeMapOnEscape);
+  void loadDetail();
+});
 </script>
 
 <style scoped>
@@ -286,5 +366,173 @@ onMounted(loadDetail);
 .student-survey-detail__source {
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
+}
+
+.student-survey-detail-page > .app-toolbar-card:last-of-type {
+  padding-bottom: var(--space-6);
+}
+
+.survey-map-fab {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-mobile-nav);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.survey-map-drawer {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-5);
+  z-index: var(--z-mobile-nav);
+  display: flex;
+  width: min(320px, calc(100vw - var(--space-4) * 2));
+  max-height: 60vh;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.survey-map-drawer__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.survey-map-drawer__header h3 {
+  flex: 1;
+}
+
+.survey-map-drawer__header span {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.survey-map-drawer__close {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.survey-map-progress {
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+}
+
+.survey-map-progress__fill {
+  height: 100%;
+  background: var(--color-brand-teacher);
+}
+
+.survey-map-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.survey-map-item {
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.survey-map-item.is-done {
+  border-color: var(--color-brand-teacher);
+  background: var(--color-brand-teacher);
+  color: var(--color-text-inverse);
+}
+
+.survey-map-item.is-current {
+  border: 2px solid var(--color-brand-teacher-accent);
+  background: var(--color-brand-teacher-soft);
+  color: var(--color-brand-teacher);
+}
+
+.survey-map-item.is-empty {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.survey-map-item.is-optional {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+}
+
+.survey-map-legend,
+.survey-map-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.survey-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.survey-map-dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+.survey-map-dot--done { background: var(--color-brand-teacher); }
+.survey-map-dot--current { background: var(--color-brand-teacher-accent); }
+.survey-map-dot--empty { background: var(--color-surface-muted); }
+.survey-map-dot--optional { background: var(--color-border); }
+
+.survey-map-stats {
+  justify-content: space-between;
+}
+
+.survey-map-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.survey-map-stats strong {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+}
+
+@media (max-width: 768px) {
+  .survey-map-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .survey-map-fab {
+    bottom: calc(var(--space-6) * 6);
+  }
+
+  .survey-map-drawer {
+    bottom: calc(var(--space-6) * 6 + var(--control-height-md));
+  }
 }
 </style>

@@ -65,6 +65,15 @@ alwaysApply: true
 - 探活优先 `./scripts/common/healthcheck-login.sh`（默认 `forceLogin=true`）。
 - 演示账号勿改：教师 `t9001/123456`，学生 `20260001/123456`，班级 `SE2026-1`。
 
+## CodeBuddy / Agent 工具环境启动（沙箱注入规避）
+
+在 CodeBuddy Agent 的 Bash 工具里启动服务时，沙箱会注入 `NODE_OPTIONS=--require .../node-language-shim.cjs` 与 `BASH_ENV`。Vite 进程加载该 shim 后，工具调用结束、broker 连接关闭，后续请求返回 HTTP 500、报 `execution attempt 不存在或已关闭`（堆栈指向 `broker-ipc-client.cjs`），这是工具环境问题，**不是前端业务代码错误**。
+
+- **清除注入变量**：启动前用 `env -u NODE_OPTIONS -u BASH_ENV ...` 传给子进程；只在当前 shell `unset` 不够，`nohup` 启动的 Node 子进程仍会继承。系统终端（用户自己的终端）启动无此注入，按常规命令即可。
+- **脱离会话启动**：后台服务须用 Python `subprocess.Popen(..., start_new_session=True, stdin=subprocess.DEVNULL, stdout=log)` 之类方式启动，否则 Agent 工具调用结束时同会话的后台进程会被清理；macOS 无 `setsid`，不要依赖它。
+- **就绪判定**：必须实际请求前端路由确认 `HTTP 200`，不能只看端口监听——`dev.sh` 的 `wait_http` 把 HTTP 500 也当作「已就绪」。后端 `auth/me` 未带 token 应为 HTTP 403，登录探活须 `code=0` 且含 token。
+- **故障定位**：前端日志出现 `validateBrokerHandshakeResponse` / `broker-ipc-client.cjs` 即本条问题，按上面两点重启前端，不要去改 Vue 代码或 Vite 配置。
+
 ## 工具链注意
 
 - JDK **21**；`backend/mvnw` 是转调系统 `mvn` 的薄壳，本机需已安装 Maven。

@@ -128,13 +128,54 @@ export const remainingSelections = (
   return Math.max(0, maxSelect - selected.length);
 };
 
-const hasAnswer = (question: SurveyQuestionView, value: SurveyAnswerValue): boolean => {
+export const hasSurveyAnswer = (question: SurveyQuestionView, value: SurveyAnswerValue): boolean => {
   if (question.type === SURVEY_QUESTION_TYPE.MULTI) {
     return Array.isArray(value) && value.length > 0;
   }
   if (typeof value !== 'string') return false;
   return value.trim().length > 0;
 };
+
+const hasAnswer = hasSurveyAnswer;
+
+export interface SurveyQuestionMeta {
+  id: number | null;
+  globalIndex: number;
+  required: boolean;
+  sectionIndex: number;
+  questionIndex: number;
+}
+
+/** 展平全部题目并从 1 开始全局编号；MATRIX 章节题目恒必填。 */
+export function questionMeta(sections: SurveySectionView[]): SurveyQuestionMeta[] {
+  let globalIndex = 0;
+  return sections.flatMap((section, sectionIndex) =>
+    section.questions.map((question, questionIndex) => {
+      globalIndex += 1;
+      return {
+        id: question.id ?? null,
+        globalIndex,
+        required: isMatrixSection(section.renderMode) ? true : question.required,
+        sectionIndex,
+        questionIndex,
+      };
+    }),
+  );
+}
+
+/** 提交前未答必答题清单，按全局序号升序。 */
+export function unansweredRequiredQuestions(
+  sections: SurveySectionView[],
+  answers: SurveyAnswerMap,
+): SurveyQuestionMeta[] {
+  const metas = questionMeta(sections);
+  return metas.filter(meta => {
+    if (!meta.required) return false;
+    const section = sections[meta.sectionIndex];
+    const question = section?.questions[meta.questionIndex];
+    return !question || !hasAnswer(question, answers[meta.id ?? -1]);
+  });
+}
 
 /** 未答定位：MATRIX 全行必填，普通章节只看 required。 */
 export function firstUnansweredQuestion(
