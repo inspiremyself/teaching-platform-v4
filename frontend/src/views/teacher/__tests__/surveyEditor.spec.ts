@@ -299,17 +299,19 @@ describe('教师问卷编辑器约束', () => {
     expect(layout).not.toContain('survey-results-page__table-body');
   });
 
-  it('非表格区块统一使用 AppSectionCard，保留表格容器使用 AppTableCard', () => {
+  it('非表格区块统一使用 AppSectionCard，学生列表 Tab 与表格容器除外', () => {
     const sectionConsumers = [
       '../SurveyEditor.vue',
       '../components/survey/SurveyResultsPanel.vue',
-      '../../student/Surveys.vue',
       '../../student/SurveyDetail.vue',
     ];
     for (const path of sectionConsumers) {
       const component = source(path);
       expect(component).toContain('AppSectionCard');
     }
+    const studentList = source('../../student/Surveys.vue');
+    expect(studentList).toContain('<el-tabs');
+    expect(studentList).not.toContain('AppSectionCard');
     const editor = source('../SurveyEditor.vue');
     expect(editor).not.toContain('<AppTableCard>');
     const results = source('../SurveyResults.vue');

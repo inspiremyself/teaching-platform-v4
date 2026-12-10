@@ -30,14 +30,18 @@ describe('问卷题型渲染器注册表', () => {
     expect(code).toContain("'update:modelValue': [value: string]");
   });
 
-  it('多选渲染器仅在可编辑态显示剩余可选数', () => {
+  it('多选渲染器按排他态动态提示并禁用其他项', () => {
     const code = source('../renderers/MultiChoiceRenderer.vue');
     expect(code).toContain('el-checkbox-group');
     expect(code).toContain('v-if="!readonly" class="survey-multi__hint"');
-    expect(code).toContain('还可选择 {{ remaining }} 项');
+    expect(code).toContain('{{ hintText }}');
+    expect(code).toContain('exclusiveLabel && !exclusiveSelected');
+    expect(code).toContain('已选择排他项「${exclusiveLabel.value}」，其他选项不可同时选择');
+    expect(code).toContain('还可选择 ${remaining.value} 项');
+    expect(code).toContain(':disabled="isOptionDisabled(option.key)"');
+    expect(code).toContain('props.readonly || (exclusiveSelected.value && key !== props.question.exclusiveOptionKey)');
     expect(code).toContain(':aria-label="`${question.stem}，${option.label}`"');
     expect(code).toContain('class="survey-sr-only">{{ question.stem }}，</span>');
-    expect(code).toContain(':disabled="readonly"');
     expect(code).toContain('applyMultiSelection');
   });
 

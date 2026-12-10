@@ -1,9 +1,8 @@
 <template>
   <div class="survey-multi">
     <div v-if="!readonly" class="survey-multi__hint">
-      <span v-if="question.maxSelect">还可选择 {{ remaining }} 项</span>
-      <span v-else>可多选</span>
-      <span v-if="exclusiveLabel" class="survey-multi__exclusive">含排他项：{{ exclusiveLabel }}</span>
+      <span>{{ hintText }}</span>
+      <span v-if="exclusiveLabel && !exclusiveSelected" class="survey-multi__exclusive">含排他项：{{ exclusiveLabel }}</span>
     </div>
     <el-checkbox-group
       :model-value="selected"
@@ -15,6 +14,7 @@
           v-for="option in question.options"
           :key="option.key"
           :value="option.key"
+          :disabled="isOptionDisabled(option.key)"
           :aria-label="`${question.stem}，${option.label}`"
         >
           <span class="survey-sr-only">{{ question.stem }}，</span>{{ option.label }}
@@ -45,6 +45,17 @@ const remaining = computed(() => remainingSelections(props.question.maxSelect, s
 const exclusiveLabel = computed(() =>
   props.question.options.find(option => option.key === props.question.exclusiveOptionKey)?.label ?? '',
 );
+const exclusiveSelected = computed(() =>
+  Boolean(props.question.exclusiveOptionKey) && selected.value.includes(props.question.exclusiveOptionKey!),
+);
+const hintText = computed(() => {
+  if (exclusiveSelected.value) {
+    return `已选择排他项「${exclusiveLabel.value}」，其他选项不可同时选择`;
+  }
+  return props.question.maxSelect ? `还可选择 ${remaining.value} 项` : '可多选';
+});
+const isOptionDisabled = (key: string): boolean =>
+  props.readonly || (exclusiveSelected.value && key !== props.question.exclusiveOptionKey);
 
 const onChange = (value: unknown) => {
   const next = Array.isArray(value) ? value.filter(item => typeof item === 'string') : [];

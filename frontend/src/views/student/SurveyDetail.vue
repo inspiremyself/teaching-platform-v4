@@ -5,14 +5,17 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1 class="text-page-title">{{ detail?.title ?? '问卷详情' }}</h1>
-            <p v-if="detail?.description">{{ detail.description }}</p>
+            <p
+              v-for="paragraph in descriptionParagraphs"
+              :key="paragraph.label"
+              class="student-survey-detail__description"
+            ><span class="student-survey-detail__description-label">{{ paragraph.label }}：</span>{{ paragraph.text }}</p>
           </div>
           <div class="workbench-header__actions">
             <AppStatusTag :tone="surveyStatusTone(detail?.status ?? '')" :label="surveyStatusLabel(detail?.status ?? '')" />
           </div>
         </div>
         <div class="workbench-meta">
-          <span class="workbench-meta__item">学号：<strong>{{ studentNo }}</strong>（登录绑定，只读）</span>
           <span class="workbench-meta__item">有效期：{{ formatDateTime(detail?.startAt, { fallback: '不限' }) }} 至 {{ formatDateTime(detail?.endAt, { fallback: '不限' }) }}</span>
         </div>
       </section>
@@ -108,16 +111,24 @@
           <button type="button" class="survey-map-drawer__close" @click="mapOpen = false">关闭</button>
         </header>
         <div class="survey-map-progress"><div class="survey-map-progress__fill" :style="{ width: `${progressPercent}%` }"></div></div>
-        <div class="survey-map-grid">
-          <button
-            v-for="meta in questionMetas"
-            :key="meta.globalIndex"
-            type="button"
-            class="survey-map-item"
-            :class="surveyMapTone(meta)"
-            :aria-label="`第 ${meta.globalIndex} 题`"
-            @click="goToQuestion(meta)"
-          >{{ meta.globalIndex }}</button>
+        <div class="survey-map-groups">
+          <div v-for="group in surveyMapGroups" :key="group.key" class="survey-map-group">
+            <h4 class="survey-map-group__title">{{ group.title }}</h4>
+            <div class="survey-map-grid">
+              <button
+                v-for="item in group.metas"
+                :key="item.meta.globalIndex"
+                type="button"
+                class="survey-map-item"
+                :class="surveyMapTone(item.meta)"
+                :aria-label="`第 ${item.meta.globalIndex} 题`"
+                @click="goToQuestion(item.meta)"
+              >
+                <span class="survey-map-item__index">{{ item.meta.globalIndex }}</span>
+                <span class="survey-map-item__type">{{ item.typeLabel }}</span>
+              </button>
+            </div>
+          </div>
         </div>
         <div class="survey-map-legend">
           <span><i class="survey-map-dot survey-map-dot--done"></i>已答</span>
@@ -139,7 +150,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
+import { clearBreadcrumbLabel } from '@/router/breadcrumb';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
@@ -147,7 +158,6 @@ import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import MatrixSection from '@/components/survey/MatrixSection.vue';
 import { resolveRenderer } from '@/components/survey/renderers';
 import { getStudentSurveyDetail, submitStudentSurvey } from '@/api/surveys';
-import { useAuthStore } from '@/stores/auth';
 import { formatDateTime } from '@/utils/format';
 import { ApiError } from '@/utils/request';
 import { SURVEY_QUESTION_TYPE } from '@/types/enums';
@@ -157,6 +167,8 @@ import {
   isMatrixSection,
   isSurveyReadOnly,
   questionMeta,
+  surveyDescriptionParagraphs,
+  surveyQuestionTypeLabel,
   surveyStatusLabel,
   surveyStatusTone,
   unansweredRequiredQuestions,
@@ -165,14 +177,13 @@ import type { SurveyAnswerMap, SurveyAnswerValue, SurveyDetailView } from '@/typ
 import type { SurveyQuestionMeta } from '@/utils/surveyForm';
 
 const route = useRoute();
-const authStore = useAuthStore();
 const detail = ref<SurveyDetailView | null>(null);
 const answers = ref<SurveyAnswerMap>({});
 const loading = ref(false);
 const submitting = ref(false);
 const loadError = ref('');
 
-const studentNo = computed(() => detail.value?.studentNo || authStore.user?.username || '');
+const descriptionParagraphs = computed(() => surveyDescriptionParagraphs(detail.value?.description));
 const readOnly = computed(() => isSurveyReadOnly(detail.value));
 const surveyId = computed(() => route.params.id as string);
 const questions = computed(() => (detail.value?.sections ?? []).flatMap(section => section.questions));
@@ -201,6 +212,18 @@ const sectionAnchors = computed(() =>
     title: section.title || `第 ${index + 1} 节`,
   })),
 );
+const surveyMapGroups = computed(() =>
+  (detail.value?.sections ?? []).map((section, sectionIndex) => ({
+    key: section.id ?? sectionIndex,
+    title: sectionAnchors.value[sectionIndex]?.title ?? `第 ${sectionIndex + 1} 节`,
+    metas: questionMetas.value
+      .filter(meta => meta.sectionIndex === sectionIndex)
+      .map(meta => ({
+        meta,
+        typeLabel: surveyQuestionTypeLabel(section, section.questions[meta.questionIndex]),
+      })),
+  })).filter(group => group.metas.length > 0),
+);
 
 const loadDetail = async () => {
   loading.value = true;
@@ -208,7 +231,6 @@ const loadDetail = async () => {
   clearBreadcrumbLabel(route);
   try {
     detail.value = await getStudentSurveyDetail(surveyId.value);
-    setBreadcrumbLabel(route, detail.value.title);
     answers.value = Object.fromEntries(
       (detail.value.answers ?? [])
         .filter(answer => answer.questionId != null)
@@ -315,6 +337,17 @@ onMounted(() => {
 <style scoped>
 .student-survey-detail__error {
   padding: var(--space-5);
+}
+
+.student-survey-detail__description {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-caption);
+  white-space: pre-line;
+}
+
+.student-survey-detail__description-label {
+  font-weight: var(--font-weight-medium);
 }
 
 .student-survey-detail-toolbar {
@@ -441,6 +474,24 @@ onMounted(() => {
   background: var(--color-brand-teacher);
 }
 
+.survey-map-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.survey-map-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.survey-map-group__title {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
 .survey-map-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -448,13 +499,26 @@ onMounted(() => {
 }
 
 .survey-map-item {
-  aspect-ratio: 1;
+  display: flex;
+  min-height: var(--control-height-lg);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
   cursor: pointer;
+}
+
+.survey-map-item__index {
+  font-size: var(--font-size-sm);
+}
+
+.survey-map-item__type {
+  font-size: var(--font-size-xs);
 }
 
 .survey-map-item.is-done {

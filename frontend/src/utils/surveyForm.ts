@@ -138,6 +138,37 @@ export const hasSurveyAnswer = (question: SurveyQuestionView, value: SurveyAnswe
 
 const hasAnswer = hasSurveyAnswer;
 
+/** 题目导航题型短标：MATRIX 章节统一显示量表，其余题型按 question.type 映射。 */
+export function surveyQuestionTypeLabel(
+  section: SurveySectionView,
+  question: SurveyQuestionView,
+): string {
+  if (section.renderMode === SURVEY_RENDER_MODE.MATRIX) return '量表';
+  if (question.type === SURVEY_QUESTION_TYPE.SINGLE) return '单选';
+  if (question.type === SURVEY_QUESTION_TYPE.MULTI) return '多选';
+  if (question.type === SURVEY_QUESTION_TYPE.TEXT) return '文本';
+  return '其他';
+}
+
+export interface SurveyDescriptionParagraph {
+  label: string;
+  text: string;
+}
+
+/** 问卷说明按“填写说明”标记拆分；无标记时保留为单段，不改写存储文案。 */
+export function surveyDescriptionParagraphs(description?: string | null): SurveyDescriptionParagraph[] {
+  const raw = (description ?? '').trim();
+  if (!raw) return [];
+  const parts = raw.split(/填写说明[:：]?\s*/);
+  if (parts.length > 1) {
+    return [
+      { label: '问卷用途', text: parts[0].trim() },
+      { label: '填写说明', text: parts.slice(1).join('').trim() },
+    ];
+  }
+  return [{ label: '问卷说明', text: raw }];
+}
+
 export interface SurveyQuestionMeta {
   id: number | null;
   globalIndex: number;

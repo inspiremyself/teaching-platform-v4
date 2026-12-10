@@ -575,7 +575,7 @@ describe('设计体系门禁', () => {
     const normalizeLabel = (body: string): string => {
       const compact = body.replace(/\s+/g, ' ').trim();
       if (compact.includes('section.title')) return '章节锚点';
-      if (compact.includes('group.key')) return '填写/查看';
+      if (compact.includes('group.key') || compact.includes('item.actionLabel')) return '填写/查看';
       return compact;
     };
     const variantOf = (head: string): string => {

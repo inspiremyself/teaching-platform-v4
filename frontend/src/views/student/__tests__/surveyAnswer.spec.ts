@@ -5,6 +5,8 @@ import {
   firstUnansweredQuestion,
   isSurveyReadOnly,
   questionMeta,
+  surveyDescriptionParagraphs,
+  surveyQuestionTypeLabel,
   unansweredRequiredQuestions,
 } from '@/utils/surveyForm';
 import { SURVEY_QUESTION_TYPE, SURVEY_RENDER_MODE, SURVEY_STATUS } from '@/types/enums';
@@ -12,6 +14,8 @@ import type { SurveyAnswerMap, SurveyQuestionView, SurveySectionView } from '@/t
 
 const detailSource = (): string =>
   readFileSync(new URL('../SurveyDetail.vue', import.meta.url), 'utf8');
+const listSource = (): string =>
+  readFileSync(new URL('../Surveys.vue', import.meta.url), 'utf8');
 
 const question = (
   id: number,
@@ -98,7 +102,8 @@ describe('学生问卷作答约束', () => {
     expect(source).toContain('ApiError');
     expect(source).toContain("error.message.includes('该问卷已提交')");
     expect(source).toContain('await loadDetail()');
-    expect(source).toContain('setBreadcrumbLabel(route, detail.value.title)');
+    expect(source).not.toContain('setBreadcrumbLabel');
+    expect(source).toContain('clearBreadcrumbLabel');
   });
 
   it('页面接入未答清单、跳题、只读回看与加载失败文案', () => {
@@ -148,5 +153,62 @@ describe('学生问卷作答约束', () => {
     expect(source).toContain('scroll-margin-top: var(--sticky-page-offset)');
     expect(source).toContain('formatDateTime');
     expect(source).toContain('behavior: \'smooth\'');
+  });
+
+  it('题型短标按 MATRIX章节与题型映射，未知题型不崩溃', () => {
+    const section: SurveySectionView = {
+      title: '普通',
+      sortOrder: 1,
+      renderMode: SURVEY_RENDER_MODE.LIST,
+      questions: [
+        question(1, SURVEY_QUESTION_TYPE.SINGLE),
+        question(2, SURVEY_QUESTION_TYPE.MULTI),
+        question(3, SURVEY_QUESTION_TYPE.TEXT),
+      ],
+    };
+    expect(surveyQuestionTypeLabel(section, section.questions[0])).toBe('单选');
+    expect(surveyQuestionTypeLabel(section, section.questions[1])).toBe('多选');
+    expect(surveyQuestionTypeLabel(section, section.questions[2])).toBe('文本');
+    expect(surveyQuestionTypeLabel(matrixSections()[0], question(9))).toBe('量表');
+    expect(surveyQuestionTypeLabel(section, {
+      ...question(10),
+      type: 'UNKNOWN' as SurveyQuestionView['type'],
+    })).toBe('其他');
+  });
+
+  it('问卷说明按填写说明标记分段，无标记时单段回退', () => {
+    expect(surveyDescriptionParagraphs('亲爱的同学：本问卷用于改进课程。 填写说明：学号为必填项。')).toEqual([
+      { label: '问卷用途', text: '亲爱的同学：本问卷用于改进课程。' },
+      { label: '填写说明', text: '学号为必填项。' },
+    ]);
+    expect(surveyDescriptionParagraphs('请如实填写')).toEqual([
+      { label: '问卷说明', text: '请如实填写' },
+    ]);
+    expect(surveyDescriptionParagraphs('')).toEqual([]);
+  });
+
+  it('详情页头去学号与动态标题覆盖，说明分段与章节导航落地', () => {
+    const source = detailSource();
+    expect(source).not.toContain('学号：<strong>');
+    expect(source).not.toContain('const studentNo');
+    expect(source).toContain('surveyDescriptionParagraphs');
+    expect(source).toContain('student-survey-detail__description-label');
+    expect(source).toContain('surveyMapGroups');
+    expect(source).toContain('survey-map-group__title');
+    expect(source).toContain('survey-map-item__type');
+  });
+
+  it('学生列表以状态 Tab 切换，不再渲染四段分组卡', () => {
+    const source = listSource();
+    expect(source).toContain('el-tabs');
+    expect(source).toContain('v-model="activeTab"');
+    expect(source).toContain('class="student-surveys-tabs"');
+    expect(source).toContain("activeTab = ref('all')");
+    for (const key of ['all', 'todo', 'ongoing', 'submitted', 'closed']) {
+      expect(source).toContain(key);
+    }
+    expect(source).toContain('AppEmptyState');
+    expect(source).not.toContain('AppSectionCard');
+    expect(source).not.toContain('<h2>{{ group.label }}</h2>');
   });
 });
