@@ -4,7 +4,7 @@ description: >-
   Iterative self-review and fix until convergence (new issues per round ≤2, ideally 0).
   **Invoked by** `feature-delivery-pipeline` after PRD drafting (Stage 1.5, PRD 模式),
   after drafting a tech spec (Stage 2, 方案模式), and after implementation (Stage 4, 实现模式);
-  also when the user says 自查 PRD/自查方案/对照方案自查实现. Read this SKILL fully before
+  also when the user says 自查并修正/自查 PRD/自查方案/对照方案自查实现. Read this SKILL fully before
   each review round — do not rely on the workflow rule summary alone. Routes to PRD-mode,
   spec-mode or implementation-mode from context.
 ---
@@ -22,7 +22,7 @@ description: >-
 | Stage 4 编码写完 | **实现模式**（§4） | Stage 5 门禁、声称可验收 |
 | Stage 5 / 6 验证失败 | **实现模式**（§4） | 口头宣称已修好（问题点重新计数） |
 
-用户口头触发（`/self-review-and-fix`、`自查 PRD`、`自查方案`、`对照方案自查实现` 等）：先 §0 判定模式，再执行对应章节。
+用户口头触发（`/self-review-and-fix`、`自查并修正`、`自查 PRD`、`自查方案`、`对照方案自查实现` 等）：先 §0 判定模式，再执行对应章节。
 
 ---
 
@@ -33,7 +33,7 @@ description: >-
 | 模式 | 触发信号（满足任一） |
 |------|----------------------|
 | **PRD 模式** | `feature-delivery-pipeline` Stage 1 已写出 / 更新 `docs/PRD/*.md`；上一轮在起草 / 修订 PRD；用户说「自查 PRD」「PRD 定稿前检查」；尚无对应技术方案 diff |
-| **方案模式** | `feature-delivery-pipeline` Stage 2 方案写完；上一轮在起草 / 修订 `docs/技术方案/*.md`；用户说「自查方案」「审阅方案」「方案定稿前检查」；PRD 已自查收敛；尚无对应实现 diff |
+| **方案模式** | `feature-delivery-pipeline` Stage 2 方案写完；上一轮在起草 / 修订 `docs/技术方案/*.md`、`.cursor/rules/*.mdc` 或 `.cursor/skills/*/SKILL.md` 等规范文档；用户说「自查并修正」「自查方案」「审阅方案」「方案定稿前检查」；PRD 已自查收敛；尚无对应实现 diff |
 | **实现模式** | `feature-delivery-pipeline` Stage 4 编码写完或 Stage 5 / 6 验证失败；上一轮在改前后端 / 测试代码；用户说「对照技术方案自查实现」「实现自查」；git diff 或对话中已有方案对照编码 |
 
 **无法判定时**：若 PRD 刚落盘且方案未起草 → PRD 模式；若存在未收敛方案且用户未开写码 → 方案模式；若已有实现改动且存在已定稿方案 → 实现模式；仍不清则向用户确认一句。
@@ -91,12 +91,14 @@ PRD自查第 N 轮
 
 **必读**：`tech-spec-decisive.mdc`、目标方案全文、已收敛 PRD、`feature-delivery-pipeline/SKILL.md` §2.2。
 
+**规范文档（`.cursor/rules/*.mdc` / `.cursor/skills/*/SKILL.md`）自查**：走方案模式，但把 §3.1 第 1–2 步替换为「决策/条款逐条核对」：本轮改动条款与 `code-conventions.mdc` 及上下游规则/skill 是否口径一致；文中所有 `§N.N` / 文件 / 脚本 / 目录引用是否真实存在且指向正确章节；枚举型清单（如透镜数、阶段数、模板编号、工作包字段数）与实际条目数是否一致；触发词与模式判定表是否互认。§3.2 现网对照在规范文档模式下即上述引用/路径核对（Flyway 序号、API、种子账号等代码类对照项不适用则跳过）；§3.3 九透镜照常执行；输出模板仍用 §3.5。
+
 ### 3.1 每轮动作（按序执行，不可跳步）
 
 1. **决策清单逐行**：入口、API、鉴权、边界、验收、非目标 — 每行能在正文找到唯一展开，且与 §测试计划 / §验收标准 / §实施顺序 可互指；并与 PRD 的 G / FR 编号逐条对齐。**逐行核对「来源决策卡」列：曾有多解的决策必须有 `PRD §决策记录 Qn` 或 `授权直接推进:Qn`（含授权原话），Q 行必须有开发者选择；无 Q 编号 / 无选择 / 留多路径计为阻塞点。** 前端 UI 变更（新增 / 重构 / 视觉反馈）还要逐行核对「UI 规范对齐矩阵」：每条 I 编号必须有唯一 D 编号、具体组件 / token / 布局 / 状态口径、改动文件、验收项与验证方式，缺项计为问题点。
 2. **执行规格与工作包逐项核对**（方案模式必做）：按 `tech-spec-decisive.mdc` §13–§15 检查典型交互流程、数据库设计、接口清单 A1–An、前端落点、测试计划是否写到可执行粒度；核对 W1–Wn 每包固定字段、包间依赖、允许 / 禁止修改文件、覆盖映射（G / FR / D / A / DB / I ↔ W）与完成定义。工作包缺字段、粒度过粗（通常 >8 文件且无拆分理由 / >15 文件未决策卡确认）、无测试或验收命令、存在孤儿需求 / 孤儿编号均为阻塞点，当场回写方案。
 3. **现网对照**（§3.2）：验证方案「现状/迁移/删除」假设与仓库一致；发现矛盾优先改方案。
-4. **七透镜扫漏**（§3.3）：专抓「写得像定了、实现仍会猜」的缺口，含前端 UI 规格透镜。
+4. **九透镜扫漏**（§3.3）：专抓「写得像定了、实现仍会猜」的缺口，含前端 UI 规格透镜。
 5. **歧义词搜索**（§3.4）：全文扫未写死的实现路径；命中多解点时先按 `feature-dev-workflow.mdc §0.5` 开卡，把开发者选择写进正文唯一结论、未选项进附录「已否决方案」、Q 编号进「来源决策卡」列。
 6. 列出**本轮新发现问题点**（编号，阻塞项标注）。
 7. **当场修文档**；开放项写进「待确认」或「非目标」；需拍板的先开卡回填；同步 §修订记录。
@@ -118,7 +120,7 @@ PRD自查第 N 轮
 
 **汇报**：收敛轮可在模板下附 3～5 条「现网核对结论」（方案假设与仓库一致/已修正）。
 
-### 3.3 七透镜扫漏（方案模式高频漏项）
+### 3.3 九透镜扫漏（方案模式高频漏项）
 
 每轮至少快速过一遍；命中则计为问题点：
 
@@ -230,7 +232,7 @@ PRD自查第 N 轮
 - ❌ 实现模式发现方案错误却直接改代码不改方案
 - ❌ 把上轮已修问题重复计入本轮 K
 - ❌ 未 Read 本 SKILL、仅凭 `feature-dev-workflow.mdc` 摘要执行自查
-- ❌ 只做歧义词 grep、不做现网对照与七透镜
+- ❌ 只做歧义词 grep、不做现网对照与九透镜
 - ❌ 方案只写一句「样式纪律 / 复用共享组件」就判定 UI 规格已写死（U1–U9 未落 D 决策）
 - ❌ 同一页面第 2 次视觉反馈仍按定点补丁 / 快速通道处理，不回 Stage 1 做覆盖审计
 - ❌ 方案只写 Controller 测试迁移，漏 ServiceTests / FilterTests / 集成 SQL
