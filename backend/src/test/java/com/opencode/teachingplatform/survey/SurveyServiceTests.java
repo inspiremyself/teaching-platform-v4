@@ -336,6 +336,24 @@ class SurveyServiceTests {
     }
 
     @Test
+    void resultsUseSectionAwareDisplayOrder() {
+        Survey published = survey(10L, SurveyStatus.PUBLISHED);
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(published);
+        SurveyQuestion sectionBFirst = question(2L, "章节B第1题");
+        SurveyQuestion sectionAFirst = question(1L, "章节A第1题");
+        List<SurveyQuestion> displayOrder = List.of(sectionBFirst, sectionAFirst);
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(displayOrder);
+
+        surveyService.results(TEACHER, 10L, null);
+
+        ArgumentCaptor<List<SurveyQuestion>> captor = ArgumentCaptor.forClass(List.class);
+        org.mockito.Mockito.verify(statsService).buildResult(eq(published), captor.capture(), anyList(), eq(null));
+        assertThat(captor.getValue()).containsExactlyElementsOf(displayOrder);
+        org.mockito.Mockito.verify(questionRepository, org.mockito.Mockito.never())
+                .findBySurveyIdOrderBySortOrderAscIdAsc(10L);
+    }
+
+    @Test
     void exportUsesSectionAwareDisplayOrder() {
         Survey published = survey(10L, SurveyStatus.PUBLISHED);
         when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(published);

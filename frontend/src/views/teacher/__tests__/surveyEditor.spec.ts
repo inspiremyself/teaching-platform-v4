@@ -6,8 +6,15 @@ import {
   generateMatrixQuestions,
   validateSurveyForPublish,
 } from '@/utils/surveyForm';
-import { SURVEY_IDENTITY_MODE, SURVEY_RENDER_MODE, SURVEY_STATUS, SURVEY_TARGET_TYPE } from '@/types/enums';
-import type { SurveyQuestionOption } from '@/types/survey';
+import { toRendererAnswerMap } from '@/composables/useSurveyResponseWorkspace';
+import {
+  SURVEY_IDENTITY_MODE,
+  SURVEY_QUESTION_TYPE,
+  SURVEY_RENDER_MODE,
+  SURVEY_STATUS,
+  SURVEY_TARGET_TYPE,
+} from '@/types/enums';
+import type { SurveyQuestionOption, SurveySectionView } from '@/types/survey';
 
 const source = (relative: string): string =>
   readFileSync(new URL(relative, import.meta.url), 'utf8');
@@ -232,6 +239,25 @@ describe('教师问卷编辑器约束', () => {
     expect(results).not.toContain('/edit?mode=view');
   });
 
+  it('结果页答卷明细用 el-tabs 承载且默认统计概览', () => {
+    const results = source('../SurveyResults.vue');
+    expect(results).toContain('<AppToolbarCard>');
+    expect(results).toContain('<el-tabs v-model="activeTab" class="survey-results-tabs">');
+    expect(results).toContain('<el-tab-pane label="统计概览" name="stats" />');
+    expect(results).toContain('<el-tab-pane label="答卷明细" name="responses" />');
+    expect(results).toContain("const activeTab = ref<'stats' | 'responses'>('stats')");
+    expect(results).toContain('v-if="activeTab === \'stats\'"');
+    expect(results).toContain('v-if="activeTab === \'responses\'"');
+    const tabsBlock = results.slice(results.indexOf('<el-tabs'), results.indexOf('</el-tabs>'));
+    expect(tabsBlock).not.toContain('<el-button');
+    expect(tabsBlock).not.toContain('<el-radio-button');
+    const tabsIndex = results.indexOf('<el-tabs');
+    const loadErrorIndex = results.indexOf('v-if="loadError"');
+    const panelIndex = results.indexOf('<SurveyResultsPanel');
+    expect(tabsIndex).toBeLessThan(loadErrorIndex);
+    expect(panelIndex).toBeGreaterThan(loadErrorIndex);
+  });
+
   it('问卷域字号按语义分级且无页面级字号覆盖', () => {
     const componentPaths = [
       '../SurveyEditor.vue',
@@ -422,6 +448,26 @@ describe('教师问卷逐份查看工作台约束', () => {
     expect(panel).toContain('resolveRenderer(question.type)');
     expect(panel).toContain(':model-value="p.answerValue(question, p.answerMap.value)"');
     expect(panel).toContain('<AppSectionCard');
+    expect(composable).toContain('toRendererAnswerMap(sections.value');
+  });
+
+  it('矩阵题只读回显把统一数组存储收敛为单选字符串', () => {
+    const sections: SurveySectionView[] = [{
+      id: 1,
+      title: '量表',
+      sortOrder: 1,
+      renderMode: SURVEY_RENDER_MODE.MATRIX,
+      questions: [
+        { id: 11, type: SURVEY_QUESTION_TYPE.SINGLE, stem: 'R1', options, required: true, scoringMode: 'LIKERT', optionScores: {} },
+        { id: 12, type: SURVEY_QUESTION_TYPE.MULTI, stem: 'M1', options, required: false, scoringMode: 'NONE', optionScores: {} },
+      ],
+    }];
+    const answers = [
+      { questionId: 11, optionKeys: ['B'] },
+      { questionId: 12, optionKeys: ['A'] },
+    ];
+
+    expect(toRendererAnswerMap(sections, answers)).toEqual({ 11: 'B', 12: ['A'] });
   });
 
   it('列表入口与上下份按钮语义唯一', () => {

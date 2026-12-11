@@ -242,7 +242,7 @@ public class SurveyService {
 
     public SurveyResultView results(CurrentUser currentUser, Long surveyId, Long crossTabQuestionId) {
         Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
-        List<SurveyQuestion> questions = questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(surveyId);
+        List<SurveyQuestion> questions = questionRepository.findBySurveyIdInDisplayOrder(surveyId);
         List<SurveyStatsService.AnsweredResponse> responses = responseService.loadAnswered(surveyId);
         return statsService.buildResult(survey, questions, responses, crossTabQuestionId);
     }

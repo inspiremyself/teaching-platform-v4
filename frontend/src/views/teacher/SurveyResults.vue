@@ -9,6 +9,12 @@
           </div>
         </div>
       </section>
+      <AppToolbarCard>
+        <el-tabs v-model="activeTab" class="survey-results-tabs">
+          <el-tab-pane label="统计概览" name="stats" />
+          <el-tab-pane label="答卷明细" name="responses" />
+        </el-tabs>
+      </AppToolbarCard>
     </div>
 
     <div v-if="loadError" class="survey-results-page__error">
@@ -18,35 +24,39 @@
     </div>
 
     <template v-else-if="result">
-      <SurveyResultsPanel :results="result" />
+      <div v-if="activeTab === 'stats'">
+        <SurveyResultsPanel :results="result" />
+      </div>
 
-      <AppTableCard>
-        <template #header><h2>答卷明细</h2></template>
-        <el-table :data="responses" empty-text="暂无答卷">
-          <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
-          <el-table-column prop="studentNo" label="学号" min-width="140" />
-          <el-table-column label="提交时间" min-width="180">
-            <template #default="{ row }">{{ formatDateTime(row.submittedAt) }}</template>
-          </el-table-column>
-          <el-table-column type="expand">
-            <template #default="{ row }">
-              <ul class="survey-results-page__answers">
-                <li v-for="answer in row.answers ?? []" :key="answer.questionId">
-                  <span>{{ questionStem(answer.questionId) }}</span>
-                  <strong>{{ answerText(answer) }}</strong>
-                </li>
-              </ul>
-            </template>
-          </el-table-column>
-        </el-table>
-        <AppListPagination
-          :page="page"
-          :page-size="pageSize"
-          :total="total"
-          @update:page="value => { page = value; void loadResponses() }"
-          @size-change="value => { pageSize = value; page = 1; void loadResponses() }"
-        />
-      </AppTableCard>
+      <div v-if="activeTab === 'responses'">
+        <AppTableCard>
+          <template #header><h2>答卷明细</h2></template>
+          <el-table :data="responses" empty-text="暂无答卷">
+            <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
+            <el-table-column prop="studentNo" label="学号" min-width="140" />
+            <el-table-column label="提交时间" min-width="180">
+              <template #default="{ row }">{{ formatDateTime(row.submittedAt) }}</template>
+            </el-table-column>
+            <el-table-column type="expand">
+              <template #default="{ row }">
+                <ul class="survey-results-page__answers">
+                  <li v-for="answer in row.answers ?? []" :key="answer.questionId">
+                    <span>{{ questionStem(answer.questionId) }}</span>
+                    <strong>{{ answerText(answer) }}</strong>
+                  </li>
+                </ul>
+              </template>
+            </el-table-column>
+          </el-table>
+          <AppListPagination
+            :page="page"
+            :page-size="pageSize"
+            :total="total"
+            @update:page="value => { page = value; void loadResponses() }"
+            @size-change="value => { pageSize = value; page = 1; void loadResponses() }"
+          />
+        </AppTableCard>
+      </div>
     </template>
     <AppEmptyState v-else description="暂无数据" />
   </div>
@@ -58,6 +68,7 @@ import { useRoute } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import SurveyResultsPanel from '@/views/teacher/components/survey/SurveyResultsPanel.vue';
 import { getSurveyResults, listSurveyResponses } from '@/api/surveys';
 import { indexWithPage } from '@/utils/tableIndex';
@@ -73,6 +84,7 @@ const pageSize = ref(10);
 const total = ref(0);
 const loading = ref(false);
 const loadError = ref('');
+const activeTab = ref<'stats' | 'responses'>('stats');
 
 const questionStem = (questionId: number) =>
   result.value?.questionStats?.find(stat => stat.questionId === questionId)?.stem ?? `题目 ${questionId}`;

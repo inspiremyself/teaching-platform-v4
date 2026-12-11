@@ -95,6 +95,20 @@ function answerValueOf(question: SurveyQuestionView, answers: SurveyAnswerMap): 
   return value ?? '';
 }
 
+/** 统一数组存储按题型收敛为渲染器 modelValue：单选/文本为字符串，多选为数组。 */
+export function toRendererAnswerMap(
+  sections: SurveySectionView[],
+  answers: SurveyAnswerView[],
+): SurveyAnswerMap {
+  const raw = toSurveyAnswerMap(answers);
+  const map: SurveyAnswerMap = {};
+  for (const question of sections.flatMap(section => section.questions)) {
+    if (question.id === undefined) continue;
+    map[question.id] = answerValueOf(question, raw);
+  }
+  return map;
+}
+
 export function useSurveyResponseWorkspace(): SurveyResponseWorkspaceState {
   const route = useRoute();
   const surveyId = computed(() => String(route.params.id ?? ''));
@@ -140,7 +154,9 @@ export function useSurveyResponseWorkspace(): SurveyResponseWorkspaceState {
     const index = selectedIndex.value;
     return index >= 0 && index < filteredItems.value.length - 1 ? filteredItems.value[index + 1] : null;
   });
-  const answerMap = computed(() => toSurveyAnswerMap(selectedResponse.value?.answers ?? []));
+  const answerMap = computed(() =>
+    toRendererAnswerMap(sections.value, selectedResponse.value?.answers ?? []),
+  );
 
   const fetchAll = async () => {
     const generation = ++requestGeneration;

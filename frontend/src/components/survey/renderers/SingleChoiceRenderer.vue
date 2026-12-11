@@ -1,6 +1,6 @@
 <template>
   <el-radio-group
-    class="survey-single"
+    :class="['survey-single', { 'is-readonly': readonly }]"
     :model-value="selected"
     :disabled="readonly"
     @change="onChange"
@@ -47,6 +47,10 @@ const onChange = (value: unknown) => emit('update:modelValue', typeof value === 
   display: grid;
   grid-template-columns: repeat(var(--survey-option-count, 1), minmax(0, 1fr));
   gap: var(--space-2);
+}
+
+.survey-single.is-readonly :deep(.el-radio.is-disabled .el-radio__label) {
+  color: var(--color-text-primary);
 }
 
 .survey-sr-only {

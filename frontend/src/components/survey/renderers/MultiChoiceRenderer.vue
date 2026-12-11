@@ -1,5 +1,5 @@
 <template>
-  <div class="survey-multi">
+  <div :class="['survey-multi', { 'is-readonly': readonly }]">
     <div v-if="!readonly" class="survey-multi__hint">
       <span>{{ hintText }}</span>
       <span v-if="exclusiveLabel && !exclusiveSelected" class="survey-multi__exclusive">含排他项：{{ exclusiveLabel }}</span>
@@ -69,6 +69,10 @@ const onChange = (value: unknown) => {
 </script>
 
 <style scoped>
+.survey-multi.is-readonly :deep(.el-checkbox.is-disabled .el-checkbox__label) {
+  color: var(--color-text-primary);
+}
+
 .survey-multi__hint {
   display: flex;
   flex-wrap: wrap;

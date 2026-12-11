@@ -54,6 +54,25 @@ describe('问卷题型渲染器注册表', () => {
     expect(code).toContain('applyMultiSelection');
   });
 
+  it('单选只读态仅在 is-readonly 作用域内恢复 label 主文本色', () => {
+    const code = source('../renderers/SingleChoiceRenderer.vue');
+    expect(code).toContain(":class=\"['survey-single', { 'is-readonly': readonly }]\"");
+    expect(code).toContain('.survey-single.is-readonly :deep(.el-radio.is-disabled .el-radio__label)');
+    expect(code).toContain('color: var(--color-text-primary)');
+    expect(code).not.toContain('\n.is-disabled');
+    expect(code).not.toContain('\n:deep(.el-radio.is-disabled');
+  });
+
+  it('多选只读态恢复 label 主文本色且不误伤作答态排他项禁用', () => {
+    const code = source('../renderers/MultiChoiceRenderer.vue');
+    expect(code).toContain(":class=\"['survey-multi', { 'is-readonly': readonly }]\"");
+    expect(code).toContain('.survey-multi.is-readonly :deep(.el-checkbox.is-disabled .el-checkbox__label)');
+    expect(code).toContain('color: var(--color-text-primary)');
+    expect(code).toContain('props.readonly || (exclusiveSelected.value && key !== props.question.exclusiveOptionKey)');
+    expect(code).not.toContain('\n.is-disabled');
+    expect(code).not.toContain('\n:deep(.el-checkbox.is-disabled');
+  });
+
   it('文本渲染器只读态为静态文本并保留可访问名称', () => {
     const code = source('../renderers/TextRenderer.vue');
     expect(code).toContain('v-if="readonly" class="survey-text__value"');
