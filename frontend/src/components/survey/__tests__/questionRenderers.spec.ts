@@ -6,6 +6,15 @@ const source = (relative: string): string =>
   readFileSync(new URL(relative, import.meta.url), 'utf8');
 
 describe('问卷题型渲染器注册表', () => {
+  it('矩阵章节按父组件传入的全局序号渲染行首编号', () => {
+    const code = source('../MatrixSection.vue');
+    expect(code).toContain('numbers?: number[]');
+    expect(code).toContain('numbers: () => []');
+    expect(code).toContain('class="survey-matrix__index"');
+    expect(code).toContain('{{ numbers[index] }}.');
+    expect(code).not.toContain('globalIndex');
+  });
+
   it('一期只注册 SINGLE/MULTI/TEXT 三个渲染器', () => {
     const code = source('../renderers/index.ts');
     expect(code).toContain('questionRenderers: Record<string, Component>');

@@ -59,17 +59,23 @@
           >
             <template v-if="isMatrixSection(section.renderMode)">
               <h3>{{ section.title }}</h3>
-              <MatrixSection :section="section" :answers="{}" readonly />
+              <MatrixSection :section="section" :answers="{}" :numbers="previewSectionNumbers[index] ?? []" readonly />
             </template>
             <template v-else>
               <h3>{{ section.title }}</h3>
               <div class="survey-editor__view-questions">
                 <div
-                  v-for="question in section.questions"
+                  v-for="(question, questionIndex) in section.questions"
                   :key="question.id ?? question.stem"
                   class="survey-editor__view-question"
                 >
-                  <p>{{ question.stem }}</p>
+                  <p>
+                    <span
+                      v-if="previewSectionNumbers[index]?.[questionIndex]"
+                      class="survey-editor__view-index"
+                    >{{ previewSectionNumbers[index]?.[questionIndex] }}.</span>
+                    {{ question.stem }}
+                  </p>
                   <component
                     :is="resolveRenderer(question.type)"
                     :question="question"
@@ -228,6 +234,7 @@ import {
   createLibraryQuestionDrafts,
   isMatrixSection,
   normalizeSections,
+  questionMeta,
   surveyStatusLabel,
   surveyStatusTone,
   validateSurveyForPublish,
@@ -269,6 +276,13 @@ const isNew = computed(() => !route.params.id);
 const closed = computed(() => form.value.status === SURVEY_STATUS.CLOSED);
 const viewing = computed(() => route.query.mode === 'view');
 const previewSections = computed(() => normalizeSections(form.value.sections));
+const previewSectionNumbers = computed(() => {
+  const groups: number[][] = [];
+  for (const meta of questionMeta(previewSections.value)) {
+    (groups[meta.sectionIndex] ??= []).push(meta.globalIndex);
+  }
+  return groups;
+});
 
 const goToSection = async (index: number) => {
   const name = String(index);

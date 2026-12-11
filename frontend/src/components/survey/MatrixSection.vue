@@ -17,7 +17,9 @@
         class="survey-matrix__row"
         role="row"
       >
-        <div class="survey-matrix__stem" role="cell">{{ question.stem }}</div>
+        <div class="survey-matrix__stem" role="cell">
+          <span v-if="numbers[index]" class="survey-matrix__index">{{ numbers[index] }}.</span> {{ question.stem }}
+        </div>
         <div class="survey-matrix__choice" role="cell">
           <component
             :is="renderer"
@@ -42,8 +44,9 @@ const props = withDefaults(
     section: SurveySectionView;
     answers: SurveyAnswerMap;
     readonly?: boolean;
+    numbers?: number[];
   }>(),
-  { readonly: false },
+  { readonly: false, numbers: () => [] },
 );
 
 const emit = defineEmits<{

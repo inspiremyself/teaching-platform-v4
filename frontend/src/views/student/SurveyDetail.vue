@@ -59,16 +59,21 @@
             :section="section"
             :answers="answers"
             :readonly="readOnly"
+            :numbers="numbersForSection(sectionIndex)"
             @update:answer="onAnswer"
           />
           <div v-else class="student-survey-detail__list">
             <div
-              v-for="question in section.questions"
+              v-for="(question, questionIndex) in section.questions"
               :id="`survey-question-${question.id}`"
               :key="question.id ?? question.stem"
               class="student-survey-detail__question"
             >
               <p class="student-survey-detail__stem">
+                <span
+                  v-if="sectionNumbers[sectionIndex]?.[questionIndex]"
+                  class="student-survey-detail__index"
+                >{{ sectionNumbers[sectionIndex]?.[questionIndex] }}.</span>
                 <span>{{ question.stem }}</span>
                 <span v-if="question.required" class="student-survey-detail__required">必填</span>
                 <span v-if="question.sourceDeleted" class="student-survey-detail__source">来源已删除</span>
@@ -188,6 +193,14 @@ const readOnly = computed(() => isSurveyReadOnly(detail.value));
 const surveyId = computed(() => route.params.id as string);
 const questions = computed(() => (detail.value?.sections ?? []).flatMap(section => section.questions));
 const questionMetas = computed(() => questionMeta(detail.value?.sections ?? []));
+const sectionNumbers = computed(() => {
+  const groups: number[][] = [];
+  for (const meta of questionMetas.value) {
+    (groups[meta.sectionIndex] ??= []).push(meta.globalIndex);
+  }
+  return groups;
+});
+const numbersForSection = (sectionIndex: number): number[] => sectionNumbers.value[sectionIndex] ?? [];
 const requiredMetas = computed(() => questionMetas.value.filter(meta => meta.required));
 const questionCount = computed(() => requiredMetas.value.length);
 const answeredCount = computed(() => requiredMetas.value.filter(meta => {

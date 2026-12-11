@@ -16,6 +16,10 @@ const detailSource = (): string =>
   readFileSync(new URL('../SurveyDetail.vue', import.meta.url), 'utf8');
 const listSource = (): string =>
   readFileSync(new URL('../Surveys.vue', import.meta.url), 'utf8');
+const matrixSource = (): string =>
+  readFileSync(new URL('../../../components/survey/MatrixSection.vue', import.meta.url), 'utf8');
+const teacherEditorSource = (): string =>
+  readFileSync(new URL('../../teacher/SurveyEditor.vue', import.meta.url), 'utf8');
 
 const question = (
   id: number,
@@ -196,6 +200,30 @@ describe('学生问卷作答约束', () => {
     expect(source).toContain('surveyMapGroups');
     expect(source).toContain('survey-map-group__title');
     expect(source).toContain('survey-map-item__type');
+  });
+
+  it('题目序号由 questionMeta 派生并渲染到列表、矩阵与教师查看态', () => {
+    const detail = detailSource();
+    const matrix = matrixSource();
+    const editor = teacherEditorSource();
+
+    expect(detail).toContain('student-survey-detail__index');
+    expect(detail).toContain('sectionNumbers');
+    expect(detail).toContain('numbersForSection(sectionIndex)');
+    expect(detail).toContain('{{ sectionNumbers[sectionIndex]?.[questionIndex] }}.');
+
+    expect(matrix).toContain('numbers?: number[]');
+    expect(matrix).toContain('numbers: () => []');
+    expect(matrix).toContain('survey-matrix__index');
+    expect(matrix).toContain('{{ numbers[index] }}.');
+
+    expect(editor).toContain('questionMeta(previewSections.value)');
+    expect(editor).toContain('previewSectionNumbers');
+    expect(editor).toContain('survey-editor__view-index');
+    expect(editor).toContain(':numbers="previewSectionNumbers[index] ?? []"');
+
+    expect(detail).not.toMatch(/globalIndex\s*\+\+|let\s+globalIndex/);
+    expect(matrix).not.toContain('globalIndex');
   });
 
   it('学生列表以状态 Tab 切换，不再渲染四段分组卡', () => {
