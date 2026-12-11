@@ -486,6 +486,9 @@ describe('设计体系门禁', () => {
       'views/teacher/Surveys.vue',
       'views/teacher/SurveyEditor.vue',
       'views/teacher/SurveyResults.vue',
+      'views/teacher/SurveyResponseWorkspace.vue',
+      'views/teacher/components/survey/SurveyResponseWorkspacePanel.vue',
+      'views/teacher/components/survey/SurveyResponseQueue.vue',
       'views/teacher/SurveyQuestionLibrary.vue',
       'views/teacher/components/survey/SurveyResultsPanel.vue',
       'views/teacher/components/survey/SurveyTargetSelector.vue',
@@ -521,6 +524,9 @@ describe('设计体系门禁', () => {
       'views/teacher/SurveyEditor.vue',
       'views/teacher/SurveyQuestionLibrary.vue',
       'views/teacher/SurveyResults.vue',
+      'views/teacher/SurveyResponseWorkspace.vue',
+      'views/teacher/components/survey/SurveyResponseWorkspacePanel.vue',
+      'views/teacher/components/survey/SurveyResponseQueue.vue',
       'views/teacher/components/survey/SurveyResultsPanel.vue',
       'views/teacher/components/survey/SurveyTargetSelector.vue',
       'views/teacher/components/survey/SurveyLibraryPicker.vue',
@@ -539,10 +545,14 @@ describe('设计体系门禁', () => {
       ['编辑', 'link:primary', 2],
       ['查看', 'link:primary', 1],
       ['结果', 'link:primary', 1],
+      ['逐份查看', 'link:primary', 1],
+      ['查看统计', 'link:primary', 1],
+      ['上一份', 'link:primary', 1],
+      ['下一份', 'link:primary', 1],
       ['复制', 'link:primary', 1],
       ['发布', 'solid:primary', 2],
       ['关闭', 'link:danger', 2],
-      ['重新加载', 'solid:primary', 6],
+      ['重新加载', 'solid:primary', 7],
       ['保存草稿', 'solid:primary', 1],
       ['复制为新草稿', 'link:primary', 1],
       ['从题库选题', 'link:primary', 2],
@@ -563,7 +573,7 @@ describe('设计体系门禁', () => {
       ['新增组', 'link:primary', 1],
       ['移除组', 'link:danger', 1],
       ['生成题目', 'solid:primary', 1],
-      ['刷新', 'solid:primary', 1],
+      ['刷新', 'solid:primary', 2],
       ['填写/查看', 'link:primary', 1],
       ['提交问卷', 'solid:primary', 2],
       ['取消', 'solid:default', 3],
@@ -603,18 +613,15 @@ describe('设计体系门禁', () => {
       }
     }
 
-    expect(total).toBe(54);
+    expect(total).toBe(60);
     for (const [label, count] of expectedCount) {
       expect(actualCount.get(label) ?? 0, label).toBe(count);
     }
 
     const list = read(join(SRC, 'views/teacher/Surveys.vue'));
-    const labelsInOrder = ['编辑', '查看', '结果', '复制', '发布', '关闭'];
+    const labelsInOrder = ['编辑', '查看', '结果', '逐份查看', '复制', '发布', '关闭'];
     const positions = labelsInOrder.map(label => list.indexOf(`>${label}</el-button>`));
-    expect(positions.slice(0, 3).every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]))).toBe(true);
-    expect(positions[3]).toBeGreaterThan(positions[2]);
-    expect(positions[4]).toBeGreaterThan(positions[3]);
-    expect(positions[5]).toBeGreaterThan(positions[4]);
+    expect(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]))).toBe(true);
   });
 
   /** FR-10：仅实心主按钮用共享轻阴影；link 保持无阴影，问卷 SFC 不写局部覆盖。 */
@@ -626,6 +633,9 @@ describe('设计体系门禁', () => {
       'views/teacher/SurveyEditor.vue',
       'views/teacher/SurveyQuestionLibrary.vue',
       'views/teacher/SurveyResults.vue',
+      'views/teacher/SurveyResponseWorkspace.vue',
+      'views/teacher/components/survey/SurveyResponseWorkspacePanel.vue',
+      'views/teacher/components/survey/SurveyResponseQueue.vue',
       'views/teacher/components/survey/SurveyResultsPanel.vue',
       'views/teacher/components/survey/SurveyTargetSelector.vue',
       'views/teacher/components/survey/SurveyLibraryPicker.vue',

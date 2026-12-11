@@ -63,6 +63,7 @@ describe('resolveBreadcrumbTrail', () => {
     ['teacher-survey-new', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '新建问卷']],
     ['teacher-survey-edit', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '编辑问卷']],
     ['teacher-survey-results', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '问卷结果']],
+    ['teacher-survey-responses', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '逐份查看']],
     ['teacher-survey-questions', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '题目库']],
     ['student-surveys', 'STUDENT', '/student/dashboard', ['学习工作台', '调研问卷']],
     ['student-survey-detail', 'STUDENT', '/student/dashboard', ['学习工作台', '调研问卷', '问卷详情']],

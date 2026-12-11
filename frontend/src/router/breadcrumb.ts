@@ -49,6 +49,7 @@ export type BreadcrumbRouteName =
   | 'teacher-survey-new'
   | 'teacher-survey-edit'
   | 'teacher-survey-results'
+  | 'teacher-survey-responses'
   | 'teacher-survey-questions'
   | 'teacher-analysis'
   | 'teacher-student-lab-submissions'
@@ -157,6 +158,10 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   'teacher-survey-results': [
     { label: '问卷', to: () => '/teacher/surveys' },
     { label: '问卷结果' },
+  ],
+  'teacher-survey-responses': [
+    { label: '问卷', to: () => '/teacher/surveys' },
+    { label: '逐份查看' },
   ],
   'teacher-survey-questions': [
     { label: '问卷', to: () => '/teacher/surveys' },

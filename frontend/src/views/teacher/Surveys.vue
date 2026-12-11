@@ -47,7 +47,7 @@
         <el-table-column label="创建时间" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="220" align="left" fixed="right">
+        <el-table-column label="操作" width="260" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button
@@ -63,6 +63,7 @@
                 @click="router.push(`/teacher/surveys/${row.id}/edit?mode=view`)"
               >查看</el-button>
               <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/results`)">结果</el-button>
+              <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/responses`)">逐份查看</el-button>
               <el-button link type="primary" :loading="copyingId === row.id" @click="copy(row.id)">复制</el-button>
               <el-button
                 v-if="row.status === SURVEY_STATUS.DRAFT"

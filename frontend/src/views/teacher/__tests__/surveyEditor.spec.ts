@@ -376,3 +376,71 @@ describe('教师问卷编辑器约束', () => {
     }
   });
 });
+
+describe('教师问卷逐份查看工作台约束', () => {
+  it('薄壳只提供状态注入与 Panel，Panel 使用五槽 GradingWorkspace', () => {
+    const shell = source('../SurveyResponseWorkspace.vue');
+    expect(shell).toContain('<SurveyResponseWorkspacePanel />');
+    expect(shell).toContain('provide(SurveyResponseWorkspaceKey, useSurveyResponseWorkspace())');
+    expect(shell).not.toContain('<style');
+
+    const panel = source('../components/survey/SurveyResponseWorkspacePanel.vue');
+    for (const slot of ['headerMeta', 'headerActions', 'queue', 'detail', 'summary']) {
+      expect(panel).toContain(`<template #${slot}>`);
+    }
+    expect(panel).toContain('<GradingWorkspace>');
+    expect(panel).not.toContain('<AppTableCard');
+    expect(panel).not.toContain('SurveyResultsPanel');
+    expect(panel).toContain('class="grading-summary response-summary"');
+    expect(panel).not.toContain('评分');
+    expect(panel).toContain('仅查看，不可修改');
+  });
+
+  it('答卷按 100/页拉全量并合并，generation 在单次 fetch 开头自增一次', () => {
+    const composable = source('../../../composables/useSurveyResponseWorkspace.ts');
+    expect(composable).toContain('RESPONSE_PAGE_SIZE = 100');
+    expect(composable).toContain('const generation = ++requestGeneration;');
+    expect(composable).toContain('for (let page = 2; page <= totalPages; page += 1)');
+    expect(composable).toContain('all.push(...result.list)');
+    expect(composable.match(/const generation = \+\+requestGeneration;/g)).toHaveLength(1);
+    expect(composable).toContain('if (generation !== requestGeneration) return;');
+    expect(composable).toContain('onMounted');
+    expect(composable).toContain('void fetchAll();');
+    expect(composable).toContain('onUnmounted');
+    expect(composable).toContain('listSurveyResponses(surveyId.value, { page: 1, pageSize: RESPONSE_PAGE_SIZE })');
+    expect(composable).toContain('getSurveyDetail(surveyId.value)');
+  });
+
+  it('逐题只读复用渲染器与矩阵组件，题号来自 questionMeta', () => {
+    const composable = source('../../../composables/useSurveyResponseWorkspace.ts');
+    expect(composable).toContain('questionMeta(sections)');
+    expect(composable).toContain('toSurveyAnswerMap');
+    expect(composable).toContain('answeredCount');
+    const panel = source('../components/survey/SurveyResponseWorkspacePanel.vue');
+    expect(panel).toContain('<MatrixSection');
+    expect(panel).toContain('readonly');
+    expect(panel).toContain('resolveRenderer(question.type)');
+    expect(panel).toContain(':model-value="p.answerValue(question, p.answerMap.value)"');
+    expect(panel).toContain('<AppSectionCard');
+  });
+
+  it('列表入口与上下份按钮语义唯一', () => {
+    const list = source('../Surveys.vue');
+    const results = list.indexOf('/results');
+    const responses = list.indexOf('/responses');
+    const copy = list.indexOf('copy(row.id)');
+    expect(list).toContain('逐份查看');
+    expect(results).toBeGreaterThan(0);
+    expect(responses).toBeGreaterThan(results);
+    expect(responses).toBeLessThan(copy);
+    expect(list).toContain('width="260"');
+
+    const panel = source('../components/survey/SurveyResponseWorkspacePanel.vue');
+    for (const label of ['查看统计', '上一份', '下一份']) {
+      expect(panel).toContain(`<el-button link type="primary"`);
+      expect(panel).toContain(`>${label}</el-button>`);
+    }
+    expect(panel).toContain(':disabled="!p.previousItem.value"');
+    expect(panel).toContain(':disabled="!p.nextItem.value"');
+  });
+});

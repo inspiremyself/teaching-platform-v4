@@ -412,7 +412,7 @@ describe('问卷列表时间口径与列宽', () => {
     expect(survey).toContain('label="状态" min-width="100"');
     expect(survey).toContain('label="答卷数" min-width="100"');
     expect(survey).toContain('label="创建时间" min-width="180"');
-    expect(survey).toContain('label="操作" width="220" align="left" fixed="right"');
+    expect(survey).toContain('label="操作" width="260" align="left" fixed="right"');
   });
 
   it('操作列按状态展示编辑、查看、发布与关闭', () => {
