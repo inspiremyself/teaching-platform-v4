@@ -61,8 +61,7 @@
           <article class="detail-card detail-card--nav" :style="navStickyStyle">
             <div class="detail-card__header">
               <div>
-                <span class="detail-card__eyebrow">题目导航</span>
-                <h2>作业题目导航</h2>
+                <h2 class="question-map-title">作业题目导航</h2>
               </div>
             </div>
 
@@ -535,15 +534,32 @@ const navStickyStyle = computed(() =>
   gap: 8px;
 }
 
+.question-map-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.question-map-title::before {
+  content: '';
+  width: var(--space-1);
+  align-self: stretch;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
+}
+
 .homework-question-wheel__item {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--space-2);
   align-items: center;
   width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   text-align: left;
   cursor: pointer;
@@ -551,8 +567,8 @@ const navStickyStyle = computed(() =>
 }
 
 .homework-question-wheel__item:hover {
-  border-color: #93c5fd;
-  box-shadow: 0 8px 20px rgba(30, 64, 175, 0.08);
+  border-color: var(--color-brand-student-accent);
+  box-shadow: var(--shadow-sm);
 }
 
 .homework-question-wheel__item.is-active {
@@ -561,8 +577,9 @@ const navStickyStyle = computed(() =>
 }
 
 .homework-question-wheel__item.is-done:not(.is-active) {
-  border-color: #bbf7d0;
-  background: #f0fdf4;
+  border-color: var(--color-brand-teacher-border);
+  background: var(--color-brand-teacher-soft);
+  color: var(--color-brand-teacher);
 }
 
 .homework-question-wheel__badge {
@@ -570,9 +587,9 @@ const navStickyStyle = computed(() =>
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-border);
-  color: #334155;
+  color: var(--color-text-primary);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
 }

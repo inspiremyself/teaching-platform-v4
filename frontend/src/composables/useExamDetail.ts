@@ -462,8 +462,7 @@ function formatWindow(startAt?: string | null, endAt?: string | null): string {
   return `${formatShortDateTime(startAt, { fallback: '未设置' })} - ${formatShortDateTime(endAt, { fallback: '未设置' })}`
 }
 
-function questionMapTone(questionId: number, index: number) {
-  if (currentIndex.value === index) return 'is-current'
+function questionMapTone(questionId: number, _index: number) {
   return hasAnswer(questionId) ? 'is-done' : 'is-empty'
 }
 

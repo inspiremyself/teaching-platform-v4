@@ -246,21 +246,21 @@
       </button>
       <section v-if="takingMapOpen" class="taking-map-drawer" aria-label="题号导航">
         <header class="taking-map-drawer__header">
-          <h3>题号导航</h3>
+          <h3 class="question-map-title">题号导航</h3>
           <div class="taking-map-drawer__tools">
             <span>{{ progressPercent }}%</span>
             <button type="button" class="taking-map-drawer__close" @click="takingMapOpen = false">关闭</button>
           </div>
+          <div class="progress-track">
+            <div class="progress-track__fill" :style="{ width: `${progressPercent}%` }"></div><!-- 动态值：按作答进度计算宽度 -->
+          </div>
         </header>
-        <div class="progress-track">
-          <div class="progress-track__fill" :style="{ width: `${progressPercent}%` }"></div><!-- 动态值：按作答进度计算宽度 -->
-        </div>
         <div class="question-map-grid">
           <button
             v-for="(question, index) in questions"
             :key="question.questionId"
             type="button"
-            :class="['question-map-item', questionMapTone(question.questionId, index)]"
+            :class="['question-map-item', questionMapTone(question.questionId, index), { 'is-current': index === currentIndex }]"
             @click="currentIndex = index; takingMapOpen = false"
           >
             {{ index + 1 }}
@@ -396,7 +396,7 @@
         </button>
         <section v-if="resultMapOpen" class="result-map-drawer" aria-label="对错速览">
           <header class="result-map-drawer__header">
-            <h3>对错速览</h3>
+            <h3 class="question-map-title">对错速览</h3>
             <button type="button" class="result-map-drawer__close" @click="resultMapOpen = false">关闭</button>
           </header>
           <div class="question-map-grid">
@@ -829,8 +829,7 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
   background: linear-gradient(135deg, var(--color-brand-student-soft), #ecfeff);
 }
 
-.side-card__title,
-.taking-map-drawer__header h3 {
+.side-card__title {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   color: #191c22;
@@ -1070,15 +1069,15 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
 }
 
 .question-map-grid {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: var(--space-1);
 }
 
 .question-map-item {
-  aspect-ratio: 1;
-  border-radius: 12px;
+  min-height: var(--control-height-lg);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -1093,10 +1092,16 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
   color: var(--color-text-inverse);
 }
 
-.question-map-item.is-current {
-  background: #ecfeff;
+.question-map-item.is-current:not(.is-done) {
+  background: var(--color-brand-teacher-soft);
   border: 2px solid var(--color-brand-teacher-accent);
   color: var(--color-brand-teacher);
+}
+
+.question-map-item.is-done.is-current {
+  background: var(--color-brand-teacher);
+  border: 2px solid var(--color-brand-teacher-accent);
+  color: var(--color-text-inverse);
 }
 
 .question-map-item.is-empty {
@@ -1104,10 +1109,10 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
 }
 
 .map-legend {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
@@ -1383,18 +1388,50 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
   overflow-y: auto;
   padding: var(--space-4);
 }
+.question-map-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.question-map-title::before {
+  content: '';
+  width: var(--space-1);
+  align-self: stretch;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
+}
+
 .result-map-drawer__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 .result-map-drawer__close {
-  border: 0;
-  background: transparent;
-  color: var(--color-action-primary);
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.result-map-drawer__close:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
 }
 
 .taking-map-fab {
@@ -1435,25 +1472,50 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
   max-height: 60vh;
   overflow-y: auto;
   padding: var(--space-4);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(193, 198, 214, 0.45);
-  box-shadow: 0 10px 26px rgba(25, 28, 34, 0.05);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
 }
-.taking-map-drawer__header,
+.taking-map-drawer__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.taking-map-drawer__header .progress-track {
+  margin-top: 0;
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+}
 .taking-map-drawer__tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .taking-map-drawer__close {
-  border: 0;
-  background: transparent;
-  color: var(--color-action-primary);
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
+}
+.taking-map-drawer__close:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
 }
 
 @media (max-width: 1024px) {

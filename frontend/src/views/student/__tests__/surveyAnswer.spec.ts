@@ -146,6 +146,34 @@ describe('学生问卷作答约束', () => {
     expect(source).toMatch(/font-size: var\(--font-size-/);
   });
 
+  it('题目导航采用已答优先四态、头部吸顶与中性描边关闭按钮', () => {
+    const source = detailSource();
+    const toneStart = source.indexOf('const surveyMapTone');
+    const toneBody = source.slice(toneStart, source.indexOf('const toggleMap', toneStart));
+    expect(toneBody).toContain('hasSurveyAnswer');
+    expect(toneBody.indexOf('hasSurveyAnswer')).toBeLessThan(toneBody.indexOf('!meta.required'));
+    expect(toneBody).not.toContain('is-current');
+    expect(source).toContain("{ 'is-current': item.meta.globalIndex === currentQuestionIndex }");
+    expect(source).toContain('.survey-map-item.is-current:not(.is-done)');
+    expect(source).toContain('.survey-map-item.is-done.is-current');
+
+    const headerStart = source.indexOf('<header class="survey-map-drawer__header"');
+    const header = source.slice(headerStart, source.indexOf('</header>', headerStart));
+    expect(header).toContain('survey-map-progress');
+    expect(source).toMatch(/\.survey-map-drawer__header \{[\s\S]*?position: sticky;[\s\S]*?top: 0;/);
+    const closeStart = source.indexOf('.survey-map-drawer__close {');
+    const closeBlock = source.slice(closeStart, source.indexOf('}', closeStart));
+    expect(closeBlock).toContain('height: var(--control-height-md)');
+    expect(closeBlock).toContain('padding: 0 var(--space-3)');
+    expect(closeBlock).toContain('border-radius: var(--radius-md)');
+
+    expect(source).toContain('bottom: var(--space-7)');
+    expect(source).toContain('calc(var(--space-6) * 6 + var(--space-3) + var(--control-height-md))');
+    expect(source).toContain('class="question-map-title"');
+    expect(source).toContain('.question-map-title::before');
+    expect(source).toContain('background: var(--color-action-primary)');
+  });
+
   it('长问卷提供进度、章节锚点、双提交入口与滚动避让', () => {
     const source = detailSource();
     expect(source).toContain('el-progress');

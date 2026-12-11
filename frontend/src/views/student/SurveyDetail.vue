@@ -111,11 +111,11 @@
       </button>
       <section v-if="mapOpen" class="survey-map-drawer" aria-label="题目导航">
         <header class="survey-map-drawer__header">
-          <h3>题目导航</h3>
+          <h3 class="question-map-title">题目导航</h3>
           <span>{{ progressPercent }}%</span>
           <button type="button" class="survey-map-drawer__close" @click="mapOpen = false">关闭</button>
+          <div class="survey-map-progress"><div class="survey-map-progress__fill" :style="{ width: `${progressPercent}%` }"></div></div>
         </header>
-        <div class="survey-map-progress"><div class="survey-map-progress__fill" :style="{ width: `${progressPercent}%` }"></div></div>
         <div class="survey-map-groups">
           <div v-for="group in surveyMapGroups" :key="group.key" class="survey-map-group">
             <h4 class="survey-map-group__title">{{ group.title }}</h4>
@@ -125,7 +125,7 @@
                 :key="item.meta.globalIndex"
                 type="button"
                 class="survey-map-item"
-                :class="surveyMapTone(item.meta)"
+                :class="[surveyMapTone(item.meta), { 'is-current': item.meta.globalIndex === currentQuestionIndex }]"
                 :aria-label="`第 ${item.meta.globalIndex} 题`"
                 @click="goToQuestion(item.meta)"
               >
@@ -257,10 +257,10 @@ const loadDetail = async () => {
 };
 
 const surveyMapTone = (meta: SurveyQuestionMeta): string => {
-  if (meta.globalIndex === currentQuestionIndex.value) return 'is-current';
-  if (!meta.required) return 'is-optional';
   const question = questions.value[meta.globalIndex - 1];
-  return question && hasSurveyAnswer(question, answers.value[meta.id ?? -1]) ? 'is-done' : 'is-empty';
+  if (question && hasSurveyAnswer(question, answers.value[meta.id ?? -1])) return 'is-done';
+  if (!meta.required) return 'is-optional';
+  return 'is-empty';
 };
 
 const toggleMap = () => {
@@ -438,7 +438,7 @@ onMounted(() => {
 .survey-map-drawer {
   position: fixed;
   right: var(--space-4);
-  bottom: var(--space-5);
+  bottom: var(--space-7);
   z-index: var(--z-mobile-nav);
   display: flex;
   width: min(320px, calc(100vw - var(--space-4) * 2));
@@ -453,13 +453,35 @@ onMounted(() => {
 }
 
 .survey-map-drawer__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
-.survey-map-drawer__header h3 {
+.question-map-title {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.question-map-title::before {
+  content: '';
+  width: var(--space-1);
+  align-self: stretch;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
 }
 
 .survey-map-drawer__header span {
@@ -468,14 +490,24 @@ onMounted(() => {
 }
 
 .survey-map-drawer__close {
-  border: 0;
-  background: transparent;
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   cursor: pointer;
 }
 
+.survey-map-drawer__close:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
 .survey-map-progress {
+  flex: 0 0 100%;
+  width: 100%;
   height: var(--space-1);
   overflow: hidden;
   border-radius: var(--radius-pill);
@@ -540,10 +572,16 @@ onMounted(() => {
   color: var(--color-text-inverse);
 }
 
-.survey-map-item.is-current {
+.survey-map-item.is-current:not(.is-done) {
   border: 2px solid var(--color-brand-teacher-accent);
   background: var(--color-brand-teacher-soft);
   color: var(--color-brand-teacher);
+}
+
+.survey-map-item.is-done.is-current {
+  border: 2px solid var(--color-brand-teacher-accent);
+  background: var(--color-brand-teacher);
+  color: var(--color-text-inverse);
 }
 
 .survey-map-item.is-empty {
@@ -609,7 +647,7 @@ onMounted(() => {
   }
 
   .survey-map-drawer {
-    bottom: calc(var(--space-6) * 6 + var(--control-height-md));
+    bottom: calc(var(--space-6) * 6 + var(--space-3) + var(--control-height-md));
   }
 }
 </style>

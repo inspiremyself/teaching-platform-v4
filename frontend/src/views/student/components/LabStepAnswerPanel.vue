@@ -89,7 +89,7 @@
         <aside class="steps-sidebar">
           <article class="sidebar-card workflow-card">
             <div class="workflow-card__header">
-              <h3>题项导航</h3>
+              <h3 class="question-map-title">题项导航</h3>
             </div>
             <div class="progress-panel workflow-progress">
               <div class="progress-panel__header">
@@ -500,35 +500,52 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   margin-top: var(--space-3);
   flex-shrink: 0;
 }
+.question-map-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.question-map-title::before {
+  content: '';
+  width: var(--space-1);
+  align-self: stretch;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
+}
+
 .workflow-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
   flex: 1;
   min-height: 0;
   height: 100%;
   overflow: auto;
-  padding-right: 4px;
+  padding-right: var(--space-1);
   overscroll-behavior: contain;
 }
 .workflow-item {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
   width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-soft);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-bg-app);
   text-align: left;
   cursor: pointer;
 }
 .workflow-item__badge {
-  width: 32px;
-  height: 32px;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-border);
   color: var(--color-text-secondary);
   font-weight: 700;
@@ -548,7 +565,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   color: var(--color-text-muted);
 }
 .workflow-item--active {
-  border-color: #93c5fd;
+  border-color: var(--color-brand-student-border);
   background: var(--color-brand-student-soft);
 }
 .workflow-item--active .workflow-item__badge {
@@ -557,11 +574,11 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 }
 .workflow-item--done .workflow-item__badge {
   background: var(--color-success-soft);
-  color: #15803d;
+  color: var(--color-success-strong);
 }
 .workflow-item--dirty {
-  border-color: #fbbf24;
-  background: #fffbeb;
+  border-color: var(--color-warning);
+  background: var(--color-warning-soft);
 }
 .steps-main {
   display: flex;
