@@ -75,6 +75,8 @@ class SurveyStatsServiceTests {
                 StandardCharsets.UTF_8);
         assertThat(csv).startsWith("\uFEFF学号,提交时间");
         assertThat(csv).contains("S1", "S2", "S3").doesNotContain("有效标记");
+        assertThat(csv).contains("高", "低", "很好", "一般");
+        assertThat(csv).doesNotContain(",\"A\",", ",\"B\",", ",A,", ",B,");
     }
 
     @Test

@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** 按题型分发的描述统计与 CSV 导出。 */
 @Service
@@ -87,8 +88,11 @@ public class SurveyStatsService {
     public Download exportCsv(Survey survey, List<SurveyQuestion> questions,
                               List<AnsweredResponse> responses) {
         StringBuilder csv = new StringBuilder("\uFEFF学号,提交时间");
+        Map<Long, Map<String, String>> labelsByQuestion = new LinkedHashMap<>();
         for (SurveyQuestion question : questions) {
             csv.append(',').append(escape(question.getStem() == null ? "" : question.getStem()));
+            labelsByQuestion.put(question.getId(),
+                    jsonSupport.optionLabels(jsonSupport.options(question.getOptionsJson())));
         }
         for (AnsweredResponse answered : responses) {
             SurveyResponse response = answered.response();
@@ -104,7 +108,10 @@ public class SurveyStatsService {
                 if (SurveyTypeCodes.TEXT.equals(question.getType())) {
                     value = texts.getOrDefault(questionId, "");
                 } else {
-                    value = String.join(";", options.getOrDefault(questionId, List.of()));
+                    Map<String, String> labels = labelsByQuestion.getOrDefault(questionId, Map.of());
+                    value = options.getOrDefault(questionId, List.of()).stream()
+                            .map(key -> labels.getOrDefault(key, key))
+                            .collect(Collectors.joining(";"));
                 }
                 csv.append(',').append(escape(value));
             }

@@ -7,6 +7,7 @@ import {
 import type {
   SurveyAnswerMap,
   SurveyAnswerValue,
+  SurveyAnswerView,
   SurveyDetailView,
   SurveyMatrixTemplateGroup,
   SurveyOptionFrequencyRow,
@@ -303,6 +304,51 @@ export function isSurveyReadOnly(detail: Pick<SurveyDetailView, 'status' | 'subm
   if (start !== null && !Number.isNaN(start) && now < start) return true;
   if (end !== null && !Number.isNaN(end) && now > end) return true;
   return false;
+}
+
+/** D1：把后端 optionKeys 数组按题型归一化为渲染/校验共用的答案形状。 */
+export function normalizeReviewAnswers(
+  sections: SurveySectionView[],
+  answers: SurveyAnswerView[],
+): SurveyAnswerMap {
+  const types = new Map<number, SurveyQuestionView['type']>();
+  for (const section of sections) {
+    for (const question of section.questions) {
+      if (question.id !== undefined) types.set(question.id, question.type);
+    }
+  }
+  const normalized: SurveyAnswerMap = {};
+  for (const answer of answers) {
+    const questionId = answer.questionId;
+    const type = types.get(questionId);
+    if (type === undefined) continue;
+    if (type === SURVEY_QUESTION_TYPE.MULTI) {
+      if (Array.isArray(answer.optionKeys) && answer.optionKeys.length > 0) {
+        normalized[questionId] = [...answer.optionKeys];
+      }
+      continue;
+    }
+    if (type === SURVEY_QUESTION_TYPE.TEXT) {
+      normalized[questionId] = typeof answer.textValue === 'string' ? answer.textValue : '';
+      continue;
+    }
+    const key = answer.optionKeys?.[0];
+    if (key !== undefined && key !== '') {
+      normalized[questionId] = key;
+    } else if (typeof answer.textValue === 'string') {
+      normalized[questionId] = answer.textValue;
+    }
+  }
+  return normalized;
+}
+
+/** D3：学生详情标签——已提交优先显示作答态，否则显示问卷生命周期态。 */
+export function studentSurveyStatusPresentation(
+  status: string,
+  submitted: boolean | undefined,
+): { label: string; tone: 'neutral' | 'success' | 'info' | 'warning' | 'danger' } {
+  if (submitted === true) return { label: '已提交', tone: 'info' };
+  return { label: surveyStatusLabel(status), tone: surveyStatusTone(status) };
 }
 
 export function surveyStatusTone(status: string): 'neutral' | 'success' | 'info' | 'warning' | 'danger' {

@@ -4,13 +4,15 @@ import {
   buildSubmitAnswerInputs,
   firstUnansweredQuestion,
   isSurveyReadOnly,
+  normalizeReviewAnswers,
   questionMeta,
+  studentSurveyStatusPresentation,
   surveyDescriptionParagraphs,
   surveyQuestionTypeLabel,
   unansweredRequiredQuestions,
 } from '@/utils/surveyForm';
 import { SURVEY_QUESTION_TYPE, SURVEY_RENDER_MODE, SURVEY_STATUS } from '@/types/enums';
-import type { SurveyAnswerMap, SurveyQuestionView, SurveySectionView } from '@/types/survey';
+import type { SurveyAnswerMap, SurveyAnswerView, SurveyQuestionView, SurveySectionView } from '@/types/survey';
 
 const detailSource = (): string =>
   readFileSync(new URL('../SurveyDetail.vue', import.meta.url), 'utf8');
@@ -100,9 +102,48 @@ describe('学生问卷作答约束', () => {
     })).toBe(false);
   });
 
+  it('答卷回显按题型归一化，选项数组不再作为单选值', () => {
+    const sections: SurveySectionView[] = [{
+      title: '混合',
+      sortOrder: 1,
+      renderMode: SURVEY_RENDER_MODE.LIST,
+      questions: [
+        question(1, SURVEY_QUESTION_TYPE.SINGLE),
+        { ...question(2, SURVEY_QUESTION_TYPE.MULTI), maxSelect: 3 },
+        question(3, SURVEY_QUESTION_TYPE.TEXT),
+      ],
+    }];
+    const answers: SurveyAnswerView[] = [
+      { questionId: 1, optionKeys: ['A'] },
+      { questionId: 2, optionKeys: ['B', 'C'] },
+      { questionId: 3, textValue: '嘻嘻' },
+      { questionId: 99, optionKeys: ['A'] },
+      { questionId: 1, optionKeys: [] },
+    ];
+    expect(normalizeReviewAnswers(sections, answers)).toEqual({
+      1: 'A',
+      2: ['B', 'C'],
+      3: '嘻嘻',
+    });
+    expect(normalizeReviewAnswers(sections, [{ questionId: 1, optionKeys: ['A'] }])).toEqual({ 1: 'A' });
+    expect(normalizeReviewAnswers(matrixSections(), [{ questionId: 1, optionKeys: ['B'] }])).toEqual({ 1: 'B' });
+  });
+
+  it('学生详情状态：已提交固定显示已提交/info，未提交按问卷状态', () => {
+    for (const status of [SURVEY_STATUS.DRAFT, SURVEY_STATUS.PUBLISHED, SURVEY_STATUS.CLOSED]) {
+      expect(studentSurveyStatusPresentation(status, true)).toEqual({ label: '已提交', tone: 'info' });
+    }
+    expect(studentSurveyStatusPresentation(SURVEY_STATUS.PUBLISHED, false)).toEqual({ label: '进行中', tone: 'success' });
+    expect(studentSurveyStatusPresentation(SURVEY_STATUS.CLOSED, false)).toEqual({ label: '已结束', tone: 'info' });
+    expect(studentSurveyStatusPresentation(SURVEY_STATUS.DRAFT, false)).toEqual({ label: '草稿', tone: 'warning' });
+    expect(studentSurveyStatusPresentation('UNKNOWN', undefined)).toEqual({ label: 'UNKNOWN', tone: 'neutral' });
+  });
+
   it('页面接入答卷回填与已提交错误收敛', () => {
     const source = detailSource();
-    expect(source).toContain('detail.value.answers ?? []');
+    expect(source).toContain('normalizeReviewAnswers(loaded.sections ?? [], loaded.answers ?? [])');
+    expect(source).not.toContain('surveyStatusLabel');
+    expect(source).toContain('studentSurveyStatusPresentation');
     expect(source).toContain('ApiError');
     expect(source).toContain("error.message.includes('该问卷已提交')");
     expect(source).toContain('await loadDetail()');

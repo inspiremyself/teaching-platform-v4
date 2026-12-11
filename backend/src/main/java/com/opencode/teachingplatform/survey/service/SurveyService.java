@@ -257,7 +257,7 @@ public class SurveyService {
 
     public SurveyStatsService.Download export(CurrentUser currentUser, Long surveyId) {
         Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
-        List<SurveyQuestion> questions = questionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(surveyId);
+        List<SurveyQuestion> questions = questionRepository.findBySurveyIdInDisplayOrder(surveyId);
         return statsService.exportCsv(survey, questions, responseService.loadAnswered(surveyId));
     }
 

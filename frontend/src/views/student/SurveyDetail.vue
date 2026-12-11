@@ -12,7 +12,7 @@
             ><span class="student-survey-detail__description-label">{{ paragraph.label }}：</span>{{ paragraph.text }}</p>
           </div>
           <div class="workbench-header__actions">
-            <AppStatusTag :tone="surveyStatusTone(detail?.status ?? '')" :label="surveyStatusLabel(detail?.status ?? '')" />
+            <AppStatusTag v-bind="studentSurveyStatusPresentation(detail?.status ?? '', detail?.submitted)" />
           </div>
         </div>
         <div class="workbench-meta">
@@ -171,11 +171,11 @@ import {
   hasSurveyAnswer,
   isMatrixSection,
   isSurveyReadOnly,
+  normalizeReviewAnswers,
   questionMeta,
+  studentSurveyStatusPresentation,
   surveyDescriptionParagraphs,
   surveyQuestionTypeLabel,
-  surveyStatusLabel,
-  surveyStatusTone,
   unansweredRequiredQuestions,
 } from '@/utils/surveyForm';
 import type { SurveyAnswerMap, SurveyAnswerValue, SurveyDetailView } from '@/types/survey';
@@ -243,12 +243,9 @@ const loadDetail = async () => {
   loadError.value = '';
   clearBreadcrumbLabel(route);
   try {
-    detail.value = await getStudentSurveyDetail(surveyId.value);
-    answers.value = Object.fromEntries(
-      (detail.value.answers ?? [])
-        .filter(answer => answer.questionId != null)
-        .map(answer => [answer.questionId!, answer.optionKeys?.length ? answer.optionKeys : (answer.textValue ?? '')]),
-    );
+    const loaded = await getStudentSurveyDetail(surveyId.value);
+    answers.value = normalizeReviewAnswers(loaded.sections ?? [], loaded.answers ?? []);
+    detail.value = loaded;
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '问卷加载失败';
   } finally {
