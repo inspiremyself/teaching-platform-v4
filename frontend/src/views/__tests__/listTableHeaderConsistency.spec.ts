@@ -131,6 +131,11 @@ describe('全站列表表头 / 序号列 / 列宽规格', () => {
     }
   })
 
+  it('问卷答卷队列表头使用与三域一致的列模板', () => {
+    expect(source('../teacher/components/survey/SurveyResponseQueue.vue'))
+      .toContain('--app-list-columns: var(--list-columns-score-simple)')
+  })
+
   it('共享操作按钮容器保持单行，页面列模板只引用 token', () => {
     const layout = source('../../assets/layout.css')
     expect(layout).toMatch(/\.app-action-cell\s*\{[^}]*flex-wrap:\s*nowrap/)

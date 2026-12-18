@@ -31,6 +31,7 @@
         @select="id => workspace.selectSubmission(id)"
       />
       <AppListPagination
+        compact
         :page="p.page.value"
         :page-size="p.pageSize.value"
         :total="p.total.value"

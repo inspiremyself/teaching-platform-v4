@@ -1,5 +1,7 @@
 package com.opencode.teachingplatform.survey.service;
 
+import com.opencode.teachingplatform.auth.entity.SysUser;
+import com.opencode.teachingplatform.auth.repository.SysUserRepository;
 import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
@@ -42,6 +44,7 @@ public class SurveyResponseService {
     private final SurveyTargetService targetService;
     private final SurveyAccessService accessService;
     private final SurveyJsonSupport jsonSupport;
+    private final SysUserRepository sysUserRepository;
 
     public SurveyResponseService(SurveyRepository surveyRepository,
                                  SurveyQuestionRepository questionRepository,
@@ -49,7 +52,8 @@ public class SurveyResponseService {
                                  SurveyAnswerRepository answerRepository,
                                  SurveyTargetService targetService,
                                  SurveyAccessService accessService,
-                                 SurveyJsonSupport jsonSupport) {
+                                 SurveyJsonSupport jsonSupport,
+                                 SysUserRepository sysUserRepository) {
         this.surveyRepository = surveyRepository;
         this.questionRepository = questionRepository;
         this.responseRepository = responseRepository;
@@ -57,6 +61,28 @@ public class SurveyResponseService {
         this.targetService = targetService;
         this.accessService = accessService;
         this.jsonSupport = jsonSupport;
+        this.sysUserRepository = sysUserRepository;
+    }
+
+    /** 按 studentUserId 一次批量解析显示名；缺用户时留空由 responseItems 回落到学号。 */
+    private Map<Long, String> mapStudentNames(List<SurveyResponse> responses) {
+        List<Long> userIds = responses.stream()
+                .map(SurveyResponse::getStudentUserId)
+                .filter(id -> id != null)
+                .distinct()
+                .toList();
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> names = new HashMap<>();
+        for (SysUser user : sysUserRepository.findAllById(userIds)) {
+            String name = user.getDisplayName() != null && !user.getDisplayName().isBlank()
+                    ? user.getDisplayName() : user.getUsername();
+            if (name != null && !name.isBlank()) {
+                names.put(user.getId(), name);
+            }
+        }
+        return names;
     }
 
     @Transactional
@@ -109,8 +135,9 @@ public class SurveyResponseService {
                 answerRepository.save(row);
             }
             List<SurveyAnswer> persisted = answerRepository.findByResponseId(saved.getId());
-            return SurveyStatsService.responseItems(List.of(
-                    new SurveyStatsService.AnsweredResponse(saved, persisted))).getFirst();
+            return SurveyStatsService.responseItems(
+                    List.of(new SurveyStatsService.AnsweredResponse(saved, persisted)),
+                    mapStudentNames(List.of(saved))).getFirst();
         } catch (DataIntegrityViolationException exception) {
             throw new BusinessException(40000, "该问卷已提交");
         }
@@ -119,7 +146,10 @@ public class SurveyResponseService {
     /** 教师答卷明细：先校验所有权，再按答卷逐条取答案。 */
     public List<SurveyResponseItem> listResponses(CurrentUser currentUser, Long surveyId) {
         accessService.requireTeacherOwner(currentUser, surveyId);
-        return SurveyStatsService.responseItems(loadAnswered(surveyId));
+        List<SurveyStatsService.AnsweredResponse> answered = loadAnswered(surveyId);
+        return SurveyStatsService.responseItems(
+                answered,
+                mapStudentNames(answered.stream().map(SurveyStatsService.AnsweredResponse::response).toList()));
     }
 
     /** 学生回看本人答卷：只装载指定答卷的逐题答案。 */

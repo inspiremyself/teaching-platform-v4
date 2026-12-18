@@ -124,6 +124,7 @@ export interface SurveyResponseItem {
   id: number;
   surveyId: number;
   studentNo: string;
+  studentName: string;
   studentUserId?: number | null;
   status: string;
   submittedAt: string;

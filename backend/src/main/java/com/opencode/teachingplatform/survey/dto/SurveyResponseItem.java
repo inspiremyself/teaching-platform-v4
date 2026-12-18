@@ -7,6 +7,7 @@ public record SurveyResponseItem(
         Long id,
         Long surveyId,
         String studentNo,
+        String studentName,
         Long studentUserId,
         String status,
         OffsetDateTime submittedAt,

@@ -142,11 +142,13 @@ public class SurveyStatsService {
         return values;
     }
 
-    public static List<SurveyResponseItem> responseItems(List<AnsweredResponse> responses) {
+    public static List<SurveyResponseItem> responseItems(List<AnsweredResponse> responses,
+                                                          Map<Long, String> studentNames) {
         List<SurveyResponseItem> items = new ArrayList<>();
         if (responses == null) {
             return items;
         }
+        Map<Long, String> names = studentNames == null ? Map.of() : studentNames;
         for (AnsweredResponse answered : responses) {
             SurveyResponse response = answered.response();
             List<SurveyResponseAnswerView> answers = new ArrayList<>();
@@ -154,9 +156,12 @@ public class SurveyStatsService {
                 answers.add(new SurveyResponseAnswerView(
                         answer.getQuestionId(), parseKeys(answer), answer.getTextValue()));
             }
+            Long userId = response.getStudentUserId();
+            String studentName = userId == null ? null : names.get(userId);
             items.add(new SurveyResponseItem(
                     response.getId(), response.getSurveyId(), response.getStudentNo(),
-                    response.getStudentUserId(),
+                    studentName == null || studentName.isBlank() ? response.getStudentNo() : studentName,
+                    userId,
                     response.getStatus() == null ? null : response.getStatus().name(),
                     response.getSubmittedAt(), answers));
         }

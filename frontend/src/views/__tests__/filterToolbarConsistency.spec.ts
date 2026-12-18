@@ -73,9 +73,18 @@ describe('筛选区统一与滚动露出修复', () => {
     for (const page of countedPages) {
       expect(source(page), page).not.toContain('共 {{ p.total.value }}')
     }
-    expect(source('../../components/ui/AppListPagination.vue')).toContain(
-      'layout="total, sizes, prev, pager, next, jumper"',
-    )
+    const pager = source('../../components/ui/AppListPagination.vue')
+    expect(pager).toContain("'total, sizes, prev, pager, next, jumper'")
+    expect(pager).toContain("'prev, pager, next'")
+    expect(pager).toContain('pager-count')
+    expect(pager).toContain('compact')
+  })
+
+  it('批改队列两页分页启用 compact 窄态', () => {
+    for (const page of ['../teacher/exams/Results.vue', '../teacher/HomeworkSubmissions.vue']) {
+      const markup = source(page)
+      expect(markup, page).toMatch(/<AppListPagination\s+compact/)
+    }
   })
 
   it('浏览面板无筛选按钮，改为下拉即时筛选', () => {

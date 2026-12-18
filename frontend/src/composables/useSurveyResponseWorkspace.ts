@@ -18,6 +18,7 @@ export const RESPONSE_PAGE_SIZE = 100;
 export interface SurveyQueueItem {
   id: number;
   studentNo: string;
+  studentName: string;
   submittedAt: string;
   statusLabel: string;
   answeredCount: number;
@@ -129,6 +130,7 @@ export function useSurveyResponseWorkspace(): SurveyResponseWorkspaceState {
     responses.value.map(response => ({
       id: response.id,
       studentNo: response.studentNo,
+      studentName: response.studentName ?? response.studentNo,
       submittedAt: response.submittedAt,
       statusLabel: '已提交',
       answeredCount: answeredCount(response.answers ?? [], questionIds.value),
@@ -138,7 +140,9 @@ export function useSurveyResponseWorkspace(): SurveyResponseWorkspaceState {
 
   const filteredItems = computed(() => {
     const needle = keyword.value.trim();
-    const items = needle ? queueItems.value.filter(item => item.studentNo.includes(needle)) : queueItems.value;
+    const items = needle
+      ? queueItems.value.filter(item => item.studentName.includes(needle) || item.studentNo.includes(needle))
+      : queueItems.value;
     return items;
   });
 

@@ -7,12 +7,12 @@
     <div class="submission-queue__filters">
       <el-input
         :model-value="keyword"
-        placeholder="搜索学号"
+        placeholder="搜索姓名或学号"
         clearable
         @update:model-value="emit('update:keyword', String($event))"
       />
     </div>
-    <div class="submission-queue__list">
+    <div class="submission-queue__list survey-response-queue__list">
       <div class="app-list-table survey-response-queue__table">
         <div class="app-list-head" role="row">
           <span class="app-list-index" role="columnheader">序号</span>
@@ -28,7 +28,7 @@
         >
           <span class="app-list-index">{{ plainIndex(index) }}</span>
           <span class="survey-response-queue__item-main">
-            <span class="survey-response-queue__name">{{ item.studentNo }}</span>
+            <span class="survey-response-queue__name">{{ item.studentName }}<template v-if="item.studentNo"> / {{ item.studentNo }}</template></span>
             <span class="survey-response-queue__meta">
               {{ formatDateTime(item.submittedAt) }} · 已答 {{ item.answeredCount }}/{{ item.totalCount }}
             </span>
@@ -59,6 +59,10 @@ const emit = defineEmits<{
 </script>
 
 <style scoped>
+.survey-response-queue__list {
+  --app-list-columns: var(--list-columns-score-simple);
+}
+
 .survey-response-queue__item.app-list-row {
   background: var(--color-surface);
   text-align: left;

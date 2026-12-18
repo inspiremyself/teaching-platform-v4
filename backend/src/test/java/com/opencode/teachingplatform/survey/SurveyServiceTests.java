@@ -209,7 +209,7 @@ class SurveyServiceTests {
     void duplicateSubmitReturns40000() {
         SurveyResponseService responseServiceUnderTest = new SurveyResponseService(
                 surveyRepository, questionRepository, responseRepository, answerRepository,
-                targetService, accessService, jsonSupport);
+                targetService, accessService, jsonSupport, sysUserRepository);
         Survey published = survey(10L, SurveyStatus.PUBLISHED);
         SurveyResponse existing = new SurveyResponse();
         ReflectionTestUtils.setField(existing, "id", 100L);

@@ -93,6 +93,17 @@
   padding-top: var(--space-4);
 }
 
+/* 批改工作台窄队列栏：分页行 sticky 吸底，列表滚动时保持可见（D3 / I2） */
+@media (min-width: 1024px) {
+  .app-pager-row--compact {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--color-surface);
+    padding-top: var(--space-2);
+  }
+}
+
 .app-table-card__header {
   padding: 14px 0;
   border-bottom: 1px solid var(--color-border);

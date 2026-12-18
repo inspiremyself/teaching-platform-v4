@@ -97,6 +97,23 @@ class SurveyStatsServiceTests {
                 .extracting("code").isEqualTo(40000);
     }
 
+    @Test
+    void responseItemsFillsStudentNameAndFallsBack() {
+        SurveyStatsService.AnsweredResponse named =
+                answered(21, "20260001", Map.of(), Map.of());
+        ReflectionTestUtils.setField(named.response(), "studentUserId", 2L);
+        SurveyStatsService.AnsweredResponse unnamed =
+                answered(22, "20260002", Map.of(), Map.of());
+        ReflectionTestUtils.setField(unnamed.response(), "studentUserId", 3L);
+
+        var mapped = SurveyStatsService.responseItems(
+                List.of(named, unnamed), Map.of(2L, "张小明"));
+        assertThat(mapped).hasSize(2);
+        assertThat(mapped.get(0).studentName()).isEqualTo("张小明");
+        assertThat(mapped.get(1).studentName()).isEqualTo("20260002");
+        assertThat(mapped.get(0).studentUserId()).isEqualTo(2L);
+    }
+
     private SurveyQuestion choiceQuestion(long id, String stem) {
         SurveyQuestion question = new SurveyQuestion();
         ReflectionTestUtils.setField(question, "id", id);

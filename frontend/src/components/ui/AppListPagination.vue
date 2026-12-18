@@ -1,11 +1,12 @@
 <template>
-  <div class="app-pager-row">
+  <div class="app-pager-row" :class="{ 'app-pager-row--compact': compact }">
     <el-pagination
       :current-page="page"
       :page-size="pageSize"
       :total="total"
       :page-sizes="[10, 20, 50, 100]"
-      layout="total, sizes, prev, pager, next, jumper"
+      :layout="compact ? 'prev, pager, next' : 'total, sizes, prev, pager, next, jumper'"
+      :pager-count="compact ? 5 : undefined"
       @current-change="$emit('update:page', $event)"
       @size-change="$emit('size-change', $event)"
     />
@@ -18,8 +19,9 @@ withDefaults(
     page: number;
     pageSize: number;
     total: number;
+    compact?: boolean;
   }>(),
-  {},
+  { compact: false },
 );
 
 defineEmits<{

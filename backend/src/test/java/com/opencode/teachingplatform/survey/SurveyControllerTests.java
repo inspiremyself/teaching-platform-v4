@@ -90,7 +90,7 @@ class SurveyControllerTests {
         when(surveyService.adminSummary(any(), anyLong())).thenReturn(
                 new SurveySummaryView(10L, "问卷", "DRAFT", 0));
         when(surveyResponseService.submit(any(), anyLong(), any())).thenReturn(
-                new SurveyResponseItem(1L, 10L, "20260001", 2L, "SUBMITTED",
+                new SurveyResponseItem(1L, 10L, "20260001", "张小明", 2L, "SUBMITTED",
                         null, List.of()));
     }
 
