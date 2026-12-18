@@ -97,7 +97,7 @@
   /* 列表表头 / 序号 / 列宽规格（2026-12-06） */
   --table-header-bg: var(--color-surface-muted);
   --table-header-text: var(--color-text-secondary);
-  --table-header-font-size: var(--font-size-xs);
+  --table-header-font-size: var(--font-size-sm);
   --table-header-font-weight: var(--font-weight-semibold);
   --table-border: var(--color-border);
   --table-index-width: 48px;
@@ -132,6 +132,8 @@
   --survey-max-option: 320px;
   --survey-dialog-library: 860px;
   --survey-dialog-matrix: 720px;
+  --survey-option-min-width: 96px;
+  --survey-stem-min-width: 160px;
 
   /* 渐变 */
   --gradient-kpi-blue: linear-gradient(135deg, #1E40AF, #3B82F6);

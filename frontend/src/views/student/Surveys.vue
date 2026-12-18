@@ -12,11 +12,18 @@
           </div>
         </div>
       </section>
-      <AppToolbarCard>
-        <div class="student-surveys-toolbar">共 {{ total }} 份问卷</div>
-        <el-tabs v-model="activeTab" class="student-surveys-tabs">
-          <el-tab-pane v-for="tab in tabs" :key="tab.key" :label="tab.label" :name="tab.key" />
-        </el-tabs>
+      <AppToolbarCard class="student-surveys-toolbar-card">
+        <div class="toolbar-search app-search-field">
+          <span class="material-symbols-outlined">search</span>
+          <el-input :model-value="keyword" placeholder="搜索问卷标题" clearable @input="onKeywordInput" />
+        </div>
+        <div class="toolbar-filters">
+          <el-select class="app-filter-field" :model-value="statusFilter" clearable placeholder="全部状态" @change="onStatusChange">
+            <el-option label="全部状态" value="" />
+            <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
+          </el-select>
+        </div>
+        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </AppToolbarCard>
     </div>
 
@@ -33,8 +40,6 @@
         <el-table-column label="问卷名称" min-width="280" fixed>
           <template #default="{ row }">
             <div class="app-table-title-cell" :title="row.title">{{ row.title }}</div>
-            <p v-if="row.description" class="student-surveys__desc">{{ row.description }}</p>
-            <span v-if="row.startAt || row.endAt" class="student-surveys__period">有效期：{{ formatDateTime(row.startAt, { fallback: '不限' }) }} 至 {{ formatDateTime(row.endAt, { fallback: '不限' }) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="状态" min-width="140">
@@ -65,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
@@ -90,7 +95,8 @@ const router = useRouter();
 const grouped = ref<SurveyGroupedView>({ todo: [], ongoing: [], submitted: [], closed: [] });
 const loading = ref(false);
 const loadError = ref('');
-const activeTab = ref('all');
+const keyword = ref('');
+const statusFilter = ref('');
 
 const groups = computed(() => [
   { key: 'todo', label: '待填写', tone: 'warning' as const, items: computed(() => grouped.value.todo) },
@@ -99,16 +105,7 @@ const groups = computed(() => [
   { key: 'closed', label: '已结束', tone: 'neutral' as const, items: computed(() => grouped.value.closed) },
 ]);
 
-const total = computed(() =>
-  groups.value.reduce((sum, group) => sum + group.items.value.length, 0),
-);
-const tabs = computed(() => [
-  { key: 'all', label: `全部（${total.value}）` },
-  ...groups.value.map(group => ({
-    key: group.key,
-    label: `${group.label}（${group.items.value.length}）`,
-  })),
-]);
+const statusOptions = computed(() => groups.value.map(group => ({ value: group.key, label: group.label })));
 const surveyItems = computed<StudentSurveyItemView[]>(() =>
   groups.value.flatMap(group =>
     group.items.value.map(item => ({
@@ -120,23 +117,42 @@ const surveyItems = computed<StudentSurveyItemView[]>(() =>
     })),
   ),
 );
+const normalizedKeyword = computed(() => keyword.value.trim().toLowerCase());
 const activeItems = computed(() =>
-  activeTab.value === 'all'
-    ? surveyItems.value
-    : surveyItems.value.filter(item => item.groupKey === activeTab.value),
+  surveyItems.value.filter(item =>
+    (statusFilter.value === '' || item.groupKey === statusFilter.value)
+    && (!normalizedKeyword.value || item.title.toLowerCase().includes(normalizedKeyword.value)),
+  ),
 );
-const activeGroupLabel = computed(() =>
-  groups.value.find(group => group.key === activeTab.value)?.label ?? '',
+const activeStatusLabel = computed(() =>
+  groups.value.find(group => group.key === statusFilter.value)?.label ?? '',
 );
-const activeEmptyText = computed(() =>
-  activeTab.value === 'all' ? '暂无问卷' : `暂无${activeGroupLabel.value}问卷`,
-);
+const activeEmptyText = computed(() => {
+  if (normalizedKeyword.value) return '暂无匹配问卷';
+  if (statusFilter.value === '') return '暂无问卷';
+  return `暂无${activeStatusLabel.value}问卷`;
+});
 const surveyPage = ref(1);
 const surveyPageSize = ref(10);
 const pagedItems = computed(() =>
   activeItems.value.slice((surveyPage.value - 1) * surveyPageSize.value, surveyPage.value * surveyPageSize.value),
 );
-watch(activeTab, () => { surveyPage.value = 1; });
+
+const onKeywordInput = (value: string) => {
+  keyword.value = value;
+  surveyPage.value = 1;
+};
+
+const onStatusChange = (value: unknown) => {
+  statusFilter.value = typeof value === 'string' ? value : '';
+  surveyPage.value = 1;
+};
+
+const resetFilters = () => {
+  keyword.value = '';
+  statusFilter.value = '';
+  surveyPage.value = 1;
+};
 
 const fetchData = async () => {
   loading.value = true;
@@ -154,50 +170,43 @@ onMounted(fetchData);
 </script>
 
 <style scoped>
-.student-surveys-toolbar {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
-
-.student-surveys-tabs :deep(.el-tabs__nav-scroll) {
-  overflow-x: auto;
-}
-
-.student-surveys-tabs :deep(.el-tabs__nav) {
+.student-surveys-toolbar-card {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.toolbar-search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.toolbar-search :deep(.el-input__wrapper) {
+  background: transparent;
+}
+
+.toolbar-filters {
+  display: flex;
+  flex: 0 1 auto;
   flex-wrap: nowrap;
+  gap: var(--space-3);
 }
 
 .student-surveys__error {
   padding: var(--space-5);
 }
 
-.student-surveys__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.student-surveys__item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}
-
-.student-surveys__item-main {
-  display: flex;
-  flex: 1 1 var(--survey-max-option);
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.student-surveys__item-main span {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+@media (max-width: 768px) {
+  .student-surveys-toolbar-card,
+  .toolbar-filters {
+    flex-wrap: wrap;
+  }
 }
 </style>

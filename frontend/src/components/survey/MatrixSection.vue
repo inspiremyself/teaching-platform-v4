@@ -26,6 +26,7 @@
             :question="question"
             :model-value="answers[question.id ?? -1]"
             :readonly="readonly"
+            :stacked="true"
             @update:model-value="(value: string | string[] | undefined) => onAnswer(question, value)"
           />
         </div>
@@ -101,7 +102,8 @@ const onAnswer = (question: SurveyQuestionView, value: SurveyAnswerValue) => {
 .survey-matrix__head,
 .survey-matrix__row {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(var(--survey-option-count, 1), minmax(0, 1fr));
+  grid-template-columns: minmax(var(--survey-stem-min-width), 2fr) repeat(var(--survey-option-count, 1), minmax(var(--survey-option-min-width), 1fr));
+  min-width: calc(var(--survey-option-count, 1) * (var(--survey-option-min-width) + var(--space-3)) + var(--survey-stem-min-width));
   gap: var(--space-3);
   align-items: center;
 }
@@ -132,6 +134,7 @@ const onAnswer = (question: SurveyQuestionView, value: SurveyAnswerValue) => {
 
   .survey-matrix__row {
     grid-template-columns: 1fr;
+    min-width: 0;
     gap: var(--space-2);
   }
 
@@ -145,8 +148,9 @@ const onAnswer = (question: SurveyQuestionView, value: SurveyAnswerValue) => {
     gap: var(--space-2);
   }
 
-  .survey-matrix__choice :deep(.el-radio) {
-    flex: 0 0 auto;
+  .survey-matrix__choice :deep(.app-choice-option-card) {
+    flex: 0 0 var(--survey-option-min-width);
+    width: var(--survey-option-min-width);
   }
 }
 </style>

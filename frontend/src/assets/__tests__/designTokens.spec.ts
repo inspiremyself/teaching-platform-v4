@@ -517,7 +517,7 @@ describe('设计体系门禁', () => {
     expect(problems).toEqual([]);
   });
 
-  /** FR-1 / FR-3：问卷域 59 处按钮（含页头 ActionButton）按 D1 四类唯一落地；同文案跨页不得分叉。 */
+  /** FR-1 / FR-3：问卷域 60 处按钮（含页头 ActionButton）按 D1 四类唯一落地；同文案跨页不得分叉。 */
   it('#17 问卷按钮变体与同文案唯一', () => {
     const surveyButtonFiles = [
       'views/teacher/Surveys.vue',
@@ -540,7 +540,7 @@ describe('设计体系门禁', () => {
       ['题目库', 'solid:default', 1],
       ['新建问卷', 'solid:primary', 1],
       ['查询', 'solid:primary', 2],
-      ['清空筛选', 'link:primary', 1],
+      ['清空筛选', 'link:primary', 2],
       ['编辑', 'link:primary', 2],
       ['查看', 'link:primary', 1],
       ['结果', 'link:primary', 1],
@@ -625,7 +625,7 @@ describe('设计体系门禁', () => {
       }
     }
 
-    expect(total).toBe(59);
+    expect(total).toBe(60);
     for (const [label, count] of expectedCount) {
       expect(actualCount.get(label) ?? 0, label).toBe(count);
     }

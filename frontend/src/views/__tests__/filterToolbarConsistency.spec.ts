@@ -20,6 +20,7 @@ const listPages = [
   '../admin/Classes.vue',
   '../admin/Subjects.vue',
   '../admin/AuditLogs.vue',
+  '../student/Surveys.vue',
 ]
 
 const customSearchPages = listPages.slice(0, 9)
@@ -36,6 +37,7 @@ const countedPages = [
   '../student/exams/List.vue',
   '../student/Materials.vue',
   '../teacher/Materials.vue',
+  '../student/Surveys.vue',
 ]
 
 describe('筛选区统一与滚动露出修复', () => {
@@ -72,6 +74,7 @@ describe('筛选区统一与滚动露出修复', () => {
   it('筛选区不再显示结果条数，分页器仍显示总数', () => {
     for (const page of countedPages) {
       expect(source(page), page).not.toContain('共 {{ p.total.value }}')
+      expect(source(page), page).not.toContain('共 {{ total }}')
     }
     const pager = source('../../components/ui/AppListPagination.vue')
     expect(pager).toContain("'total, sizes, prev, pager, next, jumper'")
@@ -102,7 +105,7 @@ describe('筛选区统一与滚动露出修复', () => {
     expect(browse).toContain('await onSearch()')
   })
 
-  it('15 页 sticky 包裹层不回退', () => {
+  it('16 页 sticky 包裹层不回退', () => {
     for (const page of listPages.filter(item => !workbenchFilterPages.includes(item))) {
       expect(source(page), page).toMatch(/sticky-page-head(?!er)/)
     }

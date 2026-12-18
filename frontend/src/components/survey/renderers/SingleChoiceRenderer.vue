@@ -10,6 +10,7 @@
         :disabled="readonly"
         tone="student"
         :state-text="selected === option.key ? '已选择' : '点击选择'"
+        :stacked="stacked"
         :aria-label="`${question.stem}，${option.label}`"
         @toggle="onToggle(option.key)"
       />
@@ -27,8 +28,9 @@ const props = withDefaults(
     question: SurveyQuestionView;
     modelValue?: string;
     readonly?: boolean;
+    stacked?: boolean;
   }>(),
-  { modelValue: '', readonly: false },
+  { modelValue: '', readonly: false, stacked: false },
 );
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();

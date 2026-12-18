@@ -92,6 +92,22 @@ describe('问卷题型渲染器注册表', () => {
     expect(applyMultiSelection(3, ['C'], [], question.exclusiveOptionKey)).toEqual([]);
   });
 
+  it('矩阵章节启用纵向堆叠并透传渲染器', () => {
+    const matrix = source('../MatrixSection.vue');
+    expect(matrix).toContain(':stacked="true"');
+    expect(matrix).toContain('minmax(var(--survey-stem-min-width), 2fr)');
+    expect(matrix).toContain('minmax(var(--survey-option-min-width), 1fr)');
+    expect(matrix).toContain(
+      'min-width: calc(var(--survey-option-count, 1) * (var(--survey-option-min-width) + var(--space-3)) + var(--survey-stem-min-width))',
+    );
+    expect(matrix).toContain('flex: 0 0 var(--survey-option-min-width)');
+    expect(matrix).not.toContain(':deep(.el-radio)');
+
+    const single = source('../renderers/SingleChoiceRenderer.vue');
+    expect(single).toContain('stacked?: boolean');
+    expect(single).toContain(':stacked="stacked"');
+  });
+
   it('多选超过 maxSelect 时丢弃新增项', () => {
     expect(applyMultiSelection(3, ['A', 'B'], ['A', 'B', 'C', 'D'], null)).toEqual(['A', 'B', 'C']);
   });

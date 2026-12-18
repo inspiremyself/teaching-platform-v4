@@ -325,7 +325,7 @@ describe('教师问卷编辑器约束', () => {
     expect(layout).not.toContain('survey-results-page__table-body');
   });
 
-  it('非表格区块统一使用 AppSectionCard，学生列表 Tab 与表格容器除外', () => {
+  it('非表格区块统一使用 AppSectionCard，学生列表筛选工具条与表格容器除外', () => {
     const sectionConsumers = [
       '../SurveyEditor.vue',
       '../components/survey/SurveyResultsPanel.vue',
@@ -336,7 +336,9 @@ describe('教师问卷编辑器约束', () => {
       expect(component).toContain('AppSectionCard');
     }
     const studentList = source('../../student/Surveys.vue');
-    expect(studentList).toContain('<el-tabs');
+    expect(studentList).not.toContain('<el-tabs');
+    expect(studentList).toContain('app-search-field');
+    expect(studentList).toContain('清空筛选');
     expect(studentList).not.toContain('AppSectionCard');
     const editor = source('../SurveyEditor.vue');
     expect(editor).not.toContain('<AppTableCard>');

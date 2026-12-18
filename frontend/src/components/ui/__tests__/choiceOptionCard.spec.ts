@@ -62,4 +62,17 @@ describe('AppChoiceOptionCard 共享选中卡片', () => {
     expect(code).toContain('grid-template-columns: auto auto');
     expect(code).toContain('@media (max-width: 900px)');
   });
+
+  it('stacked 纵向变体供矩阵窄列使用', () => {
+    expect(code).toContain('stacked?: boolean');
+    expect(code).toContain("'app-choice-option-card--stacked': stacked");
+    expect(code).toContain('.app-choice-option-card--stacked {');
+    expect(code).toContain('grid-template-columns: minmax(0, 1fr)');
+    expect(code).toContain('padding: var(--space-2) var(--space-3)');
+    expect(code).toContain('font-size: var(--font-size-sm)');
+    expect(code).toContain('justify-items: center');
+    const media = code.slice(code.indexOf('@media (max-width: 900px)'));
+    expect(media).toContain('.app-choice-option-card--stacked {');
+    expect(media).toContain('grid-template-columns: minmax(0, 1fr)');
+  });
 });

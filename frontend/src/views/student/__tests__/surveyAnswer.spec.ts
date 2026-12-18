@@ -295,17 +295,24 @@ describe('学生问卷作答约束', () => {
     expect(matrix).not.toContain('globalIndex');
   });
 
-  it('学生列表以状态 Tab 切换，不再渲染四段分组卡', () => {
+  it('学生列表筛选区对齐其他列表页，不再使用状态 Tab', () => {
     const source = listSource();
-    expect(source).toContain('el-tabs');
-    expect(source).toContain('v-model="activeTab"');
-    expect(source).toContain('class="student-surveys-tabs"');
-    expect(source).toContain("activeTab = ref('all')");
-    for (const key of ['all', 'todo', 'ongoing', 'submitted', 'closed']) {
-      expect(source).toContain(key);
-    }
+    expect(source).toContain('app-search-field');
+    expect(source).toContain('app-filter-field');
+    expect(source).toContain('AppToolbarCard');
+    expect(source).toContain('@click="resetFilters"');
+    expect(source).toContain('清空筛选');
+    expect(source).toContain('@media (max-width: 768px)');
+    expect(source).toContain('statusFilter');
+    expect(source).toContain('keyword');
+    expect(source).toContain('暂无匹配问卷');
+    expect(source).not.toContain('el-tabs');
+    expect(source).not.toContain('student-surveys-tabs');
+    expect(source).not.toContain('共 {{ total }}');
     expect(source).toContain('AppEmptyState');
     expect(source).not.toContain('AppSectionCard');
     expect(source).not.toContain('<h2>{{ group.label }}</h2>');
+    expect(source).toContain('AppStatusTag');
+    expect(source).toContain("group.key === 'ongoing' ? '填写' : '查看'");
   });
 });

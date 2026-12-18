@@ -7,6 +7,7 @@
       'is-disabled': disabled,
       'app-choice-option-card--teacher': tone === 'teacher',
       'app-choice-option-card--compact': compact,
+      'app-choice-option-card--stacked': stacked,
     }"
     :aria-label="ariaLabel"
     :aria-pressed="selected"
@@ -29,6 +30,7 @@ withDefaults(
     tone?: 'student' | 'teacher';
     stateText?: string;
     compact?: boolean;
+    stacked?: boolean;
     ariaLabel?: string;
   }>(),
   {
@@ -37,6 +39,7 @@ withDefaults(
     tone: 'student',
     stateText: '',
     compact: false,
+    stacked: false,
     ariaLabel: undefined,
   },
 );
@@ -124,6 +127,26 @@ defineEmits<{ toggle: [] }>();
   cursor: not-allowed;
 }
 
+.app-choice-option-card--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+}
+
+.app-choice-option-card--stacked .app-choice-option-card__label {
+  width: 100%;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-caption);
+  text-align: center;
+}
+
+.app-choice-option-card--stacked .app-choice-option-card__state {
+  width: 100%;
+  text-align: center;
+}
+
 @media (max-width: 900px) {
   .app-choice-option-card {
     grid-template-columns: auto minmax(0, 1fr);
@@ -137,6 +160,14 @@ defineEmits<{ toggle: [] }>();
   .app-choice-option-card--compact .app-choice-option-card__state {
     grid-template-columns: auto auto;
     grid-column: auto;
+  }
+
+  .app-choice-option-card--stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-choice-option-card--stacked .app-choice-option-card__state {
+    grid-column: 1 / -1;
   }
 }
 </style>

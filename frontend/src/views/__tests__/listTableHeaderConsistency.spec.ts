@@ -1,7 +1,16 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const source = (relative: string): string => readFileSync(new URL(relative, import.meta.url), 'utf8')
+
+const SRC = fileURLToPath(new URL('../../', import.meta.url))
+const walk = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name)
+    return entry.isDirectory() ? walk(full) : [full]
+  })
 
 const tableFiles = [
   '../student/exams/List.vue',
@@ -137,6 +146,30 @@ describe('全站列表表头 / 序号列 / 列宽规格', () => {
   it('共享提交队列表头使用统一列模板（含问卷域）', () => {
     expect(source('../teacher/components/workbench/SubmissionQueue.vue'))
       .toContain('--app-list-columns: var(--list-columns-score-simple)')
+  })
+
+  it('全站表头规格由 token 单点供给', () => {
+    const tokens = source('../../assets/tokens.css')
+    expect(tokens).toContain('--table-header-bg: var(--color-surface-muted);')
+    expect(tokens).toContain('--table-header-text: var(--color-text-secondary);')
+    expect(tokens).toContain('--table-header-font-size: var(--font-size-sm);')
+    expect(tokens).toContain('--table-header-font-weight: var(--font-weight-semibold);')
+
+    const globalStyles = source('../../assets/global.css')
+    expect(globalStyles).toMatch(
+      /\.el-table th\.el-table__cell\s*\{[^}]*font-size:\s*var\(--table-header-font-size\)\s*!important;/,
+    )
+
+    const layout = source('../../assets/layout.css')
+    expect(layout).toMatch(/\.app-list-head\s*\{[^}]*font-size:\s*var\(--table-header-font-size\);/)
+
+    const vueFiles = walk(SRC).filter(file => file.endsWith('.vue') && !file.includes('__tests__'))
+    expect(vueFiles.length).toBeGreaterThan(0)
+    for (const file of vueFiles) {
+      const content = readFileSync(file, 'utf8')
+      expect(content, file).not.toMatch(/\.el-table\s+th[^{]*\{[^}]*font-size\s*:/)
+      expect(content, file).not.toMatch(/\.el-table__cell[^{]*\{[^}]*font-size\s*:/)
+    }
   })
 
   it('共享操作按钮容器保持单行，页面列模板只引用 token', () => {

@@ -11,7 +11,7 @@ const materials = () => source('../Materials.vue')
 const scoresPanel = () => source('../components/ScoresPanel.vue')
 const dashboard = () => source('../Dashboard.vue')
 const surveys = () => source('../Surveys.vue')
-const filterPages = () => [...pages(), materials()]
+const filterPages = () => [...pages(), materials(), surveys()]
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -126,6 +126,19 @@ describe('学生端列表页四段式 UI 一致性', () => {
       expect(page).toContain('class="app-table-title-cell" :title="row.title"')
     }
     expect(surveys()).toContain('class="app-table-title-cell" :title="row.title"')
+  })
+
+  it('问卷列表行仅保留标题，不显示说明与有效期', () => {
+    const page = surveys()
+    expect(page).not.toContain('row.description')
+    expect(page).not.toContain('student-surveys__desc')
+    expect(page).not.toContain('student-surveys__period')
+    expect(page).not.toContain('有效期：')
+    expect(page).not.toContain('student-surveys__list')
+    expect(page).not.toContain('student-surveys__item')
+    expect(page).toContain('class="app-table-title-cell" :title="row.title"')
+    expect(page).toContain('formatDateTime(row.endAt')
+    expect(page).toContain('AppStatusTag')
   })
 
   it('四页列表统一 AppTableCard + el-table + 48px 序号列', () => {

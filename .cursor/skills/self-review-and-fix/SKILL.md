@@ -113,6 +113,7 @@ PRD自查第 N 轮
 |--------|------|
 | Flyway 序号 | `Glob **/db/migration/V*.sql`：新迁移版本 = 当前最大 +1 |
 | 待删 API / 路由 / 字段 | grep 方案中的路径、字段名、Repository 方法在前后端与测试中的引用 |
+| 复用接口路径 | grep 方案 A1–An 的完整路径，与后端 Controller 的 `@RequestMapping` / `@GetMapping` 等注解及前端 `api/*.ts` 实际 URL 逐字核对（注意 `/student/`、`/teacher/`、`/admin/` 等角色前缀，不得按资源名推断） |
 | 鉴权与数据范围 | 读相关 Service/Filter；核对方案写的校验点是否覆盖 **create 与 update**、私有方法（如 `ownedXxx`） |
 | 种子与演示账号 | 对照 `V*__seed*.sql`、README、`healthcheck-login.sh`；新增账号是否需同步文档 |
 | 前端壳层 | 区分 `authStore.homePath` 与 `router/index.ts` 内 **`redirectToRoleHome`** 等**同名不同文件**的入口 |
