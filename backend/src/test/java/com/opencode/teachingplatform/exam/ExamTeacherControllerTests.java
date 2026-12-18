@@ -59,6 +59,23 @@ class ExamTeacherControllerTests {
     private HttpAccessLogFilter httpAccessLogFilter;
 
     @Test
+    void teacherCanCopyExam() throws Exception {
+        when(examService.copyExam(any(CurrentUser.class), eq(10L)))
+                .thenReturn(Map.of("id", 11, "title", "期中考试（副本）", "classId", 1, "status", "DRAFT"));
+
+        SecurityContextHolder.getContext().setAuthentication(authenticateTeacher());
+        try {
+            mockMvc.perform(post("/api/v1/exams/10/copy"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value(0))
+                    .andExpect(jsonPath("$.data.id").value(11))
+                    .andExpect(jsonPath("$.data.status").value("DRAFT"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
     void teacherCanCreateAndPublishExam() throws Exception {
         // Step 1: Create exam
         when(examService.createExam(any(CurrentUser.class), any(ExamRequests.CreateExamRequest.class)))

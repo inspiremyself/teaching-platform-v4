@@ -80,6 +80,14 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('align="left" fixed="right"');
       // 真实数据链路保留
       expect(s).toContain(':data="p.rows.value"');
+      // 列表一键复制：行级 loading 绑定策略 copy 动作
+      expect(s).toContain(`:loading="item.key === 'copy' && copyingId === row.id"`);
+      const composable = read('../../../composables/useHomeworks.ts');
+      expect(composable).toContain('await copyHomework(row.id)');
+      expect(composable).toContain("ElMessage.success('已复制为草稿')");
+      expect(composable).toContain('await fetchHomeworks()');
+      expect(composable).toContain('await openEditDialog(target)');
+      expect(read('../../../api/homeworks.ts')).toContain('`/teacher/homeworks/${id}/copy`');
     });
 
     it('ExamListPanel：任务格单行，移除失效 import，主操作保留', () => {
@@ -105,6 +113,14 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('workbench.actionsOf(row)');
       expect(s).toContain('align="left" fixed="right"');
       expect(s).toContain(':data="p.rows.value"');
+      // 列表一键复制：行级 loading 绑定策略 copy 动作
+      expect(s).toContain(`:loading="item.key === 'copy' && copyingId === row.id"`);
+      const composable = read('../../../composables/useExamList.ts');
+      expect(composable).toContain('await copyExam(row.id)');
+      expect(composable).toContain("ElMessage.success('已复制为草稿')");
+      expect(composable).toContain('await fetchExams()');
+      expect(composable).toContain('await openEditDialog(target)');
+      expect(read('../../../api/exams.ts')).toContain('`/exams/${id}/copy`');
     });
 
     it('LabListPanel：任务格单行，题数留在进度列，操作左对齐', () => {
@@ -124,6 +140,17 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('goBlankRegrade');
       expect(s).toContain('align="left" fixed="right"');
       expect(s).toContain(':data="p.rows.value"');
+      // 列表一键复制：旧弹窗复制入口已移除，列表行级 loading 绑定 copy 动作
+      expect(s).not.toContain('从已有实验复制');
+      expect(s).not.toContain('lab-copy-preview');
+      expect(s).toContain(`:loading="item.key === 'copy' && copyingId === row.id"`);
+      const composable = read('../../../composables/useLabs.ts');
+      expect(composable).not.toContain('createMode');
+      expect(composable).not.toContain('sourceLabId');
+      expect(composable).toContain('await copyTeacherLab(row.id, {');
+      expect(composable).toContain("ElMessage.success('已复制为草稿')");
+      expect(composable).toContain('await fetchData()');
+      expect(composable).toContain('openEditDialog(target)');
     });
   });
 
@@ -152,7 +179,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 列宽与操作列规格
       expect(s).toContain('label="资产标识" min-width="280" fixed sortable="custom"');
       expect(s).toContain('label="校验状态" min-width="140"');
-      expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
+      expect(s).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.questions" align="left" fixed="right"');
       expect(s).toContain('<AppActionCell>');
       // 主操作保留：编辑 / 复制 / 删除
       expect(s).toContain('openEditDialog(row)');
@@ -272,7 +299,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('第{{ scope.row.stepNo }}题 · ');
       expect(s).not.toContain('题项 {{ scope.row.stepNo }} / ');
       // 操作列按 3 按钮分档并左对齐，首列固定
-      expect(s).toContain('label="操作" width="320" align="left" fixed="right"');
+      expect(s).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.labBlankRegradeBatch" align="left" fixed="right"');
       expect(s).toContain('label="题项" min-width="280" fixed sortable="custom"');
       expect(s).toContain('<AppActionCell>');
       // 关键证据与操作保留：答案分布 / 可接受答案 / 详情 / 刷新 / 重判
@@ -324,7 +351,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('completionRate');
       // 主操作可达：查看名单左对齐、按钮单行
       expect(s).toContain('查看名单');
-      expect(s).toContain('label="操作" width="120" align="left" fixed="right"');
+      expect(s).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.participation" align="left" fixed="right"');
       expect(s).toContain('<AppActionCell>');
       // 空态保留
       expect(s).toContain('暂无活动数据');
@@ -359,7 +386,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
         expect(s).toContain('workbench-cell__title app-table-title-cell');
         expect(s).toContain('label="状态" min-width="140"');
         expect(s).toContain('label="进度" min-width="200"');
-        expect(s).toContain(key === 'lab' ? 'label="操作" width="440" align="left" fixed="right"' : 'label="操作" width="320" align="left" fixed="right"');
+        expect(s).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.' + (key === 'lab' ? 'labList' : key + 'List') + '" align="left" fixed="right"');
         expect(s).toContain('<AppActionCell>');
         expect(s).not.toContain('workbench-actions');
         expect(s).not.toContain('min-width="340"');
@@ -372,13 +399,13 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(overview).toContain('label="学生" min-width="280" fixed sortable="custom"');
       expect(overview).toContain('label="提交状态" min-width="140"');
       expect(overview).toContain('label="风险" min-width="140"');
-      expect(overview).toContain('label="批改操作" width="220" align="left" fixed="right"');
+      expect(overview).toContain('label="批改操作" :width="ACTION_COLUMN_WIDTHS.labSubmissionOverview" align="left" fixed="right"');
       expect(overview).toContain('<AppActionCell>');
       expect(overview).not.toContain('workbench-actions');
 
       const report = read('../LabReportBatchGrade.vue');
       expect(report).toContain('label="题项" min-width="280" fixed');
-      expect(report).toContain('label="操作" width="320" align="left" fixed="right"');
+      expect(report).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.labReportBatchGrade" align="left" fixed="right"');
       expect(report).toContain('<AppActionCell>');
 
       const regrade = src('regrade');
@@ -412,7 +439,9 @@ describe('问卷列表时间口径与列宽', () => {
     expect(survey).toContain('label="状态" min-width="100"');
     expect(survey).toContain('label="答卷数" min-width="100"');
     expect(survey).toContain('label="创建时间" min-width="180"');
-    expect(survey).toContain('label="操作" width="260" align="left" fixed="right"');
+    expect(survey).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.surveys" align="left" fixed="right"');
+    const library = read('../SurveyQuestionLibrary.vue');
+    expect(library).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.surveyQuestionLibrary" align="left" fixed="right"');
   });
 
   it('操作列按状态展示编辑、查看、发布与关闭', () => {

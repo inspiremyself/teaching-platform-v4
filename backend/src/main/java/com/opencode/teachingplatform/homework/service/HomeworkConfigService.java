@@ -153,7 +153,52 @@ public class HomeworkConfigService {
         return toTeacherHomeworkView(saved);
     }
 
+    /** 列表一键复制：整份作业配置与题目深拷为当前教师名下草稿，提交/答案/成绩不迁移。 */
+    @Transactional
+    public Map<String, Object> copyHomework(CurrentUser currentUser, Long sourceHomeworkId) {
+        support.requireTeacher(currentUser);
+        Homework source = support.ownedHomework(currentUser, sourceHomeworkId);
+        if (currentUser.schoolId() == null) {
+            throw new BusinessException(40000, "账号未绑定学校，无法创建教学数据");
+        }
 
+        Homework copy = new Homework();
+        copy.setCreatedBy(currentUser.id());
+        copy.setSchoolId(currentUser.schoolId());
+        copy.setTitle(resolveHomeworkCopyTitle(source.getTitle()));
+        copy.setDescription(source.getDescription());
+        copy.setClassId(source.getClassId());
+        copy.setStartAt(source.getStartAt());
+        copy.setDueAt(source.getDueAt());
+        copy.setAttachmentPath(source.getAttachmentPath());
+        copy.setSubjectId(source.getSubjectId());
+        copy.setScoreVisibilityMode(source.getScoreVisibilityMode());
+        copy.setScoreReleased(false);
+        copy.setStatus(ActivityStatus.DRAFT);
+        Homework saved = homeworkRepository.save(copy);
+
+        TargetSpec targetSpec = taskAssignmentTargetService.copyTarget(
+                currentUser.schoolId(), TaskType.HOMEWORK, source.getId());
+        taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.HOMEWORK, saved.getId(),
+                saved.getClassId(), targetSpec);
+
+        for (HomeworkQuestion sourceQuestion
+                : homeworkQuestionRepository.findByHomeworkIdOrderBySortOrder(source.getId())) {
+            HomeworkQuestion question = new HomeworkQuestion();
+            question.setHomeworkId(saved.getId());
+            question.setQuestionId(sourceQuestion.getQuestionId());
+            question.setSortOrder(sourceQuestion.getSortOrder());
+            question.setQuestionScore(sourceQuestion.getQuestionScore());
+            question.setQuestionSnapshotJson(sourceQuestion.getQuestionSnapshotJson());
+            homeworkQuestionRepository.save(question);
+        }
+        return toTeacherHomeworkView(saved);
+    }
+
+    private String resolveHomeworkCopyTitle(String sourceTitle) {
+        String base = sourceTitle == null ? "" : sourceTitle;
+        return (base.length() > 124 ? base.substring(0, 124) : base) + "（副本）";
+    }
 
     @Transactional
     public Map<String, Object> updateHomework(CurrentUser currentUser, Long homeworkId, HomeworkRequests.UpdateHomeworkRequest request) {

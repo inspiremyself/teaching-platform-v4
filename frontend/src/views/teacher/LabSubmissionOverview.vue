@@ -49,7 +49,7 @@
             <span v-else class="overview-matrix__muted">未提交</span>
           </template>
         </el-table-column>
-        <el-table-column label="批改操作" width="220" align="left" fixed="right">
+        <el-table-column label="批改操作" :width="ACTION_COLUMN_WIDTHS.labSubmissionOverview" align="left" fixed="right">
           <template #default="{ row: student }">
             <AppActionCell>
               <el-button
@@ -94,6 +94,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

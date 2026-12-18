@@ -28,6 +28,7 @@ import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -55,6 +56,27 @@ class HomeworkTeacherControllerTests {
 
     @MockBean
     private HttpAccessLogFilter httpAccessLogFilter;
+
+    @Test
+    void teacherCanCopyHomework() throws Exception {
+        when(homeworkService.copyHomework(any(CurrentUser.class), eq(10L))).thenReturn(Map.of(
+                "id", 11,
+                "title", "分层架构作业（副本）",
+                "classId", 1,
+                "status", "DRAFT"
+        ));
+
+        SecurityContextHolder.getContext().setAuthentication(authenticateTeacher());
+        try {
+            mockMvc.perform(post("/api/v1/teacher/homeworks/10/copy"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value(0))
+                    .andExpect(jsonPath("$.data.id").value(11))
+                    .andExpect(jsonPath("$.data.status").value("DRAFT"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
 
     @Test
     void teacherCanCreateAndPublishHomework() throws Exception {

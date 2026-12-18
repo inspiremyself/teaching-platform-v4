@@ -11,6 +11,7 @@ import com.opencode.teachingplatform.survey.dto.SurveyListItem;
 import com.opencode.teachingplatform.survey.dto.SurveyResponseItem;
 import com.opencode.teachingplatform.survey.dto.SurveyResultView;
 import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
+import com.opencode.teachingplatform.survey.dto.SurveyTeacherSummary;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.SubmitSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyRequest;
@@ -56,11 +57,21 @@ public class SurveyController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status,
             @RequestParam(required = false) String sortBy,
             @RequestParam(required = false) String sortDir) {
         CurrentUser currentUser = SecurityUtils.currentUser();
         return ApiResponse.ok(surveyService.teacherList(
-                currentUser, ListQuery.of(page, pageSize, sortBy, sortDir), keyword));
+                currentUser, ListQuery.of(page, pageSize, sortBy, sortDir), keyword, status));
+    }
+
+    @GetMapping("/surveys/teacher/summary")
+    @PreAuthorize("hasRole('TEACHER')")
+    public ApiResponse<SurveyTeacherSummary> teacherSummary(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status) {
+        CurrentUser currentUser = SecurityUtils.currentUser();
+        return ApiResponse.ok(surveyService.teacherSummary(currentUser, keyword, status));
     }
 
     @PostMapping("/surveys")

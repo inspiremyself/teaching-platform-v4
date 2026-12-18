@@ -116,6 +116,10 @@ public class ExamService {
         return examConfigService.createExam(currentUser, request);
     }
 
+    @Transactional
+    public Object copyExam(CurrentUser currentUser, Long sourceExamId) {
+        return examConfigService.copyExam(currentUser, sourceExamId);
+    }
 
     @Transactional
     public Object updateExam(CurrentUser currentUser, Long id, ExamRequests.UpdateExamRequest request) {

@@ -242,7 +242,71 @@ public class ExamConfigService {
         return result;
     }
 
+    /** 列表一键复制：任意状态源考试深拷为当前教师名下草稿，运行数据不迁移。 */
+    @Transactional
+    public Object copyExam(CurrentUser currentUser, Long sourceExamId) {
+        Exam source = examRepository.findByIdAndSchoolId(sourceExamId, currentUser.schoolId())
+                .orElseThrow(() -> new BusinessException(40400, "考试不存在"));
+        if (!Objects.equals(source.getCreatedBy(), currentUser.id())) {
+            throw new BusinessException(40300, "无权限访问该考试");
+        }
+        taskAssignmentTargetService.requireClassInSchool(currentUser, source.getClassId());
+        classAccessService.assertTeacherAssignedToClass(currentUser, source.getClassId());
+        if (currentUser.schoolId() == null) {
+            throw new BusinessException(40000, "账号未绑定学校，无法创建教学数据");
+        }
 
+        Exam copy = new Exam();
+        copy.setCreatedBy(currentUser.id());
+        copy.setSchoolId(currentUser.schoolId());
+        copy.setTitle(resolveExamCopyTitle(source.getTitle()));
+        copy.setDescription(source.getDescription());
+        copy.setClassId(source.getClassId());
+        copy.setStartAt(source.getStartAt());
+        copy.setEndAt(source.getEndAt());
+        copy.setDurationMinutes(source.getDurationMinutes());
+        copy.setStatus(ActivityStatus.DRAFT);
+        copy.setScoreVisibilityMode(source.getScoreVisibilityMode());
+        copy.setScoreReleased(false);
+        copy.setShuffleQuestions(source.isShuffleQuestions());
+        copy.setSubjectId(source.getSubjectId());
+        copy.setLockdownEnabled(source.isLockdownEnabled());
+        copy.setLockdownRequireFullscreen(source.isLockdownRequireFullscreen());
+        copy.setLockdownBlockCopyPaste(source.isLockdownBlockCopyPaste());
+        copy.setLockdownMaxLeaveCount(source.getLockdownMaxLeaveCount());
+        copy.setLockdownAutoSubmit(source.isLockdownAutoSubmit());
+        copy.setLockdownAllowSessionChange(source.isLockdownAllowSessionChange());
+        copy.setLockdownShowWatermark(source.isLockdownShowWatermark());
+        validateLockdown(copy.getLockdownMaxLeaveCount(), copy.isLockdownAutoSubmit());
+        Exam saved = examRepository.save(copy);
+
+        TargetSpec targetSpec = taskAssignmentTargetService.copyTarget(
+                currentUser.schoolId(), TaskType.EXAM, source.getId());
+        taskAssignmentTargetService.resolveAndSave(currentUser, TaskType.EXAM, saved.getId(),
+                saved.getClassId(), targetSpec);
+
+        for (ExamQuestion sourceQuestion : examQuestionRepository.findByExamIdOrderBySortOrder(source.getId())) {
+            ExamQuestion question = new ExamQuestion();
+            question.setExamId(saved.getId());
+            question.setQuestionId(sourceQuestion.getQuestionId());
+            question.setSortOrder(sourceQuestion.getSortOrder());
+            question.setQuestionScore(sourceQuestion.getQuestionScore());
+            question.setQuestionSnapshotJson(sourceQuestion.getQuestionSnapshotJson());
+            examQuestionRepository.save(question);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("id", saved.getId());
+        result.put("title", saved.getTitle());
+        result.put("classId", saved.getClassId());
+        result.put("status", saved.getStatus().name());
+        return result;
+    }
+
+    private String resolveExamCopyTitle(String sourceTitle) {
+        String base = sourceTitle == null ? "" : sourceTitle;
+        return (base.length() > 124 ? base.substring(0, 124) : base) + "（副本）";
+    }
 
     @Transactional
     public Object updateExam(CurrentUser currentUser, Long id, ExamRequests.UpdateExamRequest request) {

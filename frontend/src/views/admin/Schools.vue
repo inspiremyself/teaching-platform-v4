@@ -72,7 +72,7 @@
         <el-table-column label="创建时间" min-width="160">
           <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.adminSchools" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button
@@ -120,6 +120,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { onMounted, reactive, ref } from 'vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';

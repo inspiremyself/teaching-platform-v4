@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { ACTION_COLUMN_WIDTHS } from '../../utils/actionColumnWidth';
 
 /**
  * 设计体系门禁（PRD FR-20 / FR-22 / 技术方案 §5.1）
@@ -516,7 +517,7 @@ describe('设计体系门禁', () => {
     expect(problems).toEqual([]);
   });
 
-  /** FR-1 / FR-3：问卷域 54 处按钮按 D1 四类唯一落地；同文案跨页不得分叉。 */
+  /** FR-1 / FR-3：问卷域 59 处按钮（含页头 ActionButton）按 D1 四类唯一落地；同文案跨页不得分叉。 */
   it('#17 问卷按钮变体与同文案唯一', () => {
     const surveyButtonFiles = [
       'views/teacher/Surveys.vue',
@@ -538,7 +539,7 @@ describe('设计体系门禁', () => {
     const expected: Array<[string, string, number]> = [
       ['题目库', 'solid:default', 1],
       ['新建问卷', 'solid:primary', 1],
-      ['查询', 'solid:primary', 3],
+      ['查询', 'solid:primary', 2],
       ['清空筛选', 'link:primary', 1],
       ['编辑', 'link:primary', 2],
       ['查看', 'link:primary', 1],
@@ -595,23 +596,36 @@ describe('设计体系门禁', () => {
     let total = 0;
     for (const file of surveyButtonFiles) {
       const source = read(file);
-      const fragments = matchAll(source, /<el-button\b[\s\S]*?<\/el-button>/g).map(hit => hit[0]);
+      const fragments = [
+        ...matchAll(source, /<el-button\b[\s\S]*?<\/el-button>/g).map(hit => hit[0]),
+        ...matchAll(source, /<ActionButton\b[^>]*\/?>/g).map(hit => hit[0]),
+      ];
       if (file.endsWith('MatrixSection.vue')) {
         expect(fragments, file).toHaveLength(0);
         continue;
       }
       for (const fragment of fragments) {
         total += 1;
-        const head = fragment.match(/^<el-button\b[^>]*>/)?.[0] ?? '';
-        const body = fragment.slice(head.length).replace(/<\/el-button>$/, '');
-        const label = normalizeLabel(body);
+        const actionButton = fragment.match(/^<ActionButton\b([^>]*)\/?>/)?.[1];
+        let label: string;
+        let variant: string;
+        if (actionButton !== undefined) {
+          label = actionButton.match(/\blabel="([^"]+)"/)?.[1] ?? '';
+          const tone = actionButton.match(/\btone="([^"]+)"/)?.[1] ?? 'default';
+          variant = `solid:${tone === 'primary' ? 'primary' : 'default'}`;
+        } else {
+          const head = fragment.match(/^<el-button\b[^>]*>/)?.[0] ?? '';
+          const body = fragment.slice(head.length).replace(/<\/el-button>$/, '');
+          label = normalizeLabel(body);
+          variant = variantOf(head);
+        }
         expect(expectedVariant.has(label), `${file}: 未分类按钮 ${label}`).toBe(true);
-        expect(variantOf(head), `${file}: ${label}`).toBe(expectedVariant.get(label));
+        expect(variant, `${file}: ${label}`).toBe(expectedVariant.get(label));
         actualCount.set(label, (actualCount.get(label) ?? 0) + 1);
       }
     }
 
-    expect(total).toBe(60);
+    expect(total).toBe(59);
     for (const [label, count] of expectedCount) {
       expect(actualCount.get(label) ?? 0, label).toBe(count);
     }
@@ -767,6 +781,7 @@ describe('设计体系门禁', () => {
       "steps: 'link-primary'",
       "viewResult: 'link-primary'",
       "edit: 'link-primary'",
+      "copy: 'link-primary'",
       "publish: 'solid-primary'",
       "close: 'link-danger'",
       'actionButtonProps',
@@ -907,5 +922,69 @@ describe('设计体系门禁', () => {
       }
     }
     expect(sequenceColumns).toBe(31);
+  });
+
+  it('#21 操作列宽度来自 manifest 且保留左对齐右固定', () => {
+    const expectedWidths: Record<string, number> = {
+      surveys: 312,
+      questions: 232,
+      labList: 352,
+      examList: 272,
+      homeworkList: 272,
+      labReportBatchGrade: 216,
+      labBlankRegradeBatch: 160,
+      labSubmissionOverview: 184,
+      surveyQuestionLibrary: 112,
+      participation: 104,
+      adminStudents: 152,
+      adminTeachers: 112,
+      adminClasses: 112,
+      adminSubjects: 72,
+      adminSchools: 72,
+      platformSubjects: 72,
+      platformTextbooks: 72,
+      platformCourses: 232,
+      platformCredits: 104,
+    };
+    for (const [key, width] of Object.entries(expectedWidths)) {
+      expect(ACTION_COLUMN_WIDTHS[key as keyof typeof ACTION_COLUMN_WIDTHS], key).toBe(width);
+    }
+
+    const bindings: Record<string, string[]> = {
+      'views/teacher/Surveys.vue': ['surveys'],
+      'views/teacher/Questions.vue': ['questions'],
+      'views/teacher/components/LabListPanel.vue': ['labList'],
+      'views/teacher/components/ExamListPanel.vue': ['examList'],
+      'views/teacher/components/HomeworkListPanel.vue': ['homeworkList'],
+      'views/teacher/LabReportBatchGrade.vue': ['labReportBatchGrade'],
+      'views/teacher/LabBlankRegradeBatch.vue': ['labBlankRegradeBatch'],
+      'views/teacher/LabSubmissionOverview.vue': ['labSubmissionOverview'],
+      'views/teacher/SurveyQuestionLibrary.vue': ['surveyQuestionLibrary'],
+      'views/teacher/components/ParticipationPanel.vue': ['participation'],
+      'views/admin/Students.vue': ['adminStudents'],
+      'views/admin/Teachers.vue': ['adminTeachers'],
+      'views/admin/Classes.vue': ['adminClasses'],
+      'views/admin/Subjects.vue': ['adminSubjects'],
+      'views/admin/Schools.vue': ['adminSchools'],
+      'views/admin/components/PlatformContentPanel.vue': [
+        'platformSubjects',
+        'platformTextbooks',
+        'platformCourses',
+        'platformCredits',
+      ],
+    };
+    for (const [relative, keys] of Object.entries(bindings)) {
+      const source = read(join(SRC, relative));
+      expect(source, relative).toContain("import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';");
+      const columns = matchAll(source, /<el-table-column\b[^>]*label="(?:操作|批改操作)"[^>]*>/g).map(hit => hit[0]);
+      expect(columns.length, relative).toBe(keys.length);
+      columns.forEach((column, index) => {
+        const key = keys[index];
+        expect(column, `${relative} #${index + 1}`).toContain(`:width="ACTION_COLUMN_WIDTHS.${key}"`);
+        expect(column, `${relative} #${index + 1}`).toContain('align="left"');
+        expect(column, `${relative} #${index + 1}`).toContain('fixed="right"');
+        expect(column, `${relative} #${index + 1}`).not.toMatch(/width="(?:160|220|320|440)"/);
+      });
+    }
   });
 });

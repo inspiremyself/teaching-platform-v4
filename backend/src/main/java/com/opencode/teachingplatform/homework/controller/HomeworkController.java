@@ -59,6 +59,13 @@ public class HomeworkController {
         return ApiResponse.ok(homeworkService.createHomework(currentUser, request));
     }
 
+    @PostMapping("/teacher/homeworks/{sourceHomeworkId}/copy")
+    @PreAuthorize("hasRole('TEACHER')")
+    public ApiResponse<?> copyHomework(@PathVariable Long sourceHomeworkId) {
+        CurrentUser currentUser = SecurityUtils.currentUser();
+        return ApiResponse.ok(homeworkService.copyHomework(currentUser, sourceHomeworkId));
+    }
+
     @PutMapping("/teacher/homeworks/{id}")
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<?> updateHomework(@PathVariable Long id, @Valid @RequestBody HomeworkRequests.UpdateHomeworkRequest request) {

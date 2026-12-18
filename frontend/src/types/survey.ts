@@ -97,6 +97,13 @@ export interface SurveyListItem {
   createdAt?: string;
 }
 
+export interface SurveyTeacherSummary {
+  total: number;
+  filtered: number;
+  inProgress: number;
+  closed: number;
+}
+
 export interface StudentSurveyItem {
   id: number;
   title: string;

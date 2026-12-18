@@ -69,7 +69,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="320" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.labBlankRegradeBatch" align="left" fixed="right">
           <template #default="scope">
             <AppActionCell>
               <el-button link type="primary" @click="goDetail(scope.row.id)">详情</el-button>
@@ -99,6 +99,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';

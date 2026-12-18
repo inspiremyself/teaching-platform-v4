@@ -135,6 +135,23 @@ class TaskAssignmentTargetTests {
     }
 
     @Test
+    void copyTargetReadsClassAndStudentRows() {
+        assertThat(service.copyTarget(SCHOOL_ID, TaskType.LAB, 900301L))
+                .isEqualTo(new TargetSpec(AssignmentTargetType.CLASS, List.of(), true));
+
+        repository.save(row(900302L, AssignmentTargetType.CLASS, CLASS_ID));
+        assertThat(service.copyTarget(SCHOOL_ID, TaskType.LAB, 900302L))
+                .isEqualTo(new TargetSpec(AssignmentTargetType.CLASS, List.of(), true));
+
+        repository.save(row(900303L, AssignmentTargetType.STUDENT, OTHER_STUDENT_ID));
+        repository.save(row(900303L, AssignmentTargetType.STUDENT, STUDENT_ID));
+        repository.flush();
+        assertThat(service.copyTarget(SCHOOL_ID, TaskType.LAB, 900303L))
+                .isEqualTo(new TargetSpec(AssignmentTargetType.STUDENT,
+                        List.of(STUDENT_ID, OTHER_STUDENT_ID), true));
+    }
+
+    @Test
     void visibleTaskIdsIncludesLegacyClassAndNamedRowsOnly() {
         seedStudent(OTHER_STUDENT_ID, SCHOOL_ID, "s930001", "甲学生");
         repository.save(row(900201L, AssignmentTargetType.CLASS, CLASS_ID));

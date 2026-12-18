@@ -4199,6 +4199,25 @@ class LabServiceTests {
     }
 
     @Test
+    void copyLabInheritsTimeWindowAndKeepsScoreVisibility() {
+        Long classId = seedClass(teacherUser().id());
+        Long sourceLabId = seedLab(classId, ActivityStatus.DRAFT, teacherUser().id());
+        OffsetDateTime startAt = OffsetDateTime.now().plusDays(1).withNano(0);
+        OffsetDateTime endAt = startAt.plusDays(3);
+        jdbcTemplate.update("UPDATE t_experiment SET start_at = ?, end_at = ?, score_visibility_mode = 'AFTER_DEADLINE' "
+                        + "WHERE experiment_id = ?",
+                java.sql.Timestamp.from(startAt.toInstant()), java.sql.Timestamp.from(endAt.toInstant()), sourceLabId);
+
+        Map<String, Object> view = labService.copyLab(teacherUser(), sourceLabId,
+                new LabRequests.CopyLabRequest(classId, null, null));
+        Long newLabId = ((Number) view.get("id")).longValue();
+        Lab copy = labRepository.findById(newLabId).orElseThrow();
+        assertThat(copy.getStartAt()).isEqualTo(startAt);
+        assertThat(copy.getEndAt()).isEqualTo(endAt);
+        assertThat(copy.getScoreVisibilityMode()).isEqualTo(ScoreVisibilityMode.AFTER_DEADLINE);
+    }
+
+    @Test
     void copyLabDuplicatesConfigurationAndItems() {
         Long classId = seedClass(teacherUser().id());
         Long sourceLabId = seedLab(classId, ActivityStatus.PUBLISHED, teacherUser().id());
@@ -4289,7 +4308,7 @@ class LabServiceTests {
     }
 
     @Test
-    void copyLabResetsRuntimeFields() {
+    void copyLabResetsRuntimeFieldsButInheritsTimeWindow() {
         Long classId = seedClass(teacherUser().id());
         Long sourceLabId = seedLab(classId, ActivityStatus.PUBLISHED, teacherUser().id());
         seedStep(sourceLabId, 1);
@@ -4305,12 +4324,13 @@ class LabServiceTests {
                 new LabRequests.CopyLabRequest(classId, null, null));
         Long newLabId = ((Number) view.get("id")).longValue();
 
+        Lab source = labRepository.findById(sourceLabId).orElseThrow();
         Lab copied = labRepository.findById(newLabId).orElseThrow();
         assertThat(copied.isScoreReleased()).isFalse();
-        assertThat(copied.getStartAt()).isNull();
-        assertThat(copied.getEndAt()).isNull();
-        // 副本没有截止时间，沿用「截止后可见」会让模式与时间窗自相矛盾，必须回落为教师确认后可见
-        assertThat(copied.getScoreVisibilityMode()).isEqualTo(ScoreVisibilityMode.AFTER_TEACHER_CONFIRM);
+        // 四域统一复制契约：时间窗与成绩可见模式随源继承，成绩发布标志与运行数据重置
+        assertThat(copied.getStartAt()).isEqualTo(source.getStartAt());
+        assertThat(copied.getEndAt()).isEqualTo(source.getEndAt());
+        assertThat(copied.getScoreVisibilityMode()).isEqualTo(ScoreVisibilityMode.AFTER_DEADLINE);
         assertThat(copied.getCreatedBy()).isEqualTo(teacherUser().id());
     }
 

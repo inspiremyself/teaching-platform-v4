@@ -8,7 +8,9 @@ import com.opencode.teachingplatform.assignment.service.TaskAssignmentTargetServ
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.content.dto.ContentRequests.ContentRef;
 import com.opencode.teachingplatform.content.service.ContentVisibilityService;
+import com.opencode.teachingplatform.homework.service.HomeworkService;
 import com.opencode.teachingplatform.homework.service.HomeworkServiceSupport;
+import com.opencode.teachingplatform.exam.service.ExamService;
 import com.opencode.teachingplatform.lab.dto.LabRequests;
 import com.opencode.teachingplatform.lab.service.LabConfigService;
 import com.opencode.teachingplatform.lab.service.LabServiceSupport;
@@ -47,6 +49,8 @@ class CrossSchoolNotFoundTests {
     private static final Long MATERIAL_B = 9105L;
     private static final Long HOMEWORK_QUESTION_B = 9108L;
     private static final Long LAB_ITEM_B = 9109L;
+    private static final Long EXAM_B = 9203L;
+    private static final Long HOMEWORK_B = 9204L;
     private static final Long FOREIGN_TEACHER_ID = 9L;
 
     @Autowired
@@ -71,6 +75,12 @@ class CrossSchoolNotFoundTests {
     private LabConfigService labConfigService;
 
     @Autowired
+    private ExamService examService;
+
+    @Autowired
+    private HomeworkService homeworkService;
+
+    @Autowired
     private TaskAssignmentTargetService taskAssignmentTargetService;
 
     @Autowired
@@ -83,6 +93,8 @@ class CrossSchoolNotFoundTests {
 
     @AfterEach
     void tearDown() {
+        jdbc.update("DELETE FROM exam WHERE id = ?", EXAM_B);
+        jdbc.update("DELETE FROM homework WHERE id = ?", HOMEWORK_B);
         jdbc.update("DELETE FROM task_assignment_target WHERE task_id = ?", 9201L);
         jdbc.update("DELETE FROM school_subject WHERE school_id = ? AND code = ?",
                 SchoolScopeFixtures.SCHOOL_B, "B-SUBJECT");
@@ -168,6 +180,28 @@ class CrossSchoolNotFoundTests {
                 teacher(FOREIGN_TEACHER_ID, SchoolScopeFixtures.SCHOOL_A), HOMEWORK_QUESTION_B, null), "作业不存在");
         assertNotFound(() -> questionBankCopyService.copyFromLabStep(
                 teacher(FOREIGN_TEACHER_ID, SchoolScopeFixtures.SCHOOL_A), LAB_ITEM_B, null), "实验不存在");
+    }
+
+    @Test
+    void copyExamAndHomeworkCrossSchoolReturn40400() {
+        jdbc.update("DELETE FROM exam WHERE id = ?", EXAM_B);
+        jdbc.update("DELETE FROM homework WHERE id = ?", HOMEWORK_B);
+        jdbc.update("INSERT INTO exam (id, title, class_id, duration_minutes, status, created_by, school_id, "
+                        + "score_visibility_mode, score_released, shuffle_questions, lockdown_enabled, "
+                        + "lockdown_require_fullscreen, lockdown_block_copy_paste, lockdown_max_leave_count, "
+                        + "lockdown_auto_submit, lockdown_allow_session_change, lockdown_show_watermark) "
+                        + "VALUES (?, 'B校考试', ?, 30, 'DRAFT', ?, ?, 'AFTER_TEACHER_CONFIRM', FALSE, FALSE, "
+                        + "FALSE, TRUE, TRUE, 0, FALSE, TRUE, TRUE)",
+                EXAM_B, classA, SchoolScopeFixtures.TEACHER_ID, SchoolScopeFixtures.SCHOOL_B);
+        jdbc.update("INSERT INTO homework (id, title, class_id, status, created_by, school_id, "
+                        + "score_visibility_mode, score_released) "
+                        + "VALUES (?, 'B校作业', ?, 'DRAFT', ?, ?, 'AFTER_TEACHER_CONFIRM', FALSE)",
+                HOMEWORK_B, classA, SchoolScopeFixtures.TEACHER_ID, SchoolScopeFixtures.SCHOOL_B);
+
+        assertNotFound(() -> examService.copyExam(
+                teacher(FOREIGN_TEACHER_ID, SchoolScopeFixtures.SCHOOL_A), EXAM_B), "考试不存在");
+        assertNotFound(() -> homeworkService.copyHomework(
+                teacher(FOREIGN_TEACHER_ID, SchoolScopeFixtures.SCHOOL_A), HOMEWORK_B), "作业不存在");
     }
 
     @Test

@@ -38,8 +38,8 @@ import {
   listSubjects,
   updateSubject,
 } from '@/api/admin';
-import { createExam, getExamDetail, listExams, updateExam } from '@/api/exams';
-import { addHomeworkQuestionFromBank, createHomework, listTeacherHomeworks, updateHomework } from '@/api/homeworks';
+import { copyExam, createExam, getExamDetail, listExams, updateExam } from '@/api/exams';
+import { addHomeworkQuestionFromBank, copyHomework, createHomework, listTeacherHomeworks, updateHomework } from '@/api/homeworks';
 import * as labsApi from '@/api/labs';
 import { createTeacherLab, updateTeacherLab } from '@/api/labs';
 import { uploadMaterial } from '@/api/materials';
@@ -128,6 +128,12 @@ describe('api 端点契约', () => {
     await getExamDetail(12);
     await createExam({} as CreateExamPayload);
     expect(calls.urls).toEqual(['/exams', '/exams/12', '/exams']);
+  });
+
+  it('考试/作业整份复制端点路径', async () => {
+    await copyExam(12);
+    await copyHomework(3);
+    expect(calls.urls).toEqual(['/exams/12/copy', '/teacher/homeworks/3/copy']);
   });
 
   it('教师班级学生端点路径', async () => {

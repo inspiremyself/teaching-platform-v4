@@ -113,6 +113,10 @@ public class HomeworkService {
         return homeworkConfigService.createHomework(currentUser, request);
     }
 
+    @Transactional
+    public Map<String, Object> copyHomework(CurrentUser currentUser, Long sourceHomeworkId) {
+        return homeworkConfigService.copyHomework(currentUser, sourceHomeworkId);
+    }
 
     @Transactional
     public Map<String, Object> updateHomework(CurrentUser currentUser, Long homeworkId, HomeworkRequests.UpdateHomeworkRequest request) {

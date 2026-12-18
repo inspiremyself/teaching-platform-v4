@@ -3,9 +3,13 @@ package com.opencode.teachingplatform.homework;
 import com.opencode.teachingplatform.assignment.entity.TaskAssignmentTarget;
 import com.opencode.teachingplatform.assignment.enums.TaskType;
 import com.opencode.teachingplatform.assignment.repository.TaskAssignmentTargetRepository;
+import com.opencode.teachingplatform.auth.UserRole;
+import com.opencode.teachingplatform.auth.security.CurrentUser;
 import com.opencode.teachingplatform.common.SchoolScopeFixtures;
+import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.homework.entity.Homework;
 import com.opencode.teachingplatform.homework.repository.HomeworkRepository;
+import com.opencode.teachingplatform.homework.service.HomeworkService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +21,7 @@ import org.springframework.test.context.ActiveProfiles;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** 作业域按校读写隔离回归。 */
 @SpringBootTest
@@ -34,6 +39,9 @@ class HomeworkSchoolScopeTests {
 
     @Autowired
     private TaskAssignmentTargetRepository taskAssignmentTargetRepository;
+
+    @Autowired
+    private HomeworkService homeworkService;
 
     @BeforeEach
     void setUp() {
@@ -77,8 +85,16 @@ class HomeworkSchoolScopeTests {
     }
 
     @Test
-    void homeworkTargetRowsAreFilteredBySchool() {
-        jdbc.update("DELETE FROM task_assignment_target WHERE task_type = 'HOMEWORK' AND task_id IN (?, ?)",
+    void copyHomeworkCrossSchoolReturns40400() {
+        CurrentUser teacherA = new CurrentUser(
+                SchoolScopeFixtures.TEACHER_ID, "t9001", "演示教师", UserRole.TEACHER, SchoolScopeFixtures.SCHOOL_A, null);
+        assertThatThrownBy(() -> homeworkService.copyHomework(teacherA, SchoolScopeFixtures.HOMEWORK_B))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getCode()).isEqualTo(40400));
+    }
+
+    @Test
+    void homeworkTargetRowsAreFilteredBySchool() {        jdbc.update("DELETE FROM task_assignment_target WHERE task_type = 'HOMEWORK' AND task_id IN (?, ?)",
                 TARGET_TASK_A, TARGET_TASK_B);
         jdbc.update("INSERT INTO task_assignment_target "
                         + "(school_id, task_type, task_id, class_id, target_type, target_id, created_by) "

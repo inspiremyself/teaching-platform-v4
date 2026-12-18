@@ -44,7 +44,7 @@
             <AppStatusTag v-bind="resolveStatusOf('platformSubjectStatus', row.status)" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformSubjects" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button link :type="row.status === 'ACTIVE' ? 'danger' : 'primary'" @click="onToggleSubject(row)">
@@ -128,7 +128,7 @@
         <el-table-column label="小节数" min-width="160">
           <template #default="{ row }">{{ row.sectionCount }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformTextbooks" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button link type="primary" @click="onPickTextbook(row.id)">小节</el-button>
@@ -187,7 +187,7 @@
         <el-table-column label="小节数" min-width="160">
           <template #default="{ row }">{{ row.sectionCount }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="440" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformCourses" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button link type="primary" :disabled="row.status !== 'DRAFT'" @click="onEdit(row.id)">
@@ -377,7 +377,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformCredits" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button link type="danger" @click="onRevoke(row.schoolId)">取消授权</el-button>
@@ -456,6 +456,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { inject, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import AppActionCell from '@/components/ui/AppActionCell.vue';

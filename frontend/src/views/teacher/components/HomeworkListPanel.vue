@@ -103,13 +103,14 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="320" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.homeworkList" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button
                 v-for="item in workbench.actionsOf(row)"
                 :key="item.key"
                 v-bind="actionButtonProps(item.variant)"
+                :loading="item.key === 'copy' && copyingId === row.id"
                 @click="item.handler(row)"
               >{{ item.label }}</el-button>
             </AppActionCell>
@@ -273,6 +274,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { inject } from 'vue';
 import { indexWithPage } from '@/utils/tableIndex';
 import { HomeworksKey } from '@/composables/useHomeworks';
@@ -286,7 +288,7 @@ import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
 import { actionButtonProps } from './workbench/taskActionStrategies';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, saveToQuestionBank, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, resetFilters, openCreateDialog, openEditDialog, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, workbench, p } = inject(HomeworksKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, loading, submitting, copyingId, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, configuredQuestions, planTotalScore, saveToQuestionBank, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, resetFilters, openCreateDialog, openEditDialog, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, workbench, p } = inject(HomeworksKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();

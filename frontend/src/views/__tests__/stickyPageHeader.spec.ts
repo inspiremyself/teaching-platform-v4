@@ -180,8 +180,13 @@ describe('列表页顶部头与冗余收敛', () => {
       '../student/SurveyDetail.vue',
     ]) {
       const s = source(file)
-      expect(s).toContain('sticky-page-head sticky-page-header')
-      expect(s).toContain('survey-compact-sticky')
+      if (file === '../teacher/Surveys.vue') {
+        expect(s).toContain('<WorkbenchShell')
+        expect(s).toContain('sticky-header')
+      } else {
+        expect(s).toContain('sticky-page-head sticky-page-header')
+        expect(s).toContain('survey-compact-sticky')
+      }
     }
   })
 

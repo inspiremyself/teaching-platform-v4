@@ -206,6 +206,46 @@ class SurveyServiceTests {
     }
 
     @Test
+    void teacherListFiltersByStatus() {
+        Survey draft = survey(10L, SurveyStatus.DRAFT);
+        Survey published = survey(11L, SurveyStatus.PUBLISHED);
+        Survey closed = survey(12L, SurveyStatus.CLOSED);
+        when(surveyRepository.findBySchoolIdAndCreatedByOrderByIdDesc(1L, 1L))
+                .thenReturn(List.of(draft, published, closed));
+
+        PagedResult<com.opencode.teachingplatform.survey.dto.SurveyListItem> page =
+                surveyService.teacherList(TEACHER, ListQuery.of(1, 10, null, null), null, "PUBLISHED");
+        assertThat(page.items()).extracting("id").containsExactly(11L);
+        assertThat(page.total()).isEqualTo(1);
+    }
+
+    @Test
+    void teacherSummaryCountsByScope() {
+        Survey draft = survey(10L, SurveyStatus.DRAFT);
+        draft.setTitle("其他问卷");
+        Survey published = survey(11L, SurveyStatus.PUBLISHED);
+        published.setTitle("目标问卷A");
+        Survey closed = survey(12L, SurveyStatus.CLOSED);
+        closed.setTitle("目标问卷B");
+        when(surveyRepository.findBySchoolIdAndCreatedByOrderByIdDesc(1L, 1L))
+                .thenReturn(List.of(draft, published, closed));
+
+        com.opencode.teachingplatform.survey.dto.SurveyTeacherSummary summary =
+                surveyService.teacherSummary(TEACHER, "目标", null);
+        assertThat(summary.total()).isEqualTo(3);
+        assertThat(summary.filtered()).isEqualTo(2);
+        assertThat(summary.inProgress()).isEqualTo(1);
+        assertThat(summary.closed()).isEqualTo(1);
+    }
+
+    @Test
+    void teacherSummaryRejectsInvalidStatus() {
+        when(surveyRepository.findBySchoolIdAndCreatedByOrderByIdDesc(1L, 1L)).thenReturn(List.of());
+        assertThatThrownBy(() -> surveyService.teacherSummary(TEACHER, null, "UNKNOWN"))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
+    }
+
+    @Test
     void duplicateSubmitReturns40000() {
         SurveyResponseService responseServiceUnderTest = new SurveyResponseService(
                 surveyRepository, questionRepository, responseRepository, answerRepository,

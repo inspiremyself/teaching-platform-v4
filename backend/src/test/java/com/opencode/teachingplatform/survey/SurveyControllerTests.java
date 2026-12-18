@@ -13,6 +13,7 @@ import com.opencode.teachingplatform.survey.dto.SurveyListItem;
 import com.opencode.teachingplatform.survey.dto.SurveyResponseItem;
 import com.opencode.teachingplatform.survey.dto.SurveyResultView;
 import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
+import com.opencode.teachingplatform.survey.dto.SurveyTeacherSummary;
 import com.opencode.teachingplatform.survey.service.SurveyResponseService;
 import com.opencode.teachingplatform.survey.service.SurveyService;
 import com.opencode.teachingplatform.survey.service.SurveyStatsService;
@@ -34,6 +35,8 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -69,7 +72,9 @@ class SurveyControllerTests {
         SurveyDetailView detail = new SurveyDetailView(10L, "问卷", "", "DRAFT", "BIND_LOGIN",
                 null, null, List.of(), List.of(), null, 1L, false, null, List.of());
         PagedResult<SurveyListItem> page = new PagedResult<>(List.of(), 1, 10, 0);
-        when(surveyService.teacherList(any(), any(), any())).thenReturn(page);
+        when(surveyService.teacherList(any(), any(), any(), any())).thenReturn(page);
+        when(surveyService.teacherSummary(any(), any(), any())).thenReturn(
+                new SurveyTeacherSummary(3, 2, 1, 1));
         when(surveyService.create(any(), any())).thenReturn(detail);
         when(surveyService.detail(any(), anyLong())).thenReturn(detail);
         when(surveyService.update(any(), anyLong(), any())).thenReturn(detail);
@@ -97,6 +102,30 @@ class SurveyControllerTests {
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void teacherListPassesStatusParam() throws Exception {
+        teacher();
+        mockMvc.perform(get("/api/v1/surveys/teacher")
+                        .param("status", "PUBLISHED")
+                        .param("keyword", "Linux"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0));
+        verify(surveyService).teacherList(any(), any(), eq("Linux"), eq("PUBLISHED"));
+    }
+
+    @Test
+    void teacherSummaryReturnsCounts() throws Exception {
+        teacher();
+        mockMvc.perform(get("/api/v1/surveys/teacher/summary")
+                        .param("status", "PUBLISHED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(3))
+                .andExpect(jsonPath("$.data.filtered").value(2))
+                .andExpect(jsonPath("$.data.inProgress").value(1))
+                .andExpect(jsonPath("$.data.closed").value(1));
+        verify(surveyService).teacherSummary(any(), any(), eq("PUBLISHED"));
     }
 
     @Test

@@ -319,22 +319,22 @@ describe('校管 R3 列规格：列宽下限、固定首列与标题折行', () 
   });
 });
 
-describe('校管 R3 真实操作列：分档宽度、左对齐与按钮单行', () => {
+describe('校管 R3 真实操作列：manifest 宽度、左对齐与按钮单行', () => {
   const operationColumns: Record<string, string[]> = {
-    'Subjects.vue': ['<el-table-column label="操作" width="220" align="left" fixed="right">'],
-    'Teachers.vue': ['<el-table-column label="操作" width="220" align="left" fixed="right">'],
-    'Schools.vue': ['<el-table-column label="操作" width="120" align="left" fixed="right">'],
-    'Students.vue': ['<el-table-column label="操作" width="320" align="left" fixed="right">'],
-    'Classes.vue': ['<el-table-column label="操作" width="320" align="left" fixed="right">'],
+    'Subjects.vue': ['<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.adminSubjects" align="left" fixed="right">'],
+    'Teachers.vue': ['<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.adminTeachers" align="left" fixed="right">'],
+    'Schools.vue': ['<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.adminSchools" align="left" fixed="right">'],
+    'Students.vue': ['<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.adminStudents" align="left" fixed="right">'],
+    'Classes.vue': ['<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.adminClasses" align="left" fixed="right">'],
     'PlatformContentPanel.vue': [
-      '<el-table-column label="操作" width="120" align="left" fixed="right">',
-      '<el-table-column label="操作" width="120" align="left" fixed="right">',
-      '<el-table-column label="操作" width="440" align="left" fixed="right">',
-      '<el-table-column label="操作" width="120" align="left" fixed="right">',
+      '<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformSubjects" align="left" fixed="right">',
+      '<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformTextbooks" align="left" fixed="right">',
+      '<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformCourses" align="left" fixed="right">',
+      '<el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformCredits" align="left" fixed="right">',
     ],
   };
 
-  it('9 个真实操作列按方案分档且统一 align=left / fixed=right', () => {
+  it('9 个真实操作列绑定 manifest 且统一 align=left / fixed=right', () => {
     for (const [file, expected] of Object.entries(operationColumns)) {
       const source = allFiles[file]!;
       expect(source.match(/<el-table-column[^>]*label="操作"[^>]*>/g) ?? [], file).toEqual(expected);

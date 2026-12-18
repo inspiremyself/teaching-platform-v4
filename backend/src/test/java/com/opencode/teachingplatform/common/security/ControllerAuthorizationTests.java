@@ -3,6 +3,7 @@ package com.opencode.teachingplatform.common.security;
 import com.opencode.teachingplatform.admin.controller.AdminSubjectController;
 import com.opencode.teachingplatform.auth.controller.AuthController;
 import com.opencode.teachingplatform.exam.controller.ExamController;
+import com.opencode.teachingplatform.homework.controller.HomeworkController;
 import com.opencode.teachingplatform.lab.controller.LabController;
 import com.opencode.teachingplatform.material.controller.MaterialController;
 import com.opencode.teachingplatform.survey.controller.SurveyController;
@@ -92,6 +93,15 @@ class ControllerAuthorizationTests {
         assertThat(annotation.value()).isEqualTo("hasRole('TEACHER')");
         assertThat(controller.getAnnotation(RequestMapping.class).value())
                 .containsExactly("/api/v1/teacher/classes");
+    }
+
+    @Test
+    void copyEndpointsAreTeacherOnly() {
+        assertThat(valueOf(ExamController.class, "copy")).isEqualTo("hasRole('TEACHER')");
+        assertThat(pathOf(ExamController.class, "copy")).containsExactly("/exams/{sourceExamId}/copy");
+        assertThat(valueOf(HomeworkController.class, "copyHomework")).isEqualTo("hasRole('TEACHER')");
+        assertThat(pathOf(HomeworkController.class, "copyHomework"))
+                .containsExactly("/teacher/homeworks/{sourceHomeworkId}/copy");
     }
 
     @Test

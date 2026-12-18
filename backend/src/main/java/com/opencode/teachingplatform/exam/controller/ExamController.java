@@ -59,6 +59,13 @@ public class ExamController {
         return ApiResponse.ok(examService.createExam(currentUser, request));
     }
 
+    @PostMapping("/exams/{sourceExamId}/copy")
+    @PreAuthorize("hasRole('TEACHER')")
+    public ApiResponse<?> copy(@PathVariable Long sourceExamId) {
+        CurrentUser currentUser = SecurityUtils.currentUser();
+        return ApiResponse.ok(examService.copyExam(currentUser, sourceExamId));
+    }
+
     @PutMapping("/exams/{id}")
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<?> update(@PathVariable Long id, @Valid @RequestBody ExamRequests.UpdateExamRequest request) {

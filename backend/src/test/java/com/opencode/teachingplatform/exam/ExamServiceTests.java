@@ -167,6 +167,61 @@ class ExamServiceTests {
         return ((Number) created.get("id")).longValue();
     }
 
+    @SuppressWarnings("unchecked")
+    @Test
+    void copyExamDeepCopiesConfigurationAndQuestions() {
+        Long sourceId = createExamWithLockdown(3, true);
+        Map<String, Object> sourceView = (Map<String, Object>) examService.getExamDetail(teacher, sourceId);
+        Map<String, Object> created = (Map<String, Object>) examService.copyExam(teacher, sourceId);
+        Long copyId = ((Number) created.get("id")).longValue();
+
+        assertThat(created.get("status")).isEqualTo("DRAFT");
+        assertThat(created.get("title")).isEqualTo(sourceView.get("title") + "（副本）");
+        Map<String, Object> copyView = (Map<String, Object>) examService.getExamDetail(teacher, copyId);
+        assertThat(copyView.get("description")).isEqualTo(sourceView.get("description"));
+        assertThat(copyView.get("classId")).isEqualTo(sourceView.get("classId"));
+        assertThat(copyView.get("startAt")).isEqualTo(sourceView.get("startAt"));
+        assertThat(copyView.get("endAt")).isEqualTo(sourceView.get("endAt"));
+        assertThat(copyView.get("durationMinutes")).isEqualTo(sourceView.get("durationMinutes"));
+        assertThat(copyView.get("scoreVisibilityMode")).isEqualTo(sourceView.get("scoreVisibilityMode"));
+        assertThat(copyView.get("shuffleQuestions")).isEqualTo(sourceView.get("shuffleQuestions"));
+        assertThat(copyView.get("lockdownEnabled")).isEqualTo(sourceView.get("lockdownEnabled"));
+        assertThat(copyView.get("lockdownRequireFullscreen")).isEqualTo(sourceView.get("lockdownRequireFullscreen"));
+        assertThat(copyView.get("lockdownBlockCopyPaste")).isEqualTo(sourceView.get("lockdownBlockCopyPaste"));
+        assertThat(copyView.get("lockdownMaxLeaveCount")).isEqualTo(sourceView.get("lockdownMaxLeaveCount"));
+        assertThat(copyView.get("lockdownAutoSubmit")).isEqualTo(sourceView.get("lockdownAutoSubmit"));
+        assertThat(copyView.get("lockdownAllowSessionChange")).isEqualTo(sourceView.get("lockdownAllowSessionChange"));
+        assertThat(copyView.get("lockdownShowWatermark")).isEqualTo(sourceView.get("lockdownShowWatermark"));
+
+        List<Map<String, Object>> sourceQuestions = (List<Map<String, Object>>) sourceView.get("questions");
+        List<Map<String, Object>> copyQuestions = (List<Map<String, Object>>) copyView.get("questions");
+        assertThat(copyQuestions).hasSameSizeAs(sourceQuestions);
+        for (int i = 0; i < sourceQuestions.size(); i++) {
+            assertThat(copyQuestions.get(i).get("questionId")).isEqualTo(sourceQuestions.get(i).get("questionId"));
+            assertThat(copyQuestions.get(i).get("questionScore")).isEqualTo(sourceQuestions.get(i).get("questionScore"));
+            assertThat(copyQuestions.get(i).get("stem")).isEqualTo(sourceQuestions.get(i).get("stem"));
+        }
+        Integer submissionCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM exam_submission WHERE exam_id = ?", Integer.class, copyId);
+        assertThat(submissionCount).isZero();
+    }
+
+    @Test
+    void copyExamAcceptsClosedSource() {
+        Long sourceId = createPublishedExamForStudent();
+        examService.changeStatus(teacher, sourceId, new ExamRequests.ChangeExamStatusRequest("CLOSED"));
+        Map<String, Object> created = (Map<String, Object>) examService.copyExam(teacher, sourceId);
+        assertThat(created.get("status")).isEqualTo("DRAFT");
+    }
+
+    @Test
+    void copyExamRejectsNonOwner() {
+        Long sourceId = createPublishedExamForStudent();
+        assertThatThrownBy(() -> examService.copyExam(anotherTeacher, sourceId))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getCode()).isEqualTo(40300));
+    }
+
     @Test
     @SuppressWarnings("unchecked")
     void studentListExposesLockdownFullscreenConfiguration() {

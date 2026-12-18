@@ -101,13 +101,14 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="440" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.labList" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button
                 v-for="item in workbench.actionsOf(row)"
                 :key="item.key"
                 v-bind="actionButtonProps(item.variant)"
+                :loading="item.key === 'copy' && copyingId === row.id"
                 @click="item.handler(row)"
               >{{ item.label }}</el-button>
             </AppActionCell>
@@ -136,62 +137,6 @@
 
     <TaskEditorDialog v-model="createDialogVisible" :title="editingId ? '编辑实验' : '新建实验'">
       <el-form label-position="top">
-        <el-form-item v-if="!editingId" label="创建方式">
-          <el-radio-group v-model="createMode">
-            <el-radio-button value="blank">空白创建</el-radio-button>
-            <el-radio-button value="copy" :disabled="!rows.length">从已有实验复制</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-
-        <template v-if="createMode === 'copy' && !editingId">
-          <el-form-item label="源实验" required>
-            <el-select v-model="sourceLabId" class="app-control-full" placeholder="请选择源实验" @change="handleSourceLabChange">
-              <el-option v-for="item in rows" :key="item.id" :label="sourceLabLabel(item)" :value="item.id" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="目标班级" required>
-            <el-select v-model="createForm.classId" class="app-control-full" placeholder="请选择目标班级">
-              <el-option v-for="item in classOptions" :key="item.id" :label="item.name" :value="item.id" />
-            </el-select>
-          </el-form-item>
-          <AssignmentTargetSelector
-            :class-id="createForm.classId ?? null"
-            :target-type="createForm.targetType"
-            :student-ids="createForm.studentIds"
-            :students="classStudents"
-            :disabled="targetLocked"
-            :loading="classStudentsLoading"
-            :error="classStudentsError"
-            @update:target-type="value => createForm.targetType = value"
-            @update:student-ids="value => createForm.studentIds = value"
-            @retry="loadClassStudents(createForm.classId)"
-          />
-          <el-form-item label="新实验名称" required>
-            <el-input v-model="createForm.title" maxlength="30" show-word-limit />
-          </el-form-item>
-          <el-form-item label="发布状态">
-            <el-select v-model="createForm.status" class="app-control-full">
-              <el-option label="草稿" :value="ACTIVITY_STATUS.DRAFT" />
-              <el-option label="已发布" :value="ACTIVITY_STATUS.PUBLISHED" :disabled="(sourceLab?.stepCount ?? 0) === 0" />
-              <el-option label="已关闭" :value="ACTIVITY_STATUS.CLOSED" />
-            </el-select>
-          </el-form-item>
-          <el-form-item v-if="sourceLab" label="复制预览">
-            <div class="lab-copy-preview">
-              <span class="lab-meta-chip">{{ sourceLab.stepCount ?? 0 }} 个题项</span>
-              <span class="lab-meta-chip" :class="sourceLab.materialId ? 'lab-meta-chip--success' : 'lab-meta-chip--muted'">
-                {{ sourceLab.materialId ? '含实验指导' : '无实验指导' }}
-              </span>
-              <span class="lab-meta-chip" :class="sourceLab.summaryRequired ? 'lab-meta-chip--violet' : 'lab-meta-chip--muted'">
-                {{ sourceLab.summaryRequired ? '要求实验小结' : '小结非必填' }}
-              </span>
-              <span class="lab-meta-chip">{{ scoreVisibilityLabel(sourceLab.scoreVisibilityMode) }}</span>
-              <p v-if="(sourceLab.stepCount ?? 0) === 0" class="lab-copy-preview__warn">源实验没有题项，复制后需先配置题项</p>
-            </div>
-          </el-form-item>
-        </template>
-
-        <template v-else>
         <el-form-item label="实验名称" required>
           <el-input v-model="createForm.title" maxlength="100" show-word-limit />
         </el-form-item>
@@ -291,7 +236,6 @@
             <el-option label="教师手动发布" :value="SCORE_VISIBILITY_MODE.MANUAL_RELEASE" />
           </el-select>
         </el-form-item>
-        </template>
       </el-form>
       <template #footer>
         <el-button @click="createDialogVisible = false">取消</el-button>
@@ -301,6 +245,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { inject } from 'vue';
 import { indexWithPage } from '@/utils/tableIndex';
 import { LabsKey } from '@/composables/useLabs';
@@ -313,7 +258,7 @@ import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
 import { actionButtonProps } from './workbench/taskActionStrategies';
-const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, sourceLabLabel, handleSourceLabChange, resetFilters, openCreateDialog, openEditDialog, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, workbench, p } = inject(LabsKey)!;
+const { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, loading, submitting, copyingId, createDialogVisible, editingId, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, subjectOptions, uploadingGuidance, experimentTypeOptions, createForm, resetFilters, openCreateDialog, openEditDialog, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, workbench, p } = inject(LabsKey)!;
 const onKeywordInput = (value: string) => {
   p.setFilter('keyword', value);
   void p.onFilterChange();
@@ -351,11 +296,6 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   color: var(--color-text-placeholder);
 }
 
-.lab-meta-chip--success {
-  background: var(--color-status-active-soft);
-  color: #047857;
-}
-
 .lab-guidance-form {
   display: flex;
   align-items: center;
@@ -366,25 +306,6 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   border: 1px dashed var(--color-border-soft);
   border-radius: 12px;
   background: var(--color-bg-app);
-}
-
-.lab-copy-preview {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px dashed var(--color-border-soft);
-  border-radius: 12px;
-  background: var(--color-bg-app);
-}
-
-.lab-copy-preview__warn {
-  flex-basis: 100%;
-  margin: 2px 0 0;
-  color: #d97706;
-  font-size: var(--font-size-sm);
 }
 
 .lab-guidance-form__meta {
@@ -672,28 +593,6 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 4px;
-}
-
-.lab-meta-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: var(--color-info-soft);
-  color: var(--color-info);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-}
-
-.lab-meta-chip--violet {
-  background: var(--color-brand-admin-soft);
-  color: var(--color-brand-admin);
-}
-
-.lab-meta-chip--muted {
-  background: var(--color-bg-app);
-  color: var(--color-text-muted);
 }
 
 .lab-row h3 {

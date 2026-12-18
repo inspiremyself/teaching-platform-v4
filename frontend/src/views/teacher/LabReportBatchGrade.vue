@@ -102,7 +102,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="320" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.labReportBatchGrade" align="left" fixed="right">
           <template #default="scope">
             <AppActionCell>
               <el-button link type="primary" @click="goDetail(itemKey(scope.row))">详情</el-button>
@@ -134,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { computed, reactive, ref, watch } from 'vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';

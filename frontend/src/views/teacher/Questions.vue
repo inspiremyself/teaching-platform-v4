@@ -153,18 +153,12 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="320" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.questions" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
-              <el-button link type="primary" title="编辑题目" @click="openEditDialog(row)">
-                <span class="material-symbols-outlined">edit</span>
-              </el-button>
-              <el-button link type="primary" title="复制编码" @click="copyCode(row.code)">
-                <span class="material-symbols-outlined">content_copy</span>
-              </el-button>
-              <el-button link type="danger" title="删除题目" @click="remove(row.id)">
-                <span class="material-symbols-outlined">delete</span>
-              </el-button>
+              <el-button link type="primary" title="编辑题目" @click="openEditDialog(row)">编辑</el-button>
+              <el-button link type="primary" title="复制编码" @click="copyCode(row.code)">复制编码</el-button>
+              <el-button link type="danger" title="删除题目" @click="remove(row.id)">删除题目</el-button>
             </AppActionCell>
           </template>
         </el-table-column>
@@ -200,6 +194,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { createQuestion, deleteQuestion, listQuestions, updateQuestion } from '@/api/questions';

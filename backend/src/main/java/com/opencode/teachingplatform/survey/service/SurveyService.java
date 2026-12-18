@@ -16,6 +16,7 @@ import com.opencode.teachingplatform.survey.dto.SurveyResponseItem;
 import com.opencode.teachingplatform.survey.dto.SurveyResultView;
 import com.opencode.teachingplatform.survey.dto.SurveySectionView;
 import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
+import com.opencode.teachingplatform.survey.dto.SurveyTeacherSummary;
 import com.opencode.teachingplatform.survey.dto.StudentSurveyItem;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyRequest;
@@ -261,11 +262,25 @@ public class SurveyService {
         return statsService.exportCsv(survey, questions, responseService.loadAnswered(surveyId));
     }
 
-    public PagedResult<SurveyListItem> teacherList(CurrentUser currentUser, ListQuery query, String keyword) {
+    public PagedResult<SurveyListItem> teacherList(CurrentUser currentUser, ListQuery query,
+                                                    String keyword, String status) {
         accessService.requireTeacher(currentUser);
         List<Survey> surveys = surveyRepository.findBySchoolIdAndCreatedByOrderByIdDesc(
                 currentUser.schoolId(), currentUser.id());
-        return page(surveys, query, keyword);
+        return page(filteredSurveys(surveys, keyword, status), query);
+    }
+
+    public SurveyTeacherSummary teacherSummary(CurrentUser currentUser, String keyword, String status) {
+        accessService.requireTeacher(currentUser);
+        List<Survey> surveys = surveyRepository.findBySchoolIdAndCreatedByOrderByIdDesc(
+                currentUser.schoolId(), currentUser.id());
+        List<Survey> filtered = filteredSurveys(surveys, keyword, status);
+        long inProgress = filtered.stream()
+                .filter(survey -> survey.getStatus() == SurveyStatus.PUBLISHED).count();
+        long closed = filtered.stream()
+                .filter(survey -> survey.getStatus() == SurveyStatus.CLOSED).count();
+        return new SurveyTeacherSummary(surveys.size(), filtered.size(),
+                (int) inProgress, (int) closed);
     }
 
     public PagedResult<SurveyListItem> adminList(CurrentUser currentUser, ListQuery query, String keyword) {
@@ -273,7 +288,7 @@ public class SurveyService {
         // D27：校管列表不含草稿。
         List<Survey> surveys = surveyRepository.findBySchoolIdAndStatusInOrderByIdDesc(
                 currentUser.schoolId(), List.of(SurveyStatus.PUBLISHED, SurveyStatus.CLOSED));
-        return page(surveys, query, keyword);
+        return page(filteredSurveys(surveys, keyword, null), query);
     }
 
     public SurveySummaryView adminSummary(CurrentUser currentUser, Long surveyId) {
@@ -335,14 +350,30 @@ public class SurveyService {
                 response.map(item -> item.getStudentNo()).orElse(null), answers);
     }
 
-    private PagedResult<SurveyListItem> page(List<Survey> surveys, ListQuery query, String keyword) {
+    private List<Survey> filteredSurveys(List<Survey> surveys, String keyword, String status) {
         String normalized = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
-        List<SurveyListItem> filtered = surveys.stream()
+        SurveyStatus parsedStatus = parseStatus(status);
+        return surveys.stream()
                 .filter(survey -> normalized.isEmpty()
                         || (survey.getTitle() != null
                         && survey.getTitle().toLowerCase(Locale.ROOT).contains(normalized)))
-                .map(this::toListItem)
+                .filter(survey -> parsedStatus == null || survey.getStatus() == parsedStatus)
                 .toList();
+    }
+
+    private SurveyStatus parseStatus(String status) {
+        if (status == null || status.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return SurveyStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new BusinessException(40000, "状态参数无效");
+        }
+    }
+
+    private PagedResult<SurveyListItem> page(List<Survey> surveys, ListQuery query) {
+        List<SurveyListItem> filtered = surveys.stream().map(this::toListItem).toList();
         int from = Math.min((query.page() - 1) * query.pageSize(), filtered.size());
         int to = Math.min(from + query.pageSize(), filtered.size());
         return new PagedResult<>(filtered.subList(from, to), query.page(), query.pageSize(), filtered.size());

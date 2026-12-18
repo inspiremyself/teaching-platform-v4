@@ -279,10 +279,13 @@ public class LabConfigService {
         copy.setInstructionType(source.getInstructionType());
         copy.setExperimentContent(source.getExperimentContent());
         copy.setMaterialId(source.getMaterialId());
-        // 成绩可见模式不能置 null（列 NOT NULL 且视图调用 .name()）；截止后可见在副本上无截止时间，重置为教师确认后可见
-        copy.setScoreVisibilityMode(source.getScoreVisibilityMode() == ScoreVisibilityMode.AFTER_DEADLINE
+        // 四域统一复制契约：时间窗与成绩可见模式原样继承；列 NOT NULL，历史 null 按默认兜底
+        copy.setStartAt(source.getStartAt());
+        copy.setEndAt(source.getEndAt());
+        ScoreVisibilityMode visibility = source.getScoreVisibilityMode() == null
                 ? ScoreVisibilityMode.AFTER_TEACHER_CONFIRM
-                : source.getScoreVisibilityMode());
+                : source.getScoreVisibilityMode();
+        copy.setScoreVisibilityMode(visibility);
         copy.setSummaryRequired(source.isSummaryRequired());
         copy.setScoreReleased(false);
         copy.setStatus(targetStatus);

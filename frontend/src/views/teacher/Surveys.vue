@@ -1,36 +1,41 @@
 <template>
-  <div class="teacher-surveys-page workbench-page survey-compact-sticky">
-    <div class="sticky-page-head sticky-page-header">
-      <section class="workbench-header survey-list-header">
-        <div class="workbench-header__top">
-          <div class="workbench-header__main">
-            <h1>问卷管理</h1>
-            <p>创建、发布并查看问卷统计，题目库入口不在侧栏重复展示。</p>
-          </div>
-          <div class="workbench-header__actions">
-            <el-button @click="router.push('/teacher/survey-questions')">题目库</el-button>
-            <el-button type="primary" @click="router.push('/teacher/surveys/new')">新建问卷</el-button>
-          </div>
-        </div>
-      </section>
-
-      <AppToolbarCard>
-        <div class="survey-list-filters">
+  <WorkbenchShell
+    title="问卷管理"
+    description="创建、发布并查看问卷统计，题目库入口不在侧栏重复展示。"
+    sticky-header
+  >
+    <template #actions>
+      <ActionButton label="题目库" tone="ghost" @click="router.push('/teacher/survey-questions')" />
+      <ActionButton label="新建问卷" tone="primary" @click="router.push('/teacher/surveys/new')" />
+    </template>
+    <template #meta>
+      <span class="workbench-meta__item"><strong>{{ summary.total }}</strong> 问卷总数</span>
+      <span class="workbench-meta__item"><strong>{{ summary.filtered }}</strong> 筛选结果</span>
+      <span class="workbench-meta__item"><strong>{{ summary.inProgress }}</strong> 进行中</span>
+      <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ summary.closed }}</strong> 已关闭</span>
+    </template>
+    <template #toolbar>
+      <div class="workbench-toolbar__main">
+        <div class="workbench-toolbar__search">
           <el-input
-            v-model="keyword"
+            :model-value="keyword"
             class="app-search-field"
             clearable
             placeholder="搜索问卷标题"
-            @keyup.enter="reload"
+            @input="onKeywordInput"
           />
-          <el-select v-model="status" class="app-filter-field" clearable placeholder="全部状态" @change="reload">
-            <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
-          </el-select>
-          <el-button type="primary" @click="reload">查询</el-button>
-          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
-      </AppToolbarCard>
-    </div>
+        <div class="workbench-toolbar__filters">
+          <div class="workbench-filter">
+            <label>状态</label>
+            <el-select :model-value="status" clearable placeholder="全部状态" @change="onStatusChange">
+              <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
+            </el-select>
+          </div>
+        </div>
+        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
+      </div>
+    </template>
 
     <AppTableCard>
       <el-table :data="rows" v-loading="loading" empty-text="暂无问卷" @sort-change="onSortChange">
@@ -47,7 +52,7 @@
         <el-table-column label="创建时间" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="260" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.surveys" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button
@@ -85,7 +90,7 @@
         </el-table-column>
       </el-table>
 
-      <div v-if="loadError" class="survey-list__error">
+      <div v-if="loadError">
         <AppEmptyState tone="error" title="问卷列表加载失败" :description="loadError">
           <template #actions><el-button type="primary" @click="fetchData">重新加载</el-button></template>
         </AppEmptyState>
@@ -99,11 +104,12 @@
       @update:page="value => { page = value; void fetchData() }"
       @size-change="value => { pageSize = value; page = 1; void fetchData() }"
     />
-  </div>
+  </WorkbenchShell>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
@@ -111,14 +117,17 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
-import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
-import { closeSurvey, copySurvey, getSurveyDetail, listTeacherSurveys, publishSurvey } from '@/api/surveys';
+import ActionButton from './components/workbench/ActionButton.vue';
+import WorkbenchShell from './components/workbench/WorkbenchShell.vue';
+import { closeSurvey, copySurvey, getSurveyDetail, getTeacherSurveySummary, listTeacherSurveys, publishSurvey } from '@/api/surveys';
 import { SURVEY_STATUS, SURVEY_TARGET_TYPE } from '@/types/enums';
 import { indexWithPage } from '@/utils/tableIndex';
 import { formatDateTime } from '@/utils/format';
 import { sortPayloadToQuery } from '@/utils/listQuery';
 import { surveyStatusLabel, surveyStatusTone, validateSurveyForPublish } from '@/utils/surveyForm';
-import type { SurveyListItem, SurveySectionDraft } from '@/types/survey';
+import type { SurveyListItem, SurveySectionDraft, SurveyTeacherSummary } from '@/types/survey';
+
+const DEBOUNCE_MS = 300;
 
 const router = useRouter();
 const rows = ref<SurveyListItem[]>([]);
@@ -129,6 +138,7 @@ const sortDir = ref<'asc' | 'desc'>('desc');
 const page = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
+const summary = ref<SurveyTeacherSummary>({ total: 0, filtered: 0, inProgress: 0, closed: 0 });
 const loading = ref(false);
 const loadError = ref('');
 const copyingId = ref<number | null>(null);
@@ -144,19 +154,25 @@ const statusOptions = [
 const fetchData = async () => {
   loading.value = true;
   loadError.value = '';
+  const params = {
+    page: page.value,
+    pageSize: pageSize.value,
+    keyword: keyword.value || undefined,
+    status: status.value || undefined,
+    sortBy: sortBy.value,
+    sortDir: sortDir.value,
+  };
   try {
-    const result = await listTeacherSurveys({
-      page: page.value,
-      pageSize: pageSize.value,
-      keyword: keyword.value || undefined,
-      status: status.value || undefined,
-      sortBy: sortBy.value,
-      sortDir: sortDir.value,
-    });
+    const [result, counts] = await Promise.all([
+      listTeacherSurveys(params),
+      getTeacherSurveySummary(params),
+    ]);
     rows.value = result.list;
     total.value = result.total;
+    summary.value = counts;
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '问卷列表加载失败';
+    summary.value = { total: 0, filtered: 0, inProgress: 0, closed: 0 };
   } finally {
     loading.value = false;
   }
@@ -167,7 +183,24 @@ const reload = () => {
   void fetchData();
 };
 
+let keywordTimer: ReturnType<typeof setTimeout> | undefined;
+const onKeywordInput = (value: string) => {
+  keyword.value = value;
+  if (keywordTimer) clearTimeout(keywordTimer);
+  keywordTimer = setTimeout(() => {
+    keywordTimer = undefined;
+    reload();
+  }, DEBOUNCE_MS);
+};
+
+const onStatusChange = (value: string) => {
+  status.value = value;
+  reload();
+};
+
 const resetFilters = () => {
+  if (keywordTimer) clearTimeout(keywordTimer);
+  keywordTimer = undefined;
   keyword.value = '';
   status.value = '';
   reload();
@@ -229,9 +262,9 @@ const publishRow = async (id: number) => {
     const classCount = detail.targets.filter(target => target.targetType === SURVEY_TARGET_TYPE.CLASS).length;
     const studentCount = detail.targets.filter(target => target.targetType === SURVEY_TARGET_TYPE.STUDENT).length;
     const questionCount = detail.sections.reduce((sum, section) => sum + (section.questions?.length ?? 0), 0);
-    const summary = `《${detail.title}》将发布给 ${classCount} 个班级、${studentCount} 名学生，共 ${questionCount} 题。发布后题目结构将锁定。`;
+    const publishSummary = `《${detail.title}》将发布给 ${classCount} 个班级、${studentCount} 名学生，共 ${questionCount} 题。发布后题目结构将锁定。`;
     try {
-      await ElMessageBox.confirm(summary, '确认发布问卷', {
+      await ElMessageBox.confirm(publishSummary, '确认发布问卷', {
         type: 'warning',
         confirmButtonText: '确认发布',
         cancelButtonText: '取消',
@@ -252,16 +285,7 @@ const publishRow = async (id: number) => {
 };
 
 onMounted(fetchData);
+onUnmounted(() => {
+  if (keywordTimer) clearTimeout(keywordTimer);
+});
 </script>
-
-<style scoped>
-.survey-list-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.survey-list__error {
-  padding: var(--space-4);
-}
-</style>

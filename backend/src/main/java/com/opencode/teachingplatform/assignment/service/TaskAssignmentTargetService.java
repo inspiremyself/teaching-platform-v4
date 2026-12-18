@@ -89,6 +89,29 @@ public class TaskAssignmentTargetService {
     }
 
     /**
+     * 把已存在任务的布置目标读回为可写入副本的 TargetSpec。
+     *
+     * <p>无目标行的历史任务按整班解释；副本统一写成 specified=true，由 resolveAndSave 生成显式目标行。</p>
+     */
+    public TargetSpec copyTarget(Long schoolId, TaskType taskType, Long taskId) {
+        List<TaskAssignmentTarget> rows = targetRepository
+                .findBySchoolIdAndTaskTypeAndTaskId(schoolId, taskType, taskId);
+        if (rows.isEmpty()) {
+            return new TargetSpec(AssignmentTargetType.CLASS, List.of(), true);
+        }
+        if (rows.stream().anyMatch(row -> row.getTargetType() == AssignmentTargetType.STUDENT)) {
+            List<Long> studentIds = rows.stream()
+                    .filter(row -> row.getTargetType() == AssignmentTargetType.STUDENT)
+                    .map(TaskAssignmentTarget::getTargetId)
+                    .distinct()
+                    .sorted()
+                    .toList();
+            return new TargetSpec(AssignmentTargetType.STUDENT, studentIds, true);
+        }
+        return new TargetSpec(AssignmentTargetType.CLASS, List.of(), true);
+    }
+
+    /**
      * 跨校班级必须在 ClassAccessService 的 40300 之前判定为 40400。
      */
     public void requireClassInSchool(CurrentUser currentUser, Long classId) {

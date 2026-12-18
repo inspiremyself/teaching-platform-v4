@@ -21,7 +21,7 @@ class ExamServiceCharacterizationTests {
     @Test
     void publicApiSurfaceIsUnchanged() {
         Set<String> expected = Set.of(
-                "listExams", "createExam", "updateExam", "getExamDetail", "changeStatus",
+                "listExams", "createExam", "copyExam", "updateExam", "getExamDetail", "changeStatus",
                 "releaseScores", "startExam", "submitExam", "finalizeExamSubmission",
                 "saveDraft", "getExamResults", "getSubmissionDetail", "gradeSubmission",
                 "confirmAnswer");

@@ -10,6 +10,14 @@ export type HomeworkStatus = ActivityStatus;
 
 export type HomeworkSubmissionStatus = SubmissionStatus;
 
+/** 复制作业接口返回的副本标识 */
+export interface CreatedCopy {
+  id: number;
+  title: string;
+  classId: number;
+  status: 'DRAFT';
+}
+
 type QuestionOption = { key: string; label: string };
 
 /** 后端可能返回选项数组或 JSON 字符串 */

@@ -30,7 +30,7 @@
         <el-table-column prop="participatedCount" label="已参与" width="90" />
         <el-table-column prop="completedCount" label="已完成" width="90" />
         <el-table-column prop="notStartedCount" label="未开始" width="90" />
-        <el-table-column label="操作" width="120" align="left" fixed="right">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.participation" align="left" fixed="right">
           <template #default="scope">
             <AppActionCell>
               <el-button link type="primary" @click="openDetail(row.businessType, scope.row.businessId)">
@@ -74,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { useTeacherParticipation } from '@/composables/useTeacherParticipation';
 import type { TeacherParticipationOverview } from '@/types/analysis';
 import { formatScore } from '@/utils/format';

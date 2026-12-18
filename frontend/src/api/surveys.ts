@@ -14,6 +14,7 @@ import type {
   SurveyResponseItem,
   SurveyResultView,
   SurveySummaryView,
+  SurveyTeacherSummary,
   UpdateSurveyPayload,
 } from '@/types/survey';
 
@@ -24,6 +25,12 @@ const DEFAULT_PAGE: ListQueryParams = { page: 1, pageSize: 10 };
 /** 教师问卷列表：后端 PagedResult 在 api 层映射为 { list, total }。 */
 export const listTeacherSurveys = async (params: ListQueryParams = DEFAULT_PAGE) =>
   toListResult(await request.get<PagedResult<SurveyListItem>>('/surveys/teacher', { params }));
+
+export const getTeacherSurveySummary = (
+  params: { keyword?: string; status?: string } = {},
+) => request.get<SurveyTeacherSummary>('/surveys/teacher/summary', {
+  params: { keyword: params.keyword, status: params.status },
+});
 
 export const createSurvey = (data: CreateSurveyPayload) =>
   request.post<SurveyDetailView>('/surveys', data);

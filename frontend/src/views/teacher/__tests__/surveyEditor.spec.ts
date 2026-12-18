@@ -479,7 +479,8 @@ describe('教师问卷逐份查看工作台约束', () => {
     expect(results).toBeGreaterThan(0);
     expect(responses).toBeGreaterThan(results);
     expect(responses).toBeLessThan(copy);
-    expect(list).toContain('width="260"');
+    expect(list).toContain(':width="ACTION_COLUMN_WIDTHS.surveys"');
+    expect(list).not.toMatch(/<el-table-column[^>]*label="操作"[^>]*width="(?:160|220|260|320|440)"/);
 
     const panel = source('../components/survey/SurveyResponseWorkspacePanel.vue');
     for (const label of ['查看统计', '上一份', '下一份']) {

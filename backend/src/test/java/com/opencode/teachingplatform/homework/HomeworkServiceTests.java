@@ -152,6 +152,61 @@ class HomeworkServiceTests {
     }
 
     @Test
+    void copyHomeworkDeepCopiesConfigurationQuestionsAndTarget() {
+        CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER, 1L, null);
+        OffsetDateTime startAt = OffsetDateTime.now().plusDays(1).withNano(0);
+        OffsetDateTime dueAt = startAt.plusDays(2);
+        Map<String, Object> created = homeworkService.createHomework(teacher,
+                new HomeworkRequests.CreateHomeworkRequest(
+                        "源作业", "原始描述", 1L, "DRAFT", ScoreVisibilityMode.AFTER_DEADLINE,
+                        "materials/source.pdf", startAt, dueAt, null, "STUDENT", List.of(2L)));
+        Long sourceId = ((Number) created.get("id")).longValue();
+        HomeworkQuestion sourceQuestion = new HomeworkQuestion();
+        sourceQuestion.setHomeworkId(sourceId);
+        sourceQuestion.setQuestionId(1L);
+        sourceQuestion.setSortOrder(1);
+        sourceQuestion.setQuestionScore(8.0);
+        sourceQuestion.setQuestionSnapshotJson("{\"type\":\"SINGLE_CHOICE\",\"stem\":\"源题\"}");
+        homeworkQuestionRepository.saveAndFlush(sourceQuestion);
+
+        Map<String, Object> copy = homeworkService.copyHomework(teacher, sourceId);
+        Long copyId = ((Number) copy.get("id")).longValue();
+        Homework copyEntity = homeworkRepository.findById(copyId).orElseThrow();
+        assertThat(copyEntity.getStatus()).isEqualTo(ActivityStatus.DRAFT);
+        assertThat(copyEntity.isScoreReleased()).isFalse();
+        assertThat(copyEntity.getTitle()).isEqualTo("源作业（副本）");
+        assertThat(copyEntity.getDescription()).isEqualTo("原始描述");
+        assertThat(copyEntity.getStartAt()).isEqualTo(startAt);
+        assertThat(copyEntity.getDueAt()).isEqualTo(dueAt);
+        assertThat(copyEntity.getAttachmentPath()).isEqualTo("materials/source.pdf");
+        assertThat(copyEntity.getScoreVisibilityMode()).isEqualTo(ScoreVisibilityMode.AFTER_DEADLINE);
+
+        List<HomeworkQuestion> copyQuestions = homeworkQuestionRepository.findByHomeworkIdOrderBySortOrder(copyId);
+        assertThat(copyQuestions).hasSize(1);
+        assertThat(copyQuestions.get(0).getQuestionId()).isEqualTo(1L);
+        assertThat(copyQuestions.get(0).getQuestionScore()).isEqualTo(8.0);
+        assertThat(copyQuestions.get(0).getQuestionSnapshotJson())
+                .isEqualTo("{\"type\":\"SINGLE_CHOICE\",\"stem\":\"源题\"}");
+        assertThat(taskAssignmentTargetRepository.findBySchoolIdAndTaskTypeAndTaskId(
+                1L, TaskType.HOMEWORK, copyId))
+                .extracting(TaskAssignmentTarget::getTargetId)
+                .containsExactly(2L);
+        assertThat(homeworkSubmissionRepository.findByHomeworkId(copyId)).isEmpty();
+    }
+
+    @Test
+    void copyHomeworkRejectsNonOwner() {
+        CurrentUser teacher = new CurrentUser(1L, "t9001", "演示教师", UserRole.TEACHER, 1L, null);
+        CurrentUser other = new CurrentUser(3L, "t9003", "其他教师", UserRole.TEACHER, 1L, null);
+        Map<String, Object> created = homeworkService.createHomework(teacher,
+                new HomeworkRequests.CreateHomeworkRequest("源作业", "", 1L, "DRAFT", null, null, null, null));
+        Long sourceId = ((Number) created.get("id")).longValue();
+        assertThatThrownBy(() -> homeworkService.copyHomework(other, sourceId))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getCode()).isEqualTo(40300));
+    }
+
+    @Test
     void homeworkSchemaSupportsWholeSubmissionWorkflow() {
         List<String> submissionColumns = jdbcTemplate.queryForList(
                 "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'HOMEWORK_SUBMISSION'",

@@ -7,7 +7,7 @@ import { listSubjects } from '@/api/admin'
 import type { AdminSubject } from '@/types/admin'
 import { listQuestions, updateQuestion } from '@/api/questions'
 import { fetchAllPages } from '@/utils/listQuery'
-import { changeExamStatus, createExam, getExamDetail, listExams, updateExam } from '@/api/exams'
+import { changeExamStatus, copyExam, createExam, getExamDetail, listExams, updateExam } from '@/api/exams'
 import QuestionConfigList from '@/components/question-config/QuestionConfigList.vue'
 import QuestionEditorDialog, {
   type QuestionEditorDialogSubmitPayload,
@@ -61,6 +61,7 @@ interface ExamFormState {
 const router = useRouter()
 const loading = ref(false)
 const submitting = ref(false)
+const copyingId = ref<number | null>(null)
 const questionSubmitting = ref(false)
 const dialogVisible = ref(false)
 const pickerVisible = ref(false)
@@ -585,6 +586,22 @@ const closeExam = async (row: ExamListItem) => {
   await fetchExams()
 }
 
+const copy = async (row: ExamListItem) => {
+  if (copyingId.value !== null) return
+  copyingId.value = row.id
+  try {
+    const created = await copyExam(row.id)
+    ElMessage.success('已复制为草稿')
+    await fetchExams()
+    const target = rows.value.find(item => item.id === created.id) ?? ({ id: created.id } as ExamListItem)
+    await openEditDialog(target)
+  } catch {
+    // 错误提示由统一请求拦截器呈现，失败不跳页
+  } finally {
+    copyingId.value = null
+  }
+}
+
 const goResults = (id: number) => {
   router.push(`/teacher/exams/${id}/results`)
 }
@@ -619,6 +636,7 @@ const workbenchHandlers = {
   steps: () => {},
   viewResult: (row: TaskRowVM) => goResults(Number(row.id)),
   edit: (row: TaskRowVM) => openEditDialog(row.raw as ExamListItem),
+  copy: (row: TaskRowVM) => copy(row.raw as ExamListItem),
   publish: (row: TaskRowVM) => publishExam(row.raw as ExamListItem),
   close: (row: TaskRowVM) => closeExam(row.raw as ExamListItem),
 }
@@ -662,7 +680,7 @@ onMounted(async () => {
   await fetchExams()
 })
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, ref, useRouter, ElMessage, ElMessageBox, listClasses, listQuestions, updateQuestion, changeExamStatus, createExam, getExamDetail, listExams, updateExam, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, buildQuestionPayloadFromDraft, router, loading, submitting, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, questionPool, configuredQuestions, planTotalScore, legacyInlineQuestions, activeConfiguredQuestionLocalId, form, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, hasSubjectiveQuestion, durationExceedsWindow, windowTruncationHint, fetchExams, fetchClasses, fetchQuestions, resetForm, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, syncConfiguredBankQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, goResults, statusLabel, formatWindow, submissionHint, subjectOptions, fetchSubjects, workbench, p };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, ref, useRouter, ElMessage, ElMessageBox, listClasses, listQuestions, updateQuestion, changeExamStatus, copyExam, createExam, getExamDetail, listExams, updateExam, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, buildQuestionPayloadFromDraft, router, loading, submitting, copyingId, questionSubmitting, dialogVisible, pickerVisible, questionDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, questionPool, configuredQuestions, planTotalScore, legacyInlineQuestions, activeConfiguredQuestionLocalId, form, currentConfiguredQuestion, currentEditorQuestion, isLegacyScoreMode, legacyScoreModeLabel, hasSubjectiveQuestion, durationExceedsWindow, windowTruncationHint, fetchExams, fetchClasses, fetchQuestions, resetForm, openCreateDialog, openEditDialog, openQuestionPicker, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, removeLegacyInlineQuestion, editConfiguredQuestion, syncConfiguredBankQuestion, submitConfiguredQuestion, submitForm, publishExam, closeExam, copy, goResults, statusLabel, formatWindow, submissionHint, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type ExamListState = ReturnType<typeof useExamList>;

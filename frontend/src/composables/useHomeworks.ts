@@ -9,6 +9,7 @@ import {
   addHomeworkQuestionFromBank,
   addInlineHomeworkQuestion,
   changeHomeworkStatus,
+  copyHomework,
   copyHomeworkQuestionToBank,
   createHomework,
   deleteHomeworkQuestion,
@@ -56,6 +57,7 @@ export function useHomeworks() {
 const router = useRouter();
 const loading = ref(false);
 const submitting = ref(false);
+const copyingId = ref<number | null>(null);
 const questionSubmitting = ref(false);
 const detailLoading = ref(false);
 const dialogVisible = ref(false);
@@ -648,6 +650,22 @@ const releaseScores = async (row: HomeworkListItem) => {
   await fetchHomeworks();
 };
 
+const copy = async (row: HomeworkListItem) => {
+  if (copyingId.value !== null) return;
+  copyingId.value = row.id;
+  try {
+    const created = await copyHomework(row.id);
+    ElMessage.success('已复制为草稿');
+    await fetchHomeworks();
+    const target = rows.value.find(item => item.id === created.id) ?? ({ id: created.id } as HomeworkListItem);
+    await openEditDialog(target);
+  } catch {
+    // 错误提示由统一请求拦截器呈现，失败不跳页
+  } finally {
+    copyingId.value = null;
+  }
+};
+
 const goSubmissions = (homeworkId: number) => {
   router.push(`/teacher/homeworks/${homeworkId}/submissions`);
 };
@@ -682,6 +700,7 @@ const workbenchHandlers = {
   steps: () => {},
   viewResult: (row: TaskRowVM) => goSubmissions(Number(row.id)),
   edit: (row: TaskRowVM) => openEditDialog(row.raw as HomeworkListItem),
+  copy: (row: TaskRowVM) => copy(row.raw as HomeworkListItem),
   publish: (row: TaskRowVM) => toggleStatus(row.raw as HomeworkListItem),
   close: (row: TaskRowVM) => toggleStatus(row.raw as HomeworkListItem),
 };
@@ -725,7 +744,7 @@ onMounted(async () => {
   await fetchHomeworks();
 });
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, addHomeworkQuestionFromBank, addInlineHomeworkQuestion, changeHomeworkStatus, copyHomeworkQuestionToBank, createHomework, deleteHomeworkQuestion, getTeacherHomeworkDetail, listTeacherHomeworks, releaseHomeworkScores, updateHomework, updateHomeworkQuestion, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, ApiError, buildQuestionPayloadFromDraft, normalizeQuestionType, router, loading, submitting, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, configuredQuestions, planTotalScore, originalQuestionIds, saveToQuestionBank, questionEditorMode, activeConfiguredQuestionLocalId, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, fetchHomeworks, fetchClasses, resetForm, resetFilters, buildPayload, openCreateDialog, openEditDialog, buildConfiguredInlineQuestion, buildConfiguredBankQuestion, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, buildQuestionSavePayload, persistConfiguredQuestions, copyInlineQuestionsAfterSave, copyConfiguredQuestionToBank, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, dueHint, subjectOptions, fetchSubjects, workbench, p };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, addHomeworkQuestionFromBank, addInlineHomeworkQuestion, changeHomeworkStatus, copyHomework, copyHomeworkQuestionToBank, createHomework, deleteHomeworkQuestion, getTeacherHomeworkDetail, listTeacherHomeworks, releaseHomeworkScores, updateHomework, updateHomeworkQuestion, QuestionConfigList, QuestionEditorDialog, QuestionPickerDialog, ApiError, buildQuestionPayloadFromDraft, normalizeQuestionType, router, loading, submitting, copyingId, questionSubmitting, detailLoading, dialogVisible, pickerVisible, questionDialogVisible, editingId, originalStatus, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, configuredQuestions, planTotalScore, originalQuestionIds, saveToQuestionBank, questionEditorMode, activeConfiguredQuestionLocalId, form, editingSubmissionCount, currentConfiguredQuestion, questionContentLocked, questionReorderLocked, questionLockHint, currentEditorQuestion, questionDialogDescription, questionDialogSubmitText, fetchHomeworks, fetchClasses, resetForm, resetFilters, buildPayload, openCreateDialog, openEditDialog, buildConfiguredInlineQuestion, buildConfiguredBankQuestion, openQuestionPicker, openInlineQuestionEditor, applyPickedQuestions, handleConfiguredQuestionsReorder, handleConfiguredQuestionScoreChange, removeConfiguredQuestion, editConfiguredQuestion, submitConfiguredQuestion, buildQuestionSavePayload, persistConfiguredQuestions, copyInlineQuestionsAfterSave, copyConfiguredQuestionToBank, copy, submitForm, toggleStatus, releaseScores, goSubmissions, statusLabel, dueHint, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type HomeworksState = ReturnType<typeof useHomeworks>;

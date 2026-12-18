@@ -23,7 +23,7 @@ export interface TaskFilterSnapshot {
   deadlineBucket: DeadlineBucket
 }
 
-export type TaskActionKey = 'steps' | 'viewResult' | 'edit' | 'publish' | 'close'
+export type TaskActionKey = 'steps' | 'viewResult' | 'edit' | 'copy' | 'publish' | 'close'
 export type ActionTone = 'ghost' | 'success' | 'warning' | 'primary'
 export type ActionVariant = 'link-primary' | 'solid-primary' | 'link-danger'
 

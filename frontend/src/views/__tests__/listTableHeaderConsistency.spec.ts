@@ -62,20 +62,22 @@ const statusColumns: Array<[string, string]> = [
 ]
 
 const actionColumns: Array<[string, string[]]> = [
-  ['../teacher/Questions.vue', ['320']],
-  ['../teacher/components/ExamListPanel.vue', ['320']],
-  ['../teacher/components/LabListPanel.vue', ['440']],
-  ['../teacher/components/HomeworkListPanel.vue', ['320']],
-  ['../teacher/LabSubmissionOverview.vue', ['220']],
-  ['../teacher/LabBlankRegradeBatch.vue', ['320']],
-  ['../teacher/LabReportBatchGrade.vue', ['320']],
-  ['../teacher/components/ParticipationPanel.vue', ['120']],
-  ['../../views/admin/Classes.vue', ['320']],
-  ['../../views/admin/Schools.vue', ['120']],
-  ['../../views/admin/Students.vue', ['320']],
-  ['../../views/admin/Subjects.vue', ['220']],
-  ['../../views/admin/Teachers.vue', ['220']],
-  ['../../views/admin/components/PlatformContentPanel.vue', ['120', '120', '440', '120']],
+  ['../teacher/Questions.vue', ['questions']],
+  ['../teacher/components/ExamListPanel.vue', ['examList']],
+  ['../teacher/components/LabListPanel.vue', ['labList']],
+  ['../teacher/components/HomeworkListPanel.vue', ['homeworkList']],
+  ['../teacher/LabSubmissionOverview.vue', ['labSubmissionOverview']],
+  ['../teacher/LabBlankRegradeBatch.vue', ['labBlankRegradeBatch']],
+  ['../teacher/LabReportBatchGrade.vue', ['labReportBatchGrade']],
+  ['../teacher/Surveys.vue', ['surveys']],
+  ['../teacher/SurveyQuestionLibrary.vue', ['surveyQuestionLibrary']],
+  ['../teacher/components/ParticipationPanel.vue', ['participation']],
+  ['../../views/admin/Classes.vue', ['adminClasses']],
+  ['../../views/admin/Schools.vue', ['adminSchools']],
+  ['../../views/admin/Students.vue', ['adminStudents']],
+  ['../../views/admin/Subjects.vue', ['adminSubjects']],
+  ['../../views/admin/Teachers.vue', ['adminTeachers']],
+  ['../../views/admin/components/PlatformContentPanel.vue', ['platformSubjects', 'platformTextbooks', 'platformCourses', 'platformCredits']],
 ]
 
 describe('全站列表表头 / 序号列 / 列宽规格', () => {
@@ -105,16 +107,17 @@ describe('全站列表表头 / 序号列 / 列宽规格', () => {
     }
   })
 
-  it('17 个真实操作列按 120/220/320/440 分档', () => {
-    for (const [relative, widths] of actionColumns) {
+  it('19 个真实操作列绑定 ACTION_COLUMN_WIDTHS', () => {
+    for (const [relative, keys] of actionColumns) {
       const content = source(relative)
       const label = relative === '../teacher/LabSubmissionOverview.vue' ? '批改操作' : '操作'
-      const pattern = new RegExp(`<el-table-column[^>]*label="${label}"[^>]*width="\\d+"`, 'g')
-      const actual = content.match(pattern) ?? []
-      expect(actual.length, relative).toBe(widths.length)
-      actual.forEach((column, index) => {
-        expect(column, `${relative} #${index + 1}`).toContain(`width="${widths[index]}"`)
+      const pattern = /:width="ACTION_COLUMN_WIDTHS\.([A-Za-z]+)"/g
+      const actual = [...content.matchAll(pattern)]
+      expect(actual.length, relative).toBe(keys.length)
+      actual.forEach((match, index) => {
+        expect(match[1], `${relative} #${index + 1}`).toBe(keys[index])
       })
+      expect(content).toContain(`label="${label}"`)
     }
   })
 

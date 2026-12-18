@@ -23,7 +23,7 @@ class HomeworkServiceCharacterizationTests {
     @Test
     void publicApiSurfaceIsUnchanged() {
         Set<String> expected = Set.of(
-                "listTeacherHomeworks", "createHomework", "updateHomework",
+                "listTeacherHomeworks", "createHomework", "copyHomework", "updateHomework",
                 "changeHomeworkStatus", "releaseScores", "listStudentHomeworks",
                 "getStudentHomeworkDetail", "listTeacherSubmissions", "getTeacherSubmissionDetail",
                 "getTeacherHomeworkDetail", "addQuestionFromBank", "addInlineQuestion",

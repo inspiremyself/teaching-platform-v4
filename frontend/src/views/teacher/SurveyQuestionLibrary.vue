@@ -40,7 +40,7 @@
         <el-table-column label="选项数" min-width="140">
           <template #default="{ row }">{{ row.options?.length ?? 0 }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="220">
+        <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.surveyQuestionLibrary" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
               <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
@@ -113,6 +113,7 @@
 </template>
 
 <script setup lang="ts">
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import AppActionCell from '@/components/ui/AppActionCell.vue';

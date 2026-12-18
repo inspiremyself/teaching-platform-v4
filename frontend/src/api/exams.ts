@@ -3,7 +3,7 @@ import request from '@/utils/request'
 import { toListResult } from '@/utils/listQuery'
 import type { ListQueryParams } from '@/types/list'
 import type { PagedResult } from '@/types/common'
-import type { ExamListItem, ExamDetail, ExamQuestionView, CreateExamPayload, UpdateExamPayload, SubmitExamPayload, SubmitExamResult, ExamSubmissionListItem, ExamSubmissionDetail, GradeExamPayload, ExamIntegrityEventItem, ExamIntegrityIngestResult, ExamIntegrityTimeline } from '@/types/exam'
+import type { CreatedCopy, ExamListItem, ExamDetail, ExamQuestionView, CreateExamPayload, UpdateExamPayload, SubmitExamPayload, SubmitExamResult, ExamSubmissionListItem, ExamSubmissionDetail, GradeExamPayload, ExamIntegrityEventItem, ExamIntegrityIngestResult, ExamIntegrityTimeline } from '@/types/exam'
 
 type MutationResult = Record<string, unknown>
 type StartExamResult = { deadlineAt?: string; remainingSeconds?: number }
@@ -27,6 +27,7 @@ export const getExamDetail = (id: string | number) =>
   request.get<ExamDetail>(`/exams/${id}`).then(normalizeExamDetail)
 export const createExam = (data: CreateExamPayload) => request.post<MutationResult>('/exams', data)
 export const updateExam = (id: string | number, data: UpdateExamPayload) => request.put<MutationResult>(`/exams/${id}`, data)
+export const copyExam = (id: number | string) => request.post<CreatedCopy>(`/exams/${id}/copy`)
 export const changeExamStatus = (id: string | number, status: string) => request.post<MutationResult>(`/teacher/exams/${id}/status`, { status })
 export const startExam = (id: string | number) => request.post<StartExamResult>(`/exams/${id}/start`)
 export const submitExam = (id: string | number, data: SubmitExamPayload, config?: AxiosRequestConfig) => request.post<SubmitExamResult>(`/exams/${id}/submit`, data, config)

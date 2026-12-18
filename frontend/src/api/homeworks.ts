@@ -8,6 +8,7 @@ import type {
   CopyQuestionToBankRequest,
   CopyQuestionToBankResult,
   CreateHomeworkRequest,
+  CreatedCopy,
   GradeHomeworkAnswerRequest,
   GradeHomeworkRequest,
   GradeHomeworkResult,
@@ -30,6 +31,8 @@ export const createHomework = (data: CreateHomeworkRequest) => request.post<Home
 
 export const updateHomework = (id: number | string, data: UpdateHomeworkRequest) =>
   request.put<HomeworkListItem>(`/teacher/homeworks/${id}`, data);
+
+export const copyHomework = (id: number | string) => request.post<CreatedCopy>(`/teacher/homeworks/${id}/copy`);
 
 export const changeHomeworkStatus = (id: number | string, data: ChangeHomeworkStatusRequest) =>
   request.post<HomeworkListItem>(`/teacher/homeworks/${id}/status`, data);

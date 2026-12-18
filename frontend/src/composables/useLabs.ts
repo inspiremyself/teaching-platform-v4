@@ -22,6 +22,7 @@ export function useLabs() {
 const router = useRouter();
 const loading = ref(false);
 const submitting = ref(false);
+const copyingId = ref<number | null>(null);
 const createDialogVisible = ref(false);
 const editingId = ref<number | null>(null);
 const rows = ref<LabItem[]>([]);
@@ -37,11 +38,6 @@ const fetchSubjects = async () => {
   subjectOptions.value = await listSubjects('ACTIVE');
 };
 const uploadingGuidance = ref(false);
-
-type CreateMode = 'blank' | 'copy';
-
-const createMode = ref<CreateMode>('blank');
-const sourceLabId = ref<number | null>(null);
 
 const experimentTypeOptions = Object.entries(LAB_EXPERIMENT_TYPE_LABELS).map(([value, label]) => ({
   value: Number(value),
@@ -132,32 +128,6 @@ const rejectEmptyNamedTarget = () => {
   return true;
 };
 
-// 复制模式：源实验从当前台账行直接取（stepCount/materialId/summaryRequired 等预览字段均在行内），不额外请求
-const sourceLab = computed(() => rows.value.find(row => row.id === sourceLabId.value) ?? null);
-
-// 与服务端 resolveCopyTitle 同一规则：base 截到 26 字 + 「（副本）」，总长 ≤ 30
-const copyDefaultTitle = (sourceTitle: string) => {
-  const suffix = '（副本）';
-  const maxBase = 30 - suffix.length;
-  const base = sourceTitle.length > maxBase ? sourceTitle.slice(0, maxBase) : sourceTitle;
-  return base + suffix;
-};
-
-const sourceLabLabel = (row: LabItem) =>
-  `${row.title} · ${row.className || '未绑定班级'} · ${statusLabel(row.status)} · ${row.stepCount ?? 0} 个题项`;
-
-const handleSourceLabChange = (id: number) => {
-  const source = rows.value.find(row => row.id === id);
-  if (!source) {
-    return;
-  }
-  createForm.title = copyDefaultTitle(source.title);
-  // 目标班级优先沿用源班级（当前仍任教时），否则落到第一个任教班级
-  const sourceClassAvailable = classOptions.value.some(item => item.id === source.classId);
-  createForm.classId = sourceClassAvailable ? source.classId : classOptions.value[0]?.id;
-  createForm.status = ACTIVITY_STATUS.DRAFT;
-};
-
 const fetchData = async () => {
   loading.value = true;
   try {
@@ -206,16 +176,11 @@ const fetchClasses = async () => {
 
 const openCreateDialog = () => {
   resetCreateForm();
-  createMode.value = 'blank';
-  sourceLabId.value = null;
   createDialogVisible.value = true;
 };
 
 const openEditDialog = (row: LabItem) => {
   editingId.value = row.id;
-  // 编辑态强制空白模式：不显示创建方式切换，复制语义不适用于已存在实验
-  createMode.value = 'blank';
-  sourceLabId.value = null;
   createForm.title = row.title;
   createForm.description = row.description;
   createForm.experimentContent = row.experimentContent || '';
@@ -291,45 +256,6 @@ const clearGuidance = () => {
 };
 
 const submitCreate = async () => {
-  // 复制模式：只传 目标班级/新名称/发布状态，其余字段由服务端从源实验复制
-  if (createMode.value === 'copy' && !editingId.value) {
-    if (!sourceLabId.value) {
-      ElMessage.warning('请选择源实验');
-      return;
-    }
-    if (!createForm.classId) {
-      ElMessage.warning('请选择目标班级');
-      return;
-    }
-    if (!createForm.title.trim()) {
-      ElMessage.warning('请输入新实验名称');
-      return;
-    }
-    if (createForm.status === ACTIVITY_STATUS.PUBLISHED && (sourceLab.value?.stepCount ?? 0) === 0) {
-      ElMessage.warning('源实验没有题项，不能直接发布');
-      return;
-    }
-    if (rejectEmptyNamedTarget()) {
-      return;
-    }
-
-    submitting.value = true;
-    try {
-      const copied = await copyTeacherLab(sourceLabId.value, {
-        classId: createForm.classId,
-        title: createForm.title.trim(),
-        status: createForm.status,
-        ...targetFieldsOf(),
-      });
-      ElMessage.success(`实验复制成功，共 ${copied.stepCount ?? 0} 个题项`);
-      createDialogVisible.value = false;
-      await fetchData();
-    } finally {
-      submitting.value = false;
-    }
-    return;
-  }
-
   if (!createForm.title.trim()) {
     ElMessage.warning('请输入实验名称');
     return;
@@ -412,6 +338,37 @@ const toggleStatus = async (row: LabItem) => {
   await fetchData();
 };
 
+const copy = async (row: LabItem) => {
+  if (copyingId.value !== null) return;
+  const source = rows.value.find(item => item.id === row.id) ?? row;
+  if (typeof source.classId !== 'number') {
+    ElMessage.warning('源实验未绑定班级，无法复制');
+    return;
+  }
+  const suffix = '（副本）';
+  const maxBase = 30 - suffix.length;
+  const title = (source.title.length > maxBase ? source.title.slice(0, maxBase) : source.title) + suffix;
+  const targetType = source.targetType ?? ASSIGNMENT_TARGET_TYPE.CLASS;
+  copyingId.value = row.id;
+  try {
+    const copied = await copyTeacherLab(row.id, {
+      classId: source.classId,
+      title,
+      status: ACTIVITY_STATUS.DRAFT,
+      targetType,
+      studentIds: targetType === ASSIGNMENT_TARGET_TYPE.STUDENT ? [...(source.studentIds ?? [])] : [],
+    });
+    ElMessage.success('已复制为草稿');
+    await fetchData();
+    const target = rows.value.find(item => item.id === copied.id) ?? copied;
+    openEditDialog(target);
+  } catch {
+    // 错误提示由统一请求拦截器呈现，失败不跳页
+  } finally {
+    copyingId.value = null;
+  }
+};
+
 const statusOf = (status: string) => resolveStatusPresentation({ module: 'lab', kind: 'activity', scene: 'teacher', status });
 
 const statusLabel = (status: LabStatus) => (status ? statusOf(status).label : '未知');
@@ -434,6 +391,7 @@ const workbenchHandlers = {
   steps: (row: TaskRowVM) => goSteps(Number(row.id)),
   viewResult: (row: TaskRowVM) => goResult(Number(row.id)),
   edit: (row: TaskRowVM) => openEditDialog(row.raw as LabItem),
+  copy: (row: TaskRowVM) => copy(row.raw as LabItem),
   publish: (row: TaskRowVM) => toggleStatus(row.raw as LabItem),
   close: (row: TaskRowVM) => toggleStatus(row.raw as LabItem),
 };
@@ -477,7 +435,7 @@ onMounted(async () => {
   await fetchData();
 });
 
-  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, uploadMaterial, changeTeacherLabStatus, copyTeacherLab, createTeacherLab, listTeacherLabs, updateTeacherLab, LAB_EXPERIMENT_TYPE_LABELS, router, loading, submitting, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, uploadingGuidance, createMode, sourceLabId, experimentTypeOptions, createForm, sourceLab, copyDefaultTitle, sourceLabLabel, handleSourceLabChange, fetchData, resetCreateForm, resetFilters, fetchClasses, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, statusLabel, scoreVisibilityLabel, updatedLabel, subjectOptions, fetchSubjects, workbench, p };
+  return { ACTIVITY_STATUS, SCORE_VISIBILITY_MODE, computed, onMounted, reactive, ref, useRouter, ElMessage, listClasses, uploadMaterial, changeTeacherLabStatus, copyTeacherLab, createTeacherLab, listTeacherLabs, updateTeacherLab, LAB_EXPERIMENT_TYPE_LABELS, router, loading, submitting, copyingId, createDialogVisible, editingId, rows, classOptions, classStudents, classStudentsLoading, classStudentsError, targetLocked, loadClassStudents, uploadingGuidance, experimentTypeOptions, createForm, fetchData, resetCreateForm, resetFilters, fetchClasses, openCreateDialog, openEditDialog, experimentTypeLabel, handleGuidanceSelected, clearGuidance, submitCreate, goSteps, goResult, goBlankRegrade, toggleStatus, copy, statusLabel, scoreVisibilityLabel, updatedLabel, subjectOptions, fetchSubjects, workbench, p };
 }
 
 export type LabsState = ReturnType<typeof useLabs>;

@@ -4,6 +4,14 @@ import type { ActivityStatus, ExamIntegrityEventType, ExamSubmissionStatus, Scor
 
 export type { ScoreVisibilityMode } from './enums'
 
+/** 复制考试接口返回的副本标识 */
+export interface CreatedCopy {
+  id: number
+  title: string
+  classId: number
+  status: 'DRAFT'
+}
+
 export interface ExamListItem {
   id: number
   title: string
