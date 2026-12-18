@@ -48,6 +48,9 @@ alwaysApply: false
 3. 公共 fixture：`admin/AdminIntegrationTestSupport`（`adminBearer()`、`teacherId("t9001")`）、`testsupport/IntegrationTestAuthSupport#bearerToken`；演示账号与班级见 `local-dev-startup.mdc`，不得改。
 4. 断言用 AssertJ `assertThat` / `assertThatThrownBy` 与 MockMvc `jsonPath("$.data.xxx")`；断言覆盖 `code` / `message` / `timestamp` / 关键 `data`，不只看 HTTP 状态（细则见测试子级 AGENTS）。
 5. 后端改动须有镜像测试（见 `feature-dev-workflow.mdc` §2）；新增迁移要确认 UT 的 H2 mem 上下文仍能启动。
+6. **新增 / 修改 public service 方法**必须同步 `*ServiceCharacterizationTests` 的公开方法集合断言（如 `ExamServiceCharacterizationTests`、`HomeworkServiceCharacterizationTests`）；门面服务增删转发方法后漏改会让全量门禁 FAIL，不得把特征测试集合改成弱断言绕过。
+7. **新增写接口 / 派生动作的测试连带矩阵**：Controller 切片（成功 / 参数）→ `ControllerAuthorizationTests`（仅目标角色可达）→ `CrossSchoolNotFoundTests` 或域 `*SchoolScopeTests`（跨校 40400）→ 域测试（非本人 40300、字段深拷、状态强制草稿、运行数据不迁移）→ 共享服务测试（如 `TaskAssignmentTargetTests`）；方案 §测试计划列出的类名与用例名必须全部落地。
+8. **既有常量被并行改动时**（如操作列宽度表、门禁期望值）：按当前代码实测重算并更新断言与期望值，再同步方案与测试；不得删除断言、放宽断言或沿用旧常量值过门禁。
 
 ## 5. 反例
 

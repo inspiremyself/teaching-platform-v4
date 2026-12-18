@@ -28,6 +28,7 @@ alwaysApply: true
 | `frontend/package.json`、`*.config.*`、`.github/workflows/**`、`backend/src/test/**` | `toolchain-and-test-conventions.mdc` |
 | 写 / 改技术方案 | `tech-spec-decisive.mdc` + `feature-dev-workflow.mdc` |
 | `docs/PRD/**/*`、`docs/技术方案/**/*`（涉及前端 UI） | `frontend-code-style.mdc §4 U1–U9` + `tech-spec-decisive.mdc` + `feature-dev-workflow.mdc` |
+| `.cursor/rules/**`、`.cursor/skills/**`（Stage 8 规范沉淀） | `code-conventions.mdc` §1 + `feature-dev-workflow.mdc` §4 + `feature-delivery-pipeline/SKILL.md` §2.8 + `self-review-and-fix/SKILL.md` §3（方案模式·规范文档自查） |
 | 启动 / 联调 / 端口 / 数据目录 | `local-dev-startup.mdc` |
 | 迁移 / 清库 / 覆盖库 / 碰 `data/` | `path-b-data-backup-gate.mdc`、`path-b-no-direct-delete.mdc`、`protect-data-directory.mdc` |
 | `scripts/**`、`docs/运维文档/**` | `ops-docs-and-scripts.mdc` |

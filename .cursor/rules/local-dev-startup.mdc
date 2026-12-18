@@ -64,6 +64,7 @@ alwaysApply: true
 - 登录体必须带 `role`（`TEACHER` / `STUDENT`）。
 - 探活优先 `./scripts/common/healthcheck-login.sh`（默认 `forceLogin=true`）。
 - 演示账号勿改：教师 `t9001/123456`，学生 `20260001/123456`，班级 `SE2026-1`。
+- **同账号单活会话**：同一账号同时只保留一条活跃 `user_login_session`；新登录（尤其 `forceLogin=true`）会把旧会话置为 `KICKED`，旧 token 后续请求返回 401 / 前端跳 `/login`。多会话 / 浏览器自动化并行验收不要共用同一演示账号；无法避免时每个域或步骤前重新登录取新 token，遇 401 先重试并排查会话互踢，不要误判成业务鉴权或前端缺陷（可用 `user_login_session` 的 `status/created_at/invalidated_at` 佐证）。
 
 ## CodeBuddy / Agent 工具环境启动（沙箱注入规避）
 

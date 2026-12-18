@@ -20,6 +20,7 @@ description: >-
 | Stage 1.5 PRD 写完 | **PRD 模式**（§2） | Stage 2 写方案 |
 | Stage 2 方案写完 | **方案模式**（§3） | Stage 3 编码、标「已定稿」 |
 | Stage 4 编码写完 | **实现模式**（§4） | Stage 5 门禁、声称可验收 |
+| Stage 8 规范沉淀写完（规则 / 技能更新） | **方案模式**（§3，规范文档自查） | Stage 8 收尾、宣称沉淀完成 |
 | Stage 5 / 6 验证失败 | **实现模式**（§4） | 口头宣称已修好（问题点重新计数） |
 
 用户口头触发（`/self-review-and-fix`、`自查并修正`、`自查 PRD`、`自查方案`、`对照方案自查实现` 等）：先 §0 判定模式，再执行对应章节。
@@ -33,7 +34,7 @@ description: >-
 | 模式 | 触发信号（满足任一） |
 |------|----------------------|
 | **PRD 模式** | `feature-delivery-pipeline` Stage 1 已写出 / 更新 `docs/PRD/*.md`；上一轮在起草 / 修订 PRD；用户说「自查 PRD」「PRD 定稿前检查」；尚无对应技术方案 diff |
-| **方案模式** | `feature-delivery-pipeline` Stage 2 方案写完；上一轮在起草 / 修订 `docs/技术方案/*.md`、`.cursor/rules/*.mdc` 或 `.cursor/skills/*/SKILL.md` 等规范文档；用户说「自查并修正」「自查方案」「审阅方案」「方案定稿前检查」；PRD 已自查收敛；尚无对应实现 diff |
+| **方案模式** | `feature-delivery-pipeline` Stage 2 方案写完；`feature-delivery-pipeline` Stage 8 规范沉淀写出 / 更新规则、技能或 references；上一轮在起草 / 修订 `docs/技术方案/*.md`、`.cursor/rules/*.mdc` 或 `.cursor/skills/*/SKILL.md` 等规范文档；用户说「自查并修正」「自查方案」「审阅方案」「方案定稿前检查」；PRD 已自查收敛；尚无对应实现 diff |
 | **实现模式** | `feature-delivery-pipeline` Stage 4 编码写完或 Stage 5 / 6 验证失败；上一轮在改前后端 / 测试代码；用户说「对照技术方案自查实现」「实现自查」；git diff 或对话中已有方案对照编码 |
 
 **无法判定时**：若 PRD 刚落盘且方案未起草 → PRD 模式；若存在未收敛方案且用户未开写码 → 方案模式；若已有实现改动且存在已定稿方案 → 实现模式；仍不清则向用户确认一句。
@@ -91,7 +92,7 @@ PRD自查第 N 轮
 
 **必读**：`tech-spec-decisive.mdc`、目标方案全文、已收敛 PRD、`feature-delivery-pipeline/SKILL.md` §2.2。
 
-**规范文档（`.cursor/rules/*.mdc` / `.cursor/skills/*/SKILL.md`）自查**：走方案模式，但把 §3.1 第 1–2 步替换为「决策/条款逐条核对」：本轮改动条款与 `code-conventions.mdc` 及上下游规则/skill 是否口径一致；文中所有 `§N.N` / 文件 / 脚本 / 目录引用是否真实存在且指向正确章节；枚举型清单（如透镜数、阶段数、模板编号、工作包字段数）与实际条目数是否一致；触发词与模式判定表是否互认。§3.2 现网对照在规范文档模式下即上述引用/路径核对（Flyway 序号、API、种子账号等代码类对照项不适用则跳过）；§3.3 九透镜照常执行；输出模板仍用 §3.5。
+**规范文档（`.cursor/rules/*.mdc` / `.cursor/skills/*/SKILL.md` / `references/**`）自查**：走方案模式，但把 §3.1 第 1–2 步替换为「决策/条款逐条核对」：本轮改动条款与 `code-conventions.mdc` 及上下游规则/skill 是否口径一致；文中所有 `§N.N` / 文件 / 脚本 / 目录引用是否真实存在且指向正确章节；枚举型清单（如透镜数、阶段数、模板编号、工作包字段数）与实际条目数是否一致；触发词与模式判定表是否互认。**Stage 8 规范沉淀**另须逐条核对 `feature-delivery-pipeline` §2.8 沉淀清单：每条 S 编号可回溯 Stage 0–7 真实证据，结论已剥离一次性实现细节 / 行号 / 临时数据，`落点` 为真实规则或技能章节 / `不沉淀` 有理由，且 `.codebuddy` / `.trae` 软链接读到的内容与 `.cursor` 一致。§3.2 现网对照在规范文档模式下即上述引用/路径核对（Flyway 序号、API、种子账号等代码类对照项不适用则跳过）；§3.3 九透镜照常执行；输出模板仍用 §3.5。
 
 ### 3.1 每轮动作（按序执行，不可跳步）
 
@@ -184,6 +185,10 @@ PRD自查第 N 轮
 
 | 类别 | 自查点 |
 |------|--------|
+| 跨域动作 / 列表能力统一 | 新增列表行动作是否走 `TaskActionKey` → `taskActionStrategies.ts` → composable handler + 行级 loading → 面板 `:loading` → `ACTION_COLUMN_WIDTHS` 与 specs；每域后端接口 / 授权 / 跨校 / Characterization / 共享服务测试是否齐全；同能力是否还有第二入口（如创建弹窗复制）未删 |
+| 派生复制契约 | 副本是否强制 `DRAFT` 且未发布成绩；深拷配置 / 学科 / 时间窗 / 可见性 / 防作弊 / 题目快照；null 枚举是否按明确默认值兜底而非重置成语义不同的值；是否误拷提交 / 答案 / 成绩 / 违规事件；跨校 40400、非本人 40300、未绑校 40000；是否复用了共享 `TaskAssignmentTargetService` |
+| 测试连带 / 特征基线 | 新增 public service 方法是否同步 `*ServiceCharacterizationTests` 公开方法集合；新增写接口是否补齐 Controller / 授权 / 跨校 / 域 / 共享服务测试；并行改动后的常量期望值是否按当前代码重算而非删 / 放宽断言 |
+| 入口下线与契约保留 | 删除前端入口的模板 / ref / 函数 / CSS / 死 import / 测试是否清理；仍被依赖的后端接口、API 函数、类型与契约断言是否保留（未由方案决策删除） |
 | 契约 | `/api/v1`、响应解包、枚举/状态与后端一致 |
 | 鉴权兄弟操作 | create **与** update/私有 `ownedXxx` 是否都改用同一 `*AccessService` |
 | 前端交互 | 方案写死的 props/事件、只读/编辑态、双根模板、`homePath` **与** `redirectToRoleHome` |
@@ -209,6 +214,7 @@ PRD自查第 N 轮
 - 工作包核验：W1–Wn 逐包目标 / 文件边界 / 输出 / 步骤 / 测试命令 / 完成定义与 diff 证据；越界或缺项：...
 - 决策卡闭环：方案「来源决策卡」列 ↔ PRD §决策记录 Q 编号逐条结果；实现期新增决策：...
 - UI 对齐项覆盖：I1–In 逐条 diff 证据 / UI 规范符合性 / 验证方式（前端 UI 变更必填）
+- 跨域动作 / 派生契约 / 特征测试：动作链路、复制语义与授权边界、Characterization 集合、入口删除后的契约保留（涉及多域或写契约时必填；单域纯页面改动写「不适用」）
 - 新发现问题点：K 个
   1. …
   2. …
@@ -245,13 +251,20 @@ PRD自查第 N 轮
 - ❌ 前端新增功能 / 重构只看业务能不能跑，不按 UI 规范对齐，把 UI 债留到下一轮反馈
 - ❌ 用 `expect(code).toContain(...)` 或 lint/test/build 通过当作 UI 已达标，没有浏览器截图 / DOM 证据
 - ❌ 方案改了实现路径却沿用旧 §修订记录轮次，或分期改写后不重跑方案自查
+- ❌ 新增 / 修改 public service 方法不同步 `*ServiceCharacterizationTests` 公开方法集合；新增写接口缺授权、跨校或非本人测试
+- ❌ 复制 / 派生接口重置时间窗或成绩可见性、复制提交 / 答案 / 成绩等运行数据，或各域自写一套目标复制
+- ❌ 行操作只做全局 loading、失败仍跳页 / 弹窗，或成功后不刷新列表就用旧行打开编辑弹窗 / 路由；单域绕开共享动作策略直写按钮
+- ❌ 新增 / 删除列表动作后不重算 `ACTION_COLUMN_WIDTHS` 与门禁期望值，或靠删断言 / 放宽断言过门禁
+- ❌ 删除前端旧入口时连带删除仍被依赖的后端接口、API 函数 / 类型或契约断言（未由方案决策）
+- ❌ Stage 8 无沉淀清单或「不沉淀」理由；把一次性实现细节、具体行号、临时数据、本轮 PRD / W 编号对策写进规则或技能
+- ❌ 规范条款写进 skill 或技能执行流程复制进 rule；新增 rule 不同步 `code-conventions.mdc` §2 路由 / 软链接，或未核对引用章节存在
 
 ## 6. 仓库配套
 
 | 文件 | 用途 |
 |------|------|
 | `.cursor/rules/feature-dev-workflow.mdc` | 总流程、**何时 invoke 本技能**、阶段门禁、§0.5 交互决策卡（三模式共用） |
-| `.cursor/skills/feature-delivery-pipeline/SKILL.md` | Stage 0–7 状态机、阶段产物对齐矩阵 |
+| `.cursor/skills/feature-delivery-pipeline/SKILL.md` | Stage 0–8 状态机、阶段产物对齐矩阵、§2.8 规范沉淀清单 |
 | `.cursor/rules/tech-spec-decisive.mdc` | 方案怎么写死；定稿自检清单供方案模式输入 |
 | `docs/PRD/YYYY-MM-DD-*PRD.md` | PRD 模式操作对象；§修订记录 驱动轮次 N |
 | `docs/技术方案/YYYY-MM-DD-*.md` | 方案模式操作对象；实现模式逐条对照对象；§修订记录 驱动轮次 N |

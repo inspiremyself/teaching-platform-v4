@@ -53,12 +53,17 @@ com/opencode/teachingplatform/<域>/
 ## 4. 依赖方向（不得成环）
 
 ```text
-lab / homework / exam  →  assessment/ + grading/  →  common/
+lab / homework / exam  →  assessment/ + grading/ + assignment/  →  common/
 任一业务域             →  common/（单向）
 common/                ✗ 不得反向依赖任何业务域
 ```
 
-- `assessment/`、`grading/` 是三条闭环的共享层，**不得 import** `lab/`、`exam/`、`homework/`；需要域内适配时放门面类（如 `lab/service/LabAssessmentAdapter`）。
+- `assessment/`、`grading/`、`assignment/` 是三条闭环的共享层，**不得 import** `lab/`、`exam/`、`homework/`；需要域内适配时放门面类（如 `lab/service/LabAssessmentAdapter`）。
+- **跨域派生（复制）与共享能力**：
+  - 布置目标 / 班级学生目标复制统一走 `assignment/service/TaskAssignmentTargetService`（`copyTarget`），`exam` / `homework` / `lab` 等业务域只深拷自身配置与题目快照，不得各写一套目标复制或反向依赖业务域。
+  - 派生为草稿的复制契约：副本强制 `status=DRAFT`、`scoreReleased=false`，深拷配置 / 学科 / 时间窗 / 成绩可见性 / 防作弊开关 / 题目快照（含分值、顺序）；源为 `null` 的 NOT NULL 枚举按明确默认值兜底，不得借复制重置成语义不同的值；不复制提交、答卷、答案、成绩、违规事件、行为日志等运行数据；是否新增来源追踪列由技术方案决策，默认不新增列、不建迁移。
+  - 复制入口按写操作鉴权（如 `hasRole('TEACHER')`）并对源执行 owner + school 双校验：跨校 40400、非本人 40300、账号未绑校 40000；继承的班级 / 目标须重新通过班级归属与教师任教校验，不得信任源行快照绕过校验。
+  - 仅下线前端入口（如实验创建弹窗复制）时，保留既有后端接口、前端 API 函数 / 类型与契约断言；删除后端端点或改契约须由技术方案单独决策并同步消费方与测试。
 - `admin/` 复用 `school/`、`clazz/`、`auth/` 的实体与 Repository，不复制第二套 entity。
 - 新增能力优先落在既有业务域；新建顶层域须先有已定稿技术方案（见 `feature-dev-workflow.mdc`），不得在编码时自行拍板。
 - 三角色边界与权限归 `auth/security/` + 根 `AGENTS.md`，不在业务域里自建第二套鉴权。
