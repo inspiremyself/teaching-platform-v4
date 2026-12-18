@@ -60,15 +60,18 @@
                   <span class="section-title">最近学习动态</span>
               </div>
             </template>
-            <div v-if="recentFeedback.length" class="feedback-list">
-              <div v-for="item in recentFeedback" :key="`${item.businessType}-${item.businessName}`" class="feedback-item">
-                <div class="feedback-item__dot"></div>
-                <div>
-                  <strong>{{ item.businessName }}</strong>
-                  <p>{{ localizedTaskType(item.businessType) }} · 得分 {{ item.score }} · {{ formatShortDateTime(item.gradedAt, { fallback: '时间待定' }) }}</p>
-                </div>
-              </div>
-            </div>
+            <AppTableCard v-if="recentFeedback.length">
+              <template #header><h2>最近反馈</h2></template>
+              <el-table :data="recentFeedback" empty-text="暂时没有新的评分反馈">
+                <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
+                <el-table-column label="标题与说明" min-width="280">
+                  <template #default="{ row }">
+                    <strong class="app-table-title-cell" :title="row.businessName">{{ row.businessName }}</strong>
+                    <p class="student-feedback-desc">{{ localizedTaskType(row.businessType) }} · 得分 {{ row.score }} · {{ formatShortDateTime(row.gradedAt, { fallback: '时间待定' }) }}</p>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </AppTableCard>
             <AppEmptyState v-else description="暂时没有新的评分反馈" />
           </el-card>
         </section>
@@ -85,6 +88,8 @@ import { useAuthStore } from '@/stores/auth';
 import { getStudentDashboard } from '@/api/student';
 import { formatShortDateTime } from '@/utils/format';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
+import { plainIndex } from '@/utils/tableIndex';
 
 type SummaryCard = {
   key: string;

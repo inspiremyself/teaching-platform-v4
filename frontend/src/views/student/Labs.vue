@@ -38,7 +38,7 @@
       </AppToolbarCard>
     </div>
 
-    <section class="lab-list-shell app-list-table" v-loading="loading">
+    <section class="lab-list-shell" v-loading="loading">
       <div v-if="loadError" class="state-card">
         <AppEmptyState tone="error" title="实验任务加载失败" :description="loadError">
           <template #actions>
@@ -46,34 +46,37 @@
           </template>
         </AppEmptyState>
       </div>
-      <template v-else-if="p.rows.value.length">
-        <div class="app-list-head" role="row">
-          <span class="app-list-index" role="columnheader">序号</span>
-          <span role="columnheader">实验任务</span>
-          <span role="columnheader">状态</span>
-          <span role="columnheader">操作</span>
-        </div>
-        <article v-for="(row, index) in p.rows.value" :key="row.id" class="app-task-card student-lab-card app-list-row">
-          <div class="student-lab-card__row student-lab-card__row--primary">
-            <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
-            <div class="student-lab-card__identity">
-              <h3 :title="row.title">{{ row.title }}</h3>
-            </div>
-            <AppStatusTag v-bind="labStatusOf(row)" />
-            <el-button type="primary" @click="goDetail(row.id)">{{ actionLabel(row) }}</el-button>
-          </div>
-        </article>
-      </template>
-      <AppEmptyState v-else description="暂无匹配实验任务" />
+      <AppTableCard v-else>
+        <template #header><h2>实验台账</h2></template>
+        <el-table :data="p.rows.value" empty-text="暂无匹配实验任务">
+          <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
+          <el-table-column label="实验任务" min-width="280" fixed>
+            <template #default="{ row }">
+              <span class="app-table-title-cell" :title="row.title">{{ row.title }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" min-width="140">
+            <template #default="{ row }">
+              <AppStatusTag v-bind="labStatusOf(row)" />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.studentLabList" align="left" fixed="right">
+            <template #default="{ row }">
+              <AppActionCell>
+                <el-button link type="primary" @click="goDetail(row.id)">{{ actionLabel(row) }}</el-button>
+              </AppActionCell>
+            </template>
+          </el-table-column>
+        </el-table>
+        <AppListPagination
+          :page="p.page.value"
+          :page-size="p.pageSize.value"
+          :total="p.total.value"
+          @update:page="value => { p.page.value = value; void p.load() }"
+          @size-change="value => p.onPageSizeChange(value)"
+        />
+      </AppTableCard>
     </section>
-
-    <AppListPagination
-      :page="p.page.value"
-      :page-size="p.pageSize.value"
-      :total="p.total.value"
-      @update:page="value => { p.page.value = value; void p.load() }"
-      @size-change="value => p.onPageSizeChange(value)"
-    />
   </div>
 </template>
 
@@ -88,10 +91,13 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
 import { usePagedList } from '@/composables/usePagedList';
 import { indexWithPage } from '@/utils/tableIndex';
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 
 type TaskFilter = '' | 'ACTIVE' | SubmissionStatus;
 
@@ -246,9 +252,6 @@ onMounted(fetchData);
   flex-wrap: nowrap;
 }
 
-.lab-list-shell {
-  --app-list-columns: var(--list-columns-task);
-}
 
 .student-lab-card__row {
   display: contents;
@@ -279,9 +282,5 @@ onMounted(fetchData);
     max-width: none;
   }
 
-  .app-list-head,
-  .app-list-row {
-    --app-list-columns: var(--list-columns-task-narrow);
-  }
 }
 </style>

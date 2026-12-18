@@ -22,6 +22,11 @@ describe('actionColumnWidth', () => {
     platformTextbooks: 72,
     platformCourses: 232,
     platformCredits: 104,
+    studentHomeworkList: 120,
+    studentLabList: 104,
+    studentExamList: 104,
+    studentMaterials: 104,
+    studentSurveys: 72,
   }))('%s -> %ipx', (key, expected) => {
     expect(ACTION_COLUMN_WIDTHS[key as keyof typeof ACTION_COLUMN_WIDTHS]).toBe(expected);
   });

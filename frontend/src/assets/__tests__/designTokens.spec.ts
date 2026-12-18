@@ -584,7 +584,7 @@ describe('设计体系门禁', () => {
     const normalizeLabel = (body: string): string => {
       const compact = body.replace(/\s+/g, ' ').trim();
       if (compact.includes('section.title')) return '章节锚点';
-      if (compact.includes('group.key') || compact.includes('item.actionLabel')) return '填写/查看';
+      if (compact.includes('group.key') || compact.includes('item.actionLabel') || compact.includes('row.actionLabel')) return '填写/查看';
       return compact;
     };
     const variantOf = (head: string): string => {
@@ -705,7 +705,7 @@ describe('设计体系门禁', () => {
         }
       }
     }
-    expect(sequenceColumns).toBe(31);
+    expect(sequenceColumns).toBe(41);
 
     const tableCardFiles = [
       'views/admin/AuditLogs.vue',
@@ -921,7 +921,7 @@ describe('设计体系门禁', () => {
         }
       }
     }
-    expect(sequenceColumns).toBe(31);
+    expect(sequenceColumns).toBe(41);
   });
 
   it('#21 操作列宽度来自 manifest 且保留左对齐右固定', () => {

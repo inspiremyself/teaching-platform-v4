@@ -90,13 +90,14 @@ describe('学生侧列表信息密度收敛（源码契约）', () => {
   });
 
   describe('ScoresPanel.vue 成绩记录收敛', () => {
-    it('每条记录首行名称/类型/成绩，第二行评分时间', () => {
-      expect(scores).toContain('record.businessName');
-      expect(scores).toContain('typeLabel(record.businessType)');
-      expect(scores).toContain('scoreText(record.score)');
-      expect(scores).toContain('formatDateTime(record.gradedAt)');
-      expect(scores).toContain('record-item__time');
-      expect(scores).toContain('exam-record-card__time');
+    it('每条记录以表格列表达名称/类型/成绩/时间', () => {
+      expect(scores).toContain('row.businessName');
+      expect(scores).toContain('typeLabel(row.businessType)');
+      expect(scores).toContain('scoreText(row.score)');
+      expect(scores).toContain('formatDateTime(row.gradedAt)');
+      expect(scores).toContain('<el-table-column label="项目"');
+      expect(scores).toContain('<el-table-column label="成绩"');
+      expect(scores).toContain('<el-table-column label="时间"');
     });
 
     it('删除重复样本、重复类型与重复“已评分”标签，成绩只表达一次', () => {

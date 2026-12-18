@@ -35,7 +35,7 @@
       </AppToolbarCard>
     </div>
 
-    <section class="exam-grid app-list-table" v-loading="loading">
+    <section class="exam-grid" v-loading="loading">
       <div v-if="loadError" class="state-card">
         <AppEmptyState tone="error" title="考试任务加载失败" :description="loadError">
           <template #actions>
@@ -43,39 +43,38 @@
           </template>
         </AppEmptyState>
       </div>
-      <template v-else-if="p.rows.value.length">
-        <div class="exam-list-head app-list-head" role="row">
-          <span class="app-list-index" role="columnheader">序号</span>
-          <span role="columnheader">考试任务</span>
-          <span role="columnheader" aria-hidden="true"></span>
-          <span role="columnheader">状态</span>
-          <span role="columnheader">操作</span>
-        </div>
-        <article v-for="(row, index) in p.rows.value" :key="row.id" class="app-task-card exam-card exam-card--compact app-list-row">
-          <div class="exam-card__head">
-            <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
-            <div class="exam-card__title-wrap">
-              <h2 :title="row.title">{{ row.title }}</h2>
-            </div>
-            <AppStatusTag v-bind="statusOf(row.status)" />
-            <el-button type="primary" @click="handleCardAction(row)">
-              {{ actionText(row) }}
-              <span class="material-symbols-outlined">arrow_forward</span>
-            </el-button>
-          </div>
-        </article>
-      </template>
-
-      <AppEmptyState v-else description="暂无匹配考试" class="empty-state" />
+      <AppTableCard v-else>
+        <template #header><h2>考试清单</h2></template>
+        <el-table :data="p.rows.value" empty-text="暂无匹配考试">
+          <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
+          <el-table-column label="考试任务" min-width="280" fixed>
+            <template #default="{ row }">
+              <span class="app-table-title-cell" :title="row.title">{{ row.title }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="" min-width="200" />
+          <el-table-column label="状态" min-width="140">
+            <template #default="{ row }">
+              <AppStatusTag v-bind="statusOf(row.status)" />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.studentExamList" align="left" fixed="right">
+            <template #default="{ row }">
+              <AppActionCell>
+                <el-button link type="primary" @click="handleCardAction(row)">{{ actionText(row) }}</el-button>
+              </AppActionCell>
+            </template>
+          </el-table-column>
+        </el-table>
+        <AppListPagination
+          :page="p.page.value"
+          :page-size="p.pageSize.value"
+          :total="p.total.value"
+          @update:page="value => { p.page.value = value; void p.load() }"
+          @size-change="value => p.onPageSizeChange(value)"
+        />
+      </AppTableCard>
     </section>
-
-    <AppListPagination
-      :page="p.page.value"
-      :page-size="p.pageSize.value"
-      :total="p.total.value"
-      @update:page="value => { p.page.value = value; void p.load() }"
-      @size-change="value => p.onPageSizeChange(value)"
-    />
 
     <AppDialog v-model="startDialogVisible" size="sm" title="确认开始考试" destroy-on-close>
       <div v-if="startDialogRow" class="start-dialog">
@@ -123,12 +122,15 @@ import AppMetaChip from '@/components/ui/AppMetaChip.vue'
 import AppStatusTag from '@/components/ui/AppStatusTag.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'
+import AppTableCard from '@/components/ui/AppTableCard.vue'
+import AppActionCell from '@/components/ui/AppActionCell.vue'
 import AppListPagination from '@/components/ui/AppListPagination.vue'
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation'
 import { formatShortDateTime } from '@/utils/format'
 import { exitExamFullscreen, requestExamFullscreen } from '@/utils/examFullscreen'
 import { usePagedList } from '@/composables/usePagedList'
 import { indexWithPage } from '@/utils/tableIndex'
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth'
 
 const router = useRouter()
 const loading = ref(false)
@@ -319,9 +321,6 @@ onMounted(loadExams)
   gap: var(--space-3);
 }
 
-.exam-grid {
-  --app-list-columns: var(--list-columns-exam);
-}
 
 .exam-card__head {
   display: contents;
@@ -431,9 +430,5 @@ onMounted(loadExams)
     align-items: center;
   }
 
-  .app-list-head,
-  .app-list-row {
-    --app-list-columns: var(--list-columns-three-auto-narrow);
-  }
 }
 </style>

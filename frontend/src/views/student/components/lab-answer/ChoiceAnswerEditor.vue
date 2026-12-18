@@ -1,21 +1,17 @@
 <template>
   <div class="choice-answer-editor">
-    <button
+    <AppChoiceOptionCard
       v-for="option in resolvedOptions"
       :key="option.key"
-      type="button"
-      class="choice-answer-editor__option"
-      :class="{
-        'is-selected': isSelected(option.key),
-        'is-disabled': disabled,
-      }"
+      :option-key="option.key"
+      :label="option.label"
+      :selected="isSelected(option.key)"
       :disabled="disabled"
-      @click="toggleOption(option.key)"
-    >
-      <span class="choice-answer-editor__marker">{{ option.key }}</span>
-      <span class="choice-answer-editor__label">{{ option.label }}</span>
-      <span class="choice-answer-editor__state">{{ isSelected(option.key) ? '已选择' : selectionLabel }}</span>
-    </button>
+      tone="student"
+      :state-text="isSelected(option.key) ? '已选择' : selectionLabel"
+      :aria-label="option.label"
+      @toggle="toggleOption(option.key)"
+    />
 
     <div v-if="!resolvedOptions.length" class="choice-answer-editor__empty">
       当前题目暂无可展示选项，暂时无法使用点击交互作答。
@@ -25,6 +21,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import AppChoiceOptionCard from '@/components/ui/AppChoiceOptionCard.vue';
 import type { StudentChoiceOption } from '@/types/lab';
 import type { LabAnswerDraft } from './types';
 
@@ -109,87 +106,15 @@ const toggleOption = (key: string) => {
 .choice-answer-editor {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.choice-answer-editor__option {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 16px;
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-}
-
-.choice-answer-editor__option:hover:not(.is-disabled) {
-  border-color: #93c5fd;
-  box-shadow: 0 8px 20px rgba(30, 64, 175, 0.08);
-}
-
-.choice-answer-editor__option.is-selected {
-  border-color: var(--color-brand-student-border);
-  background: var(--color-brand-student-soft);
-}
-
-.choice-answer-editor__option.is-disabled {
-  cursor: not-allowed;
-  opacity: 0.72;
-}
-
-.choice-answer-editor__marker {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  background: var(--color-border);
-  color: #334155;
-  font-weight: var(--font-weight-bold);
-}
-
-.choice-answer-editor__option.is-selected .choice-answer-editor__marker {
-  background: var(--color-brand-student-border);
-  color: var(--color-text-inverse);
-}
-
-.choice-answer-editor__label {
-  line-height: var(--line-height-body);
-  white-space: pre-wrap;
-}
-
-.choice-answer-editor__state {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.choice-answer-editor__option.is-selected .choice-answer-editor__state {
-  color: var(--color-brand-student);
+  gap: var(--space-3);
 }
 
 .choice-answer-editor__empty {
-  padding: 12px 14px;
-  border: 1px solid #fdba74;
-  border-radius: 16px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-lg);
   background: var(--color-warning-soft);
-  color: #9a3412;
+  color: var(--color-warning-strong);
   font-size: var(--font-size-base);
-}
-
-@media (max-width: 900px) {
-  .choice-answer-editor__option {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .choice-answer-editor__state {
-    grid-column: 2 / 3;
-  }
 }
 </style>

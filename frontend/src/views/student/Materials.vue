@@ -17,7 +17,7 @@
         </div>
       </section>
 
-      <section class="student-materials-toolbar">
+      <AppToolbarCard class="student-materials-toolbar">
         <div class="student-materials-toolbar__main">
           <div class="student-materials-search app-search-field">
             <span class="material-symbols-outlined">filter_list</span>
@@ -37,7 +37,7 @@
           </div>
           <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
-      </section>
+      </AppToolbarCard>
     </div>
 
     <section class="student-materials-updates">
@@ -46,68 +46,62 @@
       <span class="student-materials-updates__latest">{{ highlightedRows[0]?.title ?? '暂无资料' }}</span>
     </section>
 
-    <section class="student-materials-list app-list-table" v-loading="loading">
-      <template v-if="p.rows.value.length">
-        <div class="app-list-head" role="row">
-          <span class="app-list-index" role="columnheader">序号</span>
-          <span role="columnheader"></span>
-          <span role="columnheader">资料名称</span>
-          <span role="columnheader">操作</span>
-        </div>
-        <article v-for="(row, index) in p.rows.value" :key="row.id" class="material-row-card app-list-row">
-          <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
-          <div :class="['material-row-card__icon', `material-row-card__icon--${fileTone(row)}`]">
-            <span class="material-symbols-outlined">{{ fileIcon(row) }}</span>
-          </div>
-
-          <div class="material-row-card__main">
-            <h3 class="app-table-title-cell" :title="row.title">{{ row.title }}</h3>
-            <p class="material-row-card__desc">
-              {{ row.description || '当前资料未提供额外说明，请结合文件名与类别判断后下载。' }}
-            </p>
-
-            <div class="material-row-card__meta">
-              <span>
-                <span class="material-symbols-outlined">school</span>
-                {{ row.category || '未分类资料' }}
+    <section class="student-materials-list" v-loading="loading">
+      <AppTableCard>
+        <template #header><h2>资料清单</h2></template>
+        <el-table :data="p.rows.value" empty-text="暂无匹配资料">
+          <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
+          <el-table-column label="类型" width="72" align="center">
+            <template #default="{ row }">
+              <span :class="['material-row-card__icon', `material-row-card__icon--${fileTone(row)}`]">
+                <span class="material-symbols-outlined">{{ fileIcon(row) }}</span>
               </span>
-              <span>
-                <span class="material-symbols-outlined">description</span>
-                {{ row.fileName }}
-              </span>
-              <span>
-                <span class="material-symbols-outlined">visibility</span>
-                {{ visibilityLabel(row.visibility) }}
-              </span>
-            </div>
-          </div>
-
-          <div class="material-row-card__actions app-action-cell">
-            <el-button type="primary" @click="download(row.id, row.fileName)">
-              <span class="material-symbols-outlined">download</span>
-              下载资料
-            </el-button>
-          </div>
-        </article>
-      </template>
-
-      <AppEmptyState v-else description="暂无匹配资料" />
+            </template>
+          </el-table-column>
+          <el-table-column label="资料名称" min-width="280" fixed>
+            <template #default="{ row }">
+              <div class="app-table-title-cell" :title="row.title">{{ row.title }}</div>
+              <p class="material-row-card__desc">
+                {{ row.description || '当前资料未提供额外说明，请结合文件名与类别判断后下载。' }}
+              </p>
+              <div class="material-row-card__meta">
+                <span><span class="material-symbols-outlined">school</span>{{ row.category || '未分类资料' }}</span>
+                <span><span class="material-symbols-outlined">description</span>{{ row.fileName }}</span>
+                <span><span class="material-symbols-outlined">visibility</span>{{ visibilityLabel(row.visibility) }}</span>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="类别" min-width="140">
+            <template #default="{ row }">{{ row.category || '未分类资料' }}</template>
+          </el-table-column>
+          <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.studentMaterials" align="left" fixed="right">
+            <template #default="{ row }">
+              <AppActionCell>
+                <el-button link type="primary" @click="download(row.id, row.fileName)">下载资料</el-button>
+              </AppActionCell>
+            </template>
+          </el-table-column>
+        </el-table>
+        <AppListPagination
+          :page="p.page.value"
+          :page-size="p.pageSize.value"
+          :total="p.total.value"
+          @update:page="value => { p.page.value = value; void p.load() }"
+          @size-change="value => p.onPageSizeChange(value)"
+        />
+      </AppTableCard>
     </section>
-
-    <AppListPagination
-      :page="p.page.value"
-      :page-size="p.pageSize.value"
-      :total="p.total.value"
-      @update:page="value => { p.page.value = value; void p.load() }"
-      @size-change="value => p.onPageSizeChange(value)"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { ElMessage } from 'element-plus';
 import { downloadMaterial, listMaterials } from '@/api/materials';
 import type { MaterialItem, MaterialVisibility } from '@/types/material';
@@ -481,9 +475,6 @@ onMounted(fetchData);
   margin-top: 2px;
 }
 
-.student-materials-list {
-  --app-list-columns: var(--list-columns-materials-student);
-}
 
 .material-row-card__main {
   min-width: 0;
@@ -577,10 +568,6 @@ onMounted(fetchData);
     grid-template-columns: 1fr;
   }
 
-  .app-list-head,
-  .app-list-row {
-    --app-list-columns: var(--list-columns-icon-narrow);
-  }
 
   .material-row-card__title-line,
   .material-row-card__actions {

@@ -42,4 +42,9 @@ export const ACTION_COLUMN_WIDTHS = {
   platformTextbooks: actionColumnWidth([['小节']]),
   platformCourses: actionColumnWidth([['编辑', '预览', '发布', '更多']]),
   platformCredits: actionColumnWidth([['取消授权']]),
+  studentHomeworkList: actionColumnWidth([['进入详情页']]),
+  studentLabList: actionColumnWidth([['查看结果'], ['查看详情'], ['继续实验'], ['开始实验']]),
+  studentExamList: actionColumnWidth([['开始考试'], ['继续考试'], ['查看进度'], ['查看结果']]),
+  studentMaterials: actionColumnWidth([['下载资料']]),
+  studentSurveys: actionColumnWidth([['填写'], ['查看']]),
 } as const;

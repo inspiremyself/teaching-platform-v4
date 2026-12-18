@@ -42,7 +42,7 @@
       </AppToolbarCard>
     </div>
 
-    <section class="student-homework-list app-list-table" v-loading="loading">
+    <section class="student-homework-list" v-loading="loading">
       <div v-if="loadError" class="state-card">
         <AppEmptyState tone="error" title="作业任务加载失败" :description="loadError">
           <template #actions>
@@ -50,35 +50,37 @@
           </template>
         </AppEmptyState>
       </div>
-      <template v-else-if="p.rows.value.length">
-        <div class="app-list-head" role="row">
-          <span class="app-list-index" role="columnheader">序号</span>
-          <span role="columnheader">作业任务</span>
-          <span role="columnheader">状态</span>
-          <span role="columnheader">操作</span>
-        </div>
-        <article v-for="(row, index) in p.rows.value" :key="row.id" class="app-task-card student-homework-card student-homework-card--compact app-list-row">
-          <div class="student-homework-card__head">
-            <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
-            <div class="student-homework-card__title-wrap">
-              <h2 :title="row.title">{{ row.title }}</h2>
-            </div>
-            <AppStatusTag :tone="statusTone(row.submissionStatus)" :label="submissionStatusLabel(row.submissionStatus)" />
-            <el-button type="primary" @click="goDetail(row.id)">进入详情页</el-button>
-          </div>
-        </article>
-      </template>
-
-      <AppEmptyState v-else description="暂无匹配作业" />
+      <AppTableCard v-else>
+        <template #header><h2>作业清单</h2></template>
+        <el-table :data="p.rows.value" empty-text="暂无匹配作业">
+          <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
+          <el-table-column label="作业任务" min-width="280" fixed>
+            <template #default="{ row }">
+              <span class="app-table-title-cell" :title="row.title">{{ row.title }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" min-width="140">
+            <template #default="{ row }">
+              <AppStatusTag :tone="statusTone(row.submissionStatus)" :label="submissionStatusLabel(row.submissionStatus)" />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.studentHomeworkList" align="left" fixed="right">
+            <template #default="{ row }">
+              <AppActionCell>
+                <el-button link type="primary" @click="goDetail(row.id)">进入详情页</el-button>
+              </AppActionCell>
+            </template>
+          </el-table-column>
+        </el-table>
+        <AppListPagination
+          :page="p.page.value"
+          :page-size="p.pageSize.value"
+          :total="p.total.value"
+          @update:page="value => { p.page.value = value; void p.load() }"
+          @size-change="value => p.onPageSizeChange(value)"
+        />
+      </AppTableCard>
     </section>
-
-    <AppListPagination
-      :page="p.page.value"
-      :page-size="p.pageSize.value"
-      :total="p.total.value"
-      @update:page="value => { p.page.value = value; void p.load() }"
-      @size-change="value => p.onPageSizeChange(value)"
-    />
   </div>
 </template>
 
@@ -93,9 +95,12 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
 import { indexWithPage } from '@/utils/tableIndex';
+import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 
 const router = useRouter();
 const loading = ref(false);
@@ -338,9 +343,6 @@ onMounted(fetchData);
   flex-wrap: nowrap;
 }
 
-.student-homework-list {
-  --app-list-columns: var(--list-columns-task);
-}
 
 .student-homework-card__header {
   display: flex;
@@ -414,10 +416,6 @@ onMounted(fetchData);
     grid-template-columns: 1fr;
   }
 
-  .app-list-head,
-  .app-list-row {
-    --app-list-columns: var(--list-columns-task-narrow);
-  }
 }
 
 @media (max-width: 900px) {

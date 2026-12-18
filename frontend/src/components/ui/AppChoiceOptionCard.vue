@@ -1,0 +1,142 @@
+<template>
+  <button
+    type="button"
+    class="app-choice-option-card"
+    :class="{
+      'is-selected': selected,
+      'is-disabled': disabled,
+      'app-choice-option-card--teacher': tone === 'teacher',
+      'app-choice-option-card--compact': compact,
+    }"
+    :aria-label="ariaLabel"
+    :aria-pressed="selected"
+    :disabled="disabled"
+    @click="$emit('toggle')"
+  >
+    <span class="app-choice-option-card__marker">{{ optionKey }}</span>
+    <span v-if="!compact" class="app-choice-option-card__label">{{ label }}</span>
+    <span v-if="stateText" class="app-choice-option-card__state">{{ stateText }}</span>
+  </button>
+</template>
+
+<script setup lang="ts">
+withDefaults(
+  defineProps<{
+    optionKey: string;
+    label?: string;
+    selected: boolean;
+    disabled?: boolean;
+    tone?: 'student' | 'teacher';
+    stateText?: string;
+    compact?: boolean;
+    ariaLabel?: string;
+  }>(),
+  {
+    label: '',
+    disabled: false,
+    tone: 'student',
+    stateText: '',
+    compact: false,
+    ariaLabel: undefined,
+  },
+);
+
+defineEmits<{ toggle: [] }>();
+</script>
+
+<style scoped>
+.app-choice-option-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-base) var(--ease-standard),
+    background var(--duration-base) var(--ease-standard);
+}
+
+.app-choice-option-card__marker {
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-bold);
+}
+
+.app-choice-option-card__label {
+  min-width: 0;
+  line-height: var(--line-height-body);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.app-choice-option-card__state {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.app-choice-option-card.is-selected {
+  border-color: var(--color-brand-student-border);
+  background: var(--color-brand-student-soft);
+}
+
+.app-choice-option-card.is-selected .app-choice-option-card__marker {
+  background: var(--color-brand-student-border);
+  color: var(--color-text-inverse);
+}
+
+.app-choice-option-card.is-selected .app-choice-option-card__state {
+  color: var(--color-brand-student);
+}
+
+.app-choice-option-card--teacher.is-selected {
+  border-color: var(--color-brand-teacher-border);
+  background: var(--color-brand-teacher-soft);
+}
+
+.app-choice-option-card--teacher.is-selected .app-choice-option-card__marker {
+  background: var(--color-brand-teacher-border);
+  color: var(--color-text-inverse);
+}
+
+.app-choice-option-card--teacher.is-selected .app-choice-option-card__state {
+  color: var(--color-brand-teacher);
+}
+
+.app-choice-option-card--compact {
+  grid-template-columns: auto auto;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.app-choice-option-card:disabled {
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .app-choice-option-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .app-choice-option-card__state {
+    grid-column: 2 / 3;
+  }
+
+  .app-choice-option-card--compact,
+  .app-choice-option-card--compact .app-choice-option-card__state {
+    grid-template-columns: auto auto;
+    grid-column: auto;
+  }
+}
+</style>

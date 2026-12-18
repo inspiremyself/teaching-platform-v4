@@ -117,50 +117,26 @@
                     </div>
                   </div>
 
-                  <div v-if="section.records.length" class="group-section__body">
-                    <div v-if="section.businessType === 'EXAM'" class="exam-record-grid app-list-table">
-                    <div class="app-list-head" role="row">
-                      <span class="app-list-index" role="columnheader">序号</span>
-                      <span role="columnheader">项目</span>
-                      <span role="columnheader">类型</span>
-                      <span role="columnheader">成绩</span>
-                      <span role="columnheader">时间</span>
-                    </div>
-                    <article v-for="(record, index) in section.records" :key="record.id" class="exam-record-card app-list-row">
-                      <span class="app-list-index">{{ plainIndex(index) }}</span>
-                      <div class="exam-record-card__header">
-                        <div class="exam-record-card__identity">
-                          <h4 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h4>
-                          <span class="exam-record-card__type">{{ typeLabel(record.businessType) }}</span>
-                        </div>
-                        <span class="score-pill score-pill--exam">{{ scoreText(record.score) }}</span>
-                      </div>
-                      <div class="exam-record-card__time">{{ formatDateTime(record.gradedAt) }}</div>
-                    </article>
-                  </div>
-
-                  <div v-else class="record-list app-list-table">
-                    <div class="app-list-head" role="row">
-                      <span class="app-list-index" role="columnheader">序号</span>
-                      <span role="columnheader">项目</span>
-                      <span role="columnheader">类型</span>
-                      <span role="columnheader">成绩</span>
-                      <span role="columnheader">时间</span>
-                    </div>
-                    <article v-for="(record, index) in section.records" :key="record.id" class="record-item app-list-row">
-                      <span class="app-list-index">{{ plainIndex(index) }}</span>
-                      <div class="record-item__top">
-                        <div class="record-item__identity">
-                          <strong class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</strong>
-                          <span class="record-item__type">{{ typeLabel(record.businessType) }}</span>
-                        </div>
-                        <span class="record-item__score">{{ scoreText(record.score) }}</span>
-                      </div>
-                      <div class="record-item__time">{{ formatDateTime(record.gradedAt) }}</div>
-                    </article>
-                  </div>
-                  </div>
-
+                  <AppTableCard v-if="section.records.length" class="group-section__body">
+                    <template #header><h2>{{ section.label }}记录</h2></template>
+                    <el-table :data="section.records" empty-text="该分组暂无最近评分记录">
+                      <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
+                      <el-table-column label="项目" min-width="280" fixed>
+                        <template #default="{ row }">
+                          <span class="app-table-title-cell" :title="row.businessName">{{ row.businessName }}</span>
+                        </template>
+                      </el-table-column>
+                      <el-table-column label="类型" min-width="140">
+                        <template #default="{ row }">{{ typeLabel(row.businessType) }}</template>
+                      </el-table-column>
+                      <el-table-column label="成绩" min-width="120">
+                        <template #default="{ row }">{{ scoreText(row.score) }}</template>
+                      </el-table-column>
+                      <el-table-column label="时间" min-width="180">
+                        <template #default="{ row }">{{ formatDateTime(row.gradedAt) }}</template>
+                      </el-table-column>
+                    </el-table>
+                  </AppTableCard>
                   <AppEmptyState v-else description="该分组暂无最近评分记录" />
                 </section>
               </div>
@@ -178,24 +154,26 @@
                 </div>
               </template>
 
-              <div v-if="recentHighlights.length" class="recent-record-list app-list-table">
-                <div class="app-list-head" role="row">
-                  <span class="app-list-index" role="columnheader">序号</span>
-                  <span role="columnheader">项目</span>
-                  <span role="columnheader">类型</span>
-                  <span role="columnheader">成绩</span>
-                  <span role="columnheader">时间</span>
-                </div>
-                <article v-for="(record, index) in recentHighlights" :key="record.id" class="recent-record-item app-list-row">
-                  <span class="app-list-index">{{ plainIndex(index) }}</span>
-                  <div class="recent-record-item__main">
-                    <h3 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h3>
-                    <div class="recent-record-item__type">{{ typeLabel(record.businessType) }}</div>
-                    <div class="recent-record-item__score">{{ scoreText(record.score) }}</div>
-                    <div class="recent-record-item__time">{{ formatDateTime(record.gradedAt) }} · 已纳入成绩总览</div>
-                  </div>
-                </article>
-              </div>
+              <AppTableCard v-if="recentHighlights.length">
+                <template #header><h2>评分记录明细</h2></template>
+                <el-table :data="recentHighlights" empty-text="暂无最近评分记录">
+                  <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
+                  <el-table-column label="项目" min-width="280" fixed>
+                    <template #default="{ row }">
+                      <span class="app-table-title-cell" :title="row.businessName">{{ row.businessName }}</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="类型" min-width="140">
+                    <template #default="{ row }">{{ typeLabel(row.businessType) }}</template>
+                  </el-table-column>
+                  <el-table-column label="成绩" min-width="120">
+                    <template #default="{ row }">{{ scoreText(row.score) }}</template>
+                  </el-table-column>
+                  <el-table-column label="时间" min-width="180">
+                    <template #default="{ row }">{{ formatDateTime(row.gradedAt) }}</template>
+                  </el-table-column>
+                </el-table>
+              </AppTableCard>
 
               <AppEmptyState v-else description="暂无最近评分记录" />
             </el-card>
@@ -224,19 +202,18 @@
                   </div>
                 </div>
 
-                <div class="feedback-list app-list-table">
-                  <div class="app-list-head" role="row">
-                    <span class="app-list-index" role="columnheader">序号</span>
-                    <span role="columnheader">标题与说明</span>
-                  </div>
-                  <article v-for="(item, index) in feedbackNotes" :key="item.title" :class="['feedback-item', 'app-list-row', `feedback-item--${item.tone}`]">
-                    <span class="app-list-index">{{ plainIndex(index) }}</span>
-                    <div class="feedback-item__content">
-                      <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
-                      <p>{{ item.description }}</p>
-                    </div>
-                  </article>
-                </div>
+                <AppTableCard>
+                  <template #header><h2>反馈清单</h2></template>
+                  <el-table :data="feedbackNotes" empty-text="暂无反馈说明">
+                    <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
+                    <el-table-column label="标题与说明" min-width="280">
+                      <template #default="{ row }">
+                        <strong class="app-table-title-cell" :title="row.title">{{ row.title }}</strong>
+                        <p class="scores-table-desc">{{ row.description }}</p>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </AppTableCard>
               </div>
 
               <AppEmptyState v-else description="暂无反馈说明" />
@@ -252,19 +229,18 @@
                 </div>
               </template>
 
-              <div class="action-list app-list-table">
-                <div class="app-list-head" role="row">
-                  <span class="app-list-index" role="columnheader">序号</span>
-                  <span role="columnheader">标题与说明</span>
-                </div>
-                <article v-for="(item, index) in actionableInsights" :key="item.title" :class="['action-item', 'app-list-row', `action-item--${item.tone}`]">
-                  <span class="app-list-index">{{ plainIndex(index) }}</span>
-                  <div class="action-item__content">
-                    <strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>
-                    <p>{{ item.description }}</p>
-                  </div>
-                </article>
-              </div>
+              <AppTableCard>
+                <template #header><h2>改进建议</h2></template>
+                <el-table :data="actionableInsights" empty-text="暂无改进建议">
+                  <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
+                  <el-table-column label="标题与说明" min-width="280">
+                    <template #default="{ row }">
+                      <strong class="app-table-title-cell" :title="row.title">{{ row.title }}</strong>
+                      <p class="scores-table-desc">{{ row.description }}</p>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </AppTableCard>
             </el-card>
           </aside>
         </div>
@@ -277,6 +253,7 @@
 import { inject } from 'vue';
 import { ScoresKey } from '@/composables/useScores';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
 import { formatDateTime, formatScore } from '@/utils/format';
 import { plainIndex } from '@/utils/tableIndex';
 const { loading, loaded, loadError, summaryCards, groupedScores, recentRecords, feedbackNotes, primarySummaryCard, secondarySummaryCards, completionRateNumeric, completionRateDisplay, completedItemsDisplay, strongestGroup, scoreLevelLabel, overallInterpretation, recentHighlights, performanceLabel, groupSections, actionableInsights, loadScores, secondaryMetricIcon, typeLabel } = inject(ScoresKey)!;

@@ -1,17 +1,17 @@
 <template>
   <div class="typed-objective-editor">
     <div v-if="kind === 'JUDGE'" class="question-dialog__judge-grid typed-objective-editor__judge-grid">
-      <button
+      <AppChoiceOptionCard
         v-for="choice in TYPED_EDITOR_JUDGE_CHOICES"
         :key="choice.value"
-        type="button"
-        class="question-dialog__judge-card"
-        :class="{ 'is-selected': judgeAnswer === choice.value }"
-        @click="$emit('update:judgeAnswer', choice.value)"
-      >
-        <span class="question-dialog__judge-title">{{ choice.label }}</span>
-        <span class="question-dialog__judge-desc">{{ judgeAnswer === choice.value ? '已设为正确答案' : '点击设为正确答案' }}</span>
-      </button>
+        :option-key="choice.value"
+        :label="choice.label"
+        :selected="judgeAnswer === choice.value"
+        tone="teacher"
+        :state-text="judgeAnswer === choice.value ? '已设为正确答案' : '点击设为正确答案'"
+        :aria-label="`判断题，${choice.label}`"
+        @toggle="$emit('update:judgeAnswer', choice.value)"
+      />
     </div>
 
     <div v-else class="question-dialog__editor-stack typed-objective-editor__stack">
@@ -30,17 +30,17 @@
           v-for="option in options"
           :key="option.id"
           class="question-dialog__option-card"
-          :class="{ 'is-selected': selectedIds.includes(option.id) }"
         >
-          <button
-            type="button"
-            class="question-dialog__option-select"
-            :class="{ 'is-selected': selectedIds.includes(option.id) }"
-            @click="$emit('toggle-answer', option.id)"
-          >
-            <span class="question-dialog__option-key">{{ option.key }}</span>
-            <span class="question-dialog__option-state">{{ kind === 'SINGLE' ? '正确答案' : '多选答案' }}</span>
-          </button>
+          <AppChoiceOptionCard
+            compact
+            :option-key="option.key"
+            :label="''"
+            :selected="selectedIds.includes(option.id)"
+            tone="teacher"
+            :state-text="kind === 'SINGLE' ? '正确答案' : '多选答案'"
+            :aria-label="`选项 ${option.key}，${kind === 'SINGLE' ? '正确答案' : '多选答案'}`"
+            @toggle="$emit('toggle-answer', option.id)"
+          />
 
           <el-input :model-value="option.content" placeholder="输入选项内容" @update:model-value="updateOptionContent(option.id, $event)" />
 
@@ -60,6 +60,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import AppChoiceOptionCard from '@/components/ui/AppChoiceOptionCard.vue';
 import { TYPED_EDITOR_JUDGE_CHOICES } from './constants';
 import type { TypedEditorJudgeAnswer, TypedEditorKind, TypedEditorOptionDraft } from './types';
 
@@ -178,78 +179,11 @@ const updateOptionContent = (id: string, content: string) => {
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
-.question-dialog__option-card:hover {
-  border-color: #99f6e4;
-  box-shadow: 0 16px 28px rgba(20, 184, 166, 0.1);
-}
-
-.question-dialog__option-card.is-selected {
-  border-color: #14b8a6;
-  background: linear-gradient(180deg, #f0fdfa, #ffffff);
-  box-shadow: 0 18px 30px rgba(20, 184, 166, 0.14);
-}
-
-.question-dialog__option-select,
-.question-dialog__judge-card {
-  border: 1px solid #cbd5e1;
-  cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-}
-
-.question-dialog__option-select {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
-  min-height: 64px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #f8fafc, #eef6ff);
-  color: #334155;
-}
-
-.question-dialog__option-select:hover,
-.question-dialog__judge-card:hover {
-  transform: translateY(-1px);
-}
-
-.question-dialog__option-select.is-selected {
-  border-color: #14b8a6;
-  background: linear-gradient(180deg, #ccfbf1, #f0fdfa);
-  color: #0f766e;
-  box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.1);
-}
-
-.question-dialog__option-key {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
-  color: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: 800;
-}
-
-.question-dialog__option-state {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  line-height: 1.4;
-}
-
 .question-dialog__option-card :deep(.el-input__wrapper) {
   min-height: 44px;
   border-radius: 14px;
   box-shadow: 0 0 0 1px #dbe4f0 inset;
   background: #ffffff;
-}
-
-.question-dialog__option-card.is-selected :deep(.el-input__wrapper) {
-  box-shadow: 0 0 0 1px #99f6e4 inset;
 }
 
 .question-dialog__option-remove {
@@ -284,34 +218,6 @@ const updateOptionContent = (id: string, content: string) => {
   gap: 10px;
   align-content: start;
   min-height: 0;
-}
-
-.question-dialog__judge-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 14px;
-  border-radius: 16px;
-  background: #ffffff;
-}
-
-.question-dialog__judge-card.is-selected {
-  border-color: #14b8a6;
-  background: linear-gradient(180deg, #f0fdfa, #ffffff);
-  box-shadow: 0 16px 28px rgba(20, 184, 166, 0.12);
-}
-
-.question-dialog__judge-title {
-  color: #0f172a;
-  font-size: var(--font-size-base);
-  font-weight: 800;
-}
-
-.question-dialog__judge-desc {
-  color: #64748b;
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
 }
 
 @media (max-width: 768px) {

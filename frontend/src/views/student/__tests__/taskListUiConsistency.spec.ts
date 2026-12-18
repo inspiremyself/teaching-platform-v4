@@ -9,6 +9,8 @@ const exams = () => source('../exams/List.vue')
 const pages = () => [labs(), homeworks(), exams()]
 const materials = () => source('../Materials.vue')
 const scoresPanel = () => source('../components/ScoresPanel.vue')
+const dashboard = () => source('../Dashboard.vue')
+const surveys = () => source('../Surveys.vue')
 const filterPages = () => [...pages(), materials()]
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -61,7 +63,7 @@ const mediaBlock = (page: string, width: number): string => {
   return ''
 }
 
-describe('学生端三域任务列表页 UI 一致性', () => {
+describe('学生端列表页四段式 UI 一致性', () => {
   it('页头仅保留标题、任务总数与进行中两枚统计', () => {
     for (const page of pages()) {
       expect(page.match(/<AppMetaChip\b/g) ?? []).toHaveLength(2)
@@ -95,20 +97,18 @@ describe('学生端三域任务列表页 UI 一致性', () => {
       expect(page).toMatch(/gap: (?:12px|var\(--space-3\))/)
       expect(page).toContain('@click="resetFilters"')
     }
-    expect(materials()).toContain('student-materials-toolbar')
+    expect(materials()).toContain('AppToolbarCard')
     expect(materials()).toContain('@click="resetFilters"')
   })
 
-  it('筛选卡与任务卡不再叠加页面级卡片阴影', () => {
+  it('筛选卡不再叠加页面级卡片阴影', () => {
     const cases: Array<[string, string[]]> = [
-      ['../Labs.vue', ['.student-lab-card']],
-      ['../Homeworks.vue', ['.student-toolbar-card', '.student-homework-card']],
-      ['../exams/List.vue', ['.exams-toolbar-card', '.exam-card']],
-      ['../Materials.vue', ['.student-materials-toolbar', '.material-row-card']],
+      ['../Homeworks.vue', ['.student-toolbar-card']],
+      ['../exams/List.vue', ['.exams-toolbar-card']],
+      ['../Materials.vue', ['.student-materials-toolbar']],
     ]
     for (const [relative, selectors] of cases) {
       const blocks = cssRuleBlocks(source(relative), selectors)
-      expect(blocks.length).toBeGreaterThan(0)
       for (const block of blocks) {
         expect(block).not.toMatch(/box-shadow:\s*0\s/)
       }
@@ -116,92 +116,72 @@ describe('学生端三域任务列表页 UI 一致性', () => {
     expect(materials()).toContain('box-shadow: var(--shadow-md)')
   })
 
-  it('非 R2 自定义条目行标题使用共享折行类并保留全文 title', () => {
-    const materialsPage = materials()
-    expect(materialsPage).toContain('<h3 class="app-table-title-cell" :title="row.title">{{ row.title }}</h3>')
-    expect(materialsPage).toContain('class="material-row-card__actions app-action-cell"')
+  it('标题使用共享折行类并保留全文 title', () => {
+    expect(materials()).toContain('<div class="app-table-title-cell" :title="row.title">{{ row.title }}</div>')
+    expect(materials()).toContain('<el-button link type="primary" @click="download(row.id, row.fileName)">下载资料</el-button>')
     const scores = scoresPanel()
-    const fragments = [
-      '<div class="metric-card__label app-table-title-cell" :title="card.title">{{ card.title }}</div>',
-      '<h3 class="app-table-title-cell" :title="section.label">{{ section.label }}</h3>',
-      '<h4 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h4>',
-      '<strong class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</strong>',
-      '<h3 class="app-table-title-cell" :title="record.businessName">{{ record.businessName }}</h3>',
-      '<h3 class="app-table-title-cell" :title="feedbackNotes[0]?.title">{{ feedbackNotes[0]?.title }}</h3>',
-      '<strong class="app-table-title-cell" :title="item.title">{{ item.title }}</strong>',
-    ]
-    for (const fragment of fragments) {
-      expect(scores).toContain(fragment)
-    }
+    expect(scores).toContain('<div class="metric-card__label app-table-title-cell" :title="card.title">{{ card.title }}</div>')
+    expect(scores).toContain('<h3 class="app-table-title-cell" :title="section.label">{{ section.label }}</h3>')
     for (const page of pages()) {
-      expect(page).not.toContain('app-table-title-cell')
+      expect(page).toContain('class="app-table-title-cell" :title="row.title"')
     }
+    expect(surveys()).toContain('class="app-table-title-cell" :title="row.title"')
   })
 
-  it('四页列表统一共享表头与序号列，考试表头具备语义列名', () => {
-    for (const page of [...pages(), materials()]) {
-      expect(page).toContain('app-list-head')
-      expect(page).toContain('app-list-index')
-      expect(page).toContain('--app-list-columns: var(--list-columns-')
+  it('四页列表统一 AppTableCard + el-table + 48px 序号列', () => {
+    for (const page of [...pages(), materials(), surveys()]) {
+      expect(page).toContain('<AppTableCard')
+      expect(page).toContain('<el-table')
+      expect(page).toContain('type="index" label="序号" width="48"')
+      expect(page).toContain('indexWithPage(')
+      expect(page).not.toContain('app-list-head')
+      expect(page).not.toContain('class="app-list-index"')
+      expect(page).not.toContain('--app-list-columns')
     }
     const exam = exams()
-    expect(exam).toContain('class="exam-list-head app-list-head" role="row"')
-    expect(exam).toContain('<span class="app-list-index" role="columnheader">序号</span>')
-    expect(exam).toContain('<span role="columnheader" aria-hidden="true"></span>')
-    for (const label of ['考试任务', '状态', '操作']) {
-      expect(exam).toContain(`<span role="columnheader">${label}</span>`)
-    }
-    expect(exam).toContain('--app-list-columns: var(--list-columns-exam)')
-    expect(exam).toContain('.exam-card__head > .exam-card__title-wrap {')
-    expect(exam).toContain('.exam-card__head > .app-status-tag {')
-    expect(exam).toContain('.exam-card__head > .el-button {')
-    expect(mediaBlock(exam, 768)).toContain('--app-list-columns: var(--list-columns-three-auto-narrow)')
-    expect(labs()).not.toContain('exam-list-head')
-    expect(homeworks()).not.toContain('exam-list-head')
+    expect(exam).toContain('<el-table-column label="" min-width="200"')
+    expect(exam).toContain('<el-table-column label="状态" min-width="140">')
+    expect(exam).toContain('<AppStatusTag')
   })
 
-  it('三域卡片统一单行骨架与共享表格行外壳', () => {
-    for (const page of pages()) {
-      expect(page).toContain('article')
-      expect(page).toContain('app-task-card')
-      expect(page).toContain('app-list-row')
-      expect(page).not.toContain('app-task-meta-grid')
-      expect(page).toContain(':title="row.title"')
-      expect(page).toContain('--app-list-columns: var(--list-columns-')
+  it('操作列统一 AppActionCell + link primary + 派生宽度', () => {
+    const cases: Array<[() => string, string]> = [
+      [labs, 'studentLabList'],
+      [homeworks, 'studentHomeworkList'],
+      [exams, 'studentExamList'],
+      [materials, 'studentMaterials'],
+      [surveys, 'studentSurveys'],
+    ]
+    for (const [pageOf, key] of cases) {
+      const page = pageOf()
+      expect(page, key).toContain(`ACTION_COLUMN_WIDTHS.${key}`)
+      expect(page, key).toContain('<AppActionCell>')
+      expect(page, key).toContain('<el-button link type="primary"')
+      expect(page, key).not.toContain('<ActionButton')
+      expect(page, key).not.toContain('size="roomy"')
     }
-    expect(labs()).not.toContain('student-lab-card__meta-grid')
-    expect(homeworks()).not.toContain('student-homework-card__info-row')
-    expect(exams()).not.toContain('exam-card__info-row')
-    expect(labs()).not.toContain('{{ row.description || progressText(row) }}')
-    expect(homeworks()).not.toContain('student-homework-card__desc')
-    expect(exams()).not.toContain('{{ mergedStatusLabel(row) }} · {{ availabilityHint(row) }}')
-    expect(exams()).toContain('<AppStatusTag')
   })
 
-  it('主按钮位于首行，不再保留独立底部按钮行或第三行', () => {
+  it('列表主操作点击处理逐字保留', () => {
     expect(labs()).toContain('@click="goDetail(row.id)"')
     expect(homeworks()).toContain('@click="goDetail(row.id)"')
     expect(exams()).toContain('@click="handleCardAction(row)"')
-    expect(labs()).not.toContain('student-lab-card__side')
-    expect(homeworks()).not.toContain('student-homework-card__cta')
-    expect(exams()).not.toContain('exam-card__footer')
+    expect(materials()).toContain('@click="download(row.id, row.fileName)"')
+    expect(surveys()).toContain('router.push(`/student/surveys/${row.id}`)')
   })
 
-  it('窄屏下表头与行共用同一列模板，主按钮仍与标题同行', () => {
+  it('分页统一 AppListPagination 且位于表格卡内', () => {
+    for (const page of [...pages(), materials(), surveys()]) {
+      expect(page).toContain('<AppListPagination')
+      expect(page.indexOf('<AppListPagination')).toBeGreaterThan(page.indexOf('<AppTableCard'))
+    }
+  })
+
+  it('窄屏不再用手写列模板兜底', () => {
     for (const page of pages()) {
-      expect(page).not.toContain('.student-lab-card__row .el-button')
-      expect(page).not.toContain('.student-homework-card__head .el-button')
-      expect(page).not.toContain('.exam-card__head .el-button')
-      let hasNarrowTemplate = false
       for (const width of [1024, 768]) {
-        const block = mediaBlock(page, width)
-        if (block.includes('--app-list-columns')) {
-          hasNarrowTemplate = true
-          expect(block).toContain('.app-list-head')
-          expect(block).toContain('.app-list-row')
-        }
+        expect(mediaBlock(page, width)).not.toContain('--app-list-columns')
       }
-      expect(hasNarrowTemplate).toBe(true)
     }
   })
 
@@ -213,10 +193,21 @@ describe('学生端三域任务列表页 UI 一致性', () => {
       expect(page).toContain('v-loading="loading"')
       expect(page).toContain('loadError')
       expect(page).toContain('AppEmptyState')
+      expect(page).toContain('empty-text=')
     }
     for (const label of ['继续考试', '开始考试', '查看进度', '查看结果', '暂不可用']) {
       expect(exams()).toContain(label)
     }
+  })
+
+  it('ScoresPanel / Dashboard 汇总页保留非列表块与豁免', () => {
+    expect(scoresPanel()).toContain('class="scores-card"')
+    expect(scoresPanel()).toContain('class="group-section"')
+    expect(scoresPanel()).not.toContain('class="app-list-head"')
+    expect(scoresPanel()).toContain('<AppTableCard')
+    expect(dashboard()).toContain('class="student-task-card"')
+    expect(dashboard()).toContain('<AppTableCard')
+    expect(dashboard()).not.toContain('sticky-page-header')
   })
 
   it('教师端考试主操作文案与新/创建口径一致', () => {
