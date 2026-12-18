@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router';
 import { getSurveyDetail, listSurveyResponses } from '@/api/surveys';
 import { SURVEY_QUESTION_TYPE, SURVEY_RENDER_MODE } from '@/types/enums';
 import { questionMeta } from '@/utils/surveyForm';
+import { formatDateTime } from '@/utils/format';
 import type {
   SurveyAnswerMap,
   SurveyAnswerView,
@@ -23,6 +24,11 @@ export interface SurveyQueueItem {
   statusLabel: string;
   answeredCount: number;
   totalCount: number;
+  /** QueueItemVM 兼容字段（问卷队列无评分/状态筛选，填空占位） */
+  status: string;
+  objectiveScore: null;
+  manualScore: null;
+  totalScore: null;
 }
 
 export interface SurveyResponseWorkspaceState {
@@ -36,6 +42,12 @@ export interface SurveyResponseWorkspaceState {
   sections: ComputedRef<SurveySectionView[]>;
   numbersBySection: ComputedRef<number[][]>;
   filteredItems: ComputedRef<SurveyQueueItem[]>;
+  /** 内存分页：仅切片队列显示，详情选中仍基于 filteredItems */
+  page: Ref<number>;
+  pageSize: Ref<number>;
+  pagedItems: ComputedRef<SurveyQueueItem[]>;
+  setPage: (next: number) => void;
+  setPageSize: (next: number) => void;
   selectedResponse: ComputedRef<SurveyResponseItem | null>;
   selectedIndex: ComputedRef<number>;
   previousItem: ComputedRef<SurveyQueueItem | null>;
@@ -131,10 +143,14 @@ export function useSurveyResponseWorkspace(): SurveyResponseWorkspaceState {
       id: response.id,
       studentNo: response.studentNo,
       studentName: response.studentName ?? response.studentNo,
-      submittedAt: response.submittedAt,
+      submittedAt: response.submittedAt ? formatDateTime(response.submittedAt) : '',
       statusLabel: '已提交',
       answeredCount: answeredCount(response.answers ?? [], questionIds.value),
       totalCount: totalCount.value,
+      status: '',
+      objectiveScore: null,
+      manualScore: null,
+      totalScore: null,
     })),
   );
 
@@ -145,6 +161,15 @@ export function useSurveyResponseWorkspace(): SurveyResponseWorkspaceState {
       : queueItems.value;
     return items;
   });
+
+  // 内存分页：只切片队列显示，与详情选中/goPrevious/goNext 解耦
+  const page = ref(1);
+  const pageSize = ref(10);
+  const pagedItems = computed(() =>
+    filteredItems.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value),
+  );
+  const setPage = (next: number) => { page.value = Math.max(1, next); };
+  const setPageSize = (next: number) => { pageSize.value = Math.max(1, next); page.value = 1; };
 
   const selectedResponse = computed(
     () => responses.value.find(response => response.id === selectedId.value) ?? null,
@@ -221,6 +246,11 @@ export function useSurveyResponseWorkspace(): SurveyResponseWorkspaceState {
     sections,
     numbersBySection,
     filteredItems,
+    page,
+    pageSize,
+    pagedItems,
+    setPage,
+    setPageSize,
     selectedResponse,
     selectedIndex,
     previousItem,

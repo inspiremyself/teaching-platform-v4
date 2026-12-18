@@ -11,13 +11,21 @@
 
     <template #queue>
       <SubmissionQueue
-        :items="workspace.filteredQueue.value"
+        :items="pagedQueue"
         :selected-id="workspace.selectedId.value"
         :keyword="workspace.keyword.value"
         :status-filter="workspace.statusFilter.value"
         @update:keyword="workspace.keyword.value = $event"
         @update:status-filter="workspace.statusFilter.value = $event"
         @select="id => workspace.selectSubmission(id)"
+      />
+      <AppListPagination
+        compact
+        :page="queuePage"
+        :page-size="queuePageSize"
+        :total="workspace.filteredQueue.value.length"
+        @update:page="queuePage = $event"
+        @size-change="onQueuePageSize"
       />
     </template>
 
@@ -143,6 +151,7 @@ import {
 import GradingWorkspace from './components/workbench/GradingWorkspace.vue';
 import ActionButton from './components/workbench/ActionButton.vue';
 import SubmissionQueue from './components/workbench/SubmissionQueue.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import BehaviorSummaryCard from './components/BehaviorSummaryCard.vue';
 import LabAnswerImageGallery from '@/components/lab/LabAnswerImageGallery.vue';
 import { extractReportImages } from '@/utils/labReportImages';
@@ -250,6 +259,14 @@ const stepList = computed(() =>
     .filter(i => i.stepId != null && i.stepNo != null)
     .map(i => ({ stepId: i.stepId!, stepNo: i.stepNo!, title: i.stepTitle || i.title || '' })),
 );
+
+// 队列内存分页：仅切片显示，详情选中由 workspace 管理
+const queuePage = ref(1);
+const queuePageSize = ref(10);
+const pagedQueue = computed(() =>
+  workspace.filteredQueue.value.slice((queuePage.value - 1) * queuePageSize.value, queuePage.value * queuePageSize.value),
+);
+const onQueuePageSize = (size: number) => { queuePageSize.value = size; queuePage.value = 1; };
 
 watch(() => workspace.detail.value, d => {
   reportComment.value = d?.teacherComment ?? d?.reportComment ?? '';

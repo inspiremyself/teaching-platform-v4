@@ -46,6 +46,7 @@ export interface WorkbenchMeta {
 
 export interface QueueItemVM {
   id: number | string
+  /** submission 模式：学生姓名；question 模式：题项标题 */
   studentName: string
   studentNo?: string
   status: string
@@ -53,6 +54,14 @@ export interface QueueItemVM {
   objectiveScore: number | null
   manualScore: number | null
   totalScore: number | null
-  draftFlag: boolean
-  integrityCount: number | null
+  draftFlag?: boolean
+  integrityCount?: number | null
+  /** summaryKind='answered'：已答题数；=null 时不渲染该段 */
+  answeredCount?: number
+  /** summaryKind='answered'：题目总数 */
+  totalCount?: number
+  /** summaryKind='answered'：提交时间（已格式化） */
+  submittedAt?: string
+  /** summaryKind='question'：题型 / 分值等摘要文本 */
+  questionMeta?: string
 }

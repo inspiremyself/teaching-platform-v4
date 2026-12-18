@@ -2,35 +2,53 @@
 import type { QueueItemVM } from './types'
 import { plainIndex } from '@/utils/tableIndex'
 
-defineProps<{
-  items: QueueItemVM[]
-  selectedId: number | string | null
-  keyword: string
-  statusFilter: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    items: QueueItemVM[]
+    selectedId: number | string | null
+    keyword: string
+    statusFilter: string
+    /** submission：学生提交队列；question：实验题项列表 */
+    mode?: 'submission' | 'question'
+    /** 第 3 行业务摘要形态；question 模式常用 'question' */
+    summaryKind?: 'score' | 'answered' | 'question'
+    /** question 模式是否显示搜索框（题项导航可关闭） */
+    showSearch?: boolean
+  }>(),
+  { mode: 'submission', summaryKind: 'score', showSearch: undefined },
+)
 const emit = defineEmits<{
   'update:keyword': [value: string]
   'update:statusFilter': [value: string]
   select: [id: number | string]
 }>()
 
-const scoreText = (value: number | null): string => (value === null ? '—' : String(value))
+const scoreText = (value: number | null | undefined): string => (value === null || value === undefined ? '—' : String(value))
+
+const isQuestion = () => props.mode === 'question'
+const hasSearch = () => props.showSearch ?? !isQuestion()
+const headerTitle = () => (isQuestion() ? '题项列表' : '提交队列')
+const headerHint = () => (isQuestion() ? '选择一个题项查看作答与评分。' : '选择一个学生进入逐题批改。')
+const secondColumnLabel = () => (isQuestion() ? '题项' : '提交项')
+const searchPlaceholder = () => (isQuestion() ? '搜索题项' : '搜索姓名或学号')
+const emptyText = () => (isQuestion() ? '当前实验暂无题项' : '暂无提交记录')
 </script>
 
 <template>
   <section class="workbench-panel submission-queue">
     <header class="submission-queue__header">
-      <h2>提交队列</h2>
-      <p>选择一个学生进入逐题批改。</p>
+      <h2>{{ headerTitle() }}</h2>
+      <p>{{ headerHint() }}</p>
     </header>
-    <div class="submission-queue__filters">
+    <div v-if="hasSearch()" class="submission-queue__filters">
       <el-input
         :model-value="keyword"
-        placeholder="搜索学生姓名"
+        :placeholder="searchPlaceholder()"
         clearable
         @update:model-value="emit('update:keyword', String($event))"
       />
       <el-select
+        v-if="!isQuestion()"
         :model-value="statusFilter"
         clearable
         placeholder="全部状态"
@@ -43,7 +61,7 @@ const scoreText = (value: number | null): string => (value === null ? '—' : St
       <div class="submission-queue__table app-list-table">
         <div class="app-list-head" role="row">
           <span class="app-list-index" role="columnheader">序号</span>
-          <span role="columnheader">提交项</span>
+          <span role="columnheader">{{ secondColumnLabel() }}</span>
         </div>
         <button
           v-for="(item, index) in items"
@@ -58,15 +76,21 @@ const scoreText = (value: number | null): string => (value === null ? '—' : St
             <span class="submission-queue__name">
               {{ item.studentName }}<template v-if="item.studentNo"> / {{ item.studentNo }}</template>
             </span>
-            <span class="submission-queue__status">{{ item.statusLabel }}</span>
-            <span class="submission-queue__scores">
+            <span v-if="item.statusLabel" class="submission-queue__status">{{ item.statusLabel }}</span>
+            <span v-if="summaryKind === 'score'" class="submission-queue__scores">
               客观 {{ scoreText(item.objectiveScore) }} · 主观 {{ scoreText(item.manualScore) }} · 总分 {{ scoreText(item.totalScore) }}
+            </span>
+            <span v-else-if="summaryKind === 'answered'" class="submission-queue__scores">
+              <template v-if="item.submittedAt">{{ item.submittedAt }} · </template>已答 {{ scoreText(item.answeredCount) }}/{{ scoreText(item.totalCount) }}
+            </span>
+            <span v-else-if="summaryKind === 'question' && item.questionMeta" class="submission-queue__scores">
+              {{ item.questionMeta }}
             </span>
             <span v-if="item.draftFlag" class="submission-queue__draft">有未保存的评分</span>
             <span v-if="item.integrityCount" class="submission-queue__integrity">违规 {{ item.integrityCount }} 次</span>
           </span>
         </button>
-        <p v-if="items.length === 0" class="submission-queue__empty">暂无提交记录</p>
+        <p v-if="items.length === 0" class="submission-queue__empty">{{ emptyText() }}</p>
       </div>
     </div>
   </section>

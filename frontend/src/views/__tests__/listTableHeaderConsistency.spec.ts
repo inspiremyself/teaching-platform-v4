@@ -131,8 +131,8 @@ describe('全站列表表头 / 序号列 / 列宽规格', () => {
     }
   })
 
-  it('问卷答卷队列表头使用与三域一致的列模板', () => {
-    expect(source('../teacher/components/survey/SurveyResponseQueue.vue'))
+  it('共享提交队列表头使用统一列模板（含问卷域）', () => {
+    expect(source('../teacher/components/workbench/SubmissionQueue.vue'))
       .toContain('--app-list-columns: var(--list-columns-score-simple)')
   })
 

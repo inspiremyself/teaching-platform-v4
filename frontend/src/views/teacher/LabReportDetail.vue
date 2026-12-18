@@ -19,13 +19,21 @@
 
     <template #queue>
       <SubmissionQueue
-        :items="queueItems"
+        :items="pagedQueueItems"
         :selected-id="reportId"
         :keyword="queueKeyword"
         :status-filter="queueStatusFilter"
         @update:keyword="queueKeyword = $event"
         @update:status-filter="queueStatusFilter = $event"
         @select="id => goReport(Number(id))"
+      />
+      <AppListPagination
+        compact
+        :page="queuePage"
+        :page-size="queuePageSize"
+        :total="queueItems.length"
+        @update:page="queuePage = $event"
+        @size-change="onQueuePageSize"
       />
     </template>
 
@@ -66,85 +74,60 @@
 
       <section class="detail-layout">
         <aside class="detail-sidebar">
-          <article class="sidebar-card">
-            <div class="sidebar-card__header">
-              <span class="material-symbols-outlined">checklist</span>
-              <strong>题项导航</strong>
-            </div>
-            <div class="sidebar-card__meta-row">
-              <span>已加载题项</span>
-              <strong>{{ answerItems.length }}</strong>
-            </div>
-            <div class="sidebar-card__meta-row">
-              <span>页内评分</span>
-              <strong>{{ computedTotalScore }}</strong>
-            </div>
-            <div class="sidebar-step-list">
-              <button
-                v-for="item in answerItems"
-                :key="itemKey(item)"
-                type="button"
-                class="sidebar-step"
-                @click="scrollToAnswer(itemKey(item))"
-              >
-                <div>
-                  <span class="sidebar-step__eyebrow">题项 {{ item.stepNo || '-' }}</span>
-                  <strong>{{ item.stepTitle || item.title || '未命名题项' }}</strong>
-                </div>
-                <span class="sidebar-step__score">{{ gradeFormMap[gradeKey(item)]?.score ?? '待评分' }}/{{ itemMaxScore(item) }}</span>
-              </button>
-            </div>
-          </article>
-          <article class="sidebar-card">
-            <div class="sidebar-card__header">
-              <span class="material-symbols-outlined">subject</span>
-              <strong>实验小结</strong>
-            </div>
+          <SubmissionQueue
+            mode="question"
+            summary-kind="question"
+            :items="questionQueueItems"
+            :selected-id="selectedAnswerKey"
+            keyword=""
+            status-filter=""
+            :show-search="false"
+            @select="id => selectedAnswerKey = String(id)"
+          />
+        </aside>
+
+        <div class="detail-main">
+          <article class="summary-tile detail-summary-card">
             <div class="sidebar-card__meta-row sidebar-card__meta-row--top">
-              <AppStatusTag v-bind="resolveStatusOf('labSummaryRequirement', detail.summaryRequired ? 'REQUIRED' : 'OPTIONAL')" />
+              <AppStatusTag v-bind="resolveStatusOf('labSummaryRequirement', detail?.summaryRequired ? 'REQUIRED' : 'OPTIONAL')" />
               <span class="sidebar-card__hint">{{ summaryStatusLabel }}</span>
             </div>
             <p class="detail-summary-text-card__body">{{ summaryPreview }}</p>
           </article>
-        </aside>
-
-        <div class="detail-main">
           <article
-            v-for="item in answerItems"
-            :id="`answer-${itemKey(item)}`"
-            :key="itemKey(item)"
+            v-if="selectedAnswerItem"
+            :key="selectedAnswerKey"
             class="answer-card"
-            data-scroll-anchor="true"
           >
             <header class="answer-card__header">
               <div>
-                <div class="answer-card__eyebrow">题项 {{ item.stepNo || '-' }} / {{ questionTypeLabel(item.questionType) }}</div>
-                <h3>{{ item.stepTitle || item.title || '未命名题项' }}</h3>
+                <div class="answer-card__eyebrow">题项 {{ selectedAnswerItem.stepNo || '-' }} / {{ questionTypeLabel(selectedAnswerItem.questionType) }}</div>
+                <h3>{{ selectedAnswerItem.stepTitle || selectedAnswerItem.title || '未命名题项' }}</h3>
               </div>
               <div class="answer-card__header-meta">
-                <AppStatusTag v-bind="resolveStatusOf('scoreSource', item.scoreSource, '未标注')" />
-                <span class="answer-card__max-score">满分 {{ itemMaxScore(item) }}</span>
+                <AppStatusTag v-bind="resolveStatusOf('scoreSource', selectedAnswerItem.scoreSource, '未标注')" />
+                <span class="answer-card__max-score">满分 {{ itemMaxScore(selectedAnswerItem) }}</span>
               </div>
             </header>
 
             <div class="answer-card__body">
               <section class="answer-pane">
                 <div class="pane-title">学生答案</div>
-                <div class="answer-text">{{ item.answerText || item.studentAnswer || '暂无作答内容' }}</div>
+                <div class="answer-text">{{ selectedAnswerItem.answerText || selectedAnswerItem.studentAnswer || '暂无作答内容' }}</div>
                 <LabAnswerImageGallery
-                  v-if="reportImages(item).length"
-                  :images="reportImages(item)"
+                  v-if="reportImages(selectedAnswerItem).length"
+                  :images="reportImages(selectedAnswerItem)"
                 />
               </section>
 
               <section class="insight-grid">
                 <article class="insight-card">
                   <div class="pane-title">评分参考</div>
-                  <div v-if="item.suggestedScore != null" class="insight-line">系统参考分 {{ item.suggestedScore }}（仅供参考，不直接计入）</div>
-                  <div v-else-if="item.autoScore != null" class="insight-line">自动分 {{ item.autoScore }}</div>
-                  <div class="insight-detail">{{ formatJudgeDetail(item.autoJudgeDetail ?? item.judgeDetail) }}</div>
+                  <div v-if="selectedAnswerItem.suggestedScore != null" class="insight-line">系统参考分 {{ selectedAnswerItem.suggestedScore }}（仅供参考，不直接计入）</div>
+                  <div v-else-if="selectedAnswerItem.autoScore != null" class="insight-line">自动分 {{ selectedAnswerItem.autoScore }}</div>
+                  <div class="insight-detail">{{ formatJudgeDetail(selectedAnswerItem.autoJudgeDetail ?? selectedAnswerItem.judgeDetail) }}</div>
                   <div
-                    v-if="item.scoreSource === 'AUTO' || item.scoreSource === 'AUTO_ACCEPTED'"
+                    v-if="selectedAnswerItem.scoreSource === 'AUTO' || selectedAnswerItem.scoreSource === 'AUTO_ACCEPTED'"
                     class="insight-detail"
                   >客观题由系统判分，不支持修改</div>
                 </article>
@@ -154,20 +137,20 @@
                   <el-form label-position="top" class="grading-form">
                     <el-form-item label="本题项得分" class="grading-form__item grading-form__item--score">
                       <el-input-number
-                        :model-value="gradeFormMap[gradeKey(item)]?.score ?? undefined"
+                        :model-value="gradeFormMap[gradeKey(selectedAnswerItem)]?.score ?? undefined"
                         :min="0"
-                        :max="itemMaxScore(item)"
+                        :max="itemMaxScore(selectedAnswerItem)"
                         :precision="0"
                         :step="1"
                         class="app-control-full"
                         :disabled="isReadOnly"
                         placeholder="待评分"
-                        @update:model-value="setItemScore(item, $event)"
+                        @update:model-value="setItemScore(selectedAnswerItem, $event)"
                       />
                     </el-form-item>
                     <el-form-item label="本题项评语" class="grading-form__item">
                       <el-input
-                        v-model="gradeFormMap[gradeKey(item)].teacherComment"
+                        v-model="gradeFormMap[gradeKey(selectedAnswerItem)].teacherComment"
                         type="textarea"
                         :rows="3"
                         maxlength="500"
@@ -177,15 +160,15 @@
                     </el-form-item>
                   </el-form>
                   <div class="footer-actions footer-actions--inline">
-                    <el-button plain :disabled="!gradeFormMap[gradeKey(item)]?.answerId || isReadOnly" @click="confirmSingleStep(item, false)">确认本题项</el-button>
-                    <el-button plain :disabled="!gradeFormMap[gradeKey(item)]?.answerId || item.suggestedScore == null || isReadOnly" @click="confirmSingleStep(item, true)">采纳参考分</el-button>
+                    <el-button plain :disabled="!gradeFormMap[gradeKey(selectedAnswerItem)]?.answerId || isReadOnly" @click="confirmSingleStep(selectedAnswerItem, false)">确认本题项</el-button>
+                    <el-button plain :disabled="!gradeFormMap[gradeKey(selectedAnswerItem)]?.answerId || selectedAnswerItem.suggestedScore == null || isReadOnly" @click="confirmSingleStep(selectedAnswerItem, true)">采纳参考分</el-button>
                   </div>
                 </article>
               </section>
             </div>
           </article>
 
-          <article id="report-final-card" class="final-card" data-scroll-anchor="true">
+          <article id="report-final-card" class="final-card">
             <div class="final-card__header">
               <div>
                 <h3>实验报告评语</h3>
@@ -239,6 +222,7 @@ import LabAnswerImageGallery from '@/components/lab/LabAnswerImageGallery.vue';
 import GradingWorkspace from './components/workbench/GradingWorkspace.vue';
 import ActionButton from './components/workbench/ActionButton.vue';
 import SubmissionQueue from './components/workbench/SubmissionQueue.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { submissionAdapterOf } from './components/workbench/submissionAdapters';
 import type { LabQuestionType, LabReportAnswerItem, LabReportDetail, LabReportItem, LabReportStatus } from '@/types/lab';
 import { extractReportImages } from '@/utils/labReportImages';
@@ -329,6 +313,13 @@ const queueItems = computed(() => {
       (!queueStatusFilter.value || item.status === queueStatusFilter.value),
     );
 });
+// 队列内存分页：仅切片显示，详情选中仍基于完整 queueItems
+const queuePage = ref(1);
+const queuePageSize = ref(10);
+const pagedQueueItems = computed(() =>
+  queueItems.value.slice((queuePage.value - 1) * queuePageSize.value, queuePage.value * queuePageSize.value),
+);
+const onQueuePageSize = (size: number) => { queuePageSize.value = size; queuePage.value = 1; };
 const reportQueue = computed(() => sortReports(reports.value));
 const currentReportIndex = computed(() => reportQueue.value.findIndex((row) => row.id === reportId.value));
 const previousStudentReport = computed(() => currentReportIndex.value > 0 ? reportQueue.value[currentReportIndex.value - 1] : null);
@@ -359,6 +350,26 @@ const resolveItemId = (item: LabReportAnswerItem) => item.answerId ?? item.id ??
 const isValidItemId = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const itemKey = (item: LabReportAnswerItem) => String(resolveItemId(item) ?? 0);
 const gradeKey = (item: LabReportAnswerItem) => itemKey(item);
+
+// 题项导航改选中切换（Q5）：一次只渲染选中题项，减少首屏图片加载
+const selectedAnswerKey = ref<string>('');
+const selectedAnswerItem = computed<LabReportAnswerItem | null>(
+  () => answerItems.value.find(item => itemKey(item) === selectedAnswerKey.value) ?? answerItems.value[0] ?? null,
+);
+watch(selectedAnswerItem, item => {
+  if (item) selectedAnswerKey.value = itemKey(item);
+});
+const questionQueueItems = computed(() => answerItems.value.map(item => ({
+  id: itemKey(item),
+  studentName: item.stepTitle || item.title || `题项 ${item.stepNo || '-'}`,
+  studentNo: '',
+  status: '',
+  statusLabel: questionTypeLabel(item.questionType),
+  objectiveScore: null,
+  manualScore: null,
+  totalScore: null,
+  questionMeta: `${itemMaxScore(item)} 分`,
+})));
 
 const statusOf = (status: string) => resolveStatusPresentation({ module: 'lab', kind: 'submission', scene: 'teacher', status });
 
@@ -405,25 +416,7 @@ const captureScrollContext = (preferredAnchorId?: string) => {
     return null;
   }
 
-  const anchors = [...document.querySelectorAll<HTMLElement>('[data-scroll-anchor="true"]')]
-    .filter((element) => element.id);
-
-  if (!anchors.length) {
-    return {
-      anchorId: null,
-      offset: 0,
-      scrollTop: window.scrollY,
-    };
-  }
-
-  let anchor = preferredAnchorId ? document.getElementById(preferredAnchorId) as HTMLElement | null : null;
-  if (!anchor) {
-    const viewportMarker = Math.max(window.innerHeight * 0.28, 120);
-    anchor = anchors.find((element) => {
-      const rect = element.getBoundingClientRect();
-      return rect.top <= viewportMarker && rect.bottom >= viewportMarker;
-    }) ?? anchors.find((element) => element.getBoundingClientRect().top > 0) ?? anchors[anchors.length - 1] ?? null;
-  }
+  const anchor = preferredAnchorId ? document.getElementById(preferredAnchorId) as HTMLElement | null : null;
 
   if (!anchor?.id) {
     return {
@@ -479,21 +472,18 @@ const fetchData = async () => {
   }
 
   await restoreScrollContext();
-  await scrollToQueryAnswer();
+  await selectAnswerFromQuery();
 };
 
-const scrollToAnswer = (key: string) => {
-  const element = document.getElementById(`answer-${key}`);
-  element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
-
-const scrollToQueryAnswer = async () => {
+const selectAnswerFromQuery = async () => {
   const answerId = route.query.answerId;
   if (typeof answerId !== 'string') {
     return;
   }
   await nextTick();
-  scrollToAnswer(answerId);
+  if (answerItems.value.some(item => itemKey(item) === answerId)) {
+    selectedAnswerKey.value = answerId;
+  }
 };
 
 const returning = ref(false);
@@ -659,8 +649,7 @@ fetchData();
 }
 .detail-eyebrow,
 .summary-tile__label,
-.answer-card__eyebrow,
-.sidebar-step__eyebrow {
+.answer-card__eyebrow {
   font-size: var(--font-size-sm);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
@@ -756,39 +745,6 @@ fetchData();
 }
 .sidebar-card__header .material-symbols-outlined {
   color: var(--color-brand-teacher);
-}
-.sidebar-step-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-}
-.sidebar-step {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--color-border-soft);
-  border-radius: 12px;
-  background: var(--color-bg-app);
-  text-align: left;
-  cursor: pointer;
-}
-.sidebar-step strong {
-  display: block;
-  margin-top: 2px;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-heading);
-}
-.sidebar-step__eyebrow {
-  color: var(--color-brand-teacher);
-}
-.sidebar-step__score {
-  color: var(--color-brand-teacher);
-  font-weight: 700;
 }
 .detail-main {
   display: flex;

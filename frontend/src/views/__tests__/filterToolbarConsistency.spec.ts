@@ -80,8 +80,16 @@ describe('筛选区统一与滚动露出修复', () => {
     expect(pager).toContain('compact')
   })
 
-  it('批改队列两页分页启用 compact 窄态', () => {
-    for (const page of ['../teacher/exams/Results.vue', '../teacher/HomeworkSubmissions.vue']) {
+  it('四域六个主队列页分页统一启用 compact 窄态', () => {
+    const queuePages = [
+      '../teacher/exams/Results.vue',
+      '../teacher/HomeworkSubmissions.vue',
+      '../teacher/LabGradingWorkspace.vue',
+      '../teacher/LabReportDetail.vue',
+      '../teacher/LabReportBatchGrade.vue',
+      '../teacher/components/survey/SurveyResponseWorkspacePanel.vue',
+    ]
+    for (const page of queuePages) {
       const markup = source(page)
       expect(markup, page).toMatch(/<AppListPagination\s+compact/)
     }

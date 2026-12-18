@@ -471,4 +471,24 @@ describe('问卷结果页汇总与逐题子卡', () => {
     expect(panel).not.toContain('border-top: 1px solid var(--color-border-soft);');
     expect(panel).toContain('.survey-results-panel__question {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
   });
+
+  it('题项导航改选中切换并合并共享队列组件（Q5）', () => {
+    const detail = read('../LabReportDetail.vue');
+    expect(detail).toContain('<SubmissionQueue');
+    expect(detail).toContain('mode="question"');
+    expect(detail).toContain('summary-kind="question"');
+    expect(detail).toContain(':show-search="false"');
+    expect(detail).toContain('selectedAnswerKey');
+    expect(detail).toContain('v-if="selectedAnswerItem"');
+    expect(detail).toContain('selectAnswerFromQuery');
+    expect(detail).not.toContain('scrollToAnswer');
+    expect(detail).not.toContain('data-scroll-anchor');
+    expect(detail).not.toContain('sidebar-step-list');
+
+    const blank = read('../LabBlankRegrade.vue');
+    expect(blank).toContain('<SubmissionQueue');
+    expect(blank).toContain('mode="question"');
+    expect(blank).toContain('summary-kind="question"');
+    expect(blank).toContain('questionQueueItems');
+  });
 });

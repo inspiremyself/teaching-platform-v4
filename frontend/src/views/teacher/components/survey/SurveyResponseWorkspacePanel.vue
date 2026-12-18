@@ -16,12 +16,22 @@
     </template>
 
     <template #queue>
-      <SurveyResponseQueue
-        :items="p.filteredItems.value"
+      <SubmissionQueue
+        summary-kind="answered"
+        :items="p.pagedItems.value"
         :selected-id="p.selectedId.value"
         :keyword="p.keyword.value"
+        status-filter=""
         @update:keyword="value => { p.keyword.value = value }"
-        @select="id => p.selectResponse(id)"
+        @select="id => p.selectResponse(Number(id))"
+      />
+      <AppListPagination
+        compact
+        :page="p.page.value"
+        :page-size="p.pageSize.value"
+        :total="p.filteredItems.value.length"
+        @update:page="p.setPage"
+        @size-change="p.setPageSize"
       />
     </template>
 
@@ -120,11 +130,12 @@
 import { computed, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import GradingWorkspace from '@/views/teacher/components/workbench/GradingWorkspace.vue';
+import SubmissionQueue from '@/views/teacher/components/workbench/SubmissionQueue.vue';
 import MatrixSection from '@/components/survey/MatrixSection.vue';
 import { resolveRenderer } from '@/components/survey/renderers';
-import SurveyResponseQueue from '@/views/teacher/components/survey/SurveyResponseQueue.vue';
 import {
   SurveyResponseWorkspaceKey,
   type SurveyResponseWorkspaceState,

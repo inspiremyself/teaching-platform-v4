@@ -26,55 +26,23 @@
     <div class="blank-regrade-layout">
       <aside class="blank-regrade-sidebar">
         <section class="blank-regrade-panel">
-          <div class="blank-regrade-panel__header">
-            <div>
-              <div class="blank-regrade-section-kicker">题项列表</div>
-              <h2>填空题项列表</h2>
-            </div>
-            <div class="blank-regrade-toolbar">
-              <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-                <el-option label="题项序号" value="stepNo" />
-                <el-option label="编号" value="id" />
-              </el-select>
-            </div>
+          <div class="blank-regrade-toolbar">
+            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+              <el-option label="题项序号" value="stepNo" />
+              <el-option label="编号" value="id" />
+            </el-select>
           </div>
 
-          <div v-loading="loadingItems" class="blank-regrade-item-list app-list-table">
-            <template v-if="p.rows.value.length">
-              <div class="app-list-head" role="row">
-                <span class="app-list-index" role="columnheader">序号</span>
-                <span role="columnheader">题项</span>
-              </div>
-              <button
-                v-for="(item, index) in p.rows.value"
-                :key="item.id"
-                type="button"
-                class="blank-regrade-item-card app-list-row"
-                :class="{ 'is-active': item.id === selectedExperimentItemId }"
-                @click="selectItem(item.id)"
-              >
-                <span class="app-list-index">{{ indexWithPage(p.page.value, p.pageSize.value)(index) }}</span>
-                <span class="blank-regrade-item-cell">
-                  <span class="blank-regrade-item-card__main">
-                    <span class="blank-regrade-item-card__badge">{{ String(item.stepNo).padStart(2, '0') }}</span>
-                    <span>
-                      <span class="blank-regrade-item-card__topline">
-                        <span>{{ questionTypeLabel(item.questionType) }}</span>
-                      </span>
-                      <strong>{{ item.title }}</strong>
-                      <span class="blank-regrade-item-card__description">{{ item.content || '暂无题项说明' }}</span>
-                    </span>
-                  </span>
-                  <span class="blank-regrade-item-card__meta">
-                    <span>{{ item.stepScore }} 分</span>
-                  </span>
-                </span>
-              </button>
-            </template>
-            <div v-else class="blank-regrade-empty blank-regrade-empty--compact">
-              <strong>当前实验暂无填空题</strong>
-              <p>返回实验步骤配置后新增填空题项，再回到这里执行批量重判。</p>
-            </div>
+          <div v-loading="loadingItems">
+            <SubmissionQueue
+              mode="question"
+              summary-kind="question"
+              :items="questionQueueItems"
+              :selected-id="selectedExperimentItemId"
+              keyword=""
+              status-filter=""
+              @select="id => selectItem(Number(id))"
+            />
           </div>
           <AppListPagination
             :page="p.page.value"
@@ -161,8 +129,9 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
+import SubmissionQueue from './components/workbench/SubmissionQueue.vue';
 import { usePagedList } from '@/composables/usePagedList';
-import { indexWithPage, plainIndex } from '@/utils/tableIndex';
+import { plainIndex } from '@/utils/tableIndex';
 import { resolveStatusOf } from '@/components/ui/statusPresentation';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
@@ -230,6 +199,19 @@ const questionTypeLabel = (type?: LabQuestionType) => {
   if (type === 'TRUE_FALSE') return '判断题';
   return type || '未标注题型';
 };
+
+// 题项 → 共享队列 VM（三段式：题项标题 → 题型 → 分值）
+const questionQueueItems = computed(() => p.rows.value.map(item => ({
+  id: item.id,
+  studentName: item.title || `题项 ${item.stepNo}`,
+  studentNo: '',
+  status: '',
+  statusLabel: questionTypeLabel(item.questionType),
+  objectiveScore: null,
+  manualScore: null,
+  totalScore: null,
+  questionMeta: `${item.stepScore} 分`,
+})));
 
 const syncSelectedRows = async () => {
   await nextTick();

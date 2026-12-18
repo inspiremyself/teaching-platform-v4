@@ -490,13 +490,21 @@ describe('教师问卷逐份查看工作台约束', () => {
     expect(panel).toContain(':disabled="!p.nextItem.value"');
   });
 
-  it('答卷队列显示姓名并支持姓名/学号双字段筛选', () => {
-    const queue = source('../components/survey/SurveyResponseQueue.vue');
-    expect(queue).toContain('studentName');
-    expect(queue).toContain('搜索姓名或学号');
-    expect(queue).toContain('--app-list-columns: var(--list-columns-score-simple)');
+  it('答卷队列用共享组件并支持姓名/学号双字段筛选与内存分页', () => {
+    const panel = source('../components/survey/SurveyResponseWorkspacePanel.vue');
+    expect(panel).toContain('SubmissionQueue');
+    expect(panel).toContain('summary-kind="answered"');
+    expect(panel).toContain('AppListPagination');
+    expect(panel).toContain('compact');
+    expect(panel).not.toContain('SurveyResponseQueue');
+    const sharedQueue = source('../components/workbench/SubmissionQueue.vue');
+    expect(sharedQueue).toContain('studentName');
+    expect(sharedQueue).toContain("'搜索姓名或学号'");
+    expect(sharedQueue).toContain('--app-list-columns: var(--list-columns-score-simple)');
     const composable = source('../../../composables/useSurveyResponseWorkspace.ts');
     expect(composable).toContain('studentName.includes(needle)');
     expect(composable).toContain('studentNo.includes(needle)');
+    expect(composable).toContain('pagedItems');
+    expect(composable).toContain('setPageSize');
   });
 });

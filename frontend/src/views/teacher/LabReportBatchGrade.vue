@@ -10,13 +10,21 @@
 
     <template #queue>
       <SubmissionQueue
-        :items="queueItems"
+        :items="pagedQueueItems"
         :selected-id="reportId"
         :keyword="queueKeyword"
         :status-filter="queueStatusFilter"
         @update:keyword="queueKeyword = $event"
         @update:status-filter="queueStatusFilter = $event"
         @select="id => goReport(Number(id))"
+      />
+      <AppListPagination
+        compact
+        :page="queuePage"
+        :page-size="queuePageSize"
+        :total="queueItems.length"
+        @update:page="queuePage = $event"
+        @size-change="onQueuePageSize"
       />
     </template>
 
@@ -137,6 +145,7 @@ import LabAnswerImageGallery from '@/components/lab/LabAnswerImageGallery.vue';
 import GradingWorkspace from './components/workbench/GradingWorkspace.vue';
 import ActionButton from './components/workbench/ActionButton.vue';
 import SubmissionQueue from './components/workbench/SubmissionQueue.vue';
+import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { submissionAdapterOf } from './components/workbench/submissionAdapters';
 import BehaviorSummaryCard from './components/BehaviorSummaryCard.vue';
 import type { StepBrief } from './components/BehaviorSummaryCard.vue';
@@ -217,6 +226,13 @@ const queueItems = computed(() => {
       (!queueStatusFilter.value || item.status === queueStatusFilter.value),
     );
 });
+// 队列内存分页：仅切片显示，详情选中仍基于完整 queueItems
+const queuePage = ref(1);
+const queuePageSize = ref(10);
+const pagedQueueItems = computed(() =>
+  queueItems.value.slice((queuePage.value - 1) * queuePageSize.value, queuePage.value * queuePageSize.value),
+);
+const onQueuePageSize = (size: number) => { queuePageSize.value = size; queuePage.value = 1; };
 const reportQueue = computed(() => sortReports(reports.value));
 const currentReportIndex = computed(() => reportQueue.value.findIndex((row) => row.id === reportId.value));
 const previousStudentReport = computed(() => currentReportIndex.value > 0 ? reportQueue.value[currentReportIndex.value - 1] : null);
