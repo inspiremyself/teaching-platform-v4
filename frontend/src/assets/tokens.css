@@ -160,6 +160,7 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-7: 32px;
+  --content-reader-sidebar-width: 300px;
 
   /* 控件高度：紧凑 / 默认 / 宽松 */
   --control-height-sm: 34px;

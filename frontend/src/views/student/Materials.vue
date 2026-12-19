@@ -199,7 +199,7 @@ onMounted(fetchData);
 .student-materials-page {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: var(--space-4);
 }
 
 .student-materials-hero,

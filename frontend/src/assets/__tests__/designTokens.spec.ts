@@ -1064,4 +1064,32 @@ describe('设计体系门禁', () => {
     }
     expect(pxFontViolations).toEqual([]);
   });
+
+  /** D1 / D2 / D4 / D6 / I1 / I3 / I5：页头纯色、统计区 gap、搜索框与下拉等高、侧栏宽度 token。 */
+  it('#23 学生工作台页头与筛选控件共享规格', () => {
+    const cssBlock = (source: string, selector: string): string => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const found = source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+      expect(found, selector).not.toBeNull();
+      return found?.[1] ?? '';
+    };
+    const globalStyles = read(join(SRC, 'assets/global.css'));
+    const layout = read(join(SRC, 'assets/layout.css'));
+    const tokens = read(join(SRC, 'assets/tokens.css'));
+
+    const header = cssBlock(globalStyles, '.workbench-header');
+    expect(header).toContain('background: var(--color-surface);');
+    expect(header).toContain('padding: var(--space-4);');
+    expect(cssBlock(globalStyles, '.workbench-meta')).toContain('gap: var(--space-2);');
+    expect(cssBlock(globalStyles, '.workbench-meta__item')).toContain('box-sizing: border-box;');
+
+    expect(globalStyles).toContain(
+      '.toolbar-card .el-select__wrapper {\n  min-height: var(--control-height-md);\n}',
+    );
+    expect(cssBlock(layout, '.toolbar-search.app-search-field')).not.toMatch(/\bborder:/);
+    expect(cssBlock(layout, '.toolbar-search .el-input__wrapper')).toContain(
+      'box-shadow: 0 0 0 1px var(--color-border) inset;',
+    );
+    expect(tokens).toContain('--content-reader-sidebar-width: 300px;');
+  });
 });

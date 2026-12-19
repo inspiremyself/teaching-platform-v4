@@ -285,12 +285,13 @@ h1, h2, h3, h4, h5, h6 {
 .workbench-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .workbench-meta__item {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   gap: 8px;
   min-height: var(--control-height-md);
   padding: 0 10px;
@@ -449,6 +450,10 @@ h1, h2, h3, h4, h5, h6 {
 .toolbar-card .el-input__wrapper,
 .toolbar-card .el-select__wrapper {
   box-shadow: 0 0 0 1px var(--color-border) inset;
+}
+
+.toolbar-card .el-select__wrapper {
+  min-height: var(--control-height-md);
 }
 
 .toolbar-card .el-input__wrapper.is-focus,

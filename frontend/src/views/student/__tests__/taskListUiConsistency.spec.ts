@@ -64,11 +64,12 @@ const mediaBlock = (page: string, width: number): string => {
 }
 
 describe('学生端列表页四段式 UI 一致性', () => {
-  it('页头仅保留标题、任务总数与进行中两枚统计', () => {
+  it('页头仅保留标题、任务总数与进行中两枚共享统计胶囊', () => {
     for (const page of pages()) {
-      expect(page.match(/<AppMetaChip\b/g) ?? []).toHaveLength(2)
-      expect(page).toContain('label="任务总数"')
-      expect(page).toContain('label="进行中"')
+      expect(page.match(/class="workbench-meta__item/g) ?? []).toHaveLength(2)
+      expect(page).not.toContain('AppMetaChip')
+      expect(page).toContain('任务总数')
+      expect(page).toContain('进行中')
     }
     expect(labs()).toContain('p.total.value')
     expect(homeworks()).toContain('p.total.value')
@@ -78,6 +79,32 @@ describe('学生端列表页四段式 UI 一致性', () => {
     expect(homeworks()).not.toContain('已提交/批改')
     expect(exams()).not.toContain('student-exams-meta')
     expect(exams()).not.toContain('activeFilterLabel')
+  })
+
+  it('页头去渐变与裸 padding，五页外层 gap 统一 token', () => {
+    const exactBlock = (page: string, selector: string): string => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const found = page.match(new RegExp(`(^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`))
+      expect(found, selector).not.toBeNull()
+      return found?.[2] ?? ''
+    }
+    const cases: Array<[() => string, string]> = [
+      [labs, '.student-labs-page'],
+      [homeworks, '.student-homeworks-page'],
+      [exams, '.student-exams-page'],
+      [materials, '.student-materials-page'],
+    ]
+    for (const [pageOf, selector] of cases) {
+      expect(exactBlock(pageOf(), selector)).toContain('gap: var(--space-4);')
+    }
+    const headerSelectors = ['.labs-header-card', '.student-homeworks-header', '.student-exams-header']
+    for (const page of pages()) {
+      for (const block of cssRuleBlocks(page, headerSelectors)) {
+        expect(block).not.toContain('linear-gradient')
+        expect(block).not.toContain('padding: 10px 12px 6px')
+      }
+      expect(page).not.toContain('max-width: 460px')
+    }
   })
 
   it('工具条统一共享 A 骨架与筛选控件类，不再写页面级固定筛选宽度', () => {

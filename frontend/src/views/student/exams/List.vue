@@ -6,9 +6,9 @@
           <div class="workbench-header__main">
             <h1>考试任务</h1>
           </div>
-          <div class="student-exams-header__stats">
-            <AppMetaChip :value="String(p.total.value)" label="任务总数" />
-            <AppMetaChip :value="String(resumableCount)" label="进行中" tone="accent" />
+          <div class="workbench-meta student-exams-header__stats">
+            <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong><span>任务总数</span></span>
+            <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ resumableCount }}</strong><span>进行中</span></span>
           </div>
         </div>
       </section>
@@ -118,7 +118,6 @@ import { ElMessage } from 'element-plus'
 import { listExams, startExam } from '@/api/exams'
 import type { ExamListItem } from '@/types/exam'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
-import AppMetaChip from '@/components/ui/AppMetaChip.vue'
 import AppStatusTag from '@/components/ui/AppStatusTag.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'
@@ -265,20 +264,13 @@ onMounted(loadExams)
 .student-exams-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .student-exams-page p {
   margin: 6px 0 0;
   color: #414753;
   max-width: 760px;
-}
-
-.student-exams-header__stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 .exam-card__head {

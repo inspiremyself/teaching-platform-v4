@@ -6,9 +6,9 @@
           <div class="workbench-header__main">
             <h1>作业任务</h1>
           </div>
-          <div class="student-homeworks-header__stats">
-            <AppMetaChip :value="String(p.total.value)" label="任务总数" />
-            <AppMetaChip :value="String(activeCount)" label="进行中" tone="accent" />
+          <div class="workbench-meta student-homeworks-header__stats">
+            <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong><span>任务总数</span></span>
+            <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ activeCount }}</strong><span>进行中</span></span>
           </div>
         </div>
       </section>
@@ -91,7 +91,6 @@ import type { HomeworkListItem, HomeworkSubmissionStatus } from '@/types/homewor
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
-import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
@@ -160,12 +159,6 @@ onMounted(fetchData);
 </script>
 
 <style scoped>
-.student-homeworks-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
 .student-homeworks-hero {
   display: flex;
   justify-content: space-between;
@@ -388,11 +381,9 @@ onMounted(fetchData);
 
 /* Student homework refactor overrides */
 .student-homeworks-page {
-  gap: 16px;
-}
-
-.student-homeworks-header {
-  padding: 10px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .student-homeworks-header__title-row {
@@ -420,13 +411,6 @@ onMounted(fetchData);
   margin: 2px 0 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-heading);
-}
-
-.student-homeworks-header__stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 .student-homework-card__head {

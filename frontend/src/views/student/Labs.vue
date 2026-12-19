@@ -6,9 +6,9 @@
           <div class="workbench-header__main">
             <h1>实验任务</h1>
           </div>
-          <div class="labs-header-card__stats">
-            <AppMetaChip :value="String(p.total.value)" label="任务总数" />
-            <AppMetaChip :value="String(activeCount)" label="进行中" tone="accent" />
+          <div class="workbench-meta labs-header-card__stats">
+            <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong><span>任务总数</span></span>
+            <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ activeCount }}</strong><span>进行中</span></span>
           </div>
         </div>
       </section>
@@ -87,7 +87,6 @@ import { listStudentLabs } from '@/api/labs';
 import type { StudentLabListItem } from '@/types/lab';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
-import AppMetaChip from '@/components/ui/AppMetaChip.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
@@ -182,11 +181,7 @@ onMounted(fetchData);
 .student-labs-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-
-.labs-header-card {
-  background: linear-gradient(180deg, rgba(239, 246, 255, 0.92), rgba(255, 255, 255, 1));
+  gap: var(--space-4);
 }
 
 .meta-label {
@@ -212,14 +207,6 @@ onMounted(fetchData);
   max-width: 720px;
 }
 
-.labs-header-card__stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  max-width: 460px;
-}
-
 .student-lab-card__row {
   display: contents;
 }
@@ -235,10 +222,4 @@ onMounted(fetchData);
   text-overflow: ellipsis;
 }
 
-@media (max-width: 768px) {
-  .labs-header-card__stats {
-    justify-content: flex-start;
-    max-width: none;
-  }
-}
 </style>

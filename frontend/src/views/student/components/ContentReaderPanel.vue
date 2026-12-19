@@ -1,8 +1,16 @@
 <template>
-  <div class="page content-reader">
+  <div class="workbench-page content-reader">
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>学习内容</h1>
+          </div>
+        </div>
+      </section>
+    </div>
     <div class="content-reader__layout">
       <aside class="content-reader__sidebar">
-        <h3 class="content-reader__heading">学习任务</h3>
         <AppEmptyState v-if="reader.groups.value.length === 0" description="暂无布置的学习内容" />
         <div v-for="group in reader.groups.value" :key="group.assignmentGroupId" class="content-reader__group">
           <div class="content-reader__group-title">{{ group.coursewareTitle }}</div>
@@ -135,17 +143,12 @@ onBeforeUnmount(() => {
 .content-reader__layout {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
 .content-reader__sidebar {
-  width: 300px;
+  width: var(--content-reader-sidebar-width);
   flex-shrink: 0;
-}
-
-.content-reader__heading {
-  margin: 0 0 12px;
-  font-size: var(--font-size-lg);
 }
 
 .content-reader__group {
@@ -191,7 +194,7 @@ onBeforeUnmount(() => {
 .content-reader__main {
   flex: 1;
   min-width: 0;
-  padding: 4px 16px 24px;
+  padding: var(--space-1) var(--space-4) var(--space-6);
 }
 
 .content-reader__title {
