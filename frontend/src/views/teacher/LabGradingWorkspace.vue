@@ -30,19 +30,27 @@
     </template>
 
     <template #detail>
-      <AppEmptyState
-        v-if="workspace.queue.value.length === 0 && !loading"
-        description="本实验暂无提交，可到班级总览查看未提交学生"
-      />
-      <main v-else v-loading="loading" class="submission-panel">
-        <template v-if="workspace.detail.value">
-          <section class="lab-context-card sticky-page-header">
-            <strong>{{ workspace.detail.value.studentName || '未知学生' }}</strong>
-            <span>{{ workspace.detail.value.studentNo || workspace.detail.value.studentUsername || '' }}</span>
-            <span>{{ statusLabel(workspace.detail.value.submitStatus) }}</span>
-            <span class="lab-context-card__title">{{ workspace.detail.value.labTitle || '实验报告' }}</span>
+      <main v-loading="loading" class="submission-panel">
+        <div class="sticky-page-head sticky-page-header">
+          <section class="workbench-header">
+            <div class="workbench-header__top">
+              <div class="workbench-header__main">
+                <h1>{{ workspace.detail.value?.labTitle || breadcrumbTitle }}</h1>
+              </div>
+            </div>
+            <div v-if="workspace.detail.value" class="workbench-meta">
+              <span class="workbench-meta__item"><strong>{{ workspace.detail.value.studentName || '未知学生' }}</strong></span>
+              <span class="workbench-meta__item">{{ workspace.detail.value.studentNo || workspace.detail.value.studentUsername || '' }}</span>
+              <span class="workbench-meta__item">{{ statusLabel(workspace.detail.value.submitStatus) }}</span>
+            </div>
           </section>
+        </div>
 
+        <AppEmptyState
+          v-if="workspace.queue.value.length === 0 && !loading"
+          description="本实验暂无提交，可到班级总览查看未提交学生"
+        />
+        <template v-else-if="workspace.detail.value">
           <section
             v-for="item in workspace.detail.value.answers ?? workspace.detail.value.items ?? []"
             :key="String(item.answerId ?? item.id ?? item.stepId)"
@@ -136,9 +144,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { useRoute, useRouter } from 'vue-router';
+import { clearBreadcrumbLabel, resolveBreadcrumbTrail, setBreadcrumbLabel } from '@/router/breadcrumb';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import {
@@ -164,6 +173,9 @@ import type { LabReportAnswerItem, LabReportDetail, LabReportItem, LabReportStat
 const route = useRoute();
 const router = useRouter();
 const labId = computed(() => Number(route.params.labId));
+const breadcrumbTitle = computed(() =>
+  resolveBreadcrumbTrail(route, undefined, '').at(-1)?.label ?? '实验报告',
+);
 const loading = ref(false);
 const reportComment = ref('');
 const rawRows = ref<LabReportItem[]>([]);
@@ -253,6 +265,13 @@ const workspace = useGradingWorkspace<LabReportDetail, GradingDraftState>({
     },
   },
 });
+
+watch(
+  () => workspace.detail.value?.labTitle,
+  title => setBreadcrumbLabel(route, title || '实验报告'),
+  { immediate: true },
+);
+onUnmounted(() => clearBreadcrumbLabel(route));
 
 const stepList = computed(() =>
   (workspace.detail.value?.answers ?? workspace.detail.value?.items ?? [])
@@ -373,33 +392,6 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.lab-context-card {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  padding: 12px 14px;
-  border: 1px solid #dbe5ef;
-  border-radius: 12px;
-  background: var(--color-bg-app);
-}
-
-.lab-context-card strong {
-  font-size: var(--font-size-lg);
-  color: var(--color-text-primary);
-}
-
-.lab-context-card span {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.lab-context-card__title {
-  margin-left: auto;
-  color: var(--color-brand-teacher) !important;
-  font-weight: 700;
 }
 
 .question-card {

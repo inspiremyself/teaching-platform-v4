@@ -4,7 +4,7 @@
       <section class="workbench-header student-survey-detail-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1 class="text-page-title">{{ detail?.title ?? '问卷详情' }}</h1>
+            <h1>{{ pageTitle }}</h1>
             <p
               v-for="paragraph in descriptionParagraphs"
               :key="paragraph.label"
@@ -155,7 +155,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import { clearBreadcrumbLabel } from '@/router/breadcrumb';
+import { clearBreadcrumbLabel, resolveBreadcrumbTrail, setBreadcrumbLabel } from '@/router/breadcrumb';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
@@ -182,6 +182,7 @@ import type { SurveyAnswerMap, SurveyAnswerValue, SurveyDetailView } from '@/typ
 import type { SurveyQuestionMeta } from '@/utils/surveyForm';
 
 const route = useRoute();
+const pageTitle = computed(() => resolveBreadcrumbTrail(route, undefined, '').at(-1)?.label ?? '问卷详情');
 const detail = ref<SurveyDetailView | null>(null);
 const answers = ref<SurveyAnswerMap>({});
 const loading = ref(false);
@@ -246,6 +247,7 @@ const loadDetail = async () => {
     const loaded = await getStudentSurveyDetail(surveyId.value);
     answers.value = normalizeReviewAnswers(loaded.sections ?? [], loaded.answers ?? []);
     detail.value = loaded;
+    setBreadcrumbLabel(route, loaded.title ?? '问卷详情');
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '问卷加载失败';
   } finally {

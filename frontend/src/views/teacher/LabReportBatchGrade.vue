@@ -36,11 +36,13 @@
       <BehaviorSummaryCard v-if="detail" :submission-id="reportId" :step-list="stepList" />
 
       <section class="batch-grade-panel">
-      <div class="batch-grade-panel__header sticky-page-header">
-        <div>
-          <h2>{{ detail?.labTitle || '实验报告' }}</h2>
-          <p>{{ detail?.className || '未标注班级' }} · {{ detail?.submitStatus || '未知状态' }}</p>
-        </div>
+      <div class="sticky-page-head sticky-page-header">
+        <section class="workbench-header">
+          <div class="workbench-header__main">
+            <h1>{{ detail?.labTitle || '实验报告' }}</h1>
+            <p>{{ detail?.className || '未标注班级' }} · {{ detail?.submitStatus || '未知状态' }}</p>
+          </div>
+        </section>
       </div>
 
       <el-table :data="answerItems" :row-key="itemKey" class="batch-grade-table">
@@ -136,10 +138,11 @@
 <script setup lang="ts">
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { SUBMISSION_STATUS } from '@/types/enums';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { useRoute, useRouter } from 'vue-router';
+import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { confirmTeacherLabStepScore, getTeacherLabReportDetail, gradeTeacherLabReport, listTeacherLabReportQueue } from '@/api/labs';
 import LabAnswerImageGallery from '@/components/lab/LabAnswerImageGallery.vue';
@@ -167,6 +170,8 @@ const router = useRouter();
 
 const loading = ref(false);
 const detail = ref<LabReportDetail | null>(null);
+watch(detail, value => setBreadcrumbLabel(route, value?.labTitle || '实验报告'), { immediate: true });
+onUnmounted(() => clearBreadcrumbLabel(route));
 const reports = ref<LabReportItem[]>([]);
 const reportComment = ref('');
 const gradeFormMap = reactive<Record<string, { answerId: number; score: number | null; teacherComment: string }>>({});
@@ -452,25 +457,6 @@ fetchData();
   text-transform: uppercase;
 }
 
-.batch-grade-header__top,
-.batch-grade-panel__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: flex-start;
-}
-
-.batch-grade-header__top {
-  margin-top: 10px;
-}
-
-.batch-grade-header h1,
-.batch-grade-panel h2 {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-family: 'DM Sans', sans-serif;
-}
-.batch-grade-header p,
 .batch-grade-panel p {
   color: var(--color-text-muted);
   line-height: var(--line-height-caption);
@@ -592,11 +578,6 @@ fetchData();
 }
 
 @media (max-width: 900px) {
-  .batch-grade-header__top,
-  .batch-grade-panel__header {
-    flex-direction: column;
-  }
-
   .batch-grade-actions {
     justify-content: flex-start;
   }

@@ -4,31 +4,35 @@
     <AppEmptyState v-if="!loading && !detail" description="未获取到实验报告" />
 
     <template v-else-if="detail">
-      <section class="lab-report-head sticky-page-header">
-        <header class="lab-report-header">
-          <h1>{{ detail.reportTitle }}</h1>
-          <p>{{ detail.reportDate }}</p>
-        </header>
-
-        <section class="lab-report-meta" aria-label="报告基本信息">
-          <div class="workbench-meta lab-report-meta__chips">
-            <span class="workbench-meta__item"><strong>课程</strong>{{ detail.courseName }}</span>
-            <span class="workbench-meta__item"><strong>班级</strong>{{ detail.className || '—' }}</span>
-            <span class="workbench-meta__item"><strong>实验</strong>{{ detail.labTitle }}</span>
-            <span class="workbench-meta__item"><strong>学号</strong>{{ detail.studentNo || '—' }}</span>
-            <span class="workbench-meta__item"><strong>姓名</strong>{{ detail.studentName || '—' }}</span>
-            <span class="workbench-meta__item"><strong>同组人</strong>—</span>
-            <span class="workbench-meta__item"><strong>签名</strong>—</span>
-            <span
-              v-if="displayScore"
-              class="workbench-meta__item workbench-meta__item--accent"
-            >
-              <strong>指导教师评定</strong>{{ displayScore }}
-            </span>
-            <span v-else class="workbench-meta__item"><strong>指导教师评定</strong>—</span>
+      <div class="sticky-page-head sticky-page-header">
+        <section class="workbench-header">
+          <div class="workbench-header__top">
+            <div class="workbench-header__main lab-report-header">
+              <h1>{{ detail.reportTitle }}</h1>
+              <p>{{ detail.reportDate }}</p>
+            </div>
           </div>
+
+          <section class="lab-report-meta" aria-label="报告基本信息">
+            <div class="workbench-meta lab-report-meta__chips">
+              <span class="workbench-meta__item"><strong>课程</strong>{{ detail.courseName }}</span>
+              <span class="workbench-meta__item"><strong>班级</strong>{{ detail.className || '—' }}</span>
+              <span class="workbench-meta__item"><strong>实验</strong>{{ detail.labTitle }}</span>
+              <span class="workbench-meta__item"><strong>学号</strong>{{ detail.studentNo || '—' }}</span>
+              <span class="workbench-meta__item"><strong>姓名</strong>{{ detail.studentName || '—' }}</span>
+              <span class="workbench-meta__item"><strong>同组人</strong>—</span>
+              <span class="workbench-meta__item"><strong>签名</strong>—</span>
+              <span
+                v-if="displayScore"
+                class="workbench-meta__item workbench-meta__item--accent"
+              >
+                <strong>指导教师评定</strong>{{ displayScore }}
+              </span>
+              <span v-else class="workbench-meta__item"><strong>指导教师评定</strong>—</span>
+            </div>
+          </section>
         </section>
-      </section>
+      </div>
 
       <article class="lab-report-sheet workbench-panel">
         <div class="lab-report-sheet__body">
@@ -67,9 +71,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { useRoute } from 'vue-router';
+import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
 import { getTeacherLabReportView } from '@/api/labs';
 import LabAnswerImageGallery from '@/components/lab/LabAnswerImageGallery.vue';
 import AppBreadcrumb from '@/layout/AppBreadcrumb.vue';
@@ -92,12 +97,14 @@ const fetchDetail = async () => {
   loading.value = true;
   try {
     detail.value = await getTeacherLabReportView(labId.value, studentId.value);
+    setBreadcrumbLabel(route, detail.value.reportTitle);
   } finally {
     loading.value = false;
   }
 };
 
 onMounted(fetchDetail);
+onUnmounted(() => clearBreadcrumbLabel(route));
 </script>
 
 <style scoped>
@@ -111,22 +118,14 @@ onMounted(fetchDetail);
   max-width: 880px;
 }
 
-.lab-report-head,
+.lab-report-view .sticky-page-head,
+.lab-report-view .workbench-header,
 .lab-report-sheet {
   max-width: 880px;
   margin: 0 auto;
 }
 
-.lab-report-head {
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-xl);
-  box-sizing: border-box;
-}
-
-.lab-report-head .lab-report-meta {
+.lab-report-view .lab-report-meta {
   margin-bottom: 0;
 }
 
@@ -139,12 +138,6 @@ onMounted(fetchDetail);
   margin-bottom: 24px;
   padding-bottom: 20px;
   border-bottom: 1px solid var(--color-border);
-}
-
-.lab-report-header h1 {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-family: 'DM Sans', 'Inter', sans-serif;
 }
 
 .lab-report-header p {

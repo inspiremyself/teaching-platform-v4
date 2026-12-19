@@ -15,9 +15,9 @@
         <el-option label="编号" value="id" />
         <el-option label="学生姓名" value="studentName" />
       </el-select>
-      <ActionButton :label="scoreReleased ? '重新发布成绩' : '发布成绩'" tone="warning" :disabled="releasing" @click="releaseScores" />
+      <ActionButton :label="scoreReleased ? '重新发布成绩' : '发布成绩'" tone="primary" :disabled="releasing" @click="releaseScores" />
       <ActionButton label="清空" tone="ghost" @click="resetFilters" />
-      <ActionButton label="刷新" tone="primary" :disabled="loading" @click="refreshResults" />
+      <ActionButton label="刷新" tone="ghost" :disabled="loading" @click="refreshResults" />
     </template>
 
     <template #queue>
@@ -43,18 +43,17 @@
     <template #detail>
       <main class="submission-panel" v-loading="loading">
         <div v-if="detail" class="submission-panel__inner">
-          <section class="submission-context-card sticky-page-header">
-            <div class="submission-context-card__lead">
-              <div class="submission-context-card__avatar">{{ getAvatarText(detail.studentName, detail.studentName) }}</div>
-              <div>
-                <h2>{{ detail.studentName }}</h2>
-                <p>{{ activeStudentSubline }}</p>
+          <div class="sticky-page-head sticky-page-header">
+            <section class="workbench-header">
+              <div class="workbench-header__top">
+                <div class="workbench-header__main">
+                  <h1>{{ detail.studentName }}</h1>
+                  <p>{{ activeStudentSubline }}</p>
+                </div>
+                <span class="workbench-meta__item">{{ activeStudentOrderLabel }}</span>
               </div>
-            </div>
-            <div class="submission-context-card__nav">
-              <span>{{ activeStudentOrderLabel }}</span>
-            </div>
-          </section>
+            </section>
+          </div>
 
           <ExamIntegrityPanel
             :summary="integrity?.summary ?? null"
@@ -259,8 +258,9 @@
 
 <script setup lang="ts">
 import { EXAM_SUBMISSION_STATUS, SUBMISSION_STATUS } from '@/types/enums';
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { formatJudgeDetail } from '../components/scoreDisplay'
 import { scoringStrategyOf } from '../components/scoringStrategies'
@@ -303,6 +303,8 @@ const releasing = ref(false)
 const scoreReleased = ref(false)
 const rows = ref<ExamSubmissionListItem[]>([])
 const detail = ref<ExamSubmissionDetail | null>(null)
+watch(detail, value => { if (value?.studentName) setBreadcrumbLabel(route, value.studentName); }, { immediate: true })
+onUnmounted(() => clearBreadcrumbLabel(route))
 const integrity = ref<ExamIntegrityTimeline | null>(null)
 const integrityLoading = ref(false)
 const examTitle = ref('考试批改工作流')
@@ -704,7 +706,6 @@ onMounted(fetchData)
 
 .grading-header-card,
 .queue-panel,
-.submission-context-card,
 .question-card,
 .score-panel,
 .action-panel {
@@ -733,11 +734,6 @@ onMounted(fetchData)
 .grading-breadcrumb .is-current {
   color: var(--color-brand-teacher);
   font-weight: 700;
-}
-
-.grading-header-card h1 {
-  margin: 8px 0 0;
-  color: var(--color-text-primary);
 }
 
 .grading-header-card p {
@@ -861,8 +857,7 @@ onMounted(fetchData)
   font-size: var(--font-size-sm);
 }
 
-.queue-avatar,
-.submission-context-card__avatar {
+.queue-avatar {
   width: 44px;
   height: 44px;
   border-radius: 16px;
@@ -906,34 +901,6 @@ onMounted(fetchData)
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-
-.submission-context-card {
-  padding: 20px 24px;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
-}
-
-.submission-context-card__lead {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.submission-context-card h2 {
-  margin: 0;}
-
-.submission-context-card p {
-  margin: 8px 0 0;
-  color: var(--color-text-muted);
-}
-
-.submission-context-card__nav {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 700;
 }
 
 .question-stack {
@@ -1269,7 +1236,6 @@ onMounted(fetchData)
 
 @media (max-width: 768px) {
   .grading-header-card,
-  .submission-context-card,
   .question-card__header {
     flex-direction: column;
     align-items: stretch;

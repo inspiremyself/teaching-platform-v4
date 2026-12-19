@@ -4,7 +4,7 @@
       <section class="workbench-header question-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1 class="question-console__title">题库管理台</h1>
+            <h1>题库</h1>
             <p class="question-console__subtitle">统一检索、维护和校验题库资产。</p>
           </div>
           <div class="workbench-header__actions question-console__hero-actions">
@@ -105,15 +105,17 @@
     </section>
 
     <AppTableCard>
-      <div class="question-console__table-header">
-        <div>
-          <p class="question-console__section-kicker">资产目录</p>
-          <h2 class="question-console__section-title">题目资产目录</h2>
+      <template #header>
+        <div class="question-console__table-header">
+          <div>
+            <p class="question-console__section-kicker">资产目录</p>
+            <h2 class="question-console__section-title">题目资产目录</h2>
+          </div>
+          <div class="question-console__table-meta">
+            <span class="question-console__table-count">显示 {{ p.rows.value.length }} / {{ p.total.value }}</span>
+          </div>
         </div>
-        <div class="question-console__table-meta">
-          <span class="question-console__table-count">显示 {{ p.rows.value.length }} / {{ p.total.value }}</span>
-        </div>
-      </div>
+      </template>
 
       <el-table
         :data="p.rows.value"
@@ -144,12 +146,7 @@
 
         <el-table-column label="校验状态" min-width="140">
           <template #default="{ row }">
-            <div class="question-row__health">
-              <div class="question-row__health-line">
-                <span class="question-row__health-dot" :class="getHealthStatus(row).dotClass"></span>
-                <span class="question-row__health-text" :class="getHealthStatus(row).textClass">{{ getHealthStatus(row).label }}</span>
-              </div>
-            </div>
+            <AppStatusTag :tone="healthToneOf(row)" :label="getHealthStatus(row).label" />
           </template>
         </el-table-column>
 
@@ -202,6 +199,7 @@ import { listSubjects } from '@/api/admin';
 import type { AdminSubject } from '@/types/admin';
 import QuestionConfigList from '@/components/question-config/QuestionConfigList.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
+import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
@@ -632,6 +630,10 @@ const getHealthStatus = (item: QuestionItem): HealthStatus => {
   };
 };
 
+/** D7：校验状态走共享 AppStatusTag，仅把既有状态文案映射到状态标签 tone */
+const healthToneOf = (item: QuestionItem): 'success' | 'warning' | 'neutral' =>
+  getHealthStatus(item).label === '结构完整' ? 'success' : getHealthStatus(item).label === '待补充' ? 'warning' : 'neutral';
+
 const isQuestionDifficulty = (value: string): value is QuestionDifficulty =>
   difficultyOptions.includes(value as QuestionDifficulty);
 
@@ -673,14 +675,6 @@ onMounted(() => {
   justify-content: space-between;
   align-items: flex-end;
   gap: 20px;
-}
-
-.question-console__title {
-  margin: 0;
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  letter-spacing: var(--letter-spacing-tight);
 }
 
 .question-console__subtitle {
@@ -891,11 +885,10 @@ onMounted(() => {
   text-overflow: ellipsis;
 }
 
-.question-row__metrics,
-.question-row__health {
+.question-row__metrics {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-row__difficulty {
@@ -930,63 +923,7 @@ onMounted(() => {
   border: 1px solid var(--color-border);
 }
 
-.question-row__health-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.question-row__health-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-}
-
-.question-row__health-text {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-}
-
-.question-row__health-dot.is-complete,
-.question-row__health-bar-fill.is-complete {
-  background: #10b981;
-}
-
-.question-row__health-text.is-complete {
-  color: #047857;
-}
-
-.question-row__health-dot.is-warning,
-.question-row__health-bar-fill.is-warning {
-  background: var(--color-warning);
-}
-
-.question-row__health-text.is-warning {
-  color: #b45309;
-}
-
-.question-row__health-dot.is-draft,
-.question-row__health-bar-fill.is-draft {
-  background: var(--color-text-placeholder);
-}
-
-.question-row__health-text.is-draft {
-  color: var(--color-text-muted);
-}
-
-.question-row__health-bar {
-  width: 100%;
-  height: 6px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--color-border);
-}
-
-.question-row__health-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-}
+/* D7：校验状态已改由共享 AppStatusTag 渲染，原自绘 dot / text / bar 规则整块移除 */
 
 @media (max-width: 1280px) {
   .question-console__filters-grid {

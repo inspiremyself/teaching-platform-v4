@@ -1,9 +1,9 @@
 <template>
   <div class="page lab-steps-console workbench-page workbench-page--locked">
     <section class="lab-steps-console__header">
-      <div class="lab-steps-console__header-main">
+      <div class="lab-steps-console__header-main workbench-header__main">
         <div>
-          <h1 class="lab-steps-console__title">实验题项配置台</h1>
+          <h1>实验步骤配置</h1>
           <p class="lab-steps-console__subtitle">
             左侧切换实验题项，中间集中维护题干与结构化答案，右侧压缩展示分值、约束与质量检查。
           </p>
@@ -472,14 +472,6 @@ const onSortByChange = (value: unknown) => {
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
-}
-
-.lab-steps-console__title {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-3xl);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-bold);
 }
 
 .lab-steps-console__subtitle {

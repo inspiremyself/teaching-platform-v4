@@ -3,7 +3,7 @@
     <section class="workbench-header dashboard-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
-          <h1>教师工作台</h1>
+          <h1>总览</h1>
           <p>{{ workbenchHeadline }}</p>
         </div>
         <div class="workbench-header__actions">

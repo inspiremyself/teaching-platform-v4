@@ -1,6 +1,6 @@
 <template>
   <WorkbenchShell
-    title="问卷管理"
+    title="问卷"
     description="创建、发布并查看问卷统计，题目库入口不在侧栏重复展示。"
     sticky-header
   >
@@ -15,29 +15,36 @@
       <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ summary.closed }}</strong> 已关闭</span>
     </template>
     <template #toolbar>
-      <div class="workbench-toolbar__main">
-        <div class="workbench-toolbar__search">
+      <div class="toolbar-row">
+        <div class="toolbar-search app-search-field">
+          <span class="material-symbols-outlined">search</span>
           <el-input
             :model-value="keyword"
-            class="app-search-field"
             clearable
             placeholder="搜索问卷标题"
             @input="onKeywordInput"
           />
         </div>
-        <div class="workbench-toolbar__filters">
-          <div class="workbench-filter">
-            <label>状态</label>
-            <el-select :model-value="status" clearable placeholder="全部状态" @change="onStatusChange">
-              <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
-            </el-select>
-          </div>
-        </div>
+        <el-select
+          class="app-filter-field"
+          :model-value="status"
+          clearable
+          placeholder="全部状态"
+          @change="onStatusChange"
+        >
+          <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
+        </el-select>
         <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </div>
     </template>
 
-    <AppTableCard>
+    <!-- D7 / U1：错误态不放入 AppTableCard，表格卡只承载表格 / 分页 / 表格空态 -->
+    <div v-if="loadError">
+      <AppEmptyState tone="error" title="问卷列表加载失败" :description="loadError">
+        <template #actions><el-button type="primary" @click="fetchData">重新加载</el-button></template>
+      </AppEmptyState>
+    </div>
+    <AppTableCard v-else>
       <el-table :data="rows" v-loading="loading" empty-text="暂无问卷" @sort-change="onSortChange">
         <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="title" label="问卷标题" min-width="240" sortable="custom" show-overflow-tooltip />
@@ -89,15 +96,10 @@
           </template>
         </el-table-column>
       </el-table>
-
-      <div v-if="loadError">
-        <AppEmptyState tone="error" title="问卷列表加载失败" :description="loadError">
-          <template #actions><el-button type="primary" @click="fetchData">重新加载</el-button></template>
-        </AppEmptyState>
-      </div>
     </AppTableCard>
 
     <AppListPagination
+      v-if="!loadError"
       :page="page"
       :page-size="pageSize"
       :total="total"

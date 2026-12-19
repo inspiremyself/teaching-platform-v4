@@ -1,17 +1,21 @@
 <template>
   <div class="student-submissions-page">
-    <section class="student-submissions-header sticky-page-header">
-      <div class="student-submissions-header__top">
-        <div>
-          <h1>{{ pageTitle }}</h1>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>{{ pageTitle }}</h1>
+          </div>
+          <div class="workbench-header__actions">
+            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+              <el-option label="编号" value="id" />
+              <el-option label="提交时间" value="createdAt" />
+            </el-select>
+            <el-button type="primary" :loading="loading" @click="fetchData">刷新</el-button>
+          </div>
         </div>
-        <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-          <el-option label="编号" value="id" />
-          <el-option label="提交时间" value="createdAt" />
-        </el-select>
-        <el-button type="primary" :loading="loading" @click="fetchData">刷新</el-button>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <section v-loading="loading" class="student-submissions-list">
       <div v-if="p.rows.value.length" class="app-list-table">
@@ -52,13 +56,14 @@
 
 <script setup lang="ts">
 import { SUBMISSION_STATUS } from '@/types/enums';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
 import { indexWithPage } from '@/utils/tableIndex';
 import { useRoute, useRouter } from 'vue-router';
+import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
 import { listTeacherStudentLabSubmissions } from '@/api/labs';
 import type { LabReportStatus, StudentLabSubmissionItem } from '@/types/lab';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
@@ -88,6 +93,9 @@ const pageTitle = computed(() => {
   }
   return '学生历次实验提交';
 });
+
+watch(pageTitle, title => setBreadcrumbLabel(route, title), { immediate: true });
+onUnmounted(() => clearBreadcrumbLabel(route));
 
 const fetchData = async () => {
   loading.value = true;
@@ -138,21 +146,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-}
-
-.student-submissions-header__top {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  align-items: flex-start;
-}
-
-.student-submissions-header h1 {
-  margin: 0 0 var(--space-2); }
-
-.student-submissions-header p {
-  margin: 0;
-  color: var(--color-text-muted);
 }
 
 .student-submissions-list {

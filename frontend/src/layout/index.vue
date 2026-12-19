@@ -465,7 +465,7 @@ const logout = async () => {
 
 .main-content__shell {
   width: 100%;
-  max-width: 1380px;
+  max-width: var(--app-shell-max-width);
   margin: 0 auto;
   min-width: 0;
 }
@@ -563,13 +563,13 @@ const logout = async () => {
 
 @media (min-width: 1440px) {
   .main-content__shell {
-    max-width: 1320px;
+    max-width: var(--app-shell-max-width-1440);
   }
 }
 
 @media (min-width: 1680px) {
   .main-content__shell {
-    max-width: 1280px;
+    max-width: var(--app-shell-max-width-1680);
   }
 }
 </style>

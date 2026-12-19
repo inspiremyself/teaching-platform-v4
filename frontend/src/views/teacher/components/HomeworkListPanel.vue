@@ -1,6 +1,6 @@
 <template>
   <WorkbenchShell
-    title="作业管理"
+    title="作业"
     description="围绕班级、时间窗、发布状态与提交进度维护作业闭环。"
     sticky-header
   >
@@ -15,54 +15,46 @@
       <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ workbench.meta.value.submissions }}</strong> 累计提交</span>
     </template>
     <template #toolbar>
-      <div class="workbench-toolbar__main">
-        <div class="workbench-toolbar__search">
+      <div class="toolbar-row">
+        <div class="toolbar-search app-search-field">
+          <span class="material-symbols-outlined">search</span>
           <el-input
-            class="app-search-field"
             :model-value="p.filters.value.keyword ?? ''"
             placeholder="搜索标题、班级或说明"
             clearable
             @input="onKeywordInput"
           />
         </div>
-        <div class="workbench-toolbar__filters">
-          <div class="workbench-filter">
-            <label>状态</label>
-            <el-select
-              :model-value="p.filters.value.status ?? ''"
-              clearable
-              placeholder="全部状态"
-              @change="onStatusChange"
-            >
-              <el-option label="草稿" :value="ACTIVITY_STATUS.DRAFT" />
-              <el-option label="已发布" :value="ACTIVITY_STATUS.PUBLISHED" />
-              <el-option label="已关闭" :value="ACTIVITY_STATUS.CLOSED" />
-            </el-select>
-          </div>
-          <div class="workbench-filter">
-            <label>班级</label>
-            <el-select
-              :model-value="p.filters.value.classId ?? ''"
-              clearable
-              placeholder="全部班级"
-              @change="onClassIdChange"
-            >
-              <el-option v-for="option in workbench.classOptions.value" :key="option.id" :label="option.label" :value="option.id" />
-            </el-select>
-          </div>
-          <div class="workbench-filter">
-            <label>时效</label>
-            <el-select
-              :model-value="p.filters.value.deadlineBucket ?? 'ALL'"
-              @change="onDeadlineBucketChange"
-            >
-              <el-option label="全部时效" value="ALL" />
-              <el-option label="即将截止" value="UPCOMING" />
-              <el-option label="已截止" value="OVERDUE" />
-              <el-option label="未设置截止" value="UNDATED" />
-            </el-select>
-          </div>
-        </div>
+        <el-select
+          class="app-filter-field"
+          :model-value="p.filters.value.status ?? ''"
+          clearable
+          placeholder="全部状态"
+          @change="onStatusChange"
+        >
+          <el-option label="草稿" :value="ACTIVITY_STATUS.DRAFT" />
+          <el-option label="已发布" :value="ACTIVITY_STATUS.PUBLISHED" />
+          <el-option label="已关闭" :value="ACTIVITY_STATUS.CLOSED" />
+        </el-select>
+        <el-select
+          class="app-filter-field"
+          :model-value="p.filters.value.classId ?? ''"
+          clearable
+          placeholder="全部班级"
+          @change="onClassIdChange"
+        >
+          <el-option v-for="option in workbench.classOptions.value" :key="option.id" :label="option.label" :value="option.id" />
+        </el-select>
+        <el-select
+          class="app-filter-field"
+          :model-value="p.filters.value.deadlineBucket ?? 'ALL'"
+          @change="onDeadlineBucketChange"
+        >
+          <el-option label="全部时效" value="ALL" />
+          <el-option label="即将截止" value="UPCOMING" />
+          <el-option label="已截止" value="OVERDUE" />
+          <el-option label="未设置截止" value="UNDATED" />
+        </el-select>
         <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </div>
     </template>
@@ -91,7 +83,7 @@
 
         <el-table-column label="状态" min-width="140">
           <template #default="{ row }">
-            <StatusPill :tone="toneOf(row.status)" :label="row.statusLabel" />
+            <AppStatusTag :tone="toneOf(row.status)" :label="row.statusLabel" />
           </template>
         </el-table-column>
 
@@ -280,7 +272,7 @@ import { indexWithPage } from '@/utils/tableIndex';
 import { HomeworksKey } from '@/composables/useHomeworks';
 import WorkbenchShell from './workbench/WorkbenchShell.vue';
 import ActionButton from './workbench/ActionButton.vue';
-import StatusPill from './workbench/StatusPill.vue';
+import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import TaskEditorDialog from './workbench/TaskEditorDialog.vue';
 import AssignmentTargetSelector from './workbench/AssignmentTargetSelector.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
@@ -305,8 +297,8 @@ const onDeadlineBucketChange = (value: unknown) => {
   p.setFilter('deadlineBucket', typeof value === 'string' && value !== 'ALL' ? value : undefined);
   void p.onFilterChange();
 };
-const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
-  status === 'DRAFT' ? 'draft' : status === 'PUBLISHED' ? 'published' : status === 'CLOSED' ? 'closed' : 'warning';
+const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
+  status === 'DRAFT' ? 'neutral' : status === 'PUBLISHED' ? 'success' : status === 'CLOSED' ? 'info' : 'warning';
 </script>
 
 <style scoped>
@@ -355,11 +347,6 @@ const toneOf = (status: string): 'draft' | 'published' | 'closed' | 'warning' =>
   justify-content: space-between;
   align-items: flex-start;
   gap: 18px;
-}
-
-.homeworks-hero__heading h1 {
-  margin: 0;
-  color: var(--color-text-inverse);
 }
 
 .homeworks-hero__heading p {

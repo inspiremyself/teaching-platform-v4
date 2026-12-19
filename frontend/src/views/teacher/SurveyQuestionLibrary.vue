@@ -4,7 +4,7 @@
       <section class="workbench-header survey-library-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1>问卷题目库</h1>
+            <h1>题目库</h1>
             <p>维护本校本人的可复用题目，问卷引用后生成独立快照。</p>
           </div>
           <div class="workbench-header__actions">
@@ -30,7 +30,13 @@
       </AppToolbarCard>
     </div>
 
-    <AppTableCard>
+    <!-- D7 / U1：错误态不放入 AppTableCard，表格卡只承载表格 / 分页 / 表格空态 -->
+    <div v-if="loadError" class="survey-library__error">
+      <AppEmptyState tone="error" title="题目库加载失败" :description="loadError">
+        <template #actions><el-button type="primary" @click="fetchData">重新加载</el-button></template>
+      </AppEmptyState>
+    </div>
+    <AppTableCard v-else>
       <el-table :data="rows" empty-text="暂无题目库题目">
         <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="stem" label="题干" min-width="360" show-overflow-tooltip />
@@ -49,15 +55,10 @@
           </template>
         </el-table-column>
       </el-table>
-
-      <div v-if="loadError" class="survey-library__error">
-        <AppEmptyState tone="error" title="题目库加载失败" :description="loadError">
-          <template #actions><el-button type="primary" @click="fetchData">重新加载</el-button></template>
-        </AppEmptyState>
-      </div>
     </AppTableCard>
 
     <AppListPagination
+      v-if="!loadError"
       :page="page"
       :page-size="pageSize"
       :total="total"

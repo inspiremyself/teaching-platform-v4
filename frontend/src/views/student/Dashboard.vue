@@ -31,14 +31,13 @@
 
       <div v-else class="student-grid">
         <section class="student-main-column">
-          <el-card class="student-card" shadow="never">
-            <template #header>
-              <div class="card-head-row">
-                <div>
-                  <span class="section-title">待办任务</span>
-                </div>
+          <!-- D7 / U2：外层去卡片外观，避免与内部 AppTableCard 形成卡中卡与双缩进 -->
+          <section class="student-card">
+            <div class="card-head-row">
+              <div>
+                <span class="section-title">待办任务</span>
               </div>
-            </template>
+            </div>
             <div v-if="upcomingTasks.length" class="task-stack">
               <button v-for="task in upcomingTasks" :key="`${task.type}-${task.title}`" type="button" class="student-task-card" @click="router.push(task.route)">
                 <div class="student-task-card__icon">
@@ -52,14 +51,12 @@
               </button>
             </div>
             <AppEmptyState v-else description="当前没有待办任务" />
-          </el-card>
+          </section>
 
-          <el-card class="student-card" shadow="never">
-            <template #header>
-              <div class="card-head-row">
-                  <span class="section-title">最近学习动态</span>
-              </div>
-            </template>
+          <section class="student-card">
+            <div class="card-head-row">
+              <span class="section-title">最近学习动态</span>
+            </div>
             <AppTableCard v-if="recentFeedback.length">
               <template #header><h2>最近反馈</h2></template>
               <el-table :data="recentFeedback" empty-text="暂时没有新的评分反馈">
@@ -73,7 +70,7 @@
               </el-table>
             </AppTableCard>
             <AppEmptyState v-else description="暂时没有新的评分反馈" />
-          </el-card>
+          </section>
         </section>
       </div>
     </template>
@@ -173,11 +170,6 @@ onMounted(loadDashboard);
   gap: var(--space-4);
 }
 
-.student-dashboard h1 {
-  margin: 0;
-  color: #191c22;
-}
-
 .student-dashboard p {
   margin: var(--space-2) 0 0;
   color: #414753;
@@ -196,10 +188,11 @@ onMounted(loadDashboard);
   gap: var(--space-4);
 }
 
+/* D7 / U2：外层不再绘制卡片边框 / 阴影 / 圆角，表格与空态各司其职 */
 .student-card {
-  border: 1px solid rgba(193, 198, 214, 0.45);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .card-head-row {

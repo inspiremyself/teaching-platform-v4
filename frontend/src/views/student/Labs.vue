@@ -14,25 +14,23 @@
       </section>
 
       <AppToolbarCard>
-        <div class="toolbar-row labs-toolbar-row">
+        <div class="toolbar-row">
           <div class="toolbar-search app-search-field">
             <span class="material-symbols-outlined">search</span>
             <el-input :model-value="filterText('keyword')" placeholder="搜索实验名称、说明或班级" clearable @input="onKeywordInput" />
           </div>
-          <div class="toolbar-filters">
-            <el-select class="app-filter-field" :model-value="filterText('status')" placeholder="全部任务" clearable @change="onStatusChange">
-              <el-option label="全部任务" value="" />
-              <el-option label="待开始" value="NOT_STARTED" />
-              <el-option label="进行中" :value="SUBMISSION_STATUS.SAVED" />
-              <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
-              <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
-            </el-select>
-            <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-              <el-option label="创建时间" value="createdAt" />
-              <el-option label="编号" value="id" />
-              <el-option label="标题" value="title" />
-            </el-select>
-          </div>
+          <el-select class="app-filter-field" :model-value="filterText('status')" placeholder="全部任务" clearable @change="onStatusChange">
+            <el-option label="全部任务" value="" />
+            <el-option label="待开始" value="NOT_STARTED" />
+            <el-option label="进行中" :value="SUBMISSION_STATUS.SAVED" />
+            <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
+            <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
+          </el-select>
+          <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="创建时间" value="createdAt" />
+            <el-option label="编号" value="id" />
+            <el-option label="标题" value="title" />
+          </el-select>
           <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
       </AppToolbarCard>
@@ -204,9 +202,6 @@ onMounted(fetchData);
   font-family: var(--font-family-display);
 }
 
-.student-labs-page h1 {color: var(--color-text-primary);
-}
-
 .student-lab-card p,
 .student-lab-card small {
   color: var(--color-text-muted);
@@ -225,34 +220,6 @@ onMounted(fetchData);
   max-width: 460px;
 }
 
-.toolbar-search {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-}
-
-.toolbar-search .material-symbols-outlined {
-  color: var(--color-text-muted);
-}
-
-.toolbar-search :deep(.el-input__wrapper) {
-  padding: 0;
-}
-
-.toolbar-filters {
-  display: flex;
-  flex: 0 1 auto;
-  gap: var(--space-3);
-  align-items: center;
-  flex-wrap: nowrap;
-}
-
-
 .student-lab-card__row {
   display: contents;
 }
@@ -269,18 +236,9 @@ onMounted(fetchData);
 }
 
 @media (max-width: 768px) {
-  .labs-toolbar-row {
-    flex-wrap: wrap;
-  }
-
-  .toolbar-filters {
-    flex-wrap: wrap;
-  }
-
   .labs-header-card__stats {
     justify-content: flex-start;
     max-width: none;
   }
-
 }
 </style>

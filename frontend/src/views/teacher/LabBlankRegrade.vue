@@ -1,27 +1,29 @@
 <template>
   <div class="blank-regrade-page">
-    <section class="blank-regrade-header sticky-page-header">
-      <div class="blank-regrade-header__top">
-        <div class="blank-regrade-header__main">
-          <h1>实验填空批量重判台</h1>
-          <p>维护当前实验填空题的可接受答案，保存后立即回刷分布并触发重评分。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>填空重判</h1>
+            <p>维护当前实验填空题的可接受答案，保存后立即回刷分布并触发重评分。</p>
+          </div>
+          <div class="workbench-header__actions blank-regrade-hero__actions">
+            <el-button plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
+            <el-button plain :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
+            <el-button plain @click="goBatchRegrade">批量重判总览</el-button>
+            <el-button type="primary" @click="refreshCurrentDistribution" :disabled="!selectedExperimentItemId">刷新</el-button>
+            <el-button type="primary" :loading="saving" :disabled="!selectedExperimentItemId" @click="saveAcceptedAnswers">保存可接受答案</el-button>
+          </div>
         </div>
-        <div class="blank-regrade-hero__actions">
-          <el-button plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
-          <el-button plain :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
-          <el-button plain @click="goBatchRegrade">批量重判总览</el-button>
-          <el-button type="primary" @click="refreshCurrentDistribution" :disabled="!selectedExperimentItemId">刷新</el-button>
-          <el-button type="primary" :loading="saving" :disabled="!selectedExperimentItemId" @click="saveAcceptedAnswers">保存可接受答案</el-button>
-        </div>
-      </div>
 
-      <div class="blank-regrade-header__meta">
-        <span class="blank-regrade-chip"><strong>{{ blankItems.length }}</strong> 个填空题项</span>
-        <span class="blank-regrade-chip"><strong>{{ answerDistributionState?.acceptedAnswers.length ?? 0 }}</strong> 个可接受答案</span>
-        <span class="blank-regrade-chip"><strong>{{ answerDistributionState?.answerDistribution.length ?? 0 }}</strong> 条答案分布</span>
-        <span class="blank-regrade-chip blank-regrade-chip--accent">{{ selectedItemLabel }} · {{ lastRegradedCountLabel }}</span>
-      </div>
-    </section>
+        <div class="workbench-meta">
+          <span class="workbench-meta__item blank-regrade-chip"><strong>{{ blankItems.length }}</strong> 个填空题项</span>
+          <span class="workbench-meta__item blank-regrade-chip"><strong>{{ answerDistributionState?.acceptedAnswers.length ?? 0 }}</strong> 个可接受答案</span>
+          <span class="workbench-meta__item blank-regrade-chip"><strong>{{ answerDistributionState?.answerDistribution.length ?? 0 }}</strong> 条答案分布</span>
+          <span class="workbench-meta__item blank-regrade-chip blank-regrade-chip--accent">{{ selectedItemLabel }} · {{ lastRegradedCountLabel }}</span>
+        </div>
+      </section>
+    </div>
 
     <div class="blank-regrade-layout">
       <aside class="blank-regrade-sidebar">
@@ -360,25 +362,11 @@ initialize();
   gap: 14px;
 }
 
-.blank-regrade-header,
 .blank-regrade-panel {
   border: 1px solid var(--color-border-soft);
   border-radius: 16px;
   background: var(--color-surface);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
-}
-
-.blank-regrade-header {
-  padding: 16px 18px 14px;
-  background: linear-gradient(180deg, rgba(236, 254, 255, 0.82), rgba(255, 255, 255, 0.98));
-}
-
-.blank-regrade-header__top {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: flex-start;
-  margin-top: 10px;
 }
 
 .blank-regrade-section-kicker,
@@ -393,13 +381,11 @@ initialize();
   color: var(--color-brand-teacher);
 }
 
-.blank-regrade-header h1,
 .blank-regrade-panel h2 {
   margin: 0;
   color: var(--color-text-primary);
   font-family: 'DM Sans', sans-serif;
 }
-.blank-regrade-header p,
 .blank-regrade-item-card__description,
 .blank-regrade-current-item p {
   color: var(--color-text-muted);
@@ -412,13 +398,6 @@ initialize();
   gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
-}
-
-.blank-regrade-header__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
 }
 
 .blank-regrade-layout {
@@ -632,14 +611,14 @@ initialize();
     grid-template-columns: 1fr;
   }
 
-  .blank-regrade-header__top {
+  .blank-regrade-page .workbench-header__top {
     flex-direction: column;
     align-items: flex-start;
   }
 }
 
 @media (max-width: 900px) {
-  .blank-regrade-header__top,
+  .blank-regrade-page .workbench-header__top,
   .blank-regrade-current-item,
   .blank-regrade-panel__header {
     flex-direction: column;

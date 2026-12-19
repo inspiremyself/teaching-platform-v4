@@ -292,10 +292,15 @@
 
 <script setup lang="ts">
 import { computed, inject, onUnmounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { HomeworkDetailKey } from '@/composables/useHomeworkDetail';
 import { formatDateTime } from '@/utils/format';
 const { SUBMISSION_STATUS, QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnswerEditor, CodeLabAnswerEditor, loading, submitting, detail, currentQuestionIndex, form, autoSaveStatus, lastSavedDraft, isOverdue, isNotStarted, readonly, hasQuestionItems, currentQuestion, currentQuestionDraft, currentQuestionType, currentQuestionOptions, textHomeworkDraft, homeworkProgressPercent, showHomeworkResult, planTotalScore, countdownLabel, submitForm, restoreSavedDraft, submissionStatusLabel, isQuestionAnswered, updateCurrentQuestionDraft, updateTextHomeworkDraft, showQuestionFeedback, answerHint, questionTypeLabel } = inject(HomeworkDetailKey)!;
+
+const route = useRoute();
+watch(detail, value => setBreadcrumbLabel(route, value?.title ?? '作业详情'), { immediate: true });
 
 // 页头吸顶后高度会变（多行/窄屏换行），题目导航卡需要实时避让，否则会被页头遮住
 const heroRef = ref<HTMLElement | null>(null);
@@ -317,7 +322,10 @@ watch(
   { flush: 'post' }
 );
 
-onUnmounted(() => heroObserver?.disconnect());
+onUnmounted(() => {
+  heroObserver?.disconnect();
+  clearBreadcrumbLabel(route);
+});
 
 const navStickyStyle = computed(() =>
   heroHeight.value > 0 ? { top: `calc(var(--space-3) + ${heroHeight.value}px + var(--space-3))` } : {}
@@ -372,11 +380,6 @@ const navStickyStyle = computed(() =>
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-}
-
-.detail-hero h1 {
-  margin: 0;
-  color: #191c22;
 }
 
 .detail-hero__desc {

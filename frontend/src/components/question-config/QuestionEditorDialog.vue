@@ -436,7 +436,7 @@ watch(
 }
 
 .question-editor-dialog__meta-chip .material-symbols-outlined {
-  font-size: 16px;
+  font-size: var(--font-size-sm);
 }
 
 .question-editor-dialog__meta-chip--muted {

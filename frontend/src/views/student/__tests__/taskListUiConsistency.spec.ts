@@ -80,25 +80,32 @@ describe('学生端列表页四段式 UI 一致性', () => {
     expect(exams()).not.toContain('activeFilterLabel')
   })
 
-  it('工具条统一共享筛选控件类，不再写页面级固定筛选宽度', () => {
+  it('工具条统一共享 A 骨架与筛选控件类，不再写页面级固定筛选宽度', () => {
+    const layout = source('../../../assets/layout.css')
     for (const page of filterPages()) {
       expect(page).toContain('app-search-field')
       expect(page).toContain('app-filter-field')
+      expect(page).toContain('class="toolbar-row"')
+      expect(page).toContain('class="toolbar-search app-search-field"')
+      expect(page).not.toContain('class="toolbar-filters"')
+      expect(page).not.toMatch(/\.toolbar-search\s*\{/)
+      expect(page).not.toMatch(/\.toolbar-filters\s*\{/)
       expect(page).not.toMatch(/\bflex:\s*0 0 260px\b/)
       expect(page).not.toMatch(/\bwidth:\s*260px\b/)
       expect(page).not.toMatch(/\bwidth:\s*140px\b/)
       expect(page).toContain('resetFilters')
       expect(page).toContain('清空筛选')
-      expect(page).toContain('@media (max-width: 768px)')
       expect((page.match(/class="app-filter-field"/g) ?? []).length).toBe((page.match(/<el-select\b/g) ?? []).length)
     }
     for (const page of pages()) {
       expect(page).toContain('AppToolbarCard')
-      expect(page).toMatch(/gap: (?:12px|var\(--space-3\))/)
       expect(page).toContain('@click="resetFilters"')
     }
     expect(materials()).toContain('AppToolbarCard')
     expect(materials()).toContain('@click="resetFilters"')
+    expect(layout).toMatch(/\.toolbar-row \{[\s\S]*?gap: var\(--space-3\);/)
+    expect(layout).toContain('@media (max-width: 768px)')
+    expect(layout).not.toContain('width: 260px;')
   })
 
   it('筛选卡不再叠加页面级卡片阴影', () => {
@@ -108,7 +115,11 @@ describe('学生端列表页四段式 UI 一致性', () => {
       ['../Materials.vue', ['.student-materials-toolbar']],
     ]
     for (const [relative, selectors] of cases) {
-      const blocks = cssRuleBlocks(source(relative), selectors)
+      const page = source(relative)
+      for (const selector of selectors) {
+        expect(page, `${relative} ${selector}`).not.toContain(selector)
+      }
+      const blocks = cssRuleBlocks(page, selectors)
       for (const block of blocks) {
         expect(block).not.toMatch(/box-shadow:\s*0\s/)
       }

@@ -24,6 +24,10 @@ export const setBreadcrumbLabel = (route: RouteLocationNormalizedLoaded, label: 
   dynamicLabels[dynamicLabelKey(route)] = label
 }
 
+/** 动态详情页末段：页面加载业务对象后用 setBreadcrumbLabel 写入，与 H1 同源。 */
+const dynamicLabel = (route: RouteLocationNormalizedLoaded, fallback: string): string =>
+  dynamicLabels[dynamicLabelKey(route)] || fallback
+
 export const clearBreadcrumbLabel = (route: RouteLocationNormalizedLoaded): void => {
   delete dynamicLabels[dynamicLabelKey(route)]
 }
@@ -90,7 +94,7 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   ],
   'teacher-lab-submission-overview': [
     { label: '实验', to: () => '/teacher/labs' },
-    { label: '实验结果' },
+    { label: route => dynamicLabel(route, '实验结果') },
   ],
   'teacher-lab-matrix': [
     { label: '实验', to: () => '/teacher/labs' },
@@ -106,7 +110,7 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
       label: '实验结果',
       to: route => ({ name: 'teacher-lab-submission-overview', params: { labId: route.params.labId } }),
     },
-    { label: '子题答案墙' },
+    { label: route => dynamicLabel(route, '子题答案墙') },
   ],
   'teacher-lab-blank-regrade-batch': [
     { label: '实验', to: () => '/teacher/labs' },
@@ -134,7 +138,7 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
       label: '实验评分台',
       to: route => ({ name: 'teacher-lab-report-detail', params: { id: route.params.id } }),
     },
-    { label: '批量快捷批改' },
+    { label: route => dynamicLabel(route, '批量快捷批改') },
   ],
   'teacher-homeworks': [{ label: '作业' }],
   'teacher-homework-submissions': [
@@ -144,7 +148,7 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   'teacher-exams': [{ label: '考试' }],
   'teacher-exam-results': [
     { label: '考试', to: () => '/teacher/exams' },
-    { label: '考试结果' },
+    { label: route => dynamicLabel(route, '考试结果') },
   ],
   'teacher-surveys': [{ label: '问卷' }],
   'teacher-survey-new': [
@@ -170,11 +174,11 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   'teacher-analysis': [{ label: '分析报表' }],
   'teacher-student-lab-submissions': [
     { label: '实验', to: () => '/teacher/labs' },
-    { label: '学生实验提交' },
+    { label: route => dynamicLabel(route, '学生实验提交') },
   ],
   'teacher-lab-report-view': [
     { label: '实验', to: () => '/teacher/labs' },
-    { label: '实验报告' },
+    { label: route => dynamicLabel(route, '实验报告') },
   ],
   // 学生端
   'student-dashboard': [{ label: '总览' }],
@@ -188,12 +192,12 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   'student-homeworks': [{ label: '作业任务' }],
   'student-homework-detail': [
     { label: '作业任务', to: () => '/student/homeworks' },
-    { label: '作业详情' },
+    { label: route => dynamicLabel(route, '作业详情') },
   ],
   'student-exams': [{ label: '考试任务' }],
   'student-exam-detail': [
     { label: '考试任务', to: () => '/student/exams' },
-    { label: '考试详情' },
+    { label: route => dynamicLabel(route, '考试详情') },
   ],
   'student-scores': [{ label: '成绩反馈' }],
   'student-surveys': [{ label: '调研问卷' }],

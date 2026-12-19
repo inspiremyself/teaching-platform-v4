@@ -3,7 +3,7 @@
     <section class="workbench-header sticky-page-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
-          <h1>校管工作台</h1>
+          <h1>总览</h1>
           <p>{{ schoolName }} — 本校组织数据摘要</p>
         </div>
         <div class="workbench-header__actions">

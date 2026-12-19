@@ -142,6 +142,11 @@
   --gradient-kpi-red: linear-gradient(135deg, #EF4444, #F97316);
   --gradient-kpi-purple: linear-gradient(135deg, #7C3AED, #A855F7);
 
+  /* 主内容壳宽度（面包屑与内容列共用，避免宽屏左缘错位） */
+  --app-shell-max-width: 1380px;
+  --app-shell-max-width-1440: 1320px;
+  --app-shell-max-width-1680: 1280px;
+
   /* 圆角 / 间距 / 阴影 */
   --radius-pill: 999px;
   --radius-xl: 16px;

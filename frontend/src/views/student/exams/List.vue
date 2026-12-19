@@ -4,7 +4,7 @@
       <section class="workbench-header student-exams-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1>考试任务流</h1>
+            <h1>考试任务</h1>
           </div>
           <div class="student-exams-header__stats">
             <AppMetaChip :value="String(p.total.value)" label="任务总数" />
@@ -13,12 +13,12 @@
         </div>
       </section>
 
-      <AppToolbarCard class="exams-toolbar-card">
-        <div class="toolbar-search app-search-field">
-          <span class="material-symbols-outlined">search</span>
-          <el-input :model-value="filterText('keyword')" placeholder="搜索考试标题或班级" clearable @input="onKeywordInput" />
-        </div>
-        <div class="toolbar-filters">
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <div class="toolbar-search app-search-field">
+            <span class="material-symbols-outlined">search</span>
+            <el-input :model-value="filterText('keyword')" placeholder="搜索考试标题或班级" clearable @input="onKeywordInput" />
+          </div>
           <el-select class="app-filter-field" :model-value="filterText('stage')" clearable placeholder="全部阶段" @change="onStageChange">
             <el-option label="可参加" value="start" />
             <el-option label="进行中" value="resume" />
@@ -30,8 +30,8 @@
             <el-option label="标题" value="title" />
             <el-option label="创建时间" value="createdAt" />
           </el-select>
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
-        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </AppToolbarCard>
     </div>
 
@@ -268,21 +268,10 @@ onMounted(loadExams)
   gap: 16px;
 }
 
-.student-exams-page h1 {
-  margin: 0;
-  color: #191c22;
-}
-
 .student-exams-page p {
   margin: 6px 0 0;
   color: #414753;
   max-width: 760px;
-}
-
-.exams-toolbar-card {
-  border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(193, 198, 214, 0.45);
 }
 
 .student-exams-header__stats {
@@ -291,36 +280,6 @@ onMounted(loadExams)
   justify-content: flex-end;
   gap: 8px;
 }
-
-.exams-toolbar-card {
-  padding: 12px 14px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.toolbar-search {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-  padding: 0 var(--space-3);
-}
-
-.toolbar-search :deep(.el-input__wrapper) {
-  background: transparent;
-}
-
-.toolbar-filters {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: nowrap;
-  gap: var(--space-3);
-}
-
 
 .exam-card__head {
   display: contents;
@@ -423,12 +382,4 @@ onMounted(loadExams)
   }
 }
 
-@media (max-width: 768px) {
-  .exams-toolbar-card,
-  .toolbar-filters {
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-}
 </style>

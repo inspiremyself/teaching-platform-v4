@@ -4,7 +4,7 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <div class="scores-header__title-row">
-            <h1 class="scores-hero__title">我的成绩</h1>
+            <h1>成绩反馈</h1>
           </div>
         </div>
         <div class="workbench-header__actions scores-hero__actions">
@@ -88,16 +88,15 @@
 
         <div class="workspace-grid">
           <section class="workspace-main">
-            <el-card class="scores-card" shadow="never">
-              <template #header>
-                <div class="card-header-row card-header-row--tight">
-                  <div>
-                    <span class="section-title">成绩构成与分组表现</span>
-                    <p>按实验、作业、考试分组查看当前均分和最近记录。</p>
-                  </div>
-                  <div class="header-meta">共 {{ recentRecords.length }} 条已评分记录</div>
+            <!-- D7 / U2：外层去卡片外观，避免 AppTableCard 卡中卡与双缩进 -->
+            <section class="scores-card">
+              <div class="card-header-row card-header-row--tight">
+                <div>
+                  <span class="section-title">成绩构成与分组表现</span>
+                  <p>按实验、作业、考试分组查看当前均分和最近记录。</p>
                 </div>
-              </template>
+                <div class="header-meta">共 {{ recentRecords.length }} 条已评分记录</div>
+              </div>
 
               <div v-if="groupSections.length" class="group-section-list">
                 <section v-for="section in groupSections" :key="section.businessType" class="group-section">
@@ -142,17 +141,15 @@
               </div>
 
               <AppEmptyState v-else description="暂无分组表现数据" />
-            </el-card>
+            </section>
 
-            <el-card class="scores-card" shadow="never">
-              <template #header>
-                <div class="card-header-row card-header-row--tight">
-                  <div>
-                    <span class="section-title">最近评分动态</span>
-                    <p>按最近评分时间回看最新成绩变化。</p>
-                  </div>
+            <section class="scores-card">
+              <div class="card-header-row card-header-row--tight">
+                <div>
+                  <span class="section-title">最近评分动态</span>
+                  <p>按最近评分时间回看最新成绩变化。</p>
                 </div>
-              </template>
+              </div>
 
               <AppTableCard v-if="recentHighlights.length">
                 <template #header><h2>评分记录明细</h2></template>
@@ -176,19 +173,17 @@
               </AppTableCard>
 
               <AppEmptyState v-else description="暂无最近评分记录" />
-            </el-card>
+            </section>
           </section>
 
           <aside class="workspace-side">
-            <el-card id="feedback-panel" class="scores-card" shadow="never">
-              <template #header>
-                <div class="card-header-row card-header-row--tight">
-                  <div>
-                    <span class="section-title">反馈说明</span>
-                    <p>提炼教师反馈和系统提示。</p>
-                  </div>
+            <section id="feedback-panel" class="scores-card">
+              <div class="card-header-row card-header-row--tight">
+                <div>
+                  <span class="section-title">反馈说明</span>
+                  <p>提炼教师反馈和系统提示。</p>
                 </div>
-              </template>
+              </div>
 
               <div v-if="feedbackNotes.length" class="feedback-panel">
                 <div class="feedback-hero">
@@ -217,17 +212,15 @@
               </div>
 
               <AppEmptyState v-else description="暂无反馈说明" />
-            </el-card>
+            </section>
 
-            <el-card class="scores-card" shadow="never">
-              <template #header>
-                <div class="card-header-row card-header-row--tight">
-                  <div>
-                    <span class="section-title">成绩解读与下一步</span>
-                    <p>给出当前最值得优先处理的学习方向。</p>
-                  </div>
+            <section class="scores-card">
+              <div class="card-header-row card-header-row--tight">
+                <div>
+                  <span class="section-title">成绩解读与下一步</span>
+                  <p>给出当前最值得优先处理的学习方向。</p>
                 </div>
-              </template>
+              </div>
 
               <AppTableCard>
                 <template #header><h2>改进建议</h2></template>
@@ -241,7 +234,7 @@
                   </el-table-column>
                 </el-table>
               </AppTableCard>
-            </el-card>
+            </section>
           </aside>
         </div>
       </template>
@@ -294,13 +287,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
   color: var(--color-brand-teacher);
-}
-.scores-hero__title {
-  margin: 10px 0 0;
-  font-size: var(--font-size-4xl);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-bold);
-  color: #191c22;
 }
 .scores-hero__subtitle {
   margin: 12px 0 0;
@@ -504,10 +490,11 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   flex-direction: column;
   gap: var(--space-4);
 }
+/* D7 / U2：外层不再绘制卡片边框 / 阴影 / 圆角，内部 AppTableCard 独占表格卡外观 */
 .scores-card {
-  border: 1px solid rgba(193, 198, 214, 0.45);
-  border-radius: 16px;
-  box-shadow: 0 18px 40px rgba(25, 28, 34, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 .card-header-row {
   display: flex;
@@ -537,20 +524,19 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .group-section-list {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-4);
 }
+/* D7：父级已提供间距，嵌套分组块不再自带 border / background / radius / 横向 padding */
 .group-section {
-  padding: 20px;
-  border-radius: 16px;
-  background: #fbfdff;
-  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 .group-section__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: var(--space-4);
 }
 .group-section__title-wrap {
   display: flex;
@@ -753,13 +739,11 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   flex-direction: column;
   gap: 18px;
 }
+/* D7：嵌套内容块只靠 gap 分隔，不再自带 border / background / radius / 横向 padding */
 .feedback-hero {
   display: flex;
-  gap: 14px;
+  gap: var(--space-3);
   align-items: flex-start;
-  padding: 18px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--color-brand-teacher-soft), #ecfeff);
 }
 .feedback-hero__avatar {
   width: 46px;
@@ -866,14 +850,9 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 @media (max-width: 640px) {
   .scores-hero,
   .overall-card,
-  .metric-card,
-  .group-section {
-    padding: 20px;
-    border-radius: 16px;
-  }
-
-  .scores-hero__title {
-    font-size: var(--font-size-3xl);
+  .metric-card {
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
   }
 
   .overall-card__value {
@@ -883,10 +862,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 /* Student score refactor overrides */
 .scores-page {
   gap: 16px;
-}
-.scores-hero__title {
-  margin: 0;
-  font-size: var(--font-size-2xl);
 }
 .scores-hero__subtitle {
   display: none;
@@ -903,10 +878,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   gap: 6px;
 }
 .overall-card,
-.metric-card,
-.scores-card,
-.group-section,
-.feedback-hero {
+.metric-card {
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
 }
@@ -966,10 +938,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .metric-stack--compact {
   gap: 10px;
 }
-.metric-card,
-.group-section,
-.feedback-hero {
-  padding: 14px;
+.metric-card {
+  padding: var(--space-3);
 }
 .overview-grid--dense {
   grid-template-columns: minmax(0, 1fr) minmax(260px, 0.82fr);
@@ -1149,9 +1119,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .workspace-side {
   gap: var(--space-4);
 }
-.scores-card {
-  border-radius: 12px;
-}
 .card-header-row p {
   margin: 4px 0 0;
   font-size: var(--font-size-sm);
@@ -1165,10 +1132,6 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .group-section-list {
   gap: 10px;
-}
-.group-section {
-  padding: 10px;
-  border-radius: 12px;
 }
 .group-section__header {
   gap: 10px;
@@ -1216,9 +1179,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   gap: 6px;
 }
 .feedback-hero {
-  gap: 10px;
-  padding: 10px;
-  border-radius: 12px;
+  gap: var(--space-2);
 }
 .feedback-hero__avatar {
   width: 32px;

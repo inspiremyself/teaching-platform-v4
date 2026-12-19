@@ -1,22 +1,26 @@
 <template>
   <div class="answers-wall-page">
-    <section class="answers-wall-header">
-      <div class="answers-wall-header__top">
-        <div>
-          <h1>{{ wall?.title || '子题答案墙' }}</h1>
-          <p>
-            {{ wall?.labTitle || '' }}
-            <template v-if="wall"> · 第{{ wall.stepNo }}题</template>
-          </p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>{{ wall?.title || '子题答案墙' }}</h1>
+            <p>
+              {{ wall?.labTitle || '' }}
+              <template v-if="wall"> · 第{{ wall.stepNo }}题</template>
+            </p>
+          </div>
+          <div class="workbench-header__actions">
+            <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+              <el-option label="学生姓名" value="studentName" />
+              <el-option label="学号" value="studentNo" />
+            </el-select>
+            <el-button type="primary" :loading="loading" @click="fetchWall">刷新</el-button>
+          </div>
         </div>
-        <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-          <el-option label="学生姓名" value="studentName" />
-          <el-option label="学号" value="studentNo" />
-        </el-select>
-        <el-button type="primary" :loading="loading" @click="fetchWall">刷新</el-button>
-      </div>
-      <p v-if="wall?.content" class="answers-wall-prompt">{{ wall.content }}</p>
-    </section>
+        <p v-if="wall?.content" class="answers-wall-prompt">{{ wall.content }}</p>
+      </section>
+    </div>
 
     <section v-loading="loading" class="answers-wall-list">
       <template v-if="p.rows.value.length">
@@ -55,12 +59,13 @@
 
 <script setup lang="ts">
 import { SUBMISSION_STATUS } from '@/types/enums';
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import { usePagedList } from '@/composables/usePagedList';
 import { useRoute } from 'vue-router';
+import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
 import { getTeacherLabItemAnswers } from '@/api/labs';
 import LabAnswerImageGallery from '@/components/lab/LabAnswerImageGallery.vue';
 import type { LabItemAnswerWall, LabItemAnswerWallEntry, LabReportStatus } from '@/types/lab';
@@ -76,6 +81,7 @@ const p = usePagedList<LabItemAnswerWallEntry>({
   fetch: async query => {
     const data = await getTeacherLabItemAnswers(labId(), itemId());
     wall.value = data;
+    setBreadcrumbLabel(route, data.title || '子题答案墙');
     const field = query.sortBy === 'studentNo' ? 'studentNo' : 'studentName';
     const direction = query.sortDir === 'asc' ? 1 : -1;
     const sorted = [...data.answers].sort((left, right) =>
@@ -111,6 +117,7 @@ const statusTone = (status?: LabReportStatus | null) => (status ? statusOf(statu
 onMounted(() => {
   void fetchWall();
 });
+onUnmounted(() => clearBreadcrumbLabel(route));
 </script>
 
 <style scoped>
@@ -118,21 +125,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-}
-
-.answers-wall-header__top {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  align-items: flex-start;
-}
-
-.answers-wall-header h1 {
-  margin: 0 0 var(--space-2); }
-
-.answers-wall-header p {
-  margin: 0;
-  color: var(--color-text-muted);
 }
 
 .answers-wall-prompt {

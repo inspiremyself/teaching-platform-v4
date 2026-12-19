@@ -3,7 +3,7 @@
     <section class="workbench-header analysis-header analysis-header--refactored sticky-page-header">
       <div class="workbench-header__top">
         <div class="workbench-header__main">
-          <h1>成绩分析与统计</h1>
+          <h1>分析报表</h1>
           <p>查看当前教学活动在班级、任务类型与趋势维度的真实分析数据。</p>
         </div>
         <div class="workbench-header__actions">
@@ -276,11 +276,6 @@ onMounted(loadAnalysis);
 
 .analysis-header--refactored {
   align-items: stretch;
-}
-
-.analysis-header h1 {
-  margin: 0;
-  color: var(--color-text-primary);
 }
 
 .analysis-header p {

@@ -39,9 +39,9 @@ const items = computed(() =>
   flex: none;
   align-items: center;
   gap: 6px;
-  /* 与 .main-content__shell 同宽并居中，避免宽屏下面包屑与内容列错位 */
+  /* 与 .main-content__shell 共用 token，避免宽屏下面包屑与内容列错位 */
   width: 100%;
-  max-width: 1380px;
+  max-width: var(--app-shell-max-width);
   margin: 0 auto;
   height: 42px;
   font-size: var(--font-size-lg);
@@ -71,6 +71,18 @@ const items = computed(() =>
 
 .app-breadcrumb__text[aria-current='page'] {
   color: #0f172a;
+}
+
+@media (min-width: 1440px) {
+  .app-breadcrumb {
+    max-width: var(--app-shell-max-width-1440);
+  }
+}
+
+@media (min-width: 1680px) {
+  .app-breadcrumb {
+    max-width: var(--app-shell-max-width-1680);
+  }
 }
 
 @media (max-width: 899px) {

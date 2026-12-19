@@ -244,11 +244,11 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px 18px;
+  padding: var(--space-4);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow-md);
 }
 
 .workbench-header__top {
@@ -422,7 +422,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .workbench-search .material-symbols-outlined {
   color: var(--color-text-placeholder);
-  font-size: 18px;
+  font-size: var(--font-size-base);
 }
 
 .workbench-search .el-input {
@@ -661,7 +661,9 @@ h1, h2, h3, h4, h5, h6 {
   gap: var(--space-3);
 }
 
-/* ===== Material Symbols 图标 ===== */
+/* ===== Material Symbols 图标 =====
+ * D8 图标例外：24px 不在字号阶梯内，由 designTokens.spec.ts 的 ICON_BLOCK_SELECTORS 点名豁免；
+ * 其余文本字号一律 var(--font-size-*)。 */
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
   font-weight: normal;

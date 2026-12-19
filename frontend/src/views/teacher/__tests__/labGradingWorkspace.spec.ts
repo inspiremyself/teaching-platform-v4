@@ -27,7 +27,7 @@ describe('实验结果三栏工作区', () => {
 
   it('学生 ID 与实验标题取详情而非队列 VM', () => {
     expect(source).toContain('detail.value?.studentId');
-    expect(source).toContain('detail.value.labTitle');
+    expect(source).toMatch(/detail\.value\??\.labTitle/);
     expect(source).not.toContain('QueueItemVM.studentId');
   });
 

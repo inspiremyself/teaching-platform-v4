@@ -1,23 +1,25 @@
 <template>
   <div class="blank-batch-page">
-    <section class="blank-batch-header sticky-page-header">
-      <div class="blank-batch-header__top">
-        <div>
-          <h1>填空题重判总览</h1>
-          <p>集中展示全部填空题的答案分布与可接受答案，支持逐题刷新、重判与跳转。</p>
+    <div class="sticky-page-head sticky-page-header">
+      <section class="workbench-header">
+        <div class="workbench-header__top">
+          <div class="workbench-header__main">
+            <h1>批量重判</h1>
+            <p>集中展示全部填空题的答案分布与可接受答案，支持逐题刷新、重判与跳转。</p>
+          </div>
+          <div class="workbench-header__actions blank-batch-actions">
+            <el-button plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
+            <el-button plain :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
+            <el-button plain @click="goDetail()">回到详细重判</el-button>
+            <el-button type="primary" :loading="loadingOverview" @click="refreshAllDistributions">刷新全部</el-button>
+          </div>
         </div>
-        <div class="blank-batch-actions">
-          <el-button plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
-          <el-button plain :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
-          <el-button plain @click="goDetail()">回到详细重判</el-button>
-          <el-button type="primary" :loading="loadingOverview" @click="refreshAllDistributions">刷新全部</el-button>
+        <div class="workbench-meta">
+          <span class="workbench-meta__item blank-batch-chip"><strong>{{ blankItems.length }}</strong> 个填空题项</span>
+          <span class="workbench-meta__item blank-batch-chip blank-batch-chip--accent">{{ loadedDistributionCount }}/{{ blankItems.length }} 已加载</span>
         </div>
-      </div>
-      <div class="blank-batch-meta">
-        <span class="blank-batch-chip"><strong>{{ blankItems.length }}</strong> 个填空题项</span>
-        <span class="blank-batch-chip blank-batch-chip--accent">{{ loadedDistributionCount }}/{{ blankItems.length }} 已加载</span>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <section class="blank-batch-panel">
       <el-table
@@ -270,7 +272,6 @@ initialize();
   gap: var(--space-4);
 }
 
-.blank-batch-header,
 .blank-batch-panel {
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
@@ -278,33 +279,10 @@ initialize();
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
 }
 
-.blank-batch-header {
-  padding: var(--space-4) var(--space-5) var(--space-4);
-  background: linear-gradient(180deg, rgba(236, 254, 255, 0.82), rgba(255, 255, 255, 0.98));
-}
-
 .blank-batch-question-link {
   border: none;
   background: transparent;
   cursor: pointer;
-}
-
-.blank-batch-header__top {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  align-items: flex-start;
-  margin-top: var(--space-3);
-}
-
-.blank-batch-header h1 {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-family: 'DM Sans', sans-serif;}
-
-.blank-batch-header p {
-  color: var(--color-text-muted);
-  line-height: var(--line-height-caption);
 }
 
 .blank-batch-actions,
@@ -396,7 +374,7 @@ initialize();
 }
 
 @media (max-width: 900px) {
-  .blank-batch-header__top {
+  .blank-batch-page .workbench-header__top {
     flex-direction: column;
   }
 

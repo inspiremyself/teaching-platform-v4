@@ -12,10 +12,11 @@
 }
 
 /* ===== 卡片骨架 ===== */
+/* 同层级卡片规格（D7 / U2）：1px border + radius-md + padding space-4 */
 .toolbar-card {
-  padding: var(--space-3) 14px;
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
 }
@@ -33,14 +34,52 @@
 
 .toolbar-row {
   display: flex;
-  gap: var(--space-3);
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }
 
+/* ===== 工具条 A 骨架：搜索图标 + 输入框 + 筛选下拉 + 清空操作（全站唯一） ===== */
+.toolbar-search.app-search-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.toolbar-search .material-symbols-outlined {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
+
+.toolbar-search .el-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.toolbar-search .el-input__wrapper {
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .toolbar-row {
+    gap: var(--space-2);
+  }
+
+  .toolbar-search.app-search-field {
+    min-width: 100%;
+  }
+}
+
+/* 表格卡（D7 / U2）：左右 space-4；内部表格由 global.css 去 border/radius */
 .table-card {
   padding: 0 var(--space-4) var(--space-2);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
   overflow: hidden;
@@ -66,7 +105,7 @@
 .state-card {
   padding: var(--space-6);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
 }
@@ -104,8 +143,9 @@
   }
 }
 
+/* 表头横向 padding 必须为 0（D7 / U2）：卡片已提供左右 space-4，禁止二次缩进 */
 .app-table-card__header {
-  padding: 14px 0;
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -113,7 +153,7 @@
 .app-section-card {
   padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
 }
@@ -193,7 +233,8 @@
   --el-tag-border-color: var(--color-danger-soft);
 }
 
-/* ===== 图标尺寸（PRD D17：18 / 24 固定，不参与归一） ===== */
+/* ===== 图标尺寸例外（D8 / PRD D17：18 / 24 固定，不参与字号归一；designTokens.spec.ts ICON_BLOCK_SELECTORS 点名豁免） =====
+ * 文本字号一律用 var(--font-size-*)；此处仅 Material Symbols 图标块保留 18/24px 字面量。 */
 .app-icon--sm {
   font-size: 18px;
 }

@@ -138,7 +138,8 @@ describe('教师问卷编辑器约束', () => {
 
   it('编辑器模式化标题、唯一只读来源与按钮精简', () => {
     const editor = source('../SurveyEditor.vue');
-    expect(editor).toContain("isNew ? '新建问卷' : viewing ? '查看问卷' : '编辑问卷'");
+    expect(editor).toContain("resolveBreadcrumbTrail(route, undefined, '')");
+    expect(editor).toContain('<h1>{{ pageTitle }}</h1>');
     expect(editor).toContain("const viewing = computed(() => route.query.mode === 'view');");
     expect(editor).not.toContain('>返回列表</el-button>');
     expect(editor).toContain('v-if="!viewing && !closed"');
@@ -275,7 +276,7 @@ describe('教师问卷编辑器约束', () => {
     }
 
     const editor = source('../SurveyEditor.vue');
-    expect(editor).toContain('<h1 class="text-page-title">');
+    expect(editor).toContain('<h1>{{ pageTitle }}</h1>');
     expect(editor).toContain('font-size: var(--font-size-sm)');
 
     const question = source('../components/survey/SurveyQuestionEditor.vue');
@@ -288,7 +289,7 @@ describe('教师问卷编辑器约束', () => {
     expect(tokens).toContain('--font-size-base: 18px;');
     expect(globalStyles).not.toContain('survey-editor');
     const surveyDetail = source('../../student/SurveyDetail.vue');
-    expect(surveyDetail).toContain('<h1 class="text-page-title">');
+    expect(surveyDetail).toContain('<h1>{{ pageTitle }}</h1>');
   });
 
   it('编辑器章节区与答卷明细布局按规范内收', () => {

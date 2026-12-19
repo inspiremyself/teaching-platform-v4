@@ -47,13 +47,15 @@ describe('详情页顶部汇总头统一 sticky', () => {
     expect(workspace).toContain('workbench-header sticky-page-header')
 
     const results = source('../teacher/exams/Results.vue')
-    expect(results).toContain('submission-context-card sticky-page-header')
+    expect(results).toContain('class="sticky-page-head sticky-page-header"')
+    expect(results).toContain('<h1>{{ detail.studentName }}</h1>')
+    expect(results).not.toContain('submission-context-card')
     expect(results).not.toContain('position: sticky')
 
     expect(source('../teacher/LabReportDetail.vue')).toContain('detail-summary-grid sticky-page-header')
     expect(source('../teacher/HomeworkSubmissions.vue')).toContain('grade-dialog__identity-grid sticky-page-header')
-    expect(source('../teacher/LabGradingWorkspace.vue')).toContain('lab-context-card sticky-page-header')
-    expect(source('../teacher/LabReportBatchGrade.vue')).toContain('batch-grade-panel__header sticky-page-header')
+    expect(source('../teacher/LabGradingWorkspace.vue')).toContain('class="sticky-page-head sticky-page-header"')
+    expect(source('../teacher/LabReportBatchGrade.vue')).toContain('class="sticky-page-head sticky-page-header"')
 
     const shell = source('../teacher/components/workbench/WorkbenchShell.vue')
     expect(shell).toContain('withDefaults(')
@@ -62,14 +64,36 @@ describe('详情页顶部汇总头统一 sticky', () => {
     expect(source('../teacher/LabSubmissionOverview.vue')).toContain('sticky-header')
 
     expect(source('../teacher/Analysis.vue')).toContain('analysis-header--refactored sticky-page-header')
-    expect(source('../teacher/LabBlankRegrade.vue')).toContain('blank-regrade-header sticky-page-header')
-    expect(source('../teacher/LabBlankRegradeBatch.vue')).toContain('blank-batch-header sticky-page-header')
+    expect(source('../teacher/LabBlankRegrade.vue')).toContain('class="sticky-page-head sticky-page-header"')
+    expect(source('../teacher/LabBlankRegradeBatch.vue')).toContain('class="sticky-page-head sticky-page-header"')
 
     const report = source('../teacher/LabReportViewPage.vue')
-    expect(report).toContain('lab-report-head sticky-page-header')
-    expect(report.indexOf('class="lab-report-header"')).toBeLessThan(
+    expect(report).toContain('class="sticky-page-head sticky-page-header"')
+    expect(report.indexOf('class="workbench-header__main lab-report-header"')).toBeLessThan(
       report.indexOf('class="lab-report-sheet workbench-panel"'),
     )
+  })
+
+  it('8 个自绘页头迁移到 sticky-page-head > workbench-header > workbench-header__main h1', () => {
+    const pages: ReadonlyArray<readonly [string, string]> = [
+      ['../teacher/LabBlankRegrade.vue', 'blank-regrade-header'],
+      ['../teacher/LabBlankRegradeBatch.vue', 'blank-batch-header'],
+      ['../teacher/LabReportViewPage.vue', 'lab-report-head'],
+      ['../teacher/LabGradingWorkspace.vue', 'lab-context-card'],
+      ['../teacher/StudentLabSubmissions.vue', 'student-submissions-header'],
+      ['../teacher/LabItemAnswersWall.vue', 'answers-wall-header'],
+      ['../teacher/LabReportBatchGrade.vue', 'batch-grade-panel__header'],
+      ['../teacher/exams/Results.vue', 'submission-context-card'],
+    ]
+    for (const [file, oldClass] of pages) {
+      const text = source(file)
+      expect(text, file).toContain('class="sticky-page-head sticky-page-header"')
+      expect(text, file).toContain('class="workbench-header"')
+      expect(text, file).toContain('class="workbench-header__main')
+      expect(text, file).toMatch(/<h1[^>]*>/)
+      expect(text, file).not.toMatch(new RegExp(`\\b${oldClass}\\b`))
+      expect(text, file).not.toContain('box-shadow: 0 8px 24px')
+    }
   })
 
   it('校管端 2 页挂载统一类', () => {
@@ -121,7 +145,7 @@ describe('列表页顶部头与冗余收敛', () => {
       expect(text).not.toContain(`${header} sticky-page-header`)
       expect(text.indexOf('sticky-page-head')).toBeLessThan(text.indexOf('AppToolbarCard'))
     }
-    expect(source('../teacher/StudentLabSubmissions.vue')).toContain('student-submissions-header sticky-page-header')
+    expect(source('../teacher/StudentLabSubmissions.vue')).toContain('class="sticky-page-head sticky-page-header"')
     expect(source('../teacher/components/ContentBrowsePanel.vue')).not.toContain('sticky-page-header')
     expect(source('../admin/components/PlatformContentPanel.vue')).not.toContain('sticky-page-header')
   })
@@ -190,9 +214,8 @@ describe('列表页顶部头与冗余收敛', () => {
     }
   })
 
-  it('8 个排除页不新增 sticky 整块', () => {
+  it('7 个排除页不新增 sticky 整块，学生实验提交页已迁共享骨架', () => {
     for (const file of [
-      '../teacher/StudentLabSubmissions.vue',
       '../teacher/components/ContentBrowsePanel.vue',
       '../admin/components/PlatformContentPanel.vue',
       '../student/Dashboard.vue',
@@ -203,6 +226,6 @@ describe('列表页顶部头与冗余收敛', () => {
     ]) {
       expect(source(file)).not.toMatch(/sticky-page-head(?!er)/)
     }
-    expect(source('../teacher/StudentLabSubmissions.vue')).toContain('student-submissions-header sticky-page-header')
+    expect(source('../teacher/StudentLabSubmissions.vue')).toContain('class="sticky-page-head sticky-page-header"')
   })
 })

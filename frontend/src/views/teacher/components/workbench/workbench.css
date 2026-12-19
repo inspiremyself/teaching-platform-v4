@@ -12,40 +12,6 @@
   --wb-blue-soft: var(--color-status-closed-soft);
 }
 
-.workbench-toolbar__main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
-}
-
-.workbench-toolbar__search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 260px;
-  min-width: 220px;
-}
-
-.workbench-toolbar__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.workbench-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 140px;
-}
-
-.workbench-filter label {
-  color: var(--wb-muted);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
 .workbench-toolbar__meta {
   display: flex;
   flex-wrap: wrap;
@@ -170,34 +136,6 @@
 .status-pill--closed { background: var(--wb-blue-soft); color: var(--wb-blue); }
 .status-pill--warning { background: var(--wb-warning-soft); color: var(--wb-warning); }
 
-.action-button {
-  min-height: var(--control-height-md);
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-size: var(--font-size-base);
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.action-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* 尺寸变体：仅覆盖尺寸，不覆盖 tone 色板与 border；供原 ExamListPanel 等 40px 按钮使用 */
-.action-button--roomy {
-  min-height: var(--control-height-lg);
-  padding: 10px 12px;
-  border-radius: 16px;
-  font-size: var(--font-size-base);
-}
-
-.action-button--ghost { background: #f8fafc; border-color: var(--wb-border); color: #475569; }
-.action-button--success { background: var(--wb-primary-soft); color: var(--wb-primary); }
-.action-button--warning { background: var(--wb-warning-soft); color: var(--wb-warning); }
-.action-button--primary { background: var(--wb-primary); color: #fff; }
 
 .grading-workspace .workbench-header__meta {
   width: 100%;

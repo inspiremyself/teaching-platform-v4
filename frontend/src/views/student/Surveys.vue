@@ -12,18 +12,18 @@
           </div>
         </div>
       </section>
-      <AppToolbarCard class="student-surveys-toolbar-card">
-        <div class="toolbar-search app-search-field">
-          <span class="material-symbols-outlined">search</span>
-          <el-input :model-value="keyword" placeholder="搜索问卷标题" clearable @input="onKeywordInput" />
-        </div>
-        <div class="toolbar-filters">
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <div class="toolbar-search app-search-field">
+            <span class="material-symbols-outlined">search</span>
+            <el-input :model-value="keyword" placeholder="搜索问卷标题" clearable @input="onKeywordInput" />
+          </div>
           <el-select class="app-filter-field" :model-value="statusFilter" clearable placeholder="全部状态" @change="onStatusChange">
             <el-option label="全部状态" value="" />
             <el-option v-for="option in statusOptions" :key="option.value" :label="option.label" :value="option.value" />
           </el-select>
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
-        <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
       </AppToolbarCard>
     </div>
 
@@ -170,43 +170,7 @@ onMounted(fetchData);
 </script>
 
 <style scoped>
-.student-surveys-toolbar-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.toolbar-search {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-}
-
-.toolbar-search :deep(.el-input__wrapper) {
-  background: transparent;
-}
-
-.toolbar-filters {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: nowrap;
-  gap: var(--space-3);
-}
-
 .student-surveys__error {
   padding: var(--space-5);
-}
-
-@media (max-width: 768px) {
-  .student-surveys-toolbar-card,
-  .toolbar-filters {
-    flex-wrap: wrap;
-  }
 }
 </style>

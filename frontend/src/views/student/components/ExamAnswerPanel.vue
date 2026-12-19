@@ -428,7 +428,8 @@
 
 <script setup lang="ts">
 import { computed, inject, onUnmounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
 import { ExamDetailKey } from '@/composables/useExamDetail';
 import ExamOptionReview from '@/components/exam/ExamOptionReview.vue';
 import { formatShortDateTime } from '@/utils/format';
@@ -437,6 +438,8 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 /** 结果态三态展示映射：tone 由 composable 判定，此处只做图标/文案/导航类名的呈现转换 */
 type ResultTone = 'correct' | 'wrong' | 'manual' | 'none';
 const router = useRouter();
+const route = useRoute();
+watch(detail, value => setBreadcrumbLabel(route, value?.title ?? '考试详情'), { immediate: true });
 const resultMapOpen = ref(false);
 const takingMapOpen = ref(false);
 const integritySummary = computed(() => {
@@ -482,7 +485,10 @@ function syncMapKeydown() {
 }
 watch(resultMapOpen, syncMapKeydown);
 watch(takingMapOpen, syncMapKeydown);
-onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
+onUnmounted(() => {
+  document.removeEventListener('keydown', closeMapOnEscape);
+  clearBreadcrumbLabel(route);
+});
 </script>
 
 <style scoped>
@@ -658,13 +664,6 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
   letter-spacing: var(--letter-spacing-caps);
   color: var(--color-brand-teacher);
   font-weight: 700;
-}
-
-.intro-card h1,
-.taking-header h1,
-.result-header h1 {
-  margin: 8px 0 0;
-  color: #191c22;
 }
 
 .intro-card p,
@@ -1248,7 +1247,7 @@ onUnmounted(() => document.removeEventListener('keydown', closeMapOnEscape));
 }
 
 .result-status-badge .material-symbols-outlined {
-  font-size: 18px;
+  font-size: var(--font-size-base);
 }
 
 .result-status-badge--correct {

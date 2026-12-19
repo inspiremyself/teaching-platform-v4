@@ -31,6 +31,18 @@ const workbenchFilterPages = [
   '../teacher/components/ExamListPanel.vue',
 ]
 
+const aSkeletonPages = [
+  '../student/Labs.vue',
+  '../student/Homeworks.vue',
+  '../student/exams/List.vue',
+  '../student/Materials.vue',
+  '../student/Surveys.vue',
+  '../teacher/components/HomeworkListPanel.vue',
+  '../teacher/components/LabListPanel.vue',
+  '../teacher/components/ExamListPanel.vue',
+  '../teacher/Surveys.vue',
+]
+
 const countedPages = [
   '../student/Labs.vue',
   '../student/Homeworks.vue',
@@ -50,25 +62,46 @@ describe('筛选区统一与滚动露出修复', () => {
 
   it('校管 6 页共享弹性搜索框与下拉框', () => {
     const css = source('../../assets/layout.css')
+    expect(css).toContain('.toolbar-row {')
+    expect(css).toContain('.toolbar-search.app-search-field {')
+    expect(css).toContain('.toolbar-search .material-symbols-outlined {')
     expect(css).toContain('.app-search-field {\n  flex: 2 1 240px;\n  min-width: 240px;\n  width: auto;')
     expect(css).toContain('.app-filter-field,\n.app-filter-field--md,\n.app-filter-field--wide {\n  flex: 1 1 140px;\n  min-width: 140px;\n  width: auto;\n}')
     expect(css).not.toContain('width: 260px;')
+    expect(css).toContain('@media (max-width: 768px)')
   })
 
-  it('9 个自定义搜索页统一共享筛选类', () => {
+  it('9 个自定义搜索页统一 A 骨架，B/C 自绘类不残留', () => {
     for (const page of customSearchPages) {
       const code = source(page)
-      const filterClass = workbenchFilterPages.includes(page) ? 'workbench-filter' : 'app-filter-field'
       expect(code, page).toContain('app-search-field')
-      expect(code, page).toContain(filterClass)
+      expect(code, page).toContain('app-filter-field')
       expect(code, page).not.toContain('flex: 0 0 260px;')
       expect(code, page).not.toContain('width: 140px;')
       expect(code, page).not.toContain('min-width: 280px')
     }
 
-    const global = source('../../assets/global.css')
-    expect(global).toContain('.workbench-filter {\n  display: flex;\n  flex: 1 1 140px;')
-    expect(global).toContain('.workbench-filter .el-select {\n  width: 100%;\n}')
+    for (const page of aSkeletonPages) {
+      const code = source(page)
+      expect(code, page).toContain('class="toolbar-row"')
+      expect(code, page).toContain('class="toolbar-search app-search-field"')
+      expect(code, page).not.toContain('class="toolbar-filters"')
+      expect(code, page).not.toContain('workbench-toolbar__main')
+      expect(code, page).not.toContain('workbench-toolbar__search')
+      expect(code, page).not.toContain('workbench-toolbar__filters')
+      expect(code, page).not.toMatch(/\.toolbar-search\s*\{/)
+      expect(code, page).not.toMatch(/\.toolbar-filters\s*\{/)
+      expect(code, page).not.toMatch(/\.workbench-filter\s*\{/)
+    }
+
+    const shell = source('../teacher/components/workbench/WorkbenchShell.vue')
+    expect(shell).toContain('<AppToolbarCard')
+    expect(shell).not.toContain('class="workbench-toolbar"')
+    const workbenchCss = source('../teacher/components/workbench/workbench.css')
+    expect(workbenchCss).not.toContain('.workbench-filter')
+    expect(workbenchCss).not.toContain('.workbench-toolbar__main')
+    expect(workbenchCss).not.toContain('.workbench-toolbar__search')
+    expect(workbenchCss).not.toContain('.workbench-toolbar__filters')
   })
 
   it('筛选区不再显示结果条数，分页器仍显示总数', () => {

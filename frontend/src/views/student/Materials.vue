@@ -4,7 +4,7 @@
       <section class="workbench-header student-materials-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1>课程资料工作区</h1>
+            <h1>课程资料</h1>
             <p>优先查看最新更新、按类别快速筛选，并在同一页面完成资料判断与下载。</p>
           </div>
         </div>
@@ -17,24 +17,21 @@
         </div>
       </section>
 
-      <AppToolbarCard class="student-materials-toolbar">
-        <div class="student-materials-toolbar__main">
-          <div class="student-materials-search app-search-field">
-            <span class="material-symbols-outlined">filter_list</span>
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <div class="toolbar-search app-search-field">
+            <span class="material-symbols-outlined">search</span>
             <el-input :model-value="filterText('keyword')" placeholder="按资料名称、类别或说明筛选" clearable @input="onKeywordInput" />
           </div>
-
-          <div class="student-materials-toolbar__filters">
-            <el-select class="app-filter-field" :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
-              <el-option label="全部类别" value="" />
-              <el-option v-for="category in categoryOptions" :key="category" :label="category" :value="category" />
-            </el-select>
-            <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-              <el-option label="编号" value="id" />
-              <el-option label="标题" value="title" />
-              <el-option label="创建时间" value="createdAt" />
-            </el-select>
-          </div>
+          <el-select class="app-filter-field" :model-value="filterText('category')" placeholder="全部类别" clearable @change="onCategoryChange">
+            <el-option label="全部类别" value="" />
+            <el-option v-for="category in categoryOptions" :key="category" :label="category" :value="category" />
+          </el-select>
+          <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="编号" value="id" />
+            <el-option label="标题" value="title" />
+            <el-option label="创建时间" value="createdAt" />
+          </el-select>
           <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
       </AppToolbarCard>
@@ -47,7 +44,13 @@
     </section>
 
     <section class="student-materials-list" v-loading="loading">
-      <AppTableCard>
+      <!-- D7 / U6：加载失败态与空态、只读态并列可验证；保留 v-loading 与表格空态 -->
+      <AppEmptyState v-if="loadError" tone="error" title="加载失败" description="加载失败，请稍后重试">
+        <template #actions>
+          <el-button link type="primary" @click="fetchData">重新加载</el-button>
+        </template>
+      </AppEmptyState>
+      <AppTableCard v-else>
         <template #header><h2>资料清单</h2></template>
         <el-table :data="p.rows.value" empty-text="暂无匹配资料">
           <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
@@ -109,6 +112,7 @@ import { usePagedList } from '@/composables/usePagedList';
 import { indexWithPage } from '@/utils/tableIndex';
 
 const loading = ref(false);
+const loadError = ref(false);
 const p = usePagedList<MaterialItem>({
   fetch: listMaterials,
   defaultSortBy: 'id',
@@ -178,8 +182,11 @@ const resetFilters = () => {
 
 const fetchData = async () => {
   loading.value = true;
+  loadError.value = false;
   try {
     await p.load();
+  } catch {
+    loadError.value = true;
   } finally {
     loading.value = false;
   }
@@ -196,7 +203,6 @@ onMounted(fetchData);
 }
 
 .student-materials-hero,
-.student-materials-toolbar,
 .materials-summary-card {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -231,9 +237,6 @@ onMounted(fetchData);
   font-family: 'DM Sans', sans-serif;
   color: var(--color-text-primary);
 }
-
-.student-materials-hero h1 {
-  margin-top: 10px;}
 
 .student-materials-hero p,
 .student-materials-hero__panel p,
@@ -271,6 +274,7 @@ onMounted(fetchData);
   border: 1px solid rgba(204, 251, 241, 0.95);
 }
 
+/* D8 图标例外：Material Symbols 24px 不在字号阶梯内，designTokens.spec.ts ICON_BLOCK_SELECTORS 点名豁免 */
 .student-materials-hero__meta-item .material-symbols-outlined {
   font-size: 24px;
 }
@@ -319,7 +323,7 @@ onMounted(fetchData);
   background: var(--color-surface);
 }
 .student-materials-updates__label {
-  color: var(--color-text-muted);
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
 }
 .student-materials-updates__latest {
@@ -338,49 +342,6 @@ onMounted(fetchData);
 
 .material-row-card__icon .material-symbols-outlined {
   font-size: var(--font-size-3xl);
-}
-
-.student-materials-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px 24px;
-  border-radius: 16px;
-}
-
-.student-materials-toolbar__main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.student-materials-search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  box-sizing: border-box;
-  min-height: var(--space-7);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-app);
-}
-
-.student-materials-search .material-symbols-outlined {
-  color: var(--color-text-placeholder);
-}
-
-.student-materials-search :deep(.el-input__wrapper) {
-  background: transparent;
-}
-
-.student-materials-toolbar__filters {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: nowrap;
-  gap: var(--space-3);
 }
 
 .student-materials-summary-grid {
@@ -433,7 +394,7 @@ onMounted(fetchData);
 }
 
 .materials-summary-card__label {
-  color: var(--color-text-muted);
+  color: var(--color-text-primary);
 }
 
 .materials-summary-card__value {
@@ -494,9 +455,9 @@ onMounted(fetchData);
 .material-row-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 12px;
-  color: var(--color-text-muted);
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  color: var(--color-text-primary);
   font-size: var(--font-size-base);
 }
 
@@ -528,8 +489,8 @@ onMounted(fetchData);
 }
 
 .material-row-card__actions :deep(.el-button .material-symbols-outlined) {
-  font-size: 18px;
-  margin-right: 4px;
+  font-size: var(--font-size-base);
+  margin-right: var(--space-1);
 }
 
 .material-row-card__icon--red {
@@ -575,16 +536,10 @@ onMounted(fetchData);
     align-items: stretch;
   }
 
-  .student-materials-toolbar__main,
-  .student-materials-toolbar__filters {
-    flex-wrap: wrap;
-    align-items: center;
-  }
 }
 
 @media (max-width: 768px) {
   .student-materials-hero,
-  .student-materials-toolbar,
   .materials-summary-card {
     padding: 18px;
     border-radius: 16px;

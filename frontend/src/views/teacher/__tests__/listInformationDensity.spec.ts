@@ -68,7 +68,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 说明最多 1 行
       expect(s).toContain('-webkit-line-clamp: 1');
       // 关键字段保留：标题 / 状态 / 提交指标
-      expect(s).toContain('<StatusPill');
+      expect(s).toContain('<AppStatusTag');
       expect(s).toContain('submissionCount');
       expect(s).toContain("提交 {{ row.submissionCount ?? '—' }} · 批改 {{ row.raw.gradedCount ?? '—' }}/{{ row.raw.pendingCount ?? '—' }}");
       expect(s).not.toContain('label="提交概览"');
@@ -101,8 +101,8 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).not.toContain("import { formatDateTime } from '@/utils/format';");
       // 说明最多 1 行
       expect(s).toContain('-webkit-line-clamp: 1');
-      // 关键字段保留：状态 / 真实进度文案
-      expect(s).toContain('<StatusPill');
+      // 关键字段保留：状态（D7：共享 AppStatusTag，不再自绘 StatusPill）/ 真实进度文案
+      expect(s).toContain('<AppStatusTag');
       expect(s).toContain('progressText(row)');
       expect(s).toContain('答卷 ${count} · 可批改');
       expect(s).toContain('答卷 ${count} · 待提交');
@@ -134,8 +134,8 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 进度列只保留题数单行主指标
       expect(s).toContain('{{ row.itemCount ?? 0 }} 题');
       expect(s).not.toContain('updatedLabel(row.raw)');
-      // 关键字段保留：标题 / 状态
-      expect(s).toContain('<StatusPill');
+      // 关键字段保留：标题 / 状态（D7：共享 AppStatusTag，不再自绘 StatusPill）
+      expect(s).toContain('<AppStatusTag');
       // 主操作左对齐
       expect(s).toContain('goBlankRegrade');
       expect(s).toContain('align="left" fixed="right"');
@@ -244,7 +244,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       // 状态不复制：模板中 AppStatusTag 只出现一次
       expect(count(s, /<AppStatusTag/g)).toBe(1);
       // 吸顶头保留
-      expect(s).toContain('student-submissions-header sticky-page-header');
+      expect(s).toContain('class="sticky-page-head sticky-page-header"');
     });
 
     it('LabItemAnswersWall：头行合并身份/状态/得分，答案正文/图片/评语完整展示不截断', () => {
@@ -309,7 +309,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('刷新');
       expect(s).toContain('重判');
       // 吸顶头保留
-      expect(s).toContain('blank-batch-header sticky-page-header');
+      expect(s).toContain('class="sticky-page-head sticky-page-header"');
     });
 
     it('LabBlankRegrade：合并重复身份、移除内部 ID，答案不截断，重判链路保留', () => {
@@ -330,7 +330,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('保存可接受答案');
       expect(s).toContain('批量重判总览');
       // 吸顶头保留
-      expect(s).toContain('blank-regrade-header sticky-page-header');
+      expect(s).toContain('class="sticky-page-head sticky-page-header"');
     });
   });
 
@@ -519,5 +519,50 @@ describe('问卷结果页汇总与逐题子卡', () => {
     expect(blank).toContain('mode="question"');
     expect(blank).toContain('summary-kind="question"');
     expect(blank).toContain('questionQueueItems');
+  });
+});
+
+describe('W6 卡片 / 嵌套块 / 状态空态规格', () => {
+  it('共享卡片与表头规格由 layout.css 单点供给', () => {
+    const layout = read('../../../assets/layout.css');
+    expect(layout).toContain('.table-card {\n  padding: 0 var(--space-4) var(--space-2);');
+    expect(layout).toMatch(/\.table-card\s*\{[^}]*border-radius: var\(--radius-md\);/);
+    expect(layout).toMatch(/\.app-table-card__header\s*\{[^}]*padding: var\(--space-3\) 0;/);
+    expect(layout).not.toMatch(/\.app-table-card__header\s*\{[^}]*padding: 14px 16px;/);
+    expect(layout).toContain('.app-section-card__body {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);');
+  });
+
+  it('AppTableCard 不承载非表格内容：无卡中卡 / 双缩进', () => {
+    const dashboard = read('../../student/Dashboard.vue');
+    expect(dashboard).not.toContain('<el-card class="student-card"');
+    expect(dashboard).toMatch(/\.student-card\s*\{[^}]*display: flex;/);
+    expect(dashboard).not.toMatch(/\.student-card\s*\{[^}]*(border:|box-shadow:)/);
+
+    const scores = read('../../student/components/ScoresPanel.vue');
+    expect(scores).not.toContain('<el-card class="scores-card"');
+    expect(count(scores, '<AppTableCard')).toBe(4);
+    expect(scores).toMatch(/\.group-section\s*\{[^}]*gap: var\(--space-3\);/);
+    expect(scores).not.toMatch(/\.group-section\s*\{[^}]*(border:|background:|border-radius:|padding:)/);
+
+    const questions = read('../Questions.vue');
+    expect(questions).toContain('<template #header>');
+    expect(questions).toContain('<AppStatusTag :tone="healthToneOf(row)"');
+    expect(questions).not.toContain('question-row__health-dot');
+  });
+
+  it('状态 / 空态 / 失败态由共享组件承载且入口可验证', () => {
+    const surveys = read('../Surveys.vue');
+    expect(surveys.indexOf('<AppEmptyState')).toBeLessThan(surveys.indexOf('<AppTableCard'));
+    expect(surveys).toContain('<AppTableCard v-else>');
+
+    const library = read('../SurveyQuestionLibrary.vue');
+    expect(library.indexOf('<AppEmptyState')).toBeLessThan(library.indexOf('<AppTableCard'));
+    expect(library).toContain('<AppTableCard v-else>');
+
+    const materials = read('../../student/Materials.vue');
+    expect(materials).toContain('tone="error" title="加载失败"');
+    expect(materials).toContain('<el-button link type="primary" @click="fetchData">重新加载</el-button>');
+    expect(materials).toContain('v-loading="loading"');
+    expect(materials).toContain('empty-text="暂无匹配资料"');
   });
 });

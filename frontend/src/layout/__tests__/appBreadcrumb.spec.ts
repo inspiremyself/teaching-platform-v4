@@ -103,6 +103,21 @@ describe('resolveBreadcrumbTrail', () => {
 })
 
 describe('AppBreadcrumb.vue', () => {
+  it('面包屑与主内容壳共用同一组宽度 token', () => {
+    const breadcrumb = componentSource()
+    const shell = readFileSync(new URL('../index.vue', import.meta.url), 'utf8')
+    const tokens = readFileSync(new URL('../../assets/tokens.css', import.meta.url), 'utf8')
+    for (const token of ['--app-shell-max-width', '--app-shell-max-width-1440', '--app-shell-max-width-1680']) {
+      expect(tokens).toContain(`${token}:`)
+      expect(breadcrumb).toContain(`var(${token})`)
+      expect(shell).toContain(`var(${token})`)
+    }
+    expect(breadcrumb).not.toContain('max-width: 1380px')
+    expect(shell).not.toContain('max-width: 1380px')
+    expect(shell).not.toContain('max-width: 1320px')
+    expect(shell).not.toContain('max-width: 1280px')
+  })
+
   it('具备可访问性与移动端紧凑常显规则', () => {
     const source = componentSource()
     expect(source).toContain('aria-label="面包屑导航"')

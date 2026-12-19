@@ -182,4 +182,29 @@ describe('全站列表表头 / 序号列 / 列宽规格', () => {
       }
     }
   })
+
+  it('卡片规格 / 表头 nowrap / 序号 48px / 嵌套空态由共享层单点供给', () => {
+    const layout = source('../../assets/layout.css')
+    expect(layout).toMatch(/\.table-card\s*\{[^}]*padding: 0 var\(--space-4\) var\(--space-2\);/)
+    expect(layout).toMatch(/\.table-card\s*\{[^}]*border-radius: var\(--radius-md\);/)
+    expect(layout).toMatch(/\.app-table-card__header\s*\{[^}]*padding: var\(--space-3\) 0;/)
+    expect(layout).not.toMatch(/\.app-table-card__header\s*\{[^}]*padding: 14px 16px;/)
+
+    const globalStyles = source('../../assets/global.css')
+    expect(globalStyles).toMatch(/\.table-card \.el-table\s*\{[^}]*border: 0;[^}]*border-radius: 0;/)
+    expect(globalStyles).toMatch(/\.el-table th\.el-table__cell\s*\{[^}]*font-size: var\(--table-header-font-size\) !important;/)
+    expect(globalStyles).toMatch(/\.el-table th\.el-table__cell > \.cell\s*\{[^}]*white-space: nowrap;[^}]*padding: 0 var\(--space-1\);/)
+
+    const tokens = source('../../assets/tokens.css')
+    expect(tokens).toContain('--table-header-font-size: var(--font-size-sm);')
+    expect(tokens).toContain('--table-index-width: 48px;')
+
+    const scores = source('../student/components/ScoresPanel.vue')
+    expect(scores).not.toContain('<el-card class="scores-card"')
+    expect(scores).not.toMatch(/\.group-section\s*\{[^}]*(border:|background:|border-radius:|padding:)/)
+
+    const materials = source('../student/Materials.vue')
+    expect(materials).toContain('tone="error" title="加载失败"')
+    expect(materials).toContain('<el-button link type="primary" @click="fetchData">重新加载</el-button>')
+  })
 })

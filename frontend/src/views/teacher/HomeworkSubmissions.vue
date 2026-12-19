@@ -15,9 +15,9 @@
         <el-option label="编号" value="id" />
         <el-option label="学生姓名" value="studentName" />
       </el-select>
-      <ActionButton label="发布成绩" tone="warning" @click="releaseScores" />
+      <ActionButton label="发布成绩" tone="primary" @click="releaseScores" />
       <ActionButton label="清空" tone="ghost" @click="resetFilters" />
-      <ActionButton label="刷新" tone="primary" :disabled="loading" @click="fetchData" />
+      <ActionButton label="刷新" tone="ghost" :disabled="loading" @click="fetchData" />
     </template>
 
     <template #queue>
@@ -608,11 +608,6 @@ onMounted(fetchData);
   justify-content: space-between;
   gap: 18px;
   align-items: flex-start;
-}
-
-.submissions-hero__heading h1 {
-  margin: 0;
-  color: var(--color-text-inverse);
 }
 
 .submissions-hero__heading p {

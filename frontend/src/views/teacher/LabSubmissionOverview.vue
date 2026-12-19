@@ -1,7 +1,7 @@
 <template>
   <WorkbenchShell
     sticky-header
-    title="实验班级总览"
+    title="实验结果"
     description="班级全员 × 子题矩阵。点击学生名查看历次提交，点击题列查看全班答案。"
   >
     <template #actions>
@@ -45,8 +45,12 @@
         </el-table-column>
         <el-table-column label="提交状态" min-width="140">
           <template #default="{ row: student }">
-            <AppStatusTag v-if="student.submitStatus" :tone="statusTone(student.submitStatus)" :label="statusLabel(student.submitStatus)" />
-            <span v-else class="overview-matrix__muted">未提交</span>
+            <AppStatusTag
+              v-if="student.submitStatus"
+              :tone="statusTone(student.submitStatus)"
+              :label="statusLabel(student.submitStatus)"
+            />
+            <AppStatusTag v-else tone="neutral" label="未提交" />
           </template>
         </el-table-column>
         <el-table-column label="批改操作" :width="ACTION_COLUMN_WIDTHS.labSubmissionOverview" align="left" fixed="right">
@@ -223,9 +227,6 @@ onMounted(() => {
   font-size: var(--font-size-base);
   margin-bottom: var(--space-2);
 }
-
-.overview-header h1 {
-  margin: 0 0 var(--space-2); }
 
 .overview-header p {
   margin: 0;

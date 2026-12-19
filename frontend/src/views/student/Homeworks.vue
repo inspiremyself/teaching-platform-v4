@@ -4,7 +4,7 @@
       <section class="workbench-header student-homeworks-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1>我的作业</h1>
+            <h1>作业任务</h1>
           </div>
           <div class="student-homeworks-header__stats">
             <AppMetaChip :value="String(p.total.value)" label="任务总数" />
@@ -13,30 +13,28 @@
         </div>
       </section>
 
-      <AppToolbarCard class="student-toolbar-card">
-        <div class="student-toolbar-card__main">
-          <div class="student-toolbar-search app-search-field">
+      <AppToolbarCard>
+        <div class="toolbar-row">
+          <div class="toolbar-search app-search-field">
             <span class="material-symbols-outlined">search</span>
             <el-input :model-value="filterText('keyword')" placeholder="搜索作业标题或班级" clearable @input="onKeywordInput" />
           </div>
-          <div class="student-toolbar-filters">
-            <el-select class="app-filter-field" :model-value="filterText('status')" placeholder="全部作业状态" clearable @change="onStatusChange">
-              <el-option label="全部作业状态" value="" />
-              <el-option label="进行中" :value="ACTIVITY_STATUS.PUBLISHED" />
-            </el-select>
-            <el-select class="app-filter-field" :model-value="filterText('submissionFilter')" placeholder="全部提交状态" clearable @change="onSubmissionChange">
-              <el-option label="全部提交状态" value="" />
-              <el-option label="未开始" value="NONE" />
-              <el-option label="已保存" :value="SUBMISSION_STATUS.SAVED" />
-              <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
-              <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
-            </el-select>
-            <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-              <el-option label="编号" value="id" />
-              <el-option label="标题" value="title" />
-              <el-option label="截止时间" value="deadline" />
-            </el-select>
-          </div>
+          <el-select class="app-filter-field" :model-value="filterText('status')" placeholder="全部作业状态" clearable @change="onStatusChange">
+            <el-option label="全部作业状态" value="" />
+            <el-option label="进行中" :value="ACTIVITY_STATUS.PUBLISHED" />
+          </el-select>
+          <el-select class="app-filter-field" :model-value="filterText('submissionFilter')" placeholder="全部提交状态" clearable @change="onSubmissionChange">
+            <el-option label="全部提交状态" value="" />
+            <el-option label="未开始" value="NONE" />
+            <el-option label="已保存" :value="SUBMISSION_STATUS.SAVED" />
+            <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
+            <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
+          </el-select>
+          <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+            <el-option label="编号" value="id" />
+            <el-option label="标题" value="title" />
+            <el-option label="截止时间" value="deadline" />
+          </el-select>
           <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
       </AppToolbarCard>
@@ -189,11 +187,6 @@ onMounted(fetchData);
   text-transform: uppercase;
 }
 
-.student-homeworks-hero h1 {
-  margin: 10px 0 0;
-  color: #191c22;
-}
-
 .student-homeworks-hero p {
   margin: 10px 0 0;
   max-width: 720px;
@@ -302,48 +295,6 @@ onMounted(fetchData);
   line-height: var(--line-height-body);
 }
 
-.student-toolbar-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px 24px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-}
-
-.student-toolbar-card__main {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.student-toolbar-search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  box-sizing: border-box;
-  padding: 0 var(--space-3);
-  min-height: var(--space-7);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-app);
-  border: 1px solid var(--color-border);
-}
-
-.student-toolbar-search :deep(.el-input__wrapper) {
-  background: transparent;
-}
-
-.student-toolbar-filters {
-  display: flex;
-  flex: 0 1 auto;
-  gap: var(--space-3);
-  flex-wrap: nowrap;
-}
-
-
 .student-homework-card__header {
   display: flex;
   justify-content: space-between;
@@ -420,7 +371,6 @@ onMounted(fetchData);
 
 @media (max-width: 900px) {
   .student-homeworks-hero,
-  .student-toolbar-card,
   .student-summary-card {
     padding: 20px;
     border-radius: 16px;
@@ -433,13 +383,6 @@ onMounted(fetchData);
     display: flex;
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .student-toolbar-card__main,
-  .student-toolbar-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
   }
 }
 
@@ -473,19 +416,10 @@ onMounted(fetchData);
   white-space: nowrap;
 }
 
-.student-homeworks-page h1 {
-  margin: 0;}
-
 .student-homeworks-page p {
   margin: 2px 0 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-heading);
-}
-
-.student-toolbar-card {
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
 }
 
 .student-homeworks-header__stats {
@@ -493,22 +427,6 @@ onMounted(fetchData);
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-}
-
-.student-toolbar-card__main {
-  gap: 12px;
-}
-
-.student-toolbar-search {
-  min-height: var(--space-7);
-  border-radius: var(--radius-lg);
-  padding: 0 var(--space-3);
-}
-
-.student-toolbar-filters {
-  display: flex;
-  gap: var(--space-3);
-  flex-wrap: nowrap;
 }
 
 .student-homework-card__head {
@@ -540,10 +458,4 @@ onMounted(fetchData);
   font-size: var(--font-size-sm);
 }
 
-@media (max-width: 768px) {
-  .student-toolbar-card__main,
-  .student-toolbar-filters {
-    flex-wrap: wrap;
-  }
-}
 </style>

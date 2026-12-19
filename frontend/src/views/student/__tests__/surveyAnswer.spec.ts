@@ -147,7 +147,7 @@ describe('学生问卷作答约束', () => {
     expect(source).toContain('ApiError');
     expect(source).toContain("error.message.includes('该问卷已提交')");
     expect(source).toContain('await loadDetail()');
-    expect(source).not.toContain('setBreadcrumbLabel');
+    expect(source).toContain('setBreadcrumbLabel');
     expect(source).toContain('clearBreadcrumbLabel');
   });
 
@@ -302,7 +302,7 @@ describe('学生问卷作答约束', () => {
     expect(source).toContain('AppToolbarCard');
     expect(source).toContain('@click="resetFilters"');
     expect(source).toContain('清空筛选');
-    expect(source).toContain('@media (max-width: 768px)');
+    expect(source).toContain('toolbar-row');
     expect(source).toContain('statusFilter');
     expect(source).toContain('keyword');
     expect(source).toContain('暂无匹配问卷');

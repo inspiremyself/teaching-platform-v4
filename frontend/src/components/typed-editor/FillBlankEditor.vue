@@ -208,8 +208,9 @@ defineExpose({
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+/* D8：图标字号由 token 供给（18px → --font-size-base）；图标例外仅保留 layout.css 图标块 */
 .question-dialog__blank-remove .material-symbols-outlined {
-  font-size: 18px;
+  font-size: var(--font-size-base);
 }
 
 .question-dialog__blank-remove:hover {

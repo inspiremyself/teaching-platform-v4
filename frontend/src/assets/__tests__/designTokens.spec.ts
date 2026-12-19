@@ -537,7 +537,7 @@ describe('设计体系门禁', () => {
     ].map(relative => join(SRC, relative));
 
     const expected: Array<[string, string, number]> = [
-      ['题目库', 'solid:default', 1],
+      ['题目库', 'link:primary', 1],
       ['新建问卷', 'solid:primary', 1],
       ['查询', 'solid:primary', 2],
       ['清空筛选', 'link:primary', 2],
@@ -612,7 +612,9 @@ describe('设计体系门禁', () => {
         if (actionButton !== undefined) {
           label = actionButton.match(/\blabel="([^"]+)"/)?.[1] ?? '';
           const tone = actionButton.match(/\btone="([^"]+)"/)?.[1] ?? 'default';
-          variant = `solid:${tone === 'primary' ? 'primary' : 'default'}`;
+          if (tone === 'ghost') variant = 'link:primary';
+          else if (tone === 'warning') variant = 'link:danger';
+          else variant = `solid:${tone === 'primary' || tone === 'success' ? 'primary' : 'default'}`;
         } else {
           const head = fragment.match(/^<el-button\b[^>]*>/)?.[0] ?? '';
           const body = fragment.slice(head.length).replace(/<\/el-button>$/, '');
@@ -626,6 +628,17 @@ describe('设计体系门禁', () => {
     }
 
     expect(total).toBe(60);
+
+    const actionButtonStyle = read(join(SRC, 'views/teacher/components/workbench/ActionButton.vue'));
+    expect(actionButtonStyle).toContain('.action-button--ghost {');
+    expect(actionButtonStyle).toContain('.action-button--primary,\n.action-button--success {');
+    expect(actionButtonStyle).toContain('.action-button--warning {');
+    expect(actionButtonStyle).toContain('.action-button--roomy {');
+    expect(actionButtonStyle).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(actionButtonStyle).not.toMatch(/\b\d+px\b/);
+    expect(actionButtonStyle).not.toContain('!important');
+    expect(actionButtonStyle).not.toContain('box-shadow');
+
     for (const [label, count] of expectedCount) {
       expect(actualCount.get(label) ?? 0, label).toBe(count);
     }
@@ -678,16 +691,23 @@ describe('设计体系门禁', () => {
     const globalStyles = read(join(SRC, 'assets/global.css'));
     const tableCard = cssBlock(layout, '.table-card');
     expect(tableCard).toContain('padding: 0 var(--space-4) var(--space-2);');
+    expect(tableCard).toContain('border-radius: var(--radius-md);');
     expect(tableCard).not.toContain('!important');
 
     const tableHeader = cssBlock(layout, '.app-table-card__header');
-    expect(tableHeader).toContain('padding: 14px 0;');
+    expect(tableHeader).toContain('padding: var(--space-3) 0;');
     expect(tableHeader).not.toContain('padding: 14px 16px;');
+    expect(tableHeader).not.toMatch(/(^|;\s*)padding:\s*[^;]*\b\d+px\b/);
 
     expect(cssBlock(globalStyles, '.el-table')).not.toContain('border-radius: var(--radius-lg) !important;');
     const innerTable = cssBlock(globalStyles, '.table-card .el-table');
     expect(innerTable).toContain('border-radius: 0;');
     expect(innerTable).not.toContain('!important');
+
+    const headerTh = cssBlock(globalStyles, '.el-table th.el-table__cell');
+    expect(headerTh).toContain('font-size: var(--table-header-font-size) !important;');
+    expect(headerTh).toContain('color: var(--table-header-text) !important;');
+    expect(headerTh).toContain('font-weight: var(--table-header-font-weight) !important;');
 
     const headerCell = cssBlock(globalStyles, '.el-table th.el-table__cell > .cell');
     expect(headerCell).toContain('white-space: nowrap;');
@@ -775,6 +795,7 @@ describe('设计体系门禁', () => {
     expect(cssBlock(layout, '.app-action-cell .el-button')).toContain('min-height: var(--control-height-md);');
     expect(cssBlock(layout, '.app-action-cell .el-button + .el-button')).toContain('margin-left: 0;');
     expect(tokens).toContain('--control-height-md: 38px;');
+    expect(matchAll(layout, /\.el-button--primary:not\(\.is-link\)\s*\{[^}]*box-shadow:/g)).toHaveLength(1);
 
     const strategySource = read(join(SRC, 'views/teacher/components/workbench/taskActionStrategies.ts'));
     for (const token of [
@@ -986,5 +1007,61 @@ describe('设计体系门禁', () => {
         expect(column, `${relative} #${index + 1}`).not.toMatch(/width="(?:160|220|320|440)"/);
       });
     }
+  });
+
+  /** D7 / D8 / I6 / I8 / I9：卡片规格、嵌套块、状态空态与图标字号例外点名。 */
+  it('#22 卡片 / 嵌套块 / 状态空态 / 图标字号例外', () => {
+    const cssBlock = (source: string, selector: string): string => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const found = source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+      expect(found, selector).not.toBeNull();
+      return found?.[1] ?? '';
+    };
+    const layout = read(join(SRC, 'assets/layout.css'));
+    for (const selector of ['.toolbar-card', '.table-card', '.app-section-card']) {
+      const block = cssBlock(layout, selector);
+      expect(block, selector).toContain('border: 1px solid var(--color-border);');
+      expect(block, selector).toContain('border-radius: var(--radius-md);');
+      // 1px 仅用于 border 发丝线；尺寸 / 间距 / 圆角一律 token
+      expect(block, selector).not.toMatch(/\b(padding|margin|gap|border-radius):\s*[^;]*\b\d+px\b/);
+    }
+    expect(cssBlock(layout, '.app-section-card__body')).toContain('gap: var(--space-3);');
+
+    const dashboard = read(join(SRC, 'views/student/Dashboard.vue'));
+    expect(dashboard).not.toContain('<el-card class="student-card"');
+    const scores = read(join(SRC, 'views/student/components/ScoresPanel.vue'));
+    expect(matchAll(scores, /<AppTableCard\b/g)).toHaveLength(4);
+    expect(scores).not.toContain('<el-card class="scores-card"');
+    expect(scores).not.toMatch(/\.group-section\s*\{[^}]*(border:|background:|border-radius:|padding:)/);
+
+    const materials = read(join(SRC, 'views/student/Materials.vue'));
+    expect(materials).toContain('tone="error" title="加载失败"');
+    expect(materials).toContain('<el-button link type="primary" @click="fetchData">重新加载</el-button>');
+    expect(materials).toMatch(/\.materials-summary-card__label\s*\{[^}]*color: var\(--color-text-primary\);/);
+
+    for (const relative of ['views/teacher/Surveys.vue', 'views/teacher/SurveyQuestionLibrary.vue']) {
+      const source = read(join(SRC, relative));
+      expect(source.indexOf('<AppEmptyState'), relative).toBeLessThan(source.indexOf('<AppTableCard'));
+    }
+
+    // D8：文本字号必须 token 化；保留的 px 字面量只能落在 ICON_BLOCK_SELECTORS 点名的图标块内
+    expect(layout).toContain('图标尺寸例外（D8 / PRD D17');
+    expect(layout).toContain('.app-icon--sm {\n  font-size: 18px;\n}');
+    expect(layout).toContain('.app-icon--md {\n  font-size: 24px;\n}');
+    const globalStyles = read(join(SRC, 'assets/global.css'));
+    expect(globalStyles).toContain('D8 图标例外：24px');
+    expect(materials).toContain('designTokens.spec.ts ICON_BLOCK_SELECTORS 点名豁免');
+
+    const pxFontViolations: string[] = [];
+    for (const file of styleScopeFiles) {
+      const css = file.endsWith('.vue') ? extractStyleBlocks(read(file)).join('\n') : read(file);
+      for (const block of splitRules(css)) {
+        if (matchAll(block.body, /font-size:\s*[\d.]+px/g).length === 0) continue;
+        if (!ICON_BLOCK_SELECTORS.some(item => block.selector.includes(item))) {
+          pxFontViolations.push(`${file.replace(SRC, '')} ${block.selector}`);
+        }
+      }
+    }
+    expect(pxFontViolations).toEqual([]);
   });
 });

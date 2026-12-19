@@ -441,10 +441,10 @@ const changePassword = async () => {
 
 .profile-sidebar-card,
 .profile-card {
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--shadow-lg);
 }
 
 .profile-sidebar-card {
@@ -530,7 +530,7 @@ const changePassword = async () => {
 .profile-overview-item .material-symbols-outlined {
   margin-top: 2px;
   color: var(--color-brand-teacher);
-  font-size: 18px;
+  font-size: var(--font-size-base);
 }
 
 .profile-overview-item strong {

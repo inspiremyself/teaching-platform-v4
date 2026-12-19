@@ -4,7 +4,7 @@
       <section class="workbench-header survey-editor-header">
         <div class="workbench-header__top">
           <div class="workbench-header__main">
-            <h1 class="text-page-title">{{ isNew ? '新建问卷' : viewing ? '查看问卷' : '编辑问卷' }}</h1>
+            <h1>{{ pageTitle }}</h1>
             <p>{{ form.title || '未命名问卷' }}</p>
           </div>
           <div class="workbench-header__actions">
@@ -204,6 +204,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { resolveBreadcrumbTrail } from '@/router/breadcrumb';
 import { ElMessage } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSectionCard from '@/components/ui/AppSectionCard.vue';
@@ -275,6 +276,7 @@ const expandedSections = ref<string[]>(['0']);
 const isNew = computed(() => !route.params.id);
 const closed = computed(() => form.value.status === SURVEY_STATUS.CLOSED);
 const viewing = computed(() => route.query.mode === 'view');
+const pageTitle = computed(() => resolveBreadcrumbTrail(route, undefined, '').at(-1)?.label ?? '编辑问卷');
 const previewSections = computed(() => normalizeSections(form.value.sections));
 const previewSectionNumbers = computed(() => {
   const groups: number[][] = [];

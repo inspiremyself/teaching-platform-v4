@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'
 import './workbench.css'
 
 withDefaults(
@@ -30,9 +31,9 @@ defineSlots<{
           <slot name="meta" />
         </div>
       </header>
-      <section v-if="$slots.toolbar" class="workbench-toolbar">
+      <AppToolbarCard v-if="$slots.toolbar">
         <slot name="toolbar" />
-      </section>
+      </AppToolbarCard>
     </div>
     <section class="workbench-panel workbench-shell__content">
       <slot />
