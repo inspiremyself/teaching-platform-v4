@@ -124,6 +124,28 @@ class SurveyMigrationTests {
     }
 
     @Test
+    void v38AddsScreeningConfigColumnsWithoutRestoringValid() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            DatabaseMetaData meta = connection.getMetaData();
+            Set<String> surveyColumns = new HashSet<>();
+            try (ResultSet rs = meta.getColumns(null, null, "survey", null)) {
+                while (rs.next()) {
+                    surveyColumns.add(rs.getString("COLUMN_NAME").toLowerCase(Locale.ROOT));
+                }
+            }
+            assertThat(surveyColumns).contains("screening_question_id", "screening_valid_option_keys_json");
+
+            Set<String> responseColumns = new HashSet<>();
+            try (ResultSet rs = meta.getColumns(null, null, "survey_response", null)) {
+                while (rs.next()) {
+                    responseColumns.add(rs.getString("COLUMN_NAME").toLowerCase(Locale.ROOT));
+                }
+            }
+            assertThat(responseColumns).as("valid 结果列不得恢复").doesNotContain("valid");
+        }
+    }
+
+    @Test
     void nullableStudentIdAllowsMultipleNullsInUniqueKey() {
         jdbcTemplate.update("""
                 INSERT INTO survey (id, school_id, title, status, identity_mode, is_template,

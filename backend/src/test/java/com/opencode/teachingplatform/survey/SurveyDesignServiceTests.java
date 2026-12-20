@@ -187,7 +187,7 @@ class SurveyDesignServiceTests {
 
     private UpdateSurveyRequest request(List<SectionInput> sections) {
         return new UpdateSurveyRequest("问卷", "", null, null,
-                sections, List.of(new TargetInput("CLASS", 11L)));
+                sections, List.of(new TargetInput("CLASS", 11L)), null, List.of());
     }
 
     private SectionInput section(String renderMode, QuestionInput question) {

@@ -65,7 +65,7 @@ public class SurveyResponseService {
     }
 
     /** 按 studentUserId 一次批量解析显示名；缺用户时留空由 responseItems 回落到学号。 */
-    private Map<Long, String> mapStudentNames(List<SurveyResponse> responses) {
+    public Map<Long, String> mapStudentNames(List<SurveyResponse> responses) {
         List<Long> userIds = responses.stream()
                 .map(SurveyResponse::getStudentUserId)
                 .filter(id -> id != null)

@@ -501,6 +501,29 @@ describe('问卷结果页汇总与逐题子卡', () => {
     expect(panel).toContain('.survey-results-panel__question {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}');
   });
 
+  it('结果页提供三口径切换且导出跟随 scope', () => {
+    const results = read('../SurveyResults.vue');
+    expect(results).toContain('SURVEY_RESULT_SCOPE');
+    expect(results).toContain('v-model="scope"');
+    expect(results).toContain('@change="onScopeChange"');
+    expect(results.indexOf('</el-tabs>')).toBeLessThan(results.indexOf('survey-results-page__scope'));
+    expect(results).toContain('label="全部答卷" value="ALL"');
+    expect(results).toContain('label="有效答卷"');
+    expect(results).toContain('value="VALID"');
+    expect(results).toContain('label="无效答卷"');
+    expect(results).toContain('value="INVALID"');
+    expect(results).toContain('请先在编辑器配置核查题');
+    expect(results).toContain('var(--color-text-primary)');
+    expect(results).toContain('scope: scope.value');
+    expect(results).toContain('getSurveyResults(surveyId.value, scope.value)');
+
+    const panel = read('../components/survey/SurveyResultsPanel.vue');
+    expect(panel).toContain('scope: SurveyResultScope');
+    expect(panel).toContain('SCOPE_LABEL[props.scope]');
+    expect(panel).toContain('exportSurveyCsv(props.results.surveyId, props.scope, filename)');
+    expect(panel).toContain('link type="primary"');
+  });
+
   it('题项导航改选中切换并合并共享队列组件（Q5）', () => {
     const detail = read('../LabReportDetail.vue');
     expect(detail).toContain('<SubmissionQueue');

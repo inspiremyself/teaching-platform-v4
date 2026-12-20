@@ -35,6 +35,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -42,7 +43,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -70,7 +73,7 @@ class SurveyControllerTests {
     @BeforeEach
     void setUp() {
         SurveyDetailView detail = new SurveyDetailView(10L, "问卷", "", "DRAFT", "BIND_LOGIN",
-                null, null, List.of(), List.of(), null, 1L, false, null, List.of());
+                null, null, List.of(), List.of(), null, 1L, false, null, List.of(), null, List.of());
         PagedResult<SurveyListItem> page = new PagedResult<>(List.of(), 1, 10, 0);
         when(surveyService.teacherList(any(), any(), any(), any())).thenReturn(page);
         when(surveyService.teacherSummary(any(), any(), any())).thenReturn(
@@ -82,12 +85,12 @@ class SurveyControllerTests {
         when(surveyService.close(any(), anyLong())).thenReturn(detail);
         when(surveyService.copy(any(), anyLong())).thenReturn(detail);
         when(surveyService.preview(any(), anyLong())).thenReturn(detail);
-        when(surveyService.results(any(), anyLong(), any())).thenReturn(new SurveyResultView(
-                10L, "问卷", "DRAFT", 0, List.of(), List.of(), List.of(), null));
-        when(surveyService.responsePage(any(), anyLong(), any())).thenReturn(
+        when(surveyService.results(any(), anyLong(), any(), any())).thenReturn(new SurveyResultView(
+                10L, "问卷", "DRAFT", 0, List.of(), List.of(), List.of(), null, false));
+        when(surveyService.responsePage(any(), anyLong(), anyString(), any())).thenReturn(
                 new PagedResult<SurveyResponseItem>(List.of(), 1, 10, 0));
-        when(surveyService.export(any(), anyLong())).thenReturn(
-                new SurveyStatsService.Download("survey-10.csv", new byte[]{1, 2}));
+        when(surveyService.export(any(), anyLong(), anyString())).thenReturn(
+                new SurveyStatsService.Download("问卷-全部.csv", new byte[]{1, 2}));
         when(surveyService.groupedForStudent(any())).thenReturn(new SurveyGroupedView(
                 List.of(), List.of(), List.of(), List.of()));
         when(surveyService.studentDetail(any(), anyLong())).thenReturn(detail);
@@ -177,6 +180,26 @@ class SurveyControllerTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(0));
         mockMvc.perform(get("/api/v1/admin/surveys/10/summary"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.surveyId").value(10));
+    }
+
+    @Test
+    void endpointsPassScopeToService() throws Exception {
+        teacher();
+        mockMvc.perform(get("/api/v1/surveys/10/results").param("scope", "VALID"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.screeningConfigured").value(false));
+        mockMvc.perform(get("/api/v1/surveys/10/responses")
+                        .param("scope", "INVALID").param("page", "2").param("pageSize", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(0));
+        mockMvc.perform(get("/api/v1/surveys/10/export").param("scope", "VALID"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", containsString("attachment")))
+                .andExpect(content().bytes(new byte[]{1, 2}));
+
+        verify(surveyService).results(any(), eq(10L), eq("VALID"), any());
+        verify(surveyService).responsePage(any(), eq(10L), eq("INVALID"), any());
+        verify(surveyService).export(any(), eq(10L), eq("VALID"));
     }
 
     private void teacher() {

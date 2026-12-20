@@ -10,12 +10,14 @@ import com.opencode.teachingplatform.common.api.PagedResult;
 import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.survey.dto.SurveyDetailView;
 import com.opencode.teachingplatform.survey.dto.SurveyGroupedView;
+import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.AnswerInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.SubmitSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.TargetInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyResponseAnswerView;
+import com.opencode.teachingplatform.survey.dto.SurveyResponseItem;
 import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
 import com.opencode.teachingplatform.survey.entity.Survey;
 import com.opencode.teachingplatform.survey.entity.SurveyQuestion;
@@ -32,6 +34,7 @@ import com.opencode.teachingplatform.survey.repository.SurveySectionRepository;
 import com.opencode.teachingplatform.survey.repository.SurveyTargetRepository;
 import com.opencode.teachingplatform.survey.service.SurveyAccessService;
 import com.opencode.teachingplatform.survey.service.SurveyDesignService;
+import com.opencode.teachingplatform.survey.service.SurveyEligibilityEvaluator;
 import com.opencode.teachingplatform.survey.service.SurveyJsonSupport;
 import com.opencode.teachingplatform.survey.service.SurveyResponseService;
 import com.opencode.teachingplatform.survey.service.SurveyService;
@@ -60,6 +63,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -89,6 +93,7 @@ class SurveyServiceTests {
     @Mock private SurveyResponseService responseService;
     @Mock private SurveyStatsService statsService;
     @Mock private SurveyJsonSupport jsonSupport;
+    @Mock private SurveyEligibilityEvaluator eligibilityEvaluator;
     @Mock private ClassRoomRepository classRoomRepository;
     @Mock private SysUserRepository sysUserRepository;
 
@@ -124,7 +129,7 @@ class SurveyServiceTests {
 
         SurveyDetailView created = surveyService.create(TEACHER, new CreateSurveyRequest(
                 "问卷", "", "BIND_LOGIN", null, null, List.of(),
-                List.of(new TargetInput("CLASS", 11L))));
+                List.of(new TargetInput("CLASS", 11L)), null, List.of()));
         assertThat(created.id()).isEqualTo(10L);
         assertThat(created.status()).isEqualTo("DRAFT");
         ArgumentCaptor<Survey> savedSurvey = ArgumentCaptor.forClass(Survey.class);
@@ -320,19 +325,19 @@ class SurveyServiceTests {
                 .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
 
         UpdateSurveyRequest request = new UpdateSurveyRequest("标题", "", published.getStartAt(),
-                published.getEndAt().plusDays(1), List.of(), List.of(new TargetInput("CLASS", 11L)));
+                published.getEndAt().plusDays(1), List.of(), List.of(new TargetInput("CLASS", 11L)), null, List.of());
         assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, request))
                 .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
 
         UpdateSurveyRequest changedStart = new UpdateSurveyRequest("标题", "",
                 published.getStartAt().plusDays(1), published.getEndAt(),
-                List.of(), List.of(new TargetInput("CLASS", 11L)));
+                List.of(), List.of(new TargetInput("CLASS", 11L)), null, List.of());
         assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, changedStart))
                 .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40000);
 
         UpdateSurveyRequest shortened = new UpdateSurveyRequest("标题", "",
                 published.getStartAt(), published.getEndAt().minusDays(1),
-                List.of(), List.of(new TargetInput("CLASS", 11L)));
+                List.of(), List.of(new TargetInput("CLASS", 11L)), null, List.of());
         assertThat(surveyService.update(TEACHER, 10L, shortened).id()).isEqualTo(10L);
     }
 
@@ -384,7 +389,7 @@ class SurveyServiceTests {
         List<SurveyQuestion> displayOrder = List.of(sectionBFirst, sectionAFirst);
         when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(displayOrder);
 
-        surveyService.results(TEACHER, 10L, null);
+        surveyService.results(TEACHER, 10L, "ALL", null);
 
         ArgumentCaptor<List<SurveyQuestion>> captor = ArgumentCaptor.forClass(List.class);
         org.mockito.Mockito.verify(statsService).buildResult(eq(published), captor.capture(), anyList(), eq(null));
@@ -402,13 +407,188 @@ class SurveyServiceTests {
         List<SurveyQuestion> displayOrder = List.of(sectionBFirst, sectionAFirst);
         when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(displayOrder);
 
-        surveyService.export(TEACHER, 10L);
+        surveyService.export(TEACHER, 10L, "ALL");
 
         ArgumentCaptor<List<SurveyQuestion>> captor = ArgumentCaptor.forClass(List.class);
-        org.mockito.Mockito.verify(statsService).exportCsv(eq(published), captor.capture(), anyList());
+        org.mockito.Mockito.verify(statsService).exportCsv(eq(published), captor.capture(), anyList(), eq("ALL"));
         assertThat(captor.getValue()).containsExactlyElementsOf(displayOrder);
         org.mockito.Mockito.verify(questionRepository, org.mockito.Mockito.never())
                 .findBySurveyIdOrderBySortOrderAscIdAsc(10L);
+    }
+
+    @Test
+    void unconfiguredScopeReturns40000() {
+        Survey survey = survey(10L, SurveyStatus.PUBLISHED);
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(survey);
+        assertThatThrownBy(() -> surveyService.results(TEACHER, 10L, "VALID", null))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code", "message")
+                .containsExactly(40000, "请先在编辑器配置核查题");
+        assertThatThrownBy(() -> surveyService.responsePage(TEACHER, 10L, "INVALID", ListQuery.of(1, 10, null, null)))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code", "message")
+                .containsExactly(40000, "请先在编辑器配置核查题");
+    }
+
+    @Test
+    void resultsAndResponsePageRespectScope() {
+        Survey survey = survey(10L, SurveyStatus.PUBLISHED);
+        survey.setScreeningQuestionId(1L);
+        survey.setScreeningValidOptionKeysJson("[\"C\"]");
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(survey);
+        SurveyQuestion q = question(1L, "核查题");
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(List.of(q));
+        SurveyStatsService.AnsweredResponse a1 =
+                new SurveyStatsService.AnsweredResponse(new SurveyResponse(), List.of());
+        SurveyStatsService.AnsweredResponse a2 =
+                new SurveyStatsService.AnsweredResponse(new SurveyResponse(), List.of());
+        List<SurveyStatsService.AnsweredResponse> all = List.of(a1, a2);
+        when(responseService.loadAnswered(10L)).thenReturn(all);
+        when(eligibilityEvaluator.isConfigured(survey)).thenReturn(true);
+        when(eligibilityEvaluator.filter(eq(survey), anyList(), eq(all), eq("VALID"))).thenReturn(List.of(a1));
+        when(eligibilityEvaluator.filter(eq(survey), anyList(), eq(all), eq("INVALID"))).thenReturn(List.of(a2));
+
+        surveyService.results(TEACHER, 10L, "VALID", null);
+        verify(statsService).buildResult(eq(survey), anyList(), eq(List.of(a1)), eq(null));
+        surveyService.results(TEACHER, 10L, "INVALID", null);
+        verify(statsService).buildResult(eq(survey), anyList(), eq(List.of(a2)), eq(null));
+
+        PagedResult<SurveyResponseItem> validPage = surveyService.responsePage(
+                TEACHER, 10L, "VALID", ListQuery.of(1, 10, null, null));
+        assertThat(validPage.total()).isEqualTo(1);
+        assertThat(validPage.items()).hasSize(1);
+        PagedResult<SurveyResponseItem> invalidPage = surveyService.responsePage(
+                TEACHER, 10L, "INVALID", ListQuery.of(1, 10, null, null));
+        assertThat(invalidPage.total()).isEqualTo(1);
+    }
+
+    @Test
+    void createAndUpdatePersistScreeningConfig() {
+        SurveyQuestion question = question(100L, "核查题");
+        question.setOptionsJson("[{\"key\":\"C\",\"label\":\"C\"},{\"key\":\"D\",\"label\":\"D\"}]");
+        java.util.concurrent.atomic.AtomicReference<Survey> saved = new java.util.concurrent.atomic.AtomicReference<>();
+        when(surveyRepository.save(any(Survey.class))).thenAnswer(invocation -> {
+            Survey row = invocation.getArgument(0);
+            if (row.getId() == null) {
+                ReflectionTestUtils.setField(row, "id", 10L);
+            }
+            saved.set(row);
+            return row;
+        });
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenAnswer(invocation -> saved.get());
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(List.of(question));
+        when(jsonSupport.options(question.getOptionsJson())).thenReturn(List.of(
+                new SurveyQuestionOption("C", "C"), new SurveyQuestionOption("D", "D")));
+        when(jsonSupport.write(List.of("C"))).thenReturn("[\"C\"]");
+        when(jsonSupport.write(List.of("D"))).thenReturn("[\"D\"]");
+        when(jsonSupport.optionKeys("[\"C\"]")).thenReturn(List.of("C"));
+        when(jsonSupport.optionKeys("[\"D\"]")).thenReturn(List.of("D"));
+
+        SurveyDetailView created = surveyService.create(TEACHER, new CreateSurveyRequest(
+                "问卷", "", "BIND_LOGIN", null, null, List.of(),
+                List.of(new TargetInput("CLASS", 11L)), 100L, List.of("C")));
+        assertThat(created.screeningQuestionId()).isEqualTo(100L);
+        assertThat(created.screeningValidOptionKeys()).containsExactly("C");
+
+        SurveyDetailView updated = surveyService.update(TEACHER, 10L, new UpdateSurveyRequest(
+                "问卷", "", null, null, List.of(),
+                List.of(new TargetInput("CLASS", 11L)), 100L, List.of("D")));
+        assertThat(updated.screeningQuestionId()).isEqualTo(100L);
+        assertThat(updated.screeningValidOptionKeys()).containsExactly("D");
+        assertThat(saved.get().getScreeningValidOptionKeysJson()).isEqualTo("[\"D\"]");
+    }
+
+    @Test
+    void updateRemapsScreeningQuestionIdAfterDesignSave() {
+        Survey survey = survey(10L, SurveyStatus.DRAFT);
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(survey);
+        SurveyQuestion oldQuestion = question(100L, "核查题");
+        oldQuestion.setOptionsJson("[]");
+        SurveyQuestion rebuiltQuestion = question(200L, "核查题");
+        rebuiltQuestion.setOptionsJson("[]");
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L))
+                .thenReturn(List.of(oldQuestion))
+                .thenReturn(List.of(rebuiltQuestion));
+        when(jsonSupport.options(anyString())).thenReturn(List.of(new SurveyQuestionOption("A", "A")));
+        when(jsonSupport.write(List.of("A"))).thenReturn("[\"A\"]");
+        when(jsonSupport.optionKeys("[\"A\"]")).thenReturn(List.of("A"));
+
+        SurveyDetailView updated = surveyService.update(TEACHER, 10L,
+                requestWithConfig(100L, List.of("A")));
+
+        assertThat(updated.screeningQuestionId()).isEqualTo(200L);
+        assertThat(updated.screeningValidOptionKeys()).containsExactly("A");
+    }
+
+    @Test
+    void screeningConfigRejectsNonSingleOrNonSubset() {
+        Survey survey = survey(10L, SurveyStatus.DRAFT);
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(survey);
+        SurveyQuestion single = question(100L, "核查题");
+        single.setOptionsJson("[]");
+        SurveyQuestion multi = question(100L, "核查题");
+        multi.setType("MULTI");
+        when(jsonSupport.options(anyString())).thenReturn(List.of(new SurveyQuestionOption("C", "C")));
+
+        assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, requestWithConfig(999L, List.of("C"))))
+                .isInstanceOf(BusinessException.class)
+                .extracting("message").isEqualTo("核查题不存在");
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(List.of(multi));
+        assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, requestWithConfig(100L, List.of("C"))))
+                .isInstanceOf(BusinessException.class)
+                .extracting("message").isEqualTo("核查题必须为单选题");
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(List.of(single));
+        assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, requestWithConfig(100L, List.of())))
+                .isInstanceOf(BusinessException.class)
+                .extracting("message").isEqualTo("有效选项不能为空");
+        assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, requestWithConfig(100L, List.of("X"))))
+                .isInstanceOf(BusinessException.class)
+                .extracting("message").isEqualTo("有效选项必须是核查题选项的子集");
+    }
+
+    @Test
+    void copyRemapsScreeningQuestionIdToCopiedQuestion() {
+        Survey source = survey(10L, SurveyStatus.DRAFT);
+        source.setScreeningQuestionId(100L);
+        source.setScreeningValidOptionKeysJson("[\"C\"]");
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(source);
+        when(targetRepository.existsBySurveyId(10L)).thenReturn(true);
+        when(questionRepository.countBySurveyId(10L)).thenReturn(1L);
+
+        AtomicLong ids = new AtomicLong(200L);
+        AtomicLong qIds = new AtomicLong(300L);
+        java.util.concurrent.atomic.AtomicReference<Survey> savedCopy = new java.util.concurrent.atomic.AtomicReference<>();
+        when(surveyRepository.save(any(Survey.class))).thenAnswer(invocation -> {
+            Survey row = invocation.getArgument(0);
+            if (row.getId() == null) {
+                ReflectionTestUtils.setField(row, "id", ids.getAndIncrement());
+            }
+            if (row.getSourceSurveyId() != null) {
+                savedCopy.set(row);
+            }
+            return row;
+        });
+        when(questionRepository.save(any(SurveyQuestion.class))).thenAnswer(invocation -> {
+            SurveyQuestion row = invocation.getArgument(0);
+            ReflectionTestUtils.setField(row, "id", qIds.getAndIncrement());
+            return row;
+        });
+        SurveySection section = new SurveySection();
+        ReflectionTestUtils.setField(section, "id", 5L);
+        when(sectionRepository.findBySurveyIdOrderBySortOrderAscIdAsc(10L)).thenReturn(List.of(section));
+        SurveyQuestion sourceQuestion = question(100L, "核查题");
+        when(questionRepository.findBySectionIdOrderBySortOrderAscIdAsc(5L)).thenReturn(List.of(sourceQuestion));
+        when(jsonSupport.optionKeys("[\"C\"]")).thenReturn(List.of("C"));
+        when(accessService.requireTeacherOwner(TEACHER, 200L)).thenAnswer(invocation -> savedCopy.get());
+
+        SurveyDetailView copy = surveyService.copy(TEACHER, 10L);
+        assertThat(copy.screeningQuestionId()).isEqualTo(300L);
+        assertThat(copy.screeningValidOptionKeys()).containsExactly("C");
+    }
+
+    private UpdateSurveyRequest requestWithConfig(Long questionId, List<String> validKeys) {
+        return new UpdateSurveyRequest("问卷", "", null, null, List.of(),
+                List.of(new TargetInput("CLASS", 11L)), questionId, validKeys);
     }
 
     private SurveyQuestion question(long id, String stem) {

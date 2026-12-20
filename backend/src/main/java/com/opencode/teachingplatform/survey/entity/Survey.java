@@ -45,6 +45,14 @@ public class Survey extends BaseEntity {
     @Column(name = "created_by", nullable = false)
     private Long createdBy;
 
+    /** 质量核查题 ID；为 null 表示未配置，判定按"未配置"处理。 */
+    @Column(name = "screening_question_id")
+    private Long screeningQuestionId;
+
+    /** 核查题命中即有效的选项 key 列表（JSON 数组）；坏数据按空列表处理。 */
+    @Column(name = "screening_valid_option_keys_json", columnDefinition = "TEXT")
+    private String screeningValidOptionKeysJson;
+
     public Long getSchoolId() { return schoolId; }
     public void setSchoolId(Long schoolId) { this.schoolId = schoolId; }
     public String getTitle() { return title; }
@@ -65,4 +73,8 @@ public class Survey extends BaseEntity {
     public void setSourceSurveyId(Long sourceSurveyId) { this.sourceSurveyId = sourceSurveyId; }
     public Long getCreatedBy() { return createdBy; }
     public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
+    public Long getScreeningQuestionId() { return screeningQuestionId; }
+    public void setScreeningQuestionId(Long screeningQuestionId) { this.screeningQuestionId = screeningQuestionId; }
+    public String getScreeningValidOptionKeysJson() { return screeningValidOptionKeysJson; }
+    public void setScreeningValidOptionKeysJson(String screeningValidOptionKeysJson) { this.screeningValidOptionKeysJson = screeningValidOptionKeysJson; }
 }

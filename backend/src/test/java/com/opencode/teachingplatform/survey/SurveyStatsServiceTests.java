@@ -12,6 +12,7 @@ import com.opencode.teachingplatform.survey.enums.ResponseStatus;
 import com.opencode.teachingplatform.survey.enums.SurveyStatus;
 import com.opencode.teachingplatform.survey.service.MultiChoiceStatStrategy;
 import com.opencode.teachingplatform.survey.service.SingleChoiceStatStrategy;
+import com.opencode.teachingplatform.survey.service.SurveyEligibilityEvaluator;
 import com.opencode.teachingplatform.survey.service.SurveyJsonSupport;
 import com.opencode.teachingplatform.survey.service.SurveyStatsService;
 import com.opencode.teachingplatform.survey.service.TextStatStrategy;
@@ -31,11 +32,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class SurveyStatsServiceTests {
 
     private final SurveyJsonSupport jsonSupport = new SurveyJsonSupport(new ObjectMapper());
+    private final SurveyEligibilityEvaluator eligibilityEvaluator = new SurveyEligibilityEvaluator(jsonSupport);
     private final SurveyStatsService service = new SurveyStatsService(
             List.of(new SingleChoiceStatStrategy(jsonSupport),
                     new MultiChoiceStatStrategy(jsonSupport),
                     new TextStatStrategy()),
-            jsonSupport);
+            jsonSupport, eligibilityEvaluator);
 
     @Test
     void statsComputeFrequencyCrossTabsAndTextAnswers() {
@@ -71,12 +73,36 @@ class SurveyStatsServiceTests {
         assertThat(result.textAnswers()).extracting("textValue")
                 .containsExactlyInAnyOrder("很好", "一般");
 
-        String csv = new String(service.exportCsv(survey, questions, responses).bytes(),
+        String csv = new String(service.exportCsv(survey, questions, responses, "ALL").bytes(),
                 StandardCharsets.UTF_8);
-        assertThat(csv).startsWith("\uFEFF学号,提交时间");
-        assertThat(csv).contains("S1", "S2", "S3").doesNotContain("有效标记");
+        assertThat(csv).startsWith("\uFEFF学号,提交时间,核查结果,核查说明");
+        assertThat(csv).contains("S1", "S2", "S3").contains("未配置").doesNotContain("valid", "有效标记");
         assertThat(csv).contains("高", "低", "很好", "一般");
         assertThat(csv).doesNotContain(",\"A\",", ",\"B\",", ",A,", ",B,");
+    }
+
+    @Test
+    void exportCsvAddsScreeningMetadataColumns() {
+        Survey survey = new Survey();
+        ReflectionTestUtils.setField(survey, "id", 10L);
+        survey.setTitle("统计测试");
+        survey.setStatus(SurveyStatus.PUBLISHED);
+        survey.setScreeningQuestionId(1L);
+        survey.setScreeningValidOptionKeysJson(jsonSupport.write(List.of("A")));
+        SurveyQuestion question = choiceQuestion(1, "核查题");
+        List<SurveyStatsService.AnsweredResponse> responses = List.of(
+                answered(11, "S1", Map.of(1L, List.of("A")), Map.of()),
+                answered(12, "S2", Map.of(1L, List.of("B")), Map.of()));
+
+        var all = service.exportCsv(survey, List.of(question), responses, "ALL");
+        assertThat(all.fileName()).isEqualTo("统计测试-全部.csv");
+        String csv = new String(all.bytes(), StandardCharsets.UTF_8);
+        assertThat(csv).startsWith("\uFEFF学号,提交时间,核查结果,核查说明,核查题");
+        assertThat(csv).contains("有效,命中有效选项").contains("无效,选项不匹配");
+        assertThat(service.exportCsv(survey, List.of(question), responses, "VALID").fileName())
+                .isEqualTo("统计测试-有效.csv");
+        assertThat(service.exportCsv(survey, List.of(question), responses, "INVALID").fileName())
+                .isEqualTo("统计测试-无效.csv");
     }
 
     @Test

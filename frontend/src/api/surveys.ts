@@ -12,6 +12,7 @@ import type {
   SurveyGroupedView,
   SurveyListItem,
   SurveyResponseItem,
+  SurveyResultScope,
   SurveyResultView,
   SurveySummaryView,
   SurveyTeacherSummary,
@@ -56,18 +57,26 @@ export const copySurvey = (id: string | number) =>
 export const previewSurvey = (id: string | number) =>
   request.get<SurveyDetailView>(`/surveys/${id}/preview`);
 
-export const getSurveyResults = (id: string | number) =>
-  request.get<SurveyResultView>(`/surveys/${id}/results`);
+export const getSurveyResults = (id: string | number, scope: SurveyResultScope = 'ALL') =>
+  request.get<SurveyResultView>(`/surveys/${id}/results`, { params: { scope } });
 
 export const listSurveyResponses = async (
   id: string | number,
-  params: ListQueryParams = DEFAULT_PAGE,
+  params: ListQueryParams & { scope?: SurveyResultScope } = DEFAULT_PAGE,
 ) =>
   toListResult(await request.get<PagedResult<SurveyResponseItem>>(`/surveys/${id}/responses`, { params }));
 
-/** CSV 由后端直接返回二进制流，前端只负责触发浏览器下载，不扩大 fetch 白名单。 */
-export const exportSurveyCsv = async (id: string | number, filename = `survey-${id}.csv`): Promise<Blob> => {
-  const blob = await request.get<Blob>(`/surveys/${id}/export`, { responseType: 'blob' });
+/** CSV 由后端直接返回二进制流，前端只负责触发浏览器下载，不扩大 fetch 白名单。
+ *  blob URL 不携带 Content-Disposition，下载名必须由调用方按 scope 传入。 */
+export const exportSurveyCsv = async (
+  id: string | number,
+  scope: SurveyResultScope,
+  filename: string,
+): Promise<Blob> => {
+  const blob = await request.get<Blob>(`/surveys/${id}/export`, {
+    params: { scope },
+    responseType: 'blob',
+  });
   if (
     typeof document !== 'undefined' &&
     typeof URL !== 'undefined' &&

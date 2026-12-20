@@ -21,7 +21,9 @@ public final class SurveyRequests {
             OffsetDateTime startAt,
             OffsetDateTime endAt,
             @Valid List<SectionInput> sections,
-            @Valid List<TargetInput> targets
+            @Valid List<TargetInput> targets,
+            Long screeningQuestionId,
+            List<String> screeningValidOptionKeys
     ) {
     }
 
@@ -31,7 +33,9 @@ public final class SurveyRequests {
             OffsetDateTime startAt,
             OffsetDateTime endAt,
             @Valid List<SectionInput> sections,
-            @Valid List<TargetInput> targets
+            @Valid List<TargetInput> targets,
+            Long screeningQuestionId,
+            List<String> screeningValidOptionKeys
     ) {
     }
 

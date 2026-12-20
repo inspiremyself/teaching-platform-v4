@@ -10,6 +10,7 @@ public record SurveyResultView(
         List<QuestionStat> questionStats,
         List<CrossTabCell> crossTabs,
         List<TextAnswerView> textAnswers,
-        Long crossTabQuestionId
+        Long crossTabQuestionId,
+        Boolean screeningConfigured
 ) {
 }

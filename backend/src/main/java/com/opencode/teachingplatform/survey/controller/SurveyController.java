@@ -135,26 +135,30 @@ public class SurveyController {
     @GetMapping("/surveys/{id}/results")
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<SurveyResultView> results(@PathVariable Long id,
+                                                 @RequestParam(defaultValue = "ALL") String scope,
                                                  @RequestParam(required = false) Long crossTabQuestionId) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(surveyService.results(currentUser, id, crossTabQuestionId));
+        return ApiResponse.ok(surveyService.results(currentUser, id, scope, crossTabQuestionId));
     }
 
     @GetMapping("/surveys/{id}/responses")
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<PagedResult<SurveyResponseItem>> responses(
             @PathVariable Long id,
+            @RequestParam(defaultValue = "ALL") String scope,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        return ApiResponse.ok(surveyService.responsePage(currentUser, id, ListQuery.of(page, pageSize, null, null)));
+        return ApiResponse.ok(surveyService.responsePage(currentUser, id, scope,
+                ListQuery.of(page, pageSize, null, null)));
     }
 
     @GetMapping("/surveys/{id}/export")
     @PreAuthorize("hasRole('TEACHER')")
-    public ResponseEntity<ByteArrayResource> export(@PathVariable Long id) {
+    public ResponseEntity<ByteArrayResource> export(@PathVariable Long id,
+                                                    @RequestParam(defaultValue = "ALL") String scope) {
         CurrentUser currentUser = SecurityUtils.currentUser();
-        SurveyStatsService.Download download = surveyService.export(currentUser, id);
+        SurveyStatsService.Download download = surveyService.export(currentUser, id, scope);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()

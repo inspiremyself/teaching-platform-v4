@@ -14,6 +14,34 @@
           <el-tab-pane label="统计概览" name="stats" />
           <el-tab-pane label="答卷明细" name="responses" />
         </el-tabs>
+        <div class="survey-results-page__scope">
+          <span>统计口径</span>
+          <el-select
+            v-model="scope"
+            class="survey-results-page__scope-select"
+            aria-label="统计口径"
+            @change="onScopeChange"
+          >
+            <el-option label="全部答卷" value="ALL" />
+            <el-option
+              label="有效答卷"
+              value="VALID"
+              :disabled="!result?.screeningConfigured"
+              :aria-disabled="!result?.screeningConfigured ? 'true' : undefined"
+              :title="!result?.screeningConfigured ? '请先在编辑器配置核查题' : undefined"
+            />
+            <el-option
+              label="无效答卷"
+              value="INVALID"
+              :disabled="!result?.screeningConfigured"
+              :aria-disabled="!result?.screeningConfigured ? 'true' : undefined"
+              :title="!result?.screeningConfigured ? '请先在编辑器配置核查题' : undefined"
+            />
+          </el-select>
+          <span v-if="!result?.screeningConfigured" class="survey-results-page__scope-hint">
+            请先在编辑器配置核查题
+          </span>
+        </div>
       </AppToolbarCard>
     </div>
 
@@ -25,7 +53,7 @@
 
     <template v-else-if="result">
       <div v-if="activeTab === 'stats'">
-        <SurveyResultsPanel :results="result" />
+        <SurveyResultsPanel :results="result" :scope="scope" />
       </div>
 
       <div v-if="activeTab === 'responses'">
@@ -73,7 +101,13 @@ import SurveyResultsPanel from '@/views/teacher/components/survey/SurveyResultsP
 import { getSurveyResults, listSurveyResponses } from '@/api/surveys';
 import { indexWithPage } from '@/utils/tableIndex';
 import { formatDateTime } from '@/utils/format';
-import type { SurveyAnswerView, SurveyResponseItem, SurveyResultView } from '@/types/survey';
+import { SURVEY_RESULT_SCOPE } from '@/types/survey';
+import type {
+  SurveyAnswerView,
+  SurveyResponseItem,
+  SurveyResultScope,
+  SurveyResultView,
+} from '@/types/survey';
 
 const route = useRoute();
 const surveyId = computed(() => route.params.id as string);
@@ -85,6 +119,12 @@ const total = ref(0);
 const loading = ref(false);
 const loadError = ref('');
 const activeTab = ref<'stats' | 'responses'>('stats');
+const scope = ref<SurveyResultScope>(SURVEY_RESULT_SCOPE.ALL);
+
+const onScopeChange = () => {
+  page.value = 1;
+  void fetchData();
+};
 
 const questionStem = (questionId: number) =>
   result.value?.questionStats?.find(stat => stat.questionId === questionId)?.stem ?? `题目 ${questionId}`;
@@ -96,19 +136,38 @@ const answerText = (answer: SurveyAnswerView) => {
 };
 
 const loadResponses = async () => {
-  const responsePage = await listSurveyResponses(surveyId.value, { page: page.value, pageSize: pageSize.value });
+  const responsePage = await listSurveyResponses(surveyId.value, {
+    page: page.value,
+    pageSize: pageSize.value,
+    scope: scope.value,
+  });
   responses.value = responsePage.list;
   total.value = responsePage.total;
 };
 
-const fetchData = async () => {
+const fetchData = async (allowUnconfiguredFallback = true) => {
   loading.value = true;
   loadError.value = '';
   try {
-    result.value = await getSurveyResults(surveyId.value);
+    const nextResult = await getSurveyResults(surveyId.value, scope.value);
+    if (scope.value !== SURVEY_RESULT_SCOPE.ALL && !nextResult.screeningConfigured) {
+      scope.value = SURVEY_RESULT_SCOPE.ALL;
+      page.value = 1;
+      await fetchData(false);
+      return;
+    }
+    result.value = nextResult;
     await loadResponses();
   } catch (error) {
-    loadError.value = error instanceof Error ? error.message : '问卷结果加载失败';
+    const message = error instanceof Error ? error.message : '问卷结果加载失败';
+    if (allowUnconfiguredFallback && scope.value !== SURVEY_RESULT_SCOPE.ALL
+        && message === '请先在编辑器配置核查题') {
+      scope.value = SURVEY_RESULT_SCOPE.ALL;
+      page.value = 1;
+      await fetchData(false);
+      return;
+    }
+    loadError.value = message;
   } finally {
     loading.value = false;
   }
@@ -118,6 +177,22 @@ onMounted(fetchData);
 </script>
 
 <style scoped>
+.survey-results-page__scope {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.survey-results-page__scope-select {
+  width: 140px;
+}
+
+.survey-results-page__scope-hint {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+}
+
 .survey-results-page__error {
   padding: var(--space-5);
 }

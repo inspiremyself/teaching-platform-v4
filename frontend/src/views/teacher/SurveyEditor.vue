@@ -125,6 +125,53 @@
       </AppToolbarCard>
 
       <AppSectionCard>
+        <template #header><h2>质量核查（可选）</h2></template>
+        <div class="survey-editor__screening">
+          <label class="app-filter-field--wide">
+            <span>核查题（仅单选题）</span>
+            <el-select
+              v-model="form.screeningQuestionId"
+              clearable
+              placeholder="不配置则不区分有效/无效"
+              aria-label="核查题"
+            >
+              <el-option
+                v-for="question in singleChoiceQuestions"
+                :key="question.id"
+                :label="question.stem"
+                :value="question.id!"
+              />
+            </el-select>
+          </label>
+          <label class="app-filter-field--wide" v-if="form.screeningQuestionId != null">
+            <span>有效选项（命中即有效）</span>
+            <el-select
+              v-model="form.screeningValidOptionKeys"
+              multiple
+              placeholder="请选择有效选项"
+              aria-label="有效选项"
+            >
+              <el-option
+                v-for="option in screeningOptions"
+                :key="option.key"
+                :label="option.label || option.key"
+                :value="option.key"
+              />
+            </el-select>
+          </label>
+          <el-button
+            v-if="form.screeningQuestionId != null"
+            link
+            type="danger"
+            @click="clearScreeningConfig"
+          >清除配置</el-button>
+          <p class="survey-editor__screening-hint">
+            未配置时结果页仅提供「全部答卷」口径；修改配置后历史统计将按新配置重算。
+          </p>
+        </div>
+      </AppSectionCard>
+
+      <AppSectionCard>
         <template #header><h2>发布目标</h2></template>
         <SurveyTargetSelector v-model="form.targets" />
       </AppSectionCard>
@@ -205,7 +252,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { resolveBreadcrumbTrail } from '@/router/breadcrumb';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
@@ -257,6 +304,14 @@ const createEmptyForm = (): EditorForm => ({
   identityMode: SURVEY_IDENTITY_MODE.BIND_LOGIN,
   sections: [],
   targets: [],
+  screeningQuestionId: null,
+  screeningValidOptionKeys: [],
+});
+
+const loadedScreening = ref<string>('');
+const screeningSnapshot = () => JSON.stringify({
+  id: form.value.screeningQuestionId ?? null,
+  keys: form.value.screeningValidOptionKeys ?? [],
 });
 
 const route = useRoute();
@@ -278,6 +333,13 @@ const closed = computed(() => form.value.status === SURVEY_STATUS.CLOSED);
 const viewing = computed(() => route.query.mode === 'view');
 const pageTitle = computed(() => resolveBreadcrumbTrail(route, undefined, '').at(-1)?.label ?? '编辑问卷');
 const previewSections = computed(() => normalizeSections(form.value.sections));
+const singleChoiceQuestions = computed(() =>
+  form.value.sections.flatMap(section => section.questions).filter(q => q.type === SURVEY_QUESTION_TYPE.SINGLE),
+);
+const screeningOptions = computed(() => {
+  const selected = singleChoiceQuestions.value.find(q => q.id === form.value.screeningQuestionId);
+  return selected?.options ?? [];
+});
 const previewSectionNumbers = computed(() => {
   const groups: number[][] = [];
   for (const meta of questionMeta(previewSections.value)) {
@@ -299,6 +361,7 @@ const loadDetail = async () => {
   expandedSections.value = ['0'];
   if (isNew.value) {
     form.value = createEmptyForm();
+    loadedScreening.value = screeningSnapshot();
     loadError.value = '';
     return;
   }
@@ -307,6 +370,7 @@ const loadDetail = async () => {
   try {
     const detail = await getSurveyDetail(route.params.id as string);
     form.value = { ...detail, sections: detail.sections as SurveySectionDraft[] };
+    loadedScreening.value = screeningSnapshot();
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '问卷加载失败';
   } finally {
@@ -383,6 +447,11 @@ const onLibrarySelected = (questionIds: number[]) => {
   section.questions.push(...createLibraryQuestionDrafts(questionIds));
 };
 
+const clearScreeningConfig = () => {
+  form.value.screeningQuestionId = null;
+  form.value.screeningValidOptionKeys = [];
+};
+
 const buildPayload = () => {
   const sections = normalizeSections(form.value.sections);
   const base = {
@@ -392,8 +461,20 @@ const buildPayload = () => {
     endAt: form.value.endAt ?? null,
     sections,
     targets: form.value.targets,
+    screeningQuestionId: form.value.screeningQuestionId ?? null,
+    screeningValidOptionKeys: form.value.screeningValidOptionKeys ?? [],
   };
   return base;
+};
+
+/** 核查配置变化时先确认历史重算；取消返回 false，确认或不变返回 true。 */
+const confirmScreeningChange = async (): Promise<boolean> => {
+  if (isNew.value || screeningSnapshot() === loadedScreening.value) return true;
+  return await ElMessageBox.confirm(
+    '修改后历史统计将按新配置重算，是否继续？',
+    '提示',
+    { confirmButtonText: '继续', cancelButtonText: '取消', type: 'warning' },
+  ).then(() => true).catch(() => false);
 };
 
 const persist = async (): Promise<number> => {
@@ -402,11 +483,13 @@ const persist = async (): Promise<number> => {
     ? await createSurvey({ ...payload, identityMode: form.value.identityMode } as CreateSurveyPayload)
     : await updateSurvey(route.params.id as string, payload);
   form.value = { ...saved, sections: saved.sections as SurveySectionDraft[] };
+  loadedScreening.value = screeningSnapshot();
   return saved.id;
 };
 
 const save = async () => {
   if (viewing.value || closed.value) return;
+  if (!(await confirmScreeningChange())) return;
   saving.value = true;
   try {
     await persist();
@@ -426,6 +509,7 @@ const publish = async () => {
     ElMessage.error(problems.join('；'));
     return;
   }
+  if (!(await confirmScreeningChange())) return;
   publishing.value = true;
   try {
     const id = await persist();
@@ -497,6 +581,18 @@ onMounted(loadDetail);
 
 .survey-editor__basic-description {
   grid-column: 1 / -1;
+}
+
+.survey-editor__screening {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.survey-editor__screening-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  margin: 0;
 }
 
 .survey-editor__section-actions {

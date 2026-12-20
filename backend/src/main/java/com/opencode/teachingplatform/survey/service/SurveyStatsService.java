@@ -36,14 +36,17 @@ public class SurveyStatsService {
 
     private final List<SurveyStatStrategy> strategies;
     private final SurveyJsonSupport jsonSupport;
+    private final SurveyEligibilityEvaluator eligibilityEvaluator;
 
-    public SurveyStatsService(List<SurveyStatStrategy> strategies, SurveyJsonSupport jsonSupport) {
+    public SurveyStatsService(List<SurveyStatStrategy> strategies, SurveyJsonSupport jsonSupport,
+                              SurveyEligibilityEvaluator eligibilityEvaluator) {
         Map<String, SurveyStatStrategy> registry = new LinkedHashMap<>();
         for (SurveyStatStrategy strategy : strategies) {
             registry.put(strategy.questionType(), strategy);
         }
         this.strategies = List.copyOf(registry.values());
         this.jsonSupport = jsonSupport;
+        this.eligibilityEvaluator = eligibilityEvaluator;
     }
 
     public record AnsweredResponse(SurveyResponse response, List<SurveyAnswer> answers) {
@@ -73,7 +76,8 @@ public class SurveyStatsService {
                 questionStats,
                 crossTabs,
                 textAnswers,
-                crossTabQuestionId);
+                crossTabQuestionId,
+                survey.getScreeningQuestionId() != null);
     }
 
     public SurveySummaryView buildSummary(Survey survey, List<AnsweredResponse> responses) {
@@ -84,10 +88,10 @@ public class SurveyStatsService {
                 responses.size());
     }
 
-    /** UTF-8 BOM + 逐题一列。 */
+    /** UTF-8 BOM + 两列核查元数据 + 逐题一列。 */
     public Download exportCsv(Survey survey, List<SurveyQuestion> questions,
-                              List<AnsweredResponse> responses) {
-        StringBuilder csv = new StringBuilder("\uFEFF学号,提交时间");
+                              List<AnsweredResponse> responses, String scope) {
+        StringBuilder csv = new StringBuilder("\uFEFF学号,提交时间,核查结果,核查说明");
         Map<Long, Map<String, String>> labelsByQuestion = new LinkedHashMap<>();
         for (SurveyQuestion question : questions) {
             csv.append(',').append(escape(question.getStem() == null ? "" : question.getStem()));
@@ -96,10 +100,16 @@ public class SurveyStatsService {
         }
         for (AnsweredResponse answered : responses) {
             SurveyResponse response = answered.response();
+            SurveyEligibilityEvaluator.Evaluation evaluation =
+                    eligibilityEvaluator.evaluate(survey, questions, answered);
+            String resultLabel = !eligibilityEvaluator.isConfigured(survey)
+                    ? "未配置" : (evaluation.valid() ? "有效" : "无效");
             csv.append('\n').append(escape(response.getStudentNo() == null ? "" : response.getStudentNo()))
                     .append(',')
                     .append(escape(response.getSubmittedAt() == null
-                            ? "" : response.getSubmittedAt().format(TIME_FORMATTER)));
+                            ? "" : response.getSubmittedAt().format(TIME_FORMATTER)))
+                    .append(',').append(resultLabel)
+                    .append(',').append(escape(evaluation.reason()));
             Map<Long, List<String>> options = optionKeys(answered);
             Map<Long, String> texts = textValues(answered);
             for (SurveyQuestion question : questions) {
@@ -116,7 +126,14 @@ public class SurveyStatsService {
                 csv.append(',').append(escape(value));
             }
         }
-        return new Download("survey-" + survey.getId() + ".csv",
+        String scopeLabel = switch (scope == null ? "ALL" : scope) {
+            case "VALID" -> "有效";
+            case "INVALID" -> "无效";
+            default -> "全部";
+        };
+        String title = survey.getTitle() == null ? "问卷" : survey.getTitle();
+        String safeTitle = title.replaceAll("[\\\\/:*?\"<>|]", "_");
+        return new Download(safeTitle + "-" + scopeLabel + ".csv",
                 csv.toString().getBytes(StandardCharsets.UTF_8));
     }
 

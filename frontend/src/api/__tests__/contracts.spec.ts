@@ -396,11 +396,18 @@ describe('api 端点契约', () => {
     expect(responses).toEqual({ list: [{ id: 7 }], total: 11 });
   });
 
+  it('问卷三端点均传 scope 口径', async () => {
+    await getSurveyResults(1, 'VALID');
+    await listSurveyResponses(1, { page: 1, pageSize: 10, scope: 'INVALID' });
+    expect(calls.configs.at(-2)).toMatchObject({ params: { scope: 'VALID' } });
+    expect(calls.configs.at(-1)).toMatchObject({ params: { scope: 'INVALID' } });
+  });
+
   it('CSV 导出走 blob 配置且不扩大 fetch 白名单', async () => {
     calls.getResponse = new Blob(['csv']);
-    await exportSurveyCsv(9);
+    await exportSurveyCsv(9, 'ALL', '问卷-全部.csv');
     expect(calls.urls).toEqual(['/surveys/9/export']);
-    expect(calls.configs.at(-1)).toMatchObject({ responseType: 'blob' });
+    expect(calls.configs.at(-1)).toMatchObject({ responseType: 'blob', params: { scope: 'ALL' } });
   });
 
   it('问卷详情契约含答卷回显 answers 字段', () => {

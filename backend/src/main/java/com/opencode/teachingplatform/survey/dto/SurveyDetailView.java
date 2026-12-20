@@ -17,6 +17,8 @@ public record SurveyDetailView(
         Long createdBy,
         Boolean submitted,
         String studentNo,
-        List<SurveyResponseAnswerView> answers
+        List<SurveyResponseAnswerView> answers,
+        Long screeningQuestionId,
+        List<String> screeningValidOptionKeys
 ) {
 }

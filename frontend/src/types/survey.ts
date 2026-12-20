@@ -84,6 +84,10 @@ export interface SurveyDetailView {
   studentNo?: string;
   /** 学生本人答卷的逐题答案；教师预览为空数组。 */
   answers?: SurveyAnswerView[];
+  /** 质量核查题 ID；null/undefined 表示未配置。 */
+  screeningQuestionId?: number | null;
+  /** 核查题命中即有效的选项 key 列表。 */
+  screeningValidOptionKeys?: string[] | null;
 }
 
 export interface SurveyListItem {
@@ -182,6 +186,14 @@ export interface SurveyTextQuote {
   textValue: string;
 }
 
+export const SURVEY_RESULT_SCOPE = { ALL: 'ALL', VALID: 'VALID', INVALID: 'INVALID' } as const;
+export type SurveyResultScope = (typeof SURVEY_RESULT_SCOPE)[keyof typeof SURVEY_RESULT_SCOPE];
+export const SCOPE_LABEL: Record<SurveyResultScope, string> = {
+  ALL: '全部',
+  VALID: '有效',
+  INVALID: '无效',
+};
+
 export interface SurveyResultView {
   surveyId: number;
   title: string;
@@ -191,6 +203,7 @@ export interface SurveyResultView {
   crossTabs?: SurveyCrossTab[];
   textAnswers?: SurveyTextQuote[];
   crossTabQuestionId?: number | null;
+  screeningConfigured: boolean;
 }
 
 export interface SurveySummaryView {
@@ -208,6 +221,8 @@ export interface CreateSurveyPayload {
   endAt?: string | null;
   sections: SurveySectionDraft[];
   targets: SurveyTargetView[];
+  screeningQuestionId?: number | null;
+  screeningValidOptionKeys?: string[];
 }
 
 export interface UpdateSurveyPayload {
@@ -217,6 +232,8 @@ export interface UpdateSurveyPayload {
   endAt?: string | null;
   sections: SurveySectionDraft[];
   targets: SurveyTargetView[];
+  screeningQuestionId?: number | null;
+  screeningValidOptionKeys?: string[];
 }
 
 export interface SubmitSurveyAnswerInput {

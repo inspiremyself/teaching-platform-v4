@@ -25,6 +25,7 @@ import com.opencode.teachingplatform.survey.entity.SurveyQuestion;
 import com.opencode.teachingplatform.survey.entity.SurveyQuestionLibrary;
 import com.opencode.teachingplatform.survey.entity.SurveySection;
 import com.opencode.teachingplatform.survey.entity.SurveyTarget;
+import com.opencode.teachingplatform.survey.enums.SurveyResultScope;
 import com.opencode.teachingplatform.survey.enums.SurveyStatus;
 import com.opencode.teachingplatform.survey.enums.SurveyTypeCodes;
 import com.opencode.teachingplatform.survey.repository.SurveyQuestionLibraryRepository;
@@ -62,6 +63,7 @@ public class SurveyService {
     private final SurveyResponseService responseService;
     private final SurveyStatsService statsService;
     private final SurveyJsonSupport jsonSupport;
+    private final SurveyEligibilityEvaluator eligibilityEvaluator;
     private final ClassRoomRepository classRoomRepository;
     private final SysUserRepository sysUserRepository;
 
@@ -77,6 +79,7 @@ public class SurveyService {
                          SurveyResponseService responseService,
                          SurveyStatsService statsService,
                          SurveyJsonSupport jsonSupport,
+                         SurveyEligibilityEvaluator eligibilityEvaluator,
                          ClassRoomRepository classRoomRepository,
                          SysUserRepository sysUserRepository) {
         this.surveyRepository = surveyRepository;
@@ -91,6 +94,7 @@ public class SurveyService {
         this.responseService = responseService;
         this.statsService = statsService;
         this.jsonSupport = jsonSupport;
+        this.eligibilityEvaluator = eligibilityEvaluator;
         this.classRoomRepository = classRoomRepository;
         this.sysUserRepository = sysUserRepository;
     }
@@ -111,9 +115,15 @@ public class SurveyService {
         survey.setIsTemplate(Boolean.FALSE);
         Survey saved = surveyRepository.save(survey);
         Long surveyId = saved == null ? survey.getId() : saved.getId();
+        ScreeningIdentity screeningIdentity = captureScreeningIdentity(surveyId, request.screeningQuestionId());
         designService.saveDesign(currentUser, surveyId, new UpdateSurveyRequest(
                 request.title(), request.description(), request.startAt(), request.endAt(),
-                request.sections(), request.targets()));
+                request.sections(), request.targets(),
+                request.screeningQuestionId(), request.screeningValidOptionKeys()));
+        Long resolvedScreeningId = requireScreeningQuestionId(request.screeningQuestionId(),
+                resolveScreeningQuestionId(surveyId, screeningIdentity));
+        applyScreeningConfig(saved, resolvedScreeningId, request.screeningValidOptionKeys());
+        surveyRepository.save(saved);
         return detail(currentUser, surveyId);
     }
 
@@ -129,8 +139,103 @@ public class SurveyService {
                 throw new BusinessException(40000, "已发布问卷不可延长结束时间");
             }
         }
+        ScreeningIdentity screeningIdentity = captureScreeningIdentity(surveyId, request.screeningQuestionId());
         designService.saveDesign(currentUser, surveyId, request);
+        Long resolvedScreeningId = requireScreeningQuestionId(request.screeningQuestionId(),
+                resolveScreeningQuestionId(surveyId, screeningIdentity));
+        applyScreeningConfig(survey, resolvedScreeningId, request.screeningValidOptionKeys());
+        surveyRepository.save(survey);
         return detail(currentUser, surveyId);
+    }
+
+    /**
+     * 写入并校验核查题配置：核查题必须存在且为单选，有效选项必须非空且全是该题选项 key 的子集。
+     *
+     * <p>设计先于本方法落库，故校验时能拿到本轮保存后的题目。</p>
+     */
+    private void applyScreeningConfig(Survey survey, Long screeningQuestionId, List<String> validKeys) {
+        if (screeningQuestionId == null) {
+            survey.setScreeningQuestionId(null);
+            survey.setScreeningValidOptionKeysJson(null);
+            return;
+        }
+        SurveyQuestion question = null;
+        for (SurveyQuestion row : questionRepository.findBySurveyIdInDisplayOrder(survey.getId())) {
+            if (screeningQuestionId.equals(row.getId())) {
+                question = row;
+                break;
+            }
+        }
+        if (question == null) {
+            throw new BusinessException(40000, "核查题不存在");
+        }
+        if (!SurveyTypeCodes.SINGLE.equals(question.getType())) {
+            throw new BusinessException(40000, "核查题必须为单选题");
+        }
+        if (validKeys == null || validKeys.isEmpty()) {
+            throw new BusinessException(40000, "有效选项不能为空");
+        }
+        Set<String> allowed = new java.util.HashSet<>();
+        for (SurveyQuestionOption option : jsonSupport.options(question.getOptionsJson())) {
+            allowed.add(option.key());
+        }
+        if (!allowed.containsAll(validKeys)) {
+            throw new BusinessException(40000, "有效选项必须是核查题选项的子集");
+        }
+        survey.setScreeningQuestionId(screeningQuestionId);
+        survey.setScreeningValidOptionKeysJson(jsonSupport.write(validKeys));
+    }
+
+    /**
+     * saveDesign 会删除并重建题目，前端传入的旧题目 ID 在保存后失效。
+     * 保存前先记录题干 / 题型 / 展示位，保存后据此映射回新题目 ID。
+     */
+    private record ScreeningIdentity(String stem, String type, int displayIndex) {
+    }
+
+    private ScreeningIdentity captureScreeningIdentity(Long surveyId, Long requestedQuestionId) {
+        if (requestedQuestionId == null) {
+            return null;
+        }
+        List<SurveyQuestion> before = questionRepository.findBySurveyIdInDisplayOrder(surveyId);
+        for (int index = 0; index < before.size(); index++) {
+            SurveyQuestion row = before.get(index);
+            if (requestedQuestionId.equals(row.getId())) {
+                return new ScreeningIdentity(row.getStem(), row.getType(), index);
+            }
+        }
+        return new ScreeningIdentity(null, null, -1);
+    }
+
+    private Long resolveScreeningQuestionId(Long surveyId, ScreeningIdentity identity) {
+        if (identity == null) {
+            return null;
+        }
+        List<SurveyQuestion> after = questionRepository.findBySurveyIdInDisplayOrder(surveyId);
+        if (identity.displayIndex() >= 0 && identity.displayIndex() < after.size()) {
+            SurveyQuestion candidate = after.get(identity.displayIndex());
+            boolean sameQuestion = identity.stem() == null
+                    || (identity.stem().equals(candidate.getStem())
+                        && Objects.equals(identity.type(), candidate.getType()));
+            if (sameQuestion) {
+                return candidate.getId();
+            }
+        }
+        if (identity.stem() != null && identity.type() != null) {
+            for (SurveyQuestion row : after) {
+                if (identity.stem().equals(row.getStem()) && identity.type().equals(row.getType())) {
+                    return row.getId();
+                }
+            }
+        }
+        return null;
+    }
+
+    private Long requireScreeningQuestionId(Long requestedQuestionId, Long resolvedQuestionId) {
+        if (requestedQuestionId != null && resolvedQuestionId == null) {
+            throw new BusinessException(40000, "核查题不存在");
+        }
+        return resolvedQuestionId;
     }
 
     @Transactional
@@ -190,8 +295,10 @@ public class SurveyService {
         copy.setEndAt(source.getEndAt());
         copy.setIsTemplate(Boolean.FALSE);
         copy.setSourceSurveyId(source.getId());
+        copy.setScreeningValidOptionKeysJson(source.getScreeningValidOptionKeysJson());
         Survey savedCopy = surveyRepository.save(copy);
         Long copyId = savedCopy == null ? copy.getId() : savedCopy.getId();
+        Map<Long, Long> sourceToCopyQuestionId = new LinkedHashMap<>();
 
         for (SurveyTarget target : targetRepository.findBySurveyId(surveyId)) {
             SurveyTarget row = new SurveyTarget();
@@ -226,8 +333,15 @@ public class SurveyService {
                 questionCopy.setRequired(question.getRequired());
                 questionCopy.setScoringMode(question.getScoringMode());
                 questionCopy.setOptionScoresJson(question.getOptionScoresJson());
-                questionRepository.save(questionCopy);
+                SurveyQuestion savedQuestion = questionRepository.save(questionCopy);
+                sourceToCopyQuestionId.put(question.getId(),
+                        savedQuestion == null ? questionCopy.getId() : savedQuestion.getId());
             }
+        }
+        if (source.getScreeningQuestionId() != null) {
+            Long mapped = sourceToCopyQuestionId.get(source.getScreeningQuestionId());
+            copy.setScreeningQuestionId(mapped);
+            surveyRepository.save(copy);
         }
         return detail(currentUser, copyId);
     }
@@ -241,25 +355,42 @@ public class SurveyService {
         return detail(currentUser, surveyId);
     }
 
-    public SurveyResultView results(CurrentUser currentUser, Long surveyId, Long crossTabQuestionId) {
+    public SurveyResultView results(CurrentUser currentUser, Long surveyId, String scope,
+                                    Long crossTabQuestionId) {
         Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
         List<SurveyQuestion> questions = questionRepository.findBySurveyIdInDisplayOrder(surveyId);
-        List<SurveyStatsService.AnsweredResponse> responses = responseService.loadAnswered(surveyId);
+        List<SurveyStatsService.AnsweredResponse> responses = scopedAnswers(survey, questions, scope);
         return statsService.buildResult(survey, questions, responses, crossTabQuestionId);
     }
 
     public PagedResult<SurveyResponseItem> responsePage(CurrentUser currentUser, Long surveyId,
-                                                        ListQuery query) {
-        List<SurveyResponseItem> items = responseService.listResponses(currentUser, surveyId);
+                                                        String scope, ListQuery query) {
+        Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
+        List<SurveyQuestion> questions = questionRepository.findBySurveyIdInDisplayOrder(surveyId);
+        List<SurveyStatsService.AnsweredResponse> answered = scopedAnswers(survey, questions, scope);
+        List<SurveyResponseItem> items = SurveyStatsService.responseItems(
+                answered, responseService.mapStudentNames(
+                        answered.stream().map(SurveyStatsService.AnsweredResponse::response).toList()));
         int from = Math.min((query.page() - 1) * query.pageSize(), items.size());
         int to = Math.min(from + query.pageSize(), items.size());
         return new PagedResult<>(items.subList(from, to), query.page(), query.pageSize(), items.size());
     }
 
-    public SurveyStatsService.Download export(CurrentUser currentUser, Long surveyId) {
+    public SurveyStatsService.Download export(CurrentUser currentUser, Long surveyId, String scope) {
         Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
         List<SurveyQuestion> questions = questionRepository.findBySurveyIdInDisplayOrder(surveyId);
-        return statsService.exportCsv(survey, questions, responseService.loadAnswered(surveyId));
+        return statsService.exportCsv(survey, questions, scopedAnswers(survey, questions, scope), scope);
+    }
+
+    /** 三处口径的统一过滤入口：未配置问卷禁止 VALID/INVALID，其余按判定器过滤。 */
+    private List<SurveyStatsService.AnsweredResponse> scopedAnswers(
+            Survey survey, List<SurveyQuestion> questions, String scope) {
+        SurveyResultScope parsed = SurveyResultScope.from(scope);
+        if (parsed != SurveyResultScope.ALL && !eligibilityEvaluator.isConfigured(survey)) {
+            throw new BusinessException(40000, "请先在编辑器配置核查题");
+        }
+        return eligibilityEvaluator.filter(survey, questions, responseService.loadAnswered(survey.getId()),
+                parsed.name());
     }
 
     public PagedResult<SurveyListItem> teacherList(CurrentUser currentUser, ListQuery query,
@@ -431,7 +562,8 @@ public class SurveyService {
                 survey.getStatus() == null ? null : survey.getStatus().name(),
                 survey.getIdentityMode(), survey.getStartAt(), survey.getEndAt(),
                 sections, describeTargets(surveyId),
-                survey.getSourceSurveyId(), survey.getCreatedBy(), submitted, studentNo, answers);
+                survey.getSourceSurveyId(), survey.getCreatedBy(), submitted, studentNo, answers,
+                survey.getScreeningQuestionId(), jsonSupport.optionKeys(survey.getScreeningValidOptionKeysJson()));
     }
 
     private List<com.opencode.teachingplatform.survey.dto.SurveyTargetView> describeTargets(Long surveyId) {

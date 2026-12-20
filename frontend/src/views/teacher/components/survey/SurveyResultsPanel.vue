@@ -59,15 +59,18 @@ import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import { exportSurveyCsv } from '@/api/surveys';
 import { toFrequencyRows } from '@/utils/surveyForm';
-import type { SurveyResultView } from '@/types/survey';
+import { SCOPE_LABEL } from '@/types/survey';
+import type { SurveyResultScope, SurveyResultView } from '@/types/survey';
 
-const props = defineProps<{ results: SurveyResultView }>();
+const props = defineProps<{ results: SurveyResultView; scope: SurveyResultScope }>();
 const exporting = ref(false);
 
 const downloadCsv = async () => {
   exporting.value = true;
   try {
-    await exportSurveyCsv(props.results.surveyId, `${props.results.title}.csv`);
+    const safeTitle = props.results.title.replace(/[\\/:*?"<>|]/g, '_');
+    const filename = `${safeTitle}-${SCOPE_LABEL[props.scope]}.csv`;
+    await exportSurveyCsv(props.results.surveyId, props.scope, filename);
     ElMessage.success('CSV 已开始下载');
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '导出失败');

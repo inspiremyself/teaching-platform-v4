@@ -553,6 +553,7 @@ describe('设计体系门禁', () => {
       ['关闭', 'link:danger', 2],
       ['重新加载', 'solid:primary', 7],
       ['保存草稿', 'solid:primary', 1],
+      ['清除配置', 'link:danger', 1],
       ['复制为新草稿', 'link:primary', 1],
       ['从题库选题', 'link:primary', 2],
       ['量表模板批量录入', 'link:primary', 1],
@@ -627,7 +628,7 @@ describe('设计体系门禁', () => {
       }
     }
 
-    expect(total).toBe(60);
+    expect(total).toBe(61);
 
     const actionButtonStyle = read(join(SRC, 'views/teacher/components/workbench/ActionButton.vue'));
     expect(actionButtonStyle).toContain('.action-button--ghost {');
