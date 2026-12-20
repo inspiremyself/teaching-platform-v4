@@ -24,6 +24,8 @@ alwaysApply: false
 
 `api/endpoints.ts` 中仅两处 `fetch` 薄封装：`downloadMaterialBlob(id)`（blob 下载）与 `reportBehaviorEventsKeepalive(labId, events)`（卸载 / 切后台 `keepalive` 埋点）。两者的 `Authorization` 头一律由 `utils/authToken.ts#getToken()` 取得；正常批量埋点仍走 `api/labs.ts` 的 axios 通道。
 
+blob 下载走 `createObjectURL` 时（含本节的 fetch 例外与 axios `responseType: 'blob'` 通道）URL 不携带后端 `Content-Disposition`：api 函数必须保留 `filename` 形参，由调用方通过 `<a download>` 提供文件名；后端按同一命名规则写 `Content-Disposition`，供直接访问接口的场景使用。前后端使用同一命名规则，不得只在一侧实现。
+
 ## 4. 分页与错误码
 
 1. 后端 `PagedResult<T>`（`record(items, page, pageSize, total)`）**在 api 层映射**为数组或 `{ list: T[]; total: number }`，不透传给页面；页面只读 `result.list` / `result.total`（已定稿技术方案 TD16）。
@@ -52,3 +54,4 @@ alwaysApply: false
 - ❌ 页面 / composable 里出现 `/api/v1` 字面量或 `fetch` 直连
 - ❌ 把 `SILENT_CODES` 与 `AUTH_FAILURE_CODES` 合并成一个集合
 - ❌ 在 `types/` 新增 `status: string` 之类退化类型，或在页面硬编码状态字符串
+- ❌ blob 下载省略 `filename` 形参，仅依赖后端 `Content-Disposition` 决定下载名
