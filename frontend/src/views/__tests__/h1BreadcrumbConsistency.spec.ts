@@ -74,13 +74,13 @@ describe('H1 ↔ 面包屑末段同源（34 个含 H1 的 SFC）', () => {
     }
   })
 
-  it('教师问卷编辑器 H1 与 mode 末段同源（新建 / 查看 / 编辑）', () => {
+  it('教师问卷编辑器 H1 与固定编辑末段同源（新建 / 编辑）', () => {
     const editor = source('../teacher/SurveyEditor.vue')
     expect(editor).toContain("resolveBreadcrumbTrail(route, undefined, '')")
     expect(editor).toContain('<h1>{{ pageTitle }}</h1>')
     expect(editor).not.toContain("h1 class=\"text-page-title\"")
     expect(lastLabel('teacher-survey-new')).toBe('新建问卷')
-    expect(ROUTE_BREADCRUMBS['teacher-survey-edit'].at(-1)!.label).toBeTypeOf('function')
+    expect(lastLabel('teacher-survey-edit')).toBe('编辑问卷')
   })
 
   it('学生问卷详情 H1 与 setBreadcrumbLabel 写入的 detail.title 同源', () => {

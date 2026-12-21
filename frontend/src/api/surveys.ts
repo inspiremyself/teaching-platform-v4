@@ -6,6 +6,7 @@ import type {
   CreateSurveyPayload,
   LibraryQuestionItem,
   SaveLibraryQuestionPayload,
+  ScreeningConfigPayload,
   StudentSurveyItem,
   SubmitSurveyPayload,
   SurveyDetailView,
@@ -41,6 +42,10 @@ export const getSurveyDetail = (id: string | number) =>
 
 export const updateSurvey = (id: string | number, data: UpdateSurveyPayload) =>
   request.put<SurveyDetailView>(`/surveys/${id}`, data);
+
+/** 受限编辑态：仅保存核查配置两字段，后端不重建题目。 */
+export const saveScreeningConfig = (id: string | number, data: ScreeningConfigPayload) =>
+  request.put<SurveyDetailView>(`/surveys/${id}/screening-config`, data);
 
 export const deleteSurvey = (id: string | number) =>
   request.delete<DeleteResult>(`/surveys/${id}`);

@@ -19,6 +19,7 @@ import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
 import com.opencode.teachingplatform.survey.dto.SurveyTeacherSummary;
 import com.opencode.teachingplatform.survey.dto.StudentSurveyItem;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
+import com.opencode.teachingplatform.survey.dto.SurveyRequests.ScreeningConfigRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyRequest;
 import com.opencode.teachingplatform.survey.entity.Survey;
 import com.opencode.teachingplatform.survey.entity.SurveyQuestion;
@@ -144,6 +145,21 @@ public class SurveyService {
         Long resolvedScreeningId = requireScreeningQuestionId(request.screeningQuestionId(),
                 resolveScreeningQuestionId(surveyId, screeningIdentity));
         applyScreeningConfig(survey, resolvedScreeningId, request.screeningValidOptionKeys());
+        surveyRepository.save(survey);
+        return detail(currentUser, surveyId);
+    }
+
+    /**
+     * 受限编辑态专用：只更新核查配置两列，不重建题目、不改目标与时间窗。
+     *
+     * <p>题目在本方法中不变，传入的 screeningQuestionId 即本问卷现题 ID，直接交由
+     * {@link #applyScreeningConfig} 完成题存在/单选/非空/子集四校验；不使用 saveDesign 的 ID 重映射。</p>
+     */
+    @Transactional
+    public SurveyDetailView updateScreeningConfig(CurrentUser currentUser, Long surveyId,
+                                                   ScreeningConfigRequest request) {
+        Survey survey = accessService.requireTeacherOwner(currentUser, surveyId);
+        applyScreeningConfig(survey, request.screeningQuestionId(), request.screeningValidOptionKeys());
         surveyRepository.save(survey);
         return detail(currentUser, surveyId);
     }

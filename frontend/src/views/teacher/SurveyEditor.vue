@@ -8,7 +8,7 @@
             <p>{{ form.title || '未命名问卷' }}</p>
           </div>
           <div class="workbench-header__actions">
-            <template v-if="!viewing && !closed">
+            <template v-if="!restricted">
               <el-button type="primary" :loading="saving" @click="save">保存草稿</el-button>
               <el-button type="primary" :loading="publishing" @click="publish">发布</el-button>
               <el-button
@@ -19,19 +19,19 @@
                 @click="close"
               >关闭</el-button>
             </template>
-            <template v-else-if="viewing || closed">
+            <template v-else>
               <AppStatusTag
                 class="survey-editor__view-status"
                 :tone="surveyStatusTone(form.status)"
                 :label="surveyStatusLabel(form.status)"
               />
               <el-button
-                v-if="closed"
                 link
                 type="primary"
-                :loading="copying"
-                @click="copyAsDraft"
-              >复制为新草稿</el-button>
+                :loading="savingScreening"
+                :disabled="savingScreening"
+                @click="saveScreening"
+              >保存核查配置</el-button>
             </template>
           </div>
         </div>
@@ -44,54 +44,11 @@
       </AppEmptyState>
     </div>
 
-    <template v-else-if="viewing || closed">
-      <AppToolbarCard v-if="closed" class="survey-editor__view-tip-card">
-        <div class="survey-editor__view-tip">问卷已结束，仅可查看；如需修改请复制为新草稿。</div>
-      </AppToolbarCard>
-      <AppSectionCard>
-        <template #header><h2>问卷内容</h2></template>
-        <div class="survey-editor__preview">
-          <p v-if="form.description" class="survey-editor__view-description">{{ form.description }}</p>
-          <section
-            v-for="(section, index) in previewSections"
-            :key="section.id ?? index"
-            class="survey-editor__view-section"
-          >
-            <template v-if="isMatrixSection(section.renderMode)">
-              <h3>{{ section.title }}</h3>
-              <MatrixSection :section="section" :answers="{}" :numbers="previewSectionNumbers[index] ?? []" readonly />
-            </template>
-            <template v-else>
-              <h3>{{ section.title }}</h3>
-              <div class="survey-editor__view-questions">
-                <div
-                  v-for="(question, questionIndex) in section.questions"
-                  :key="question.id ?? question.stem"
-                  class="survey-editor__view-question"
-                >
-                  <p>
-                    <span
-                      v-if="previewSectionNumbers[index]?.[questionIndex]"
-                      class="survey-editor__view-index"
-                    >{{ previewSectionNumbers[index]?.[questionIndex] }}.</span>
-                    {{ question.stem }}
-                  </p>
-                  <component
-                    :is="resolveRenderer(question.type)"
-                    :question="question"
-                    :model-value="question.type === 'MULTI' ? [] : ''"
-                    readonly
-                  />
-                </div>
-              </div>
-            </template>
-          </section>
-          <AppEmptyState v-if="!previewSections.length" description="暂无可查看题目" />
-        </div>
-      </AppSectionCard>
-    </template>
     <template v-else>
-      <AppToolbarCard>
+      <AppToolbarCard v-if="closed" class="survey-editor__view-tip-card">
+        <div class="survey-editor__view-tip">问卷已结束，仅可修改质量核查配置；如需修改题目请在列表复制为新草稿。</div>
+      </AppToolbarCard>
+      <AppToolbarCard v-if="!restricted">
         <div class="survey-editor__basic">
           <label class="app-filter-field--wide">
             <span>问卷标题</span>
@@ -121,6 +78,14 @@
             <span>说明</span>
             <el-input v-model="form.description" type="textarea" :rows="2" placeholder="可选" />
           </label>
+        </div>
+      </AppToolbarCard>
+      <AppToolbarCard v-else>
+        <div class="survey-editor__basic">
+          <div class="app-filter-field--wide"><span>问卷标题</span><strong>{{ form.title }}</strong></div>
+          <div class="app-filter-field"><span>开始时间</span><strong>{{ form.startAt || '未设置' }}</strong></div>
+          <div class="app-filter-field"><span>结束时间</span><strong>{{ form.endAt || '未设置' }}</strong></div>
+          <div class="app-filter-field--wide survey-editor__basic-description"><span>说明</span><strong>{{ form.description || '无' }}</strong></div>
         </div>
       </AppToolbarCard>
 
@@ -173,10 +138,13 @@
 
       <AppSectionCard>
         <template #header><h2>发布目标</h2></template>
-        <SurveyTargetSelector v-model="form.targets" />
+        <SurveyTargetSelector v-if="!restricted" v-model="form.targets" />
+        <p v-else class="survey-editor__readonly-text">
+          发布目标已锁定：{{ form.targets.length }} 项（{{ form.targets.map(t => t.targetName || (t.targetType === 'CLASS' ? '班级' : '学生')).join('、') || '无' }}）
+        </p>
       </AppSectionCard>
 
-      <AppToolbarCard>
+      <AppToolbarCard v-if="!restricted">
         <div class="survey-editor__section-actions">
           <el-button link type="primary" @click="openLibraryPicker(activeSectionIndex)">从题库选题</el-button>
           <el-button link type="primary" @click="matrixDialogVisible = true">量表模板批量录入</el-button>
@@ -194,9 +162,51 @@
         </div>
       </AppToolbarCard>
 
-      <AppEmptyState v-if="!form.sections.length" description="尚未添加章节" />
+      <AppEmptyState v-if="!restricted && !form.sections.length" description="尚未添加章节" />
 
-      <el-collapse v-model="expandedSections" class="survey-editor__sections">
+      <AppSectionCard v-if="restricted">
+        <template #header><h2>问卷内容</h2></template>
+        <div class="survey-editor__preview">
+          <p v-if="form.description" class="survey-editor__view-description">{{ form.description }}</p>
+          <section
+            v-for="(section, index) in previewSections"
+            :key="section.id ?? index"
+            class="survey-editor__view-section"
+          >
+            <template v-if="isMatrixSection(section.renderMode)">
+              <h3>{{ section.title }}</h3>
+              <MatrixSection :section="section" :answers="{}" :numbers="previewSectionNumbers[index] ?? []" readonly />
+            </template>
+            <template v-else>
+              <h3>{{ section.title }}</h3>
+              <div class="survey-editor__view-questions">
+                <div
+                  v-for="(question, questionIndex) in section.questions"
+                  :key="question.id ?? question.stem"
+                  class="survey-editor__view-question"
+                >
+                  <p>
+                    <span
+                      v-if="previewSectionNumbers[index]?.[questionIndex]"
+                      class="survey-editor__view-index"
+                    >{{ previewSectionNumbers[index]?.[questionIndex] }}.</span>
+                    {{ question.stem }}
+                  </p>
+                  <component
+                    :is="resolveRenderer(question.type)"
+                    :question="question"
+                    :model-value="question.type === 'MULTI' ? [] : ''"
+                    readonly
+                  />
+                </div>
+              </div>
+            </template>
+          </section>
+          <AppEmptyState v-if="!previewSections.length" description="暂无可查看题目" />
+        </div>
+      </AppSectionCard>
+
+      <el-collapse v-if="!restricted" v-model="expandedSections" class="survey-editor__sections">
         <div
           v-for="(section, sectionIndex) in form.sections"
           :id="`survey-editor-section-${sectionIndex}`"
@@ -265,10 +275,10 @@ import SurveyQuestionEditor from '@/views/teacher/components/survey/SurveyQuesti
 import SurveyTargetSelector from '@/views/teacher/components/survey/SurveyTargetSelector.vue';
 import {
   closeSurvey,
-  copySurvey,
   createSurvey,
   getSurveyDetail,
   publishSurvey,
+  saveScreeningConfig,
   updateSurvey,
 } from '@/api/surveys';
 import {
@@ -321,7 +331,7 @@ const loading = ref(false);
 const saving = ref(false);
 const publishing = ref(false);
 const closing = ref(false);
-const copying = ref(false);
+const savingScreening = ref(false);
 const loadError = ref('');
 const activeSectionIndex = ref(0);
 const matrixDialogVisible = ref(false);
@@ -330,7 +340,8 @@ const expandedSections = ref<string[]>(['0']);
 
 const isNew = computed(() => !route.params.id);
 const closed = computed(() => form.value.status === SURVEY_STATUS.CLOSED);
-const viewing = computed(() => route.query.mode === 'view');
+const restricted = computed(() => !isNew.value && (
+  form.value.status === SURVEY_STATUS.PUBLISHED || form.value.status === SURVEY_STATUS.CLOSED));
 const pageTitle = computed(() => resolveBreadcrumbTrail(route, undefined, '').at(-1)?.label ?? '编辑问卷');
 const previewSections = computed(() => normalizeSections(form.value.sections));
 const singleChoiceQuestions = computed(() =>
@@ -488,7 +499,7 @@ const persist = async (): Promise<number> => {
 };
 
 const save = async () => {
-  if (viewing.value || closed.value) return;
+  if (restricted.value) return;
   if (!(await confirmScreeningChange())) return;
   saving.value = true;
   try {
@@ -503,7 +514,7 @@ const save = async () => {
 };
 
 const publish = async () => {
-  if (viewing.value || closed.value) return;
+  if (restricted.value) return;
   const problems = validateSurveyForPublish(form.value);
   if (problems.length) {
     ElMessage.error(problems.join('；'));
@@ -525,7 +536,7 @@ const publish = async () => {
 };
 
 const close = async () => {
-  if (viewing.value || closed.value) return;
+  if (restricted.value) return;
   closing.value = true;
   try {
     const result = await closeSurvey(form.value.id);
@@ -538,15 +549,22 @@ const close = async () => {
   }
 };
 
-const copyAsDraft = async () => {
-  if (copying.value) return;
-  copying.value = true;
+const saveScreening = async () => {
+  if (!restricted.value || savingScreening.value) return;
+  if (screeningSnapshot() === loadedScreening.value) return;
+  savingScreening.value = true;
   try {
-    const created = await copySurvey(form.value.id);
-    ElMessage.success('已复制为新草稿');
-    await router.push(`/teacher/surveys/${created.id}/edit`);
+    const saved = await saveScreeningConfig(form.value.id, {
+      screeningQuestionId: form.value.screeningQuestionId ?? null,
+      screeningValidOptionKeys: form.value.screeningValidOptionKeys ?? [],
+    });
+    form.value = { ...saved, sections: saved.sections as SurveySectionDraft[] };
+    loadedScreening.value = screeningSnapshot();
+    ElMessage.success('核查配置已保存');
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '核查配置保存失败');
   } finally {
-    copying.value = false;
+    savingScreening.value = false;
   }
 };
 
@@ -581,6 +599,18 @@ onMounted(loadDetail);
 
 .survey-editor__basic-description {
   grid-column: 1 / -1;
+}
+
+.survey-editor__basic strong {
+  display: block;
+  margin-top: var(--space-1);
+  font-weight: var(--font-weight-medium);
+}
+
+.survey-editor__readonly-text {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .survey-editor__screening {

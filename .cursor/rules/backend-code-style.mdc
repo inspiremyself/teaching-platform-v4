@@ -40,6 +40,7 @@ alwaysApply: false
 5. Controller 只取参、取当前用户、转发 service，不写业务判断；业务逻辑落 service，共享逻辑见 `backend-package-layout.mdc` §4。
 6. 返回一律 `ApiResponse.ok(...)` / `ApiResponse.of(...)`；分页 `ApiResponse<PagedResult<?>>`，`PagedResult` 由 service 构造。唯二裸对象是二进制下载 `ResponseEntity<ByteArrayResource>`（`MaterialController`、`LabController` 的答题图预览）。
 7. Service 保存父实体时若其子行会被「先删后建」重建，且父实体存有指向子行的引用 ID，则必须在删除前捕获子行身份（如展示顺序中的位置），重建后把旧 ID 映射为新 ID 再校验、写回。禁止把请求体里的旧 ID 直接用于重建后的查找或赋值——否则任何含子行编辑的保存都会因 ID 漂移失败。
+8. 新增「只更新父实体少量列、不重建子行」的局部更新接口时，禁止复用「删后重建」保存路径里的子行身份捕获 / ID 映射 / 存在性校验助手（如 `captureXxxIdentity` / `resolveXxxId` / `requireXxxId`）——这些助手以「子行即将被删除重建、传入的是旧 ID」为前提，局部更新下传入的是现存 ID，复用会把现存子行误判为不存在。局部更新应直接调用字段校验 / 应用函数（如 `applyXxxConfig`），复用其自带的合法性校验，不触发任何子行删除或全量保存。
 
 ## 4. 依赖注入
 
@@ -64,3 +65,4 @@ alwaysApply: false
 - ❌ `@Autowired` 字段注入、`@RequiredArgsConstructor`、硬编码角色名做 `if` 授权
 - ❌ 自造 `6xxxx` 之类错误码，或把异常原文直接返回给前端
 - ❌ 子行重建后仍用请求体中的旧子行 ID 做校验或写回父级引用字段
+- ❌ 局部更新接口复用「删后重建」路径的 ID 捕获 / 映射 / 存在性校验助手，或顺手调用会删除重建子行的全量保存方法

@@ -53,4 +53,24 @@ describe('问卷质量核查配置与统计口径契约', () => {
     const controller = read('../../../../../backend/src/main/java/com/opencode/teachingplatform/survey/controller/SurveyController.java');
     expect(controller).toContain('@RequestParam(defaultValue = "ALL") String scope');
   });
+
+  it('非草稿受限编辑只保存核查配置且无变化时跳过提交', () => {
+    const editor = read('../SurveyEditor.vue');
+    expect(editor).toContain('const restricted = computed(() => !isNew.value && (');
+    expect(editor).toContain('<SurveyTargetSelector v-if="!restricted"');
+    expect(editor).toContain('readonly');
+    expect(editor).toContain('const saveScreening = async () => {');
+    expect(editor).toContain('if (!restricted.value || savingScreening.value) return;');
+    expect(editor).toContain('if (screeningSnapshot() === loadedScreening.value) return;');
+    expect(editor).toContain('saveScreeningConfig(form.value.id, {');
+    expect(editor).toContain("ElMessage.success('核查配置已保存')");
+    const saveStart = editor.indexOf('const saveScreening = async () => {');
+    const saveBlock = editor.slice(saveStart, editor.indexOf('};', saveStart));
+    expect(saveBlock).not.toContain('updateSurvey(');
+    expect(saveBlock).not.toContain('router.push(');
+    expect(saveBlock).not.toContain('saveDesign');
+
+    const api = read('../../../api/surveys.ts');
+    expect(api).toContain("request.put<SurveyDetailView>(`/surveys/${id}/screening-config`, data)");
+  });
 });

@@ -157,7 +157,7 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   ],
   'teacher-survey-edit': [
     { label: '问卷', to: () => '/teacher/surveys' },
-    { label: route => route.query.mode === 'view' ? '查看问卷' : '编辑问卷' },
+    { label: '编辑问卷' },
   ],
   'teacher-survey-results': [
     { label: '问卷', to: () => '/teacher/surveys' },
@@ -165,7 +165,7 @@ export const ROUTE_BREADCRUMBS: Record<BreadcrumbRouteName, readonly BreadcrumbC
   ],
   'teacher-survey-responses': [
     { label: '问卷', to: () => '/teacher/surveys' },
-    { label: '逐份查看' },
+    { label: '查看结果' },
   ],
   'teacher-survey-questions': [
     { label: '问卷', to: () => '/teacher/surveys' },

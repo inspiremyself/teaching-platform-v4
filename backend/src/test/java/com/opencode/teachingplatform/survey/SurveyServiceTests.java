@@ -13,6 +13,7 @@ import com.opencode.teachingplatform.survey.dto.SurveyGroupedView;
 import com.opencode.teachingplatform.survey.dto.SurveyQuestionOption;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.AnswerInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
+import com.opencode.teachingplatform.survey.dto.SurveyRequests.ScreeningConfigRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.SubmitSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.TargetInput;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyRequest;
@@ -544,6 +545,79 @@ class SurveyServiceTests {
         assertThatThrownBy(() -> surveyService.update(TEACHER, 10L, requestWithConfig(100L, List.of("X"))))
                 .isInstanceOf(BusinessException.class)
                 .extracting("message").isEqualTo("有效选项必须是核查题选项的子集");
+    }
+
+    @Test
+    void updateScreeningConfigOnPublishedAndClosedKeepsQuestionIds() {
+        for (SurveyStatus status : List.of(SurveyStatus.PUBLISHED, SurveyStatus.CLOSED)) {
+            Survey survey = survey(10L, status);
+            SurveyQuestion question = question(100L, "核查题");
+            question.setOptionsJson("[{\"key\":\"C\",\"label\":\"C\"}]");
+            when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(survey);
+            when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(List.of(question));
+            when(jsonSupport.options(anyString())).thenReturn(List.of(new SurveyQuestionOption("C", "C")));
+            when(jsonSupport.write(List.of("C"))).thenReturn("[\"C\"]");
+            when(jsonSupport.optionKeys("[\"C\"]")).thenReturn(List.of("C"));
+
+            SurveyDetailView result = surveyService.updateScreeningConfig(
+                    TEACHER, 10L, new ScreeningConfigRequest(100L, List.of("C")));
+
+            assertThat(result.screeningQuestionId()).isEqualTo(100L);
+            assertThat(result.screeningValidOptionKeys()).containsExactly("C");
+            assertThat(survey.getScreeningQuestionId()).isEqualTo(100L);
+            assertThat(survey.getScreeningValidOptionKeysJson()).isEqualTo("[\"C\"]");
+            // 受限编辑不重建题目：findBySurveyId 只被 applyScreeningConfig 读取，无 deleteBySurveyId 调用。
+            org.mockito.Mockito.verify(questionRepository, org.mockito.Mockito.never()).deleteBySurveyId(10L);
+            assertThat(question.getId()).isEqualTo(100L);
+            org.mockito.Mockito.clearInvocations(questionRepository);
+        }
+    }
+
+    @Test
+    void updateScreeningConfigRejectsInvalidAndClearsOnNull() {
+        Survey survey = survey(10L, SurveyStatus.CLOSED);
+        when(accessService.requireTeacherOwner(TEACHER, 10L)).thenReturn(survey);
+        SurveyQuestion single = question(100L, "核查题");
+        single.setOptionsJson("[]");
+        SurveyQuestion multi = question(100L, "核查题");
+        multi.setType("MULTI");
+        when(jsonSupport.options(anyString())).thenReturn(List.of(new SurveyQuestionOption("C", "C")));
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(List.of(single));
+
+        assertThatThrownBy(() -> surveyService.updateScreeningConfig(
+                TEACHER, 10L, new ScreeningConfigRequest(999L, List.of("C"))))
+                .isInstanceOf(BusinessException.class).extracting("message").isEqualTo("核查题不存在");
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(List.of(multi));
+        assertThatThrownBy(() -> surveyService.updateScreeningConfig(
+                TEACHER, 10L, new ScreeningConfigRequest(100L, List.of("C"))))
+                .isInstanceOf(BusinessException.class).extracting("message").isEqualTo("核查题必须为单选题");
+        when(questionRepository.findBySurveyIdInDisplayOrder(10L)).thenReturn(List.of(single));
+        assertThatThrownBy(() -> surveyService.updateScreeningConfig(
+                TEACHER, 10L, new ScreeningConfigRequest(100L, List.of())))
+                .isInstanceOf(BusinessException.class).extracting("message").isEqualTo("有效选项不能为空");
+        assertThatThrownBy(() -> surveyService.updateScreeningConfig(
+                TEACHER, 10L, new ScreeningConfigRequest(100L, List.of("X"))))
+                .isInstanceOf(BusinessException.class)
+                .extracting("message").isEqualTo("有效选项必须是核查题选项的子集");
+
+        SurveyDetailView cleared = surveyService.updateScreeningConfig(
+                TEACHER, 10L, new ScreeningConfigRequest(null, null));
+        assertThat(cleared.screeningQuestionId()).isNull();
+        assertThat(survey.getScreeningQuestionId()).isNull();
+        assertThat(survey.getScreeningValidOptionKeysJson()).isNull();
+    }
+
+    @Test
+    void updateScreeningConfigForbiddenForNonOwner() {
+        CurrentUser other = new CurrentUser(9L, "other", "他人", UserRole.TEACHER, 1L, "session");
+        when(accessService.requireTeacherOwner(other, 10L))
+                .thenThrow(new BusinessException(40300, "无权限访问该问卷"));
+
+        assertThatThrownBy(() -> surveyService.updateScreeningConfig(
+                other, 10L, new ScreeningConfigRequest(100L, List.of("C"))))
+                .isInstanceOf(BusinessException.class).extracting("code").isEqualTo(40300);
+        org.mockito.Mockito.verify(questionRepository, org.mockito.Mockito.never())
+                .findBySurveyIdInDisplayOrder(10L);
     }
 
     @Test

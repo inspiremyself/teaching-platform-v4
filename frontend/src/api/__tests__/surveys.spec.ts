@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+const { get, post, put } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }));
 
 vi.mock('@/utils/request', () => ({
-  default: { get, post },
+  default: { get, post, put },
 }));
 
-import { getTeacherSurveySummary, listTeacherSurveys } from '../surveys';
+import { getTeacherSurveySummary, listTeacherSurveys, saveScreeningConfig } from '../surveys';
 
 describe('survey teacher list api', () => {
   beforeEach(() => {
     get.mockReset();
     post.mockReset();
+    put.mockReset();
   });
 
   it('passes status through teacher list query', async () => {
@@ -30,5 +31,19 @@ describe('survey teacher list api', () => {
       params: { keyword: undefined, status: 'PUBLISHED' },
     });
     expect(result).toEqual(counts);
+  });
+
+  it('saves screening config via the dedicated two-field endpoint', async () => {
+    const detail = { id: 10, screeningQuestionId: 11, screeningValidOptionKeys: ['C'] };
+    put.mockResolvedValue(detail);
+    const result = await saveScreeningConfig(10, {
+      screeningQuestionId: 11,
+      screeningValidOptionKeys: ['C'],
+    });
+    expect(put).toHaveBeenCalledWith('/surveys/10/screening-config', {
+      screeningQuestionId: 11,
+      screeningValidOptionKeys: ['C'],
+    });
+    expect(result).toEqual(detail);
   });
 });

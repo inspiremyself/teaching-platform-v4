@@ -63,19 +63,12 @@
           <template #default="{ row }">
             <AppActionCell>
               <el-button
-                v-if="row.status === SURVEY_STATUS.DRAFT"
                 link
                 type="primary"
                 @click="router.push(`/teacher/surveys/${row.id}/edit`)"
               >编辑</el-button>
-              <el-button
-                v-else
-                link
-                type="primary"
-                @click="router.push(`/teacher/surveys/${row.id}/edit?mode=view`)"
-              >查看</el-button>
-              <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/results`)">结果</el-button>
-              <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/responses`)">逐份查看</el-button>
+              <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/results`)">统计概览</el-button>
+              <el-button link type="primary" @click="router.push(`/teacher/surveys/${row.id}/responses`)">查看结果</el-button>
               <el-button link type="primary" :loading="copyingId === row.id" @click="copy(row.id)">复制</el-button>
               <el-button
                 v-if="row.status === SURVEY_STATUS.DRAFT"

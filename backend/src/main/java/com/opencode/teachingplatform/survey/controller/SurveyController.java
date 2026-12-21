@@ -13,6 +13,7 @@ import com.opencode.teachingplatform.survey.dto.SurveyResultView;
 import com.opencode.teachingplatform.survey.dto.SurveySummaryView;
 import com.opencode.teachingplatform.survey.dto.SurveyTeacherSummary;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.CreateSurveyRequest;
+import com.opencode.teachingplatform.survey.dto.SurveyRequests.ScreeningConfigRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.SubmitSurveyRequest;
 import com.opencode.teachingplatform.survey.dto.SurveyRequests.UpdateSurveyRequest;
 import com.opencode.teachingplatform.survey.service.SurveyResponseService;
@@ -94,6 +95,15 @@ public class SurveyController {
                                                 @Valid @RequestBody UpdateSurveyRequest request) {
         CurrentUser currentUser = SecurityUtils.currentUser();
         return ApiResponse.ok(surveyService.update(currentUser, id, request));
+    }
+
+    @PutMapping("/surveys/{id}/screening-config")
+    @PreAuthorize("hasRole('TEACHER')")
+    public ApiResponse<SurveyDetailView> saveScreeningConfig(
+            @PathVariable Long id,
+            @Valid @RequestBody ScreeningConfigRequest request) {
+        CurrentUser currentUser = SecurityUtils.currentUser();
+        return ApiResponse.ok(surveyService.updateScreeningConfig(currentUser, id, request));
     }
 
     @DeleteMapping("/surveys/{id}")

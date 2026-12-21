@@ -6,6 +6,7 @@ import com.opencode.teachingplatform.auth.security.JwtAuthenticationFilter;
 import com.opencode.teachingplatform.auth.security.SecurityConfig;
 import com.opencode.teachingplatform.common.infra.accesslog.HttpAccessLogFilter;
 import com.opencode.teachingplatform.common.api.PagedResult;
+import com.opencode.teachingplatform.common.exception.BusinessException;
 import com.opencode.teachingplatform.survey.controller.SurveyController;
 import com.opencode.teachingplatform.survey.dto.SurveyDetailView;
 import com.opencode.teachingplatform.survey.dto.SurveyGroupedView;
@@ -81,6 +82,7 @@ class SurveyControllerTests {
         when(surveyService.create(any(), any())).thenReturn(detail);
         when(surveyService.detail(any(), anyLong())).thenReturn(detail);
         when(surveyService.update(any(), anyLong(), any())).thenReturn(detail);
+        when(surveyService.updateScreeningConfig(any(), anyLong(), any())).thenReturn(detail);
         when(surveyService.publish(any(), anyLong())).thenReturn(detail);
         when(surveyService.close(any(), anyLong())).thenReturn(detail);
         when(surveyService.copy(any(), anyLong())).thenReturn(detail);
@@ -200,6 +202,33 @@ class SurveyControllerTests {
         verify(surveyService).results(any(), eq(10L), eq("VALID"), any());
         verify(surveyService).responsePage(any(), eq(10L), eq("INVALID"), any());
         verify(surveyService).export(any(), eq(10L), eq("VALID"));
+    }
+
+    @Test
+    void screeningConfigEndpointPassesOnlyTwoFields() throws Exception {
+        teacher();
+        mockMvc.perform(put("/api/v1/surveys/10/screening-config")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"screeningQuestionId\":11,\"screeningValidOptionKeys\":[\"C\"]}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(10));
+        org.mockito.ArgumentCaptor<com.opencode.teachingplatform.survey.dto.SurveyRequests.ScreeningConfigRequest> captor =
+                org.mockito.ArgumentCaptor.forClass(com.opencode.teachingplatform.survey.dto.SurveyRequests.ScreeningConfigRequest.class);
+        verify(surveyService).updateScreeningConfig(any(), eq(10L), captor.capture());
+        org.junit.jupiter.api.Assertions.assertEquals(11L, captor.getValue().screeningQuestionId());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("C"), captor.getValue().screeningValidOptionKeys());
+    }
+
+    @Test
+    void screeningConfigEndpointReturns40000ForInvalidConfig() throws Exception {
+        teacher();
+        when(surveyService.updateScreeningConfig(any(), eq(10L), any()))
+                .thenThrow(new BusinessException(40000, "有效选项不能为空"));
+        mockMvc.perform(put("/api/v1/surveys/10/screening-config")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"screeningQuestionId\":11,\"screeningValidOptionKeys\":[]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(40000))
+                .andExpect(jsonPath("$.message").value("有效选项不能为空"));
     }
 
     private void teacher() {

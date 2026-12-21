@@ -444,16 +444,20 @@ describe('问卷列表时间口径与列宽', () => {
     expect(library).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.surveyQuestionLibrary" align="left" fixed="right"');
   });
 
-  it('操作列按状态展示编辑、查看、发布与关闭', () => {
+  it('操作列按状态展示编辑、统计概览、查看结果、发布与关闭', () => {
     const survey = read('../Surveys.vue');
     expect(survey).toContain("row.status === SURVEY_STATUS.DRAFT");
     expect(survey).toContain("row.status === SURVEY_STATUS.PUBLISHED");
     expect(survey).toContain('>编辑</el-button>');
-    expect(survey).toContain('>查看</el-button>');
+    expect(survey).toContain('>统计概览</el-button>');
+    expect(survey).toContain('>查看结果</el-button>');
     expect(survey).toContain('>发布</el-button>');
     expect(survey).toContain('@click="publishRow(row.id)"');
     expect(survey).toContain('>关闭</el-button>');
-    expect(survey).toContain('/edit?mode=view');
+    expect(survey).toContain('/teacher/surveys/${row.id}/edit');
+    expect(survey).not.toContain('/edit?mode=view');
+    expect(survey).not.toContain('>查看</el-button>');
+    expect(survey).not.toContain('逐份查看');
     expect(survey).toContain('const closingId = ref<number | null>(null)');
     expect(survey).toContain('<AppActionCell>');
     expect(survey).not.toContain('survey-list__actions');
@@ -506,7 +510,9 @@ describe('问卷结果页汇总与逐题子卡', () => {
     expect(results).toContain('SURVEY_RESULT_SCOPE');
     expect(results).toContain('v-model="scope"');
     expect(results).toContain('@change="onScopeChange"');
-    expect(results.indexOf('</el-tabs>')).toBeLessThan(results.indexOf('survey-results-page__scope'));
+    expect(results).not.toContain('<el-tabs');
+    expect(results).not.toContain('activeTab');
+    expect(results).toContain('<SurveyResultsPanel :results="result" :scope="scope" />');
     expect(results).toContain('label="全部答卷" value="ALL"');
     expect(results).toContain('label="有效答卷"');
     expect(results).toContain('value="VALID"');
@@ -514,7 +520,7 @@ describe('问卷结果页汇总与逐题子卡', () => {
     expect(results).toContain('value="INVALID"');
     expect(results).toContain('请先在编辑器配置核查题');
     expect(results).toContain('var(--color-text-primary)');
-    expect(results).toContain('scope: scope.value');
+    expect(results).toContain(':scope="scope"');
     expect(results).toContain('getSurveyResults(surveyId.value, scope.value)');
 
     const panel = read('../components/survey/SurveyResultsPanel.vue');

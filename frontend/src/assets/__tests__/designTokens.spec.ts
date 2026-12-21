@@ -542,9 +542,8 @@ describe('设计体系门禁', () => {
       ['查询', 'solid:primary', 2],
       ['清空筛选', 'link:primary', 2],
       ['编辑', 'link:primary', 2],
-      ['查看', 'link:primary', 1],
-      ['结果', 'link:primary', 1],
-      ['逐份查看', 'link:primary', 1],
+      ['统计概览', 'link:primary', 1],
+      ['查看结果', 'link:primary', 1],
       ['查看统计', 'link:primary', 1],
       ['上一份', 'link:primary', 1],
       ['下一份', 'link:primary', 1],
@@ -553,8 +552,8 @@ describe('设计体系门禁', () => {
       ['关闭', 'link:danger', 2],
       ['重新加载', 'solid:primary', 7],
       ['保存草稿', 'solid:primary', 1],
+      ['保存核查配置', 'link:primary', 1],
       ['清除配置', 'link:danger', 1],
-      ['复制为新草稿', 'link:primary', 1],
       ['从题库选题', 'link:primary', 2],
       ['量表模板批量录入', 'link:primary', 1],
       ['新增普通章节', 'link:primary', 1],
@@ -628,7 +627,7 @@ describe('设计体系门禁', () => {
       }
     }
 
-    expect(total).toBe(61);
+    expect(total).toBe(60);
 
     const actionButtonStyle = read(join(SRC, 'views/teacher/components/workbench/ActionButton.vue'));
     expect(actionButtonStyle).toContain('.action-button--ghost {');
@@ -645,7 +644,7 @@ describe('设计体系门禁', () => {
     }
 
     const list = read(join(SRC, 'views/teacher/Surveys.vue'));
-    const labelsInOrder = ['编辑', '查看', '结果', '逐份查看', '复制', '发布', '关闭'];
+    const labelsInOrder = ['编辑', '统计概览', '查看结果', '复制', '发布', '关闭'];
     const positions = labelsInOrder.map(label => list.indexOf(`>${label}</el-button>`));
     expect(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]))).toBe(true);
   });
@@ -726,7 +725,7 @@ describe('设计体系门禁', () => {
         }
       }
     }
-    expect(sequenceColumns).toBe(41);
+    expect(sequenceColumns).toBe(40);
 
     const tableCardFiles = [
       'views/admin/AuditLogs.vue',
@@ -738,7 +737,6 @@ describe('设计体系门禁', () => {
       'views/teacher/LabSubmissionOverview.vue',
       'views/teacher/Questions.vue',
       'views/teacher/SurveyQuestionLibrary.vue',
-      'views/teacher/SurveyResults.vue',
       'views/teacher/Surveys.vue',
       'views/teacher/components/survey/SurveyLibraryPicker.vue',
       'views/teacher/components/survey/SurveyResultsPanel.vue',
@@ -749,6 +747,8 @@ describe('设计体系门禁', () => {
 
     const surveyResults = read(join(SRC, 'views/teacher/SurveyResults.vue'));
     expect(surveyResults).not.toContain('survey-results-page__table-body');
+    expect(surveyResults).not.toContain('<AppTableCard');
+    expect(surveyResults).not.toContain('<el-tabs');
 
     const editor = read(join(SRC, 'views/teacher/SurveyEditor.vue'));
     const sectionBody = cssBlock(editor, '.survey-editor__section-body');
@@ -943,12 +943,12 @@ describe('设计体系门禁', () => {
         }
       }
     }
-    expect(sequenceColumns).toBe(41);
+    expect(sequenceColumns).toBe(40);
   });
 
   it('#21 操作列宽度来自 manifest 且保留左对齐右固定', () => {
     const expectedWidths: Record<string, number> = {
-      surveys: 312,
+      surveys: 352,
       questions: 232,
       labList: 352,
       examList: 272,

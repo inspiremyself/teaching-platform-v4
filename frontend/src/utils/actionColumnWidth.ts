@@ -23,7 +23,7 @@ export function actionColumnWidth(variants: readonly ActionLabelVariant[]): numb
 }
 
 export const ACTION_COLUMN_WIDTHS = {
-  surveys: actionColumnWidth([['编辑', '结果', '逐份查看', '复制', '发布'], ['查看', '结果', '逐份查看', '复制', '关闭']]),
+  surveys: actionColumnWidth([['编辑', '统计概览', '查看结果', '复制', '发布'], ['编辑', '统计概览', '查看结果', '复制', '关闭']]),
   questions: actionColumnWidth([['编辑', '复制编码', '删除题目']]),
   labList: actionColumnWidth([['步骤配置', '编辑', '复制', '关闭', '查看结果'], ['步骤配置', '编辑', '复制', '发布', '查看结果']]),
   examList: actionColumnWidth([['编辑', '复制', '发布', '查看结果'], ['复制', '关闭', '查看结果'], ['复制', '查看结果']]),

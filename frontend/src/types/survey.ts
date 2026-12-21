@@ -236,6 +236,12 @@ export interface UpdateSurveyPayload {
   screeningValidOptionKeys?: string[];
 }
 
+/** 受限编辑态只保存核查配置两字段，不携带题目/目标/时间窗。 */
+export interface ScreeningConfigPayload {
+  screeningQuestionId: number | null;
+  screeningValidOptionKeys: string[];
+}
+
 export interface SubmitSurveyAnswerInput {
   questionId: number;
   optionKeys?: string[] | null;

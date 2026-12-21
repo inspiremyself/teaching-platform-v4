@@ -39,6 +39,13 @@ public final class SurveyRequests {
     ) {
     }
 
+    /** 受限编辑态仅更新核查配置：不携带题目/目标/时间窗，禁止触发题目重建。 */
+    public record ScreeningConfigRequest(
+            Long screeningQuestionId,
+            List<String> screeningValidOptionKeys
+    ) {
+    }
+
     public record SectionInput(
             @NotBlank(message = "章节标题不能为空") String title,
             String description,

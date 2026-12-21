@@ -3,7 +3,7 @@ import { ACTION_COLUMN_WIDTHS, actionColumnWidth } from '../actionColumnWidth';
 
 describe('actionColumnWidth', () => {
   it.each(Object.entries({
-    surveys: 312,
+    surveys: 352,
     questions: 232,
     labList: 352,
     examList: 272,

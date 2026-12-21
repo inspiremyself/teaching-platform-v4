@@ -136,23 +136,27 @@ describe('教师问卷编辑器约束', () => {
     expect(question).toContain('white-space: nowrap');
   });
 
-  it('编辑器模式化标题、唯一只读来源与按钮精简', () => {
+  it('编辑器三态语义、唯一只读来源与按钮精简', () => {
     const editor = source('../SurveyEditor.vue');
     expect(editor).toContain("resolveBreadcrumbTrail(route, undefined, '')");
     expect(editor).toContain('<h1>{{ pageTitle }}</h1>');
-    expect(editor).toContain("const viewing = computed(() => route.query.mode === 'view');");
+    expect(editor).not.toContain("const viewing = computed(() => route.query.mode === 'view');");
+    expect(editor).not.toContain('copyAsDraft');
+    expect(editor).not.toContain('copySurvey');
+    expect(editor).not.toContain('/edit?mode=view');
     expect(editor).not.toContain('>返回列表</el-button>');
-    expect(editor).toContain('v-if="!viewing && !closed"');
-    expect(editor).toContain('v-else-if="viewing || closed"');
-    expect(editor).toContain('if (viewing.value || closed.value) return;');
+    expect(editor).toContain('const restricted = computed(() => !isNew.value && (');
+    expect(editor).toContain('form.value.status === SURVEY_STATUS.PUBLISHED || form.value.status === SURVEY_STATUS.CLOSED');
+    expect(editor).toContain('v-if="!restricted"');
+    expect(editor).toContain('v-else');
+    expect(editor).toContain('if (restricted.value) return;');
     expect(editor).toContain('v-if="closed"');
-    expect(editor).not.toContain('form.status === SURVEY_STATUS.PUBLISHED || form.status === SURVEY_STATUS.CLOSED');
-    expect(editor).toContain('copySurvey');
-    expect(editor).toContain('复制为新草稿');
+    expect(editor).toContain('>保存核查配置</el-button>');
     expect(editor).toContain('问卷内容');
     expect(editor).toContain('readonly');
     expect(editor).toContain('暂无可查看题目');
-    expect(editor).toContain('问卷已结束，仅可查看；如需修改请复制为新草稿。');
+    expect(editor).toContain('问卷已结束，仅可修改质量核查配置；如需修改题目请在列表复制为新草稿。');
+    expect(editor).not.toContain('>复制为新草稿</el-button>');
     expect(editor).not.toContain('v-else-if="closed"');
     expect(editor).not.toContain('previewVisible');
     expect(editor).not.toContain('openPreview');
@@ -213,7 +217,7 @@ describe('教师问卷编辑器约束', () => {
   it('编辑页非表格卡片统一使用 AppSectionCard', () => {
     const editor = source('../SurveyEditor.vue');
     expect(editor).toContain("import AppSectionCard from '@/components/ui/AppSectionCard.vue'");
-    expect(editor).toContain('<SurveyTargetSelector v-model="form.targets" />');
+    expect(editor).toContain('<SurveyTargetSelector v-if="!restricted" v-model="form.targets" />');
     expect(editor).toContain('<div class="survey-editor__preview">');
     expect(editor).not.toContain('survey-editor__card-body');
   });
@@ -240,22 +244,19 @@ describe('教师问卷编辑器约束', () => {
     expect(results).not.toContain('/edit?mode=view');
   });
 
-  it('结果页答卷明细用 el-tabs 承载且默认统计概览', () => {
+  it('结果页无 Tab 且只有统计概览', () => {
     const results = source('../SurveyResults.vue');
     expect(results).toContain('<AppToolbarCard>');
-    expect(results).toContain('<el-tabs v-model="activeTab" class="survey-results-tabs">');
-    expect(results).toContain('<el-tab-pane label="统计概览" name="stats" />');
-    expect(results).toContain('<el-tab-pane label="答卷明细" name="responses" />');
-    expect(results).toContain("const activeTab = ref<'stats' | 'responses'>('stats')");
-    expect(results).toContain('v-if="activeTab === \'stats\'"');
-    expect(results).toContain('v-if="activeTab === \'responses\'"');
-    const tabsBlock = results.slice(results.indexOf('<el-tabs'), results.indexOf('</el-tabs>'));
-    expect(tabsBlock).not.toContain('<el-button');
-    expect(tabsBlock).not.toContain('<el-radio-button');
-    const tabsIndex = results.indexOf('<el-tabs');
+    expect(results).not.toContain('<el-tabs');
+    expect(results).not.toContain('activeTab');
+    expect(results).not.toContain('答卷明细');
+    expect(results).not.toContain('listSurveyResponses');
+    expect(results).toContain('<SurveyResultsPanel :results="result" :scope="scope" />');
+    expect(results).toContain('v-model="scope"');
+    expect(results).toContain('@change="onScopeChange"');
+    expect(results).toContain('getSurveyResults(surveyId.value, scope.value)');
     const loadErrorIndex = results.indexOf('v-if="loadError"');
     const panelIndex = results.indexOf('<SurveyResultsPanel');
-    expect(tabsIndex).toBeLessThan(loadErrorIndex);
     expect(panelIndex).toBeGreaterThan(loadErrorIndex);
   });
 
@@ -313,9 +314,10 @@ describe('教师问卷编辑器约束', () => {
 
     const results = source('../SurveyResults.vue');
     expect(results).not.toContain('survey-results-page__table-body');
-    const cardStart = results.indexOf('<AppTableCard>');
-    const card = results.slice(cardStart, results.indexOf('</AppTableCard>', cardStart));
-    expect(card.indexOf('<el-table')).toBeLessThan(card.indexOf('<AppListPagination'));
+    expect(results).not.toContain('<AppTableCard>');
+    expect(results).not.toContain('<el-table');
+    expect(results).not.toContain('<AppListPagination');
+    expect(results).toContain('<SurveyResultsPanel :results="result" :scope="scope" />');
 
     const tokens = source('../../../assets/tokens.css');
     const globalStyles = source('../../../assets/global.css');
@@ -344,7 +346,9 @@ describe('教师问卷编辑器约束', () => {
     const editor = source('../SurveyEditor.vue');
     expect(editor).not.toContain('<AppTableCard>');
     const results = source('../SurveyResults.vue');
-    expect(results).toContain('<AppTableCard>');
+    expect(results).not.toContain('<AppTableCard>');
+    expect(results).toContain('<AppToolbarCard>');
+    expect(results).toContain('<SurveyResultsPanel :results="result" :scope="scope" />');
     expect(results).toContain('<AppEmptyState v-else description="暂无数据" />');
   });
 
@@ -362,11 +366,13 @@ describe('教师问卷编辑器约束', () => {
     }
   });
 
-  it('矩阵章节标题唯一且草稿 view 态只读', () => {
+  it('矩阵章节标题唯一且非草稿受限态只读', () => {
     const matrix = source('../../../components/survey/MatrixSection.vue');
     expect(matrix).not.toContain('<h2>{{ section.title }}</h2>');
     const editor = source('../SurveyEditor.vue');
-    expect(editor).toContain("const viewing = computed(() => route.query.mode === 'view');");
+    expect(editor).toContain('const restricted = computed(() => !isNew.value && (');
+    expect(editor).not.toContain("const viewing = computed(() => route.query.mode === 'view');");
+    expect(editor).not.toContain('mode=view');
     expect(editor).toContain('<h3>{{ section.title }}</h3>');
   });
 
@@ -478,7 +484,9 @@ describe('教师问卷逐份查看工作台约束', () => {
     const results = list.indexOf('/results');
     const responses = list.indexOf('/responses');
     const copy = list.indexOf('copy(row.id)');
-    expect(list).toContain('逐份查看');
+    expect(list).toContain('统计概览');
+    expect(list).toContain('查看结果');
+    expect(list).not.toContain('逐份查看');
     expect(results).toBeGreaterThan(0);
     expect(responses).toBeGreaterThan(results);
     expect(responses).toBeLessThan(copy);

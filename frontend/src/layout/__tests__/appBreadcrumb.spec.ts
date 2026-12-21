@@ -63,7 +63,7 @@ describe('resolveBreadcrumbTrail', () => {
     ['teacher-survey-new', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '新建问卷']],
     ['teacher-survey-edit', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '编辑问卷']],
     ['teacher-survey-results', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '问卷结果']],
-    ['teacher-survey-responses', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '逐份查看']],
+    ['teacher-survey-responses', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '查看结果']],
     ['teacher-survey-questions', 'TEACHER', '/teacher/dashboard', ['教学工作台', '问卷', '题目库']],
     ['student-surveys', 'STUDENT', '/student/dashboard', ['学习工作台', '调研问卷']],
     ['student-survey-detail', 'STUDENT', '/student/dashboard', ['学习工作台', '调研问卷', '问卷详情']],
@@ -74,13 +74,13 @@ describe('resolveBreadcrumbTrail', () => {
     if (labels.length === 3) expect(trail[1].to).toBe(role === 'TEACHER' ? '/teacher/surveys' : '/student/surveys')
   })
 
-  it('问卷编辑页按 mode 显示查看/编辑末段且不链接末段', () => {
+  it('问卷编辑页统一显示编辑末段且不链接末段', () => {
     const viewTrail = resolveBreadcrumbTrail(
       makeRoute('teacher-survey-edit', {}, { mode: 'view' }),
       'TEACHER',
       '/teacher/dashboard',
     )
-    expect(viewTrail.map(item => item.label)).toEqual(['教学工作台', '问卷', '查看问卷'])
+    expect(viewTrail.map(item => item.label)).toEqual(['教学工作台', '问卷', '编辑问卷'])
     expect(viewTrail[1].to).toBe('/teacher/surveys')
     expect(viewTrail[2].to).toBeUndefined()
     const editTrail = resolveBreadcrumbTrail(
