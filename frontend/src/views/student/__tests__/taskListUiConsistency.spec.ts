@@ -246,9 +246,14 @@ describe('学生端列表页四段式 UI 一致性', () => {
       expect(page).toContain('AppEmptyState')
       expect(page).toContain('empty-text=')
     }
-    for (const label of ['继续考试', '开始考试', '查看进度', '查看结果', '暂不可用']) {
+    for (const label of ['继续考试', '开始考试', '查看结果', '暂不可用']) {
       expect(exams()).toContain(label)
     }
+    expect(exams()).not.toContain('查看进度')
+    expect(exams()).toContain(':disabled="actionText(row) === \'暂不可用\'"')
+    expect(labs()).toContain("return '查看结果'")
+    expect(homeworks()).toContain('>查看详情</el-button>')
+    expect(surveys()).toContain("? '填写' : '查看详情'")
   })
 
   it('ScoresPanel / Dashboard 汇总页保留非列表块与豁免', () => {

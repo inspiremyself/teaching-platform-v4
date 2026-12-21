@@ -185,6 +185,8 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('openEditDialog(row)');
       expect(s).toContain('copyCode');
       expect(s).toContain('remove(row.id)');
+      // 操作列删除文案统一「删除」；title 保留为门禁识别标签
+      expect(s).toContain('title="删除题目" @click="remove(row.id)">删除</el-button>');
       // 筛选比例与快捷视图横向 chip、摘要去强调框
       expect(s).toContain('class="question-console__field app-search-field"');
       expect(count(s, 'class="question-console__field app-filter-field"')).toBe(3);

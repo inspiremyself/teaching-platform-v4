@@ -68,9 +68,8 @@
             <AppActionCell>
               <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
               <el-button link type="primary" @click="openResetDialog(row)">重置密码</el-button>
-              <el-button link :type="row.status === 'ACTIVE' ? 'danger' : 'primary'" @click="toggleStatus(row)">
-                {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
-              </el-button>
+              <el-button v-if="row.status === 'ACTIVE'" link type="danger" @click="toggleStatus(row)">停用</el-button>
+              <el-button v-else link type="primary" @click="toggleStatus(row)">启用</el-button>
             </AppActionCell>
           </template>
         </el-table-column>
@@ -553,9 +552,8 @@ onMounted(async () => {
 }
 
 .import-file-panel.is-dragover {
-  border-color: var(--primary-color, var(--color-brand-teacher-accent));
-  background: rgba(20, 184, 166, 0.08);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+  border-color: var(--color-border-strong);
+  background: var(--color-brand-student-soft);
 }
 
 .import-file-panel__meta {

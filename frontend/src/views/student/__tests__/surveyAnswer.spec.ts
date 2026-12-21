@@ -313,6 +313,6 @@ describe('学生问卷作答约束', () => {
     expect(source).not.toContain('AppSectionCard');
     expect(source).not.toContain('<h2>{{ group.label }}</h2>');
     expect(source).toContain('AppStatusTag');
-    expect(source).toContain("group.key === 'ongoing' ? '填写' : '查看'");
+    expect(source).toContain("group.key === 'ongoing' ? '填写' : '查看详情'");
   });
 });

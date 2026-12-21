@@ -61,7 +61,7 @@
           <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.studentExamList" align="left" fixed="right">
             <template #default="{ row }">
               <AppActionCell>
-                <el-button link type="primary" @click="handleCardAction(row)">{{ actionText(row) }}</el-button>
+                <el-button link type="primary" :disabled="actionText(row) === '暂不可用'" @click="handleCardAction(row)">{{ actionText(row) }}</el-button>
               </AppActionCell>
             </template>
           </el-table-column>
@@ -190,8 +190,7 @@ const formatWindow = (startAt?: string | null, endAt?: string | null) => {
 const actionText = (row: ExamListItem) => {
   if (row.canResume) return '继续考试'
   if (row.canStart) return '开始考试'
-  if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED || row.submissionStatus === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED) return '查看进度'
-  if (row.canViewResult) return '查看结果'
+  if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED || row.submissionStatus === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED || row.canViewResult) return '查看结果'
   return '暂不可用'
 }
 
@@ -218,25 +217,19 @@ const ensureStrictFullscreen = async (row: ExamListItem) => {
 
 // 列表行主操作：按行能力分流，直接进入考生只需要的状态，避免经过中间页
 const handleCardAction = async (row: ExamListItem) => {
+  if (row.canResume) {
+    if (await ensureStrictFullscreen(row)) router.push(`/student/exams/${row.id}`)
+    return
+  }
   if (row.canStart) {
     startDialogRow.value = row
     startDialogVisible.value = true
-    return
-  }
-  if (row.canResume) {
-    if (await ensureStrictFullscreen(row)) router.push(`/student/exams/${row.id}`)
     return
   }
   const submitted = row.submissionStatus === SUBMISSION_STATUS.SUBMITTED
     || row.submissionStatus === EXAM_SUBMISSION_STATUS.AUTO_SUBMITTED
   if (row.canViewResult || submitted) {
     router.push(`/student/exams/${row.id}`)
-    return
-  }
-  if (row.startAt && new Date(row.startAt).getTime() > Date.now()) {
-    ElMessage.warning(`考试尚未开始，开始时间 ${formatShortDateTime(row.startAt, { fallback: '未设置' })}`)
-  } else {
-    ElMessage.warning('当前不在可参加或可查看结果的窗口')
   }
 }
 

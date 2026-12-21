@@ -13,22 +13,26 @@ describe('actionColumnWidth', () => {
     labSubmissionOverview: 184,
     surveyQuestionLibrary: 112,
     participation: 104,
-    adminStudents: 152,
+    adminStudents: 200,
     adminTeachers: 112,
-    adminClasses: 112,
-    adminSubjects: 72,
+    adminClasses: 160,
+    adminSubjects: 112,
     adminSchools: 72,
     platformSubjects: 72,
     platformTextbooks: 72,
     platformCourses: 232,
     platformCredits: 104,
-    studentHomeworkList: 120,
+    studentHomeworkList: 104,
     studentLabList: 104,
     studentExamList: 104,
     studentMaterials: 104,
-    studentSurveys: 72,
+    studentSurveys: 104,
   }))('%s -> %ipx', (key, expected) => {
     expect(ACTION_COLUMN_WIDTHS[key as keyof typeof ACTION_COLUMN_WIDTHS]).toBe(expected);
+  });
+
+  it('学生实验列宽不含已下线的「查看详情」变体', () => {
+    expect(actionColumnWidth([['查看结果'], ['继续实验'], ['开始实验']])).toBe(ACTION_COLUMN_WIDTHS.studentLabList);
   });
 
   it('按互斥组合取最大宽度', () => {

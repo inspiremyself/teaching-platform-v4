@@ -155,7 +155,7 @@
             <AppActionCell>
               <el-button link type="primary" title="编辑题目" @click="openEditDialog(row)">编辑</el-button>
               <el-button link type="primary" title="复制编码" @click="copyCode(row.code)">复制编码</el-button>
-              <el-button link type="danger" title="删除题目" @click="remove(row.id)">删除题目</el-button>
+              <el-button link type="danger" title="删除题目" @click="remove(row.id)">删除</el-button>
             </AppActionCell>
           </template>
         </el-table-column>

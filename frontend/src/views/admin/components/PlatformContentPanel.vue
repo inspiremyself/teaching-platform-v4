@@ -1,5 +1,12 @@
 <template>
   <div class="page admin-platform-content" v-loading="platformContent.loading.value">
+    <section class="workbench-header">
+      <div class="workbench-header__top">
+        <div class="workbench-header__main">
+          <h1>平台内容管理</h1>
+        </div>
+      </div>
+    </section>
     <section class="admin-platform-content__block">
       <div class="admin-platform-content__head">
         <h2 class="admin-platform-content__title">平台学科字典</h2>
@@ -17,7 +24,8 @@
           <el-button type="primary" @click="onAddSubject">新增学科</el-button>
         </div>
       </div>
-      <el-table
+      <AppTableCard>
+        <el-table
         :data="platformContent.subjects.value"
         border
         stripe
@@ -47,9 +55,8 @@
         <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.platformSubjects" align="left" fixed="right">
           <template #default="{ row }">
             <AppActionCell>
-              <el-button link :type="row.status === 'ACTIVE' ? 'danger' : 'primary'" @click="onToggleSubject(row)">
-                {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
-              </el-button>
+              <el-button v-if="row.status === 'ACTIVE'" link type="danger" @click="onToggleSubject(row)">停用</el-button>
+              <el-button v-else link type="primary" @click="onToggleSubject(row)">启用</el-button>
             </AppActionCell>
           </template>
         </el-table-column>
@@ -61,6 +68,7 @@
         @update:page="value => { platformContent.subjectsList.page.value = value; void platformContent.subjectsList.load() }"
         @size-change="value => platformContent.subjectsList.onPageSizeChange(value)"
       />
+      </AppTableCard>
     </section>
 
     <section class="admin-platform-content__block">
@@ -103,7 +111,8 @@
           <el-button type="primary" @click="onAddTextbook">新增教材</el-button>
         </div>
       </div>
-      <el-table
+      <AppTableCard>
+        <el-table
         :data="platformContent.textbooks.value"
         border
         stripe
@@ -143,6 +152,7 @@
         @update:page="value => { platformContent.textbooksList.page.value = value; void platformContent.textbooksList.load() }"
         @size-change="value => platformContent.textbooksList.onPageSizeChange(value)"
       />
+      </AppTableCard>
     </section>
 
     <section class="admin-platform-content__block">
@@ -160,7 +170,8 @@
           <el-button type="primary" @click="generateVisible = true">AI 生成</el-button>
         </div>
       </div>
-      <el-table
+      <AppTableCard>
+        <el-table
         :data="platformContent.coursewares.value"
         border
         stripe
@@ -205,13 +216,13 @@
                 <el-button link type="primary">更多</el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item :disabled="row.status !== 'PUBLISHED'" @click="onUnpublish(row.id)">
+                    <el-dropdown-item class="is-danger" :disabled="row.status !== 'PUBLISHED'" @click="onUnpublish(row.id)">
                       下架
                     </el-dropdown-item>
                     <el-dropdown-item :disabled="row.status !== 'PUBLISHED'" @click="onOpenGrant(row.id)">
                       授权
                     </el-dropdown-item>
-                    <el-dropdown-item divided @click="onRemove(row.id)">删除</el-dropdown-item>
+                    <el-dropdown-item class="is-danger" divided @click="onRemove(row.id)">删除</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
@@ -226,6 +237,7 @@
         @update:page="value => { platformContent.coursewaresList.page.value = value; void platformContent.coursewaresList.load() }"
         @size-change="value => platformContent.coursewaresList.onPageSizeChange(value)"
       />
+      </AppTableCard>
     </section>
 
     <AppDialog v-model="sectionVisible" size="md" title="教材小节" description="维护教材小节标题与次序。">
@@ -242,7 +254,8 @@
         <el-input-number v-model="sectionForm.sortOrder" :min="1" />
         <el-button type="primary" @click="onAddSection">新增小节</el-button>
       </div>
-      <el-table
+      <AppTableCard>
+        <el-table
         :data="platformContent.textbookSections.value"
         border
         stripe
@@ -272,6 +285,7 @@
         @update:page="value => { platformContent.textbookSectionsList.page.value = value; void platformContent.textbookSectionsList.load() }"
         @size-change="value => platformContent.textbookSectionsList.onPageSizeChange(value)"
       />
+      </AppTableCard>
       <template #footer>
         <el-button @click="sectionVisible = false">关闭</el-button>
       </template>
@@ -354,7 +368,8 @@
         </el-select>
         <el-button type="primary" @click="onGrant">授权</el-button>
       </div>
-      <el-table
+      <AppTableCard>
+        <el-table
         :data="platformContent.grants.value"
         border
         stripe
@@ -392,6 +407,7 @@
         @update:page="value => { platformContent.grantsList.page.value = value; void platformContent.grantsList.load() }"
         @size-change="value => platformContent.grantsList.onPageSizeChange(value)"
       />
+      </AppTableCard>
       <template #footer>
         <el-button @click="grantVisible = false">关闭</el-button>
       </template>
@@ -460,6 +476,7 @@ import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { inject, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
+import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
@@ -681,20 +698,21 @@ const onGenerate = async () => {
 
 <style scoped>
 .admin-platform-content__block {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-6);
 }
 
 .admin-platform-content__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .admin-platform-content__head-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -704,18 +722,40 @@ const onGenerate = async () => {
 }
 
 .admin-platform-content__input {
-  width: 200px;
+  width: calc(var(--space-6) * 8 + var(--space-2));
 }
 
 .admin-platform-content__section {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .admin-platform-content__section-title {
-  margin: 12px 0 6px;
+  margin: var(--space-3) 0 var(--space-1);
 }
 
 .admin-platform-content__grants {
-  margin-top: 12px;
+  margin-top: var(--space-3);
+}
+
+:deep(.el-dropdown-menu__item.is-danger) {
+  color: var(--color-danger);
+}
+
+@media (max-width: 900px) {
+  .admin-platform-content__head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-platform-content__head-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+  }
+
+  .admin-platform-content__head-actions :deep(.el-button) {
+    white-space: nowrap;
+  }
 }
 </style>

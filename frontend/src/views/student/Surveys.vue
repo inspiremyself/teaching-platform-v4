@@ -113,7 +113,7 @@ const surveyItems = computed<StudentSurveyItemView[]>(() =>
       groupKey: group.key,
       groupLabel: group.label,
       tone: group.tone,
-      actionLabel: group.key === 'ongoing' ? '填写' : '查看',
+      actionLabel: group.key === 'ongoing' ? '填写' : '查看详情',
     })),
   ),
 );

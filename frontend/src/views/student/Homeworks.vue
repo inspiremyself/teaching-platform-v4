@@ -65,7 +65,7 @@
           <el-table-column label="操作" :width="ACTION_COLUMN_WIDTHS.studentHomeworkList" align="left" fixed="right">
             <template #default="{ row }">
               <AppActionCell>
-                <el-button link type="primary" @click="goDetail(row.id)">进入详情页</el-button>
+                <el-button link type="primary" @click="goDetail(row.id)">查看详情</el-button>
               </AppActionCell>
             </template>
           </el-table-column>

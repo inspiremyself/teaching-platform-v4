@@ -16,7 +16,7 @@ describe('学生端三域进入层级', () => {
     expect(list).toContain('确认开始考试')
     expect(list).toContain('startExam')
     expect(list).toContain('handleCardAction')
-    expect(list).toContain('考试尚未开始')
+    expect(list).not.toContain('ElMessage.warning(`考试尚未开始')
     expect(list).not.toContain('查看并开始')
     expect(list).not.toContain('进入详情页后可先查看说明，再开始考试。')
   })

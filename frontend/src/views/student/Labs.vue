@@ -169,7 +169,7 @@ const labStatusOf = (row: StudentLabListItem) => {
 
 const actionLabel = (row: StudentLabListItem) => {
   if (row.submissionStatus === SUBMISSION_STATUS.GRADED) return '查看结果';
-  if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED) return '查看详情';
+  if (row.submissionStatus === SUBMISSION_STATUS.SUBMITTED) return '查看结果';
   if (row.submissionStatus === SUBMISSION_STATUS.SAVED) return '继续实验';
   return '开始实验';
 };

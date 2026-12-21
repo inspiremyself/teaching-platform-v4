@@ -59,9 +59,8 @@
           <template #default="{ row }">
             <AppActionCell>
               <el-button link type="primary" @click="openEditDialog(row)">编辑</el-button>
-              <el-button link :type="row.status === 'ACTIVE' ? 'danger' : 'primary'" @click="toggleStatus(row)">
-                {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
-              </el-button>
+              <el-button v-if="row.status === 'ACTIVE'" link type="danger" @click="toggleStatus(row)">停用</el-button>
+              <el-button v-else link type="primary" @click="toggleStatus(row)">启用</el-button>
             </AppActionCell>
           </template>
         </el-table-column>

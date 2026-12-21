@@ -354,8 +354,8 @@ describe('校管 R3 真实操作列：manifest 宽度、左对齐与按钮单行
     for (const file of ['Subjects.vue', 'Teachers.vue', 'Students.vue', 'Schools.vue', 'Classes.vue']) {
       const source = allFiles[file]!;
       expect(source, file).toContain("row.status === 'ACTIVE'");
-      expect(source, file).toContain("'danger'");
-      expect(source, file).toContain("'primary'");
+      expect(source, file).toContain('v-if="row.status === \'ACTIVE\'" link type="danger"');
+      expect(source, file).toContain('v-else link type="primary"');
     }
   });
 

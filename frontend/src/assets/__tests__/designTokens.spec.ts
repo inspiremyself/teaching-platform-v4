@@ -668,6 +668,9 @@ describe('设计体系门禁', () => {
       'views/student/Surveys.vue',
       'views/student/SurveyDetail.vue',
       'components/survey/MatrixSection.vue',
+      'views/admin/Students.vue',
+      'views/admin/Dashboard.vue',
+      'views/admin/School.vue',
     ].map(relative => join(SRC, relative));
 
     expect(layout).toContain('.el-button--primary:not(.is-link) { box-shadow: var(--shadow-sm); }');
@@ -958,10 +961,10 @@ describe('设计体系门禁', () => {
       labSubmissionOverview: 184,
       surveyQuestionLibrary: 112,
       participation: 104,
-      adminStudents: 152,
+      adminStudents: 200,
       adminTeachers: 112,
-      adminClasses: 112,
-      adminSubjects: 72,
+      adminClasses: 160,
+      adminSubjects: 112,
       adminSchools: 72,
       platformSubjects: 72,
       platformTextbooks: 72,

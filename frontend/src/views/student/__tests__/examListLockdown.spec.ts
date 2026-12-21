@@ -25,6 +25,18 @@ describe('学生考试严格全屏入口', () => {
     expect(list).toContain('if (!succeeded)')
   })
 
+  it('列表主操作四态统一且暂不可用为禁用态', () => {
+    const action = list.slice(list.indexOf('const actionText ='), list.indexOf('const startDisabledReason'))
+    expect(action).toContain("return '继续考试'")
+    expect(action).toContain("return '开始考试'")
+    expect(action).toContain("return '查看结果'")
+    expect(action).toContain("return '暂不可用'")
+    expect(action).not.toContain('查看进度')
+    expect(list).toContain(':disabled="actionText(row) === \'暂不可用\'"')
+    const handler = list.slice(list.indexOf('const handleCardAction = async'), list.indexOf('const confirmStart = async'))
+    expect(handler).not.toContain('ElMessage.warning')
+  })
+
   it('开始接口失败清理严格全屏，非严格考试不请求全屏', () => {
     expect(list).toContain('if (requiresStrictFullscreen(row)) await exitExamFullscreen()')
     expect(list).toContain('if (!requiresStrictFullscreen(row)) return true')

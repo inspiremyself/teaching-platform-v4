@@ -78,7 +78,6 @@ onMounted(fetchSchool);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: var(--shadow-md);
 }
 
 .school-form :deep(.el-input__wrapper) {
