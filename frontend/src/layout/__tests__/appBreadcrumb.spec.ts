@@ -105,7 +105,7 @@ describe('resolveBreadcrumbTrail', () => {
 describe('AppBreadcrumb.vue', () => {
   it('面包屑与主内容壳共用同一组宽度 token', () => {
     const breadcrumb = componentSource()
-    const shell = readFileSync(new URL('../index.vue', import.meta.url), 'utf8')
+    const shell = readFileSync(new URL('../../assets/layout.css', import.meta.url), 'utf8')
     const tokens = readFileSync(new URL('../../assets/tokens.css', import.meta.url), 'utf8')
     for (const token of ['--app-shell-max-width', '--app-shell-max-width-1440', '--app-shell-max-width-1680']) {
       expect(tokens).toContain(`${token}:`)

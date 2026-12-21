@@ -98,9 +98,13 @@ const completionLabel = (value: 'COMPLETED' | 'IN_PROGRESS') =>
 .participation-panel {
   display: grid;
   gap: 16px;
+  min-width: 0;
 }
 
 .participation-panel__type {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 16px;
   border: 1px solid var(--el-border-color-lighter, #ebeef5);
   border-radius: 8px;

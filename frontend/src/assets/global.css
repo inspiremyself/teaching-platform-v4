@@ -25,6 +25,9 @@
 /* 锚点定位避让 sticky 页头，偏移量由 --sticky-page-offset 单点定义 */
 html {
   scroll-padding-top: var(--sticky-page-offset);
+  /* 稳定滚动槽：切换菜单时页面高度变化不再推动居中内容壳横向位移 */
+  scrollbar-gutter: stable;
+  overflow-y: scroll;
 }
 
 /* Element Plus 主题覆盖（变量定义已迁入 tokens.css） */
