@@ -34,6 +34,7 @@ frontend/src/
 - `<style scoped>` 的作用域 id 按 SFC 文件生成，禁止把模板片段单独抽到子组件却保留父级前缀选择器。
 - 设计体系四层单向依赖：`assets/tokens.css`（唯一 token 源）→ `assets/layout.css`（`.page` / `.toolbar-card` / `.table-card` / `.state-card` 等共享骨架；页头唯一骨架为 `global.css` 的 `.workbench-header`）→ `components/ui/`（`AppToolbarCard` / `AppTableCard` / `AppStatusTag` / `AppEmptyState` / `AppMetaChip`）→ `views/**`；页面骨架不得在 `<style scoped>` 内重复定义，`tokens.css` 之外的自定义属性右值必须引用 `var()`。
 - 设计门禁为 `src/assets/__tests__/designTokens.spec.ts`：校验 token 引入顺序、views 十六进制字面量、`!important`、断点 `{640,768,900,1024,1280}`、EP 图标引用、骨架类重复定义与字号 / 圆角阶梯；历史遗留量只写入 `src/assets/__tests__/designTokenBaseline.json` 且只降不升，重测用 `DESIGN_TOKEN_BASELINE_WRITE=1 npm test`。
+- **CSS 跨层迁移须先核对门禁扫描范围变更**：`designTokens.spec.ts` 的 `styleScopeFiles` 只含 `assets/global.css`、`assets/layout.css`、`views/**/*.vue`、`components/ui/**/*.vue`，`layout/**` 等目录下的 `.vue` 不在其内。把 SFC 的 `<style scoped>` 规则下沉到 `assets/*.css` 时，原本在 scoped 内被基线豁免的字面量（如 `font-weight:800`、`line-height:1.2`、`border-radius:9999px`）会进入扫描，因基线 `nonStandardFontWeights/LineHeights/Radii` 为 0 而必然失败；迁移时须改写为等价 token（`var(--font-weight-bold)` / `var(--line-height-heading)` / `var(--radius-pill)`），不得放宽门禁、抬升基线或删断言来迁就，且应在方案里写死该映射。
 - **UI 实现规格见 §4 U1–U9**：四层单向依赖只是底座，具体骨架 / 组件 / 尺寸 / 状态 / 验收口径按 §4 逐条写死。本规则同时挂到 `docs/PRD/**` 与 `docs/技术方案/**`，使 UI 规范在写 PRD / 方案阶段就可读，而不是只在改 `.vue` 时才出现。
 
 ## 3. 数据流与依赖方向
