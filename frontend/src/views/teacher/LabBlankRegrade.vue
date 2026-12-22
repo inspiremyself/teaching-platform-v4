@@ -608,7 +608,7 @@ initialize();
 
 @media (max-width: 1280px) {
   .blank-regrade-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .blank-regrade-page .workbench-header__top {

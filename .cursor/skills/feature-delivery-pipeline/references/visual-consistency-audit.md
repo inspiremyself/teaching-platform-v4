@@ -133,9 +133,9 @@
 视觉 / 截图类反馈，以及新增功能 / 重构涉及可见 UI 时，进入交付前必须为每条 I 编号采集可追溯证据：
 
 1. 用 `bash scripts/dev/env-up.sh` 确认服务就绪；按 PRD 的演示账号登录，记录访问路径与视口（主验收 1080px，必要时补 900 / 640px）。
-2. 采集页面截图，至少覆盖用户反馈区域及其父容器；禁止只截局部红框而丢失上下文。
+2. 采集页面截图，至少覆盖用户反馈区域及其父容器；禁止只截局部红框而丢失上下文。**截图必须落盘为图片文件**（如 `$TMPDIR/<主题>-<日期>/xxx-1080.png`），不能只留在工具返回的图像附件里：IDE 内置浏览器的 `BrowserTakeScreenshot` 仅把图像附到当前回复、不写入证据目录，落盘须用 `BrowserCDP` 的 `Page.captureScreenshot`（返回 base64，大响应写到工具临时 JSON）再解码存为 PNG；证据目录应同时含 `browser-evidence.json` 与 PNG，缺 PNG 时交付报告 I13 只能标「待人工验收」。
 3. 用浏览器 DOM / computed style 记录：`H1`、`面包屑末段`、`按钮文案与跳转`、按钮级 `text` / `color` / `background-color` / `gap` / `margin-left` / `font-size` / `boxShadow` / `scrollWidth` / `clientWidth` / 排列顺序、子卡 `border` / `border-radius` / `padding`、容器 `gap`、矩阵是否仍有 `box-shadow` / 内边距、`scrollWidth <= clientWidth`、空态文案；表格 / 嵌套页另记卡片头与表格外框 `left`、`border-radius`、表头 `white-space` / `clientHeight` / 列宽、嵌套块 padding / gap。
-4. 证据路径写入交付报告「交接信息」；截图存会话临时目录或用户指定路径，**禁止写入 `data/` 受保护目录**。
+4. 证据路径写入交付报告「交接信息」；截图存会话临时目录或用户指定路径，**禁止写入 `data/` 受保护目录**。**多角色批量补采截图时，每切换一个角色前都要用该角色账号重新登录取新 token**：`forceLogin` 会使前序角色会话 `KICKED`，复用旧 token 会看到「你已被下线」弹窗（非业务缺陷），须按第 8 条重新登录后再注入。
 5. 浏览器不可用、登录失败或截图不可判读时，状态标 `待人工验收`，停在 Stage 6 并请用户确认；禁止把 `expect(code).toContain(...)` 当作浏览器视觉证据。
 6. 表格与按钮必须同页同视口同时采集：表格四项（left / radius / 表头 nowrap·clientHeight·列宽 / scrollWidth·clientWidth）与按钮证据字段（text / type / link / color / background-color / gap / margin-left / font-size / boxShadow / 顺序）不得分属两轮；交付报告中任一 I 为 `待人工验收` / `未完成` 时，对应 A 项不得标“通过”。
 7. **交互型变更的点击链路证据**：新增 / 改动按钮、行操作、复制、状态切换时，除静态列表截图与 computed 外，还须记录真实点击后的链路 JSON 与截图：点击后按钮 `is-loading`（行级、仅当前行）→ 唯一 toast 文案（如「已复制为草稿」）→ 目标弹窗 / 跳转路由（表单字段与标题回填、副本草稿态）→ 列表 refetch；失败分支不得跳页 / 开弹窗（由自动化测试断言 + 适用时浏览器点验）。单截列表静态态不构成交互已验证。
