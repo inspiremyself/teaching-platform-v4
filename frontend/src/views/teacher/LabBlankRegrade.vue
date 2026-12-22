@@ -8,9 +8,9 @@
             <p>维护当前实验填空题的可接受答案，保存后立即回刷分布并触发重评分。</p>
           </div>
           <div class="workbench-header__actions blank-regrade-hero__actions">
-            <el-button link type="primary" plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
-            <el-button link type="primary" plain :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
-            <el-button plain @click="goBatchRegrade">批量重判总览</el-button>
+            <el-button link type="primary" :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
+            <el-button link type="primary" :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
+            <el-button link type="primary" @click="goBatchRegrade">批量重判总览</el-button>
             <el-button link type="primary" @click="refreshCurrentDistribution" :disabled="!selectedExperimentItemId">刷新</el-button>
             <el-button type="primary" :loading="saving" :disabled="!selectedExperimentItemId" @click="saveAcceptedAnswers">保存可接受答案</el-button>
           </div>

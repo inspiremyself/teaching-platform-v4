@@ -200,7 +200,7 @@
       </section>
 
       <template #footer>
-        <el-button @click="importDialogVisible = false">关闭</el-button>
+        <el-button @click="importDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="importing" @click="submitImport">开始导入</el-button>
       </template>
     </AppDialog>

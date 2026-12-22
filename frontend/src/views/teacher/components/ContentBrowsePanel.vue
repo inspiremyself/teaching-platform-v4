@@ -144,7 +144,7 @@
         <ContentPreview :content-json="section.contentJson" :read-asset="readAssetFor" />
       </div>
       <template #footer>
-        <el-button @click="previewVisible = false">关闭</el-button>
+        <el-button @click="previewVisible = false">取消</el-button>
       </template>
     </AppDialog>
 

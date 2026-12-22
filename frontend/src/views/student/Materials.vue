@@ -478,7 +478,7 @@ onMounted(fetchData);
 }
 
 .material-row-card__actions :deep(.el-button) {
-  min-height: 40px;
+  min-height: var(--control-height-list);
   padding-inline: var(--space-5xl);
   border-radius: var(--radius-pill);
   background: var(--color-brand-teacher);

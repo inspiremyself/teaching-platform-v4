@@ -67,7 +67,7 @@
       </el-table>
       <AppEmptyState v-else-if="!error" :description="emptyDescription('noData', '学生名单')" />
       <template #footer>
-        <el-button @click="dialogVisible = false">关闭</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
       </template>
     </AppDialog>
   </section>

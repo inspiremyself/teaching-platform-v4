@@ -5,8 +5,8 @@
     sticky-header
   >
     <template #actions>
-      <ActionButton label="刷新" tone="ghost" size="roomy" :disabled="loading" @click="fetchExams" />
-      <ActionButton label="新建考试" tone="primary" size="roomy" @click="openCreateDialog" />
+      <ActionButton label="刷新" tone="ghost" :disabled="loading" @click="fetchExams" />
+      <ActionButton label="新建考试" tone="primary" @click="openCreateDialog" />
     </template>
     <template #meta>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.total }}</strong> 任务总数</span>

@@ -363,7 +363,7 @@ const navStickyStyle = computed(() =>
 }
 
 .detail-hero__actions :deep(.el-button) {
-  min-height: 30px;
+  min-height: var(--control-height-xs);
   padding-inline: var(--space-3);
 }
 

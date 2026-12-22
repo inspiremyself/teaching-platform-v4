@@ -287,7 +287,7 @@
       />
       </AppTableCard>
       <template #footer>
-        <el-button @click="sectionVisible = false">关闭</el-button>
+        <el-button @click="sectionVisible = false">取消</el-button>
       </template>
     </AppDialog>
 
@@ -409,7 +409,7 @@
       />
       </AppTableCard>
       <template #footer>
-        <el-button @click="grantVisible = false">关闭</el-button>
+        <el-button @click="grantVisible = false">取消</el-button>
       </template>
     </AppDialog>
 
@@ -465,7 +465,7 @@
         <ContentPreview :content-json="section.contentJson" :read-asset="platformContent.readAsset" />
       </div>
       <template #footer>
-        <el-button @click="previewVisible = false">关闭</el-button>
+        <el-button @click="previewVisible = false">取消</el-button>
       </template>
     </AppDialog>
   </div>

@@ -91,7 +91,7 @@
             <div class="material-row__actions app-action-cell">
               <el-button type="primary" plain @click="download(row.id, row.fileName)">下载</el-button>
               <el-button @click="openEditDialog(row)">编辑资料信息</el-button>
-              <el-button link type="danger" plain @click="remove(row.id)">删除</el-button>
+              <el-button link type="danger" @click="remove(row.id)">删除</el-button>
             </div>
           </article>
         </template>

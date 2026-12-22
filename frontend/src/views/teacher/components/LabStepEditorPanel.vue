@@ -122,7 +122,7 @@
               <span class="lab-steps-console__save-indicator" :class="{ 'is-ready': isReadyToSubmit }">
                 {{ isReadyToSubmit ? '可保存' : '待完善' }}
               </span>
-              <el-button size="small" plain @click="openQuestionBankPicker">从题库选题</el-button>
+              <el-button link type="primary" @click="openQuestionBankPicker">从题库选题</el-button>
             </div>
           </header>
 
@@ -878,28 +878,6 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__cta-button :deep(span) {
   display: inline-flex;
   align-items: center;
-}
-
-.lab-steps-console__cta-button :deep(.el-button) {
-  font-weight: 700;
-}
-
-.question-dialog__group-actions :deep(.el-button--primary) {
-  --el-button-bg-color: var(--color-brand-teacher);
-  --el-button-border-color: var(--color-brand-teacher);
-  --el-button-hover-bg-color: var(--color-brand-teacher-border);
-  --el-button-hover-border-color: var(--color-brand-teacher-border);
-  --el-button-active-bg-color: var(--color-teal-800);
-  --el-button-active-border-color: var(--color-teal-800);
-  min-height: 34px;
-  padding-inline: var(--space-4xl);
-  border-radius: var(--radius-pill);
-  box-shadow: 0 10px 20px rgba(15, 118, 110, 0.18);
-  font-weight: 700;
-}
-
-.question-dialog__group-actions :deep(.el-button--primary:hover) {
-  transform: translateY(-1px);
 }
 
 .lab-steps-console__form {

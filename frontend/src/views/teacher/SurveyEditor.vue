@@ -241,7 +241,7 @@
                 @remove="section.questions.splice(questionIndex, 1)"
               />
               <AppEmptyState v-if="!section.questions.length" :description="emptyDescription('noData', '章节题目')" />
-              <el-button link type="primary" @click="addQuestion(sectionIndex)">新增题目</el-button>
+              <el-button link type="primary" @click="addQuestion(sectionIndex)">添加题目</el-button>
             </div>
           </el-collapse-item>
         </div>

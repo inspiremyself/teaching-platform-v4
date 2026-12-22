@@ -280,6 +280,13 @@
   gap: var(--space-1);
 }
 
+/* 全站按钮唯一 L1 规格：高度 / 圆角 / 字重来自 token；页面不再自定按钮尺寸 */
+.el-button {
+  min-height: var(--control-height-md);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-semibold);
+}
+
 /* 实心主按钮统一轻阴影；link 按钮保持无阴影 */
 .el-button--primary:not(.is-link) { box-shadow: var(--shadow-sm); }
 

@@ -19,7 +19,7 @@
         </div>
         <div class="workbench-header__actions">
           <span v-if="submitHint" class="submit-hint">{{ submitHint }}</span>
-          <el-button type="success" :loading="submitting" :disabled="!canSubmit" @click="submitAll">
+          <el-button type="primary" :loading="submitting" :disabled="!canSubmit" @click="submitAll">
             提交实验
           </el-button>
         </div>
@@ -345,7 +345,6 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   font-size: var(--font-size-base);
 }
 .lab-info-card__toggle {
-  height: auto;
   padding: 0;
 }
 .lab-info-card__toggle .material-symbols-outlined {

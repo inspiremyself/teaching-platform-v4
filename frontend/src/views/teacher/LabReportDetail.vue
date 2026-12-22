@@ -161,7 +161,7 @@
                   </el-form>
                   <div class="footer-actions footer-actions--inline">
                     <el-button plain :disabled="!gradeFormMap[gradeKey(selectedAnswerItem)]?.answerId || isReadOnly" @click="confirmSingleStep(selectedAnswerItem, false)">确认本题项</el-button>
-                    <el-button link type="primary" plain :disabled="!gradeFormMap[gradeKey(selectedAnswerItem)]?.answerId || selectedAnswerItem.suggestedScore == null || isReadOnly" @click="confirmSingleStep(selectedAnswerItem, true)">采纳参考分</el-button>
+                    <el-button link type="primary" :disabled="!gradeFormMap[gradeKey(selectedAnswerItem)]?.answerId || selectedAnswerItem.suggestedScore == null || isReadOnly" @click="confirmSingleStep(selectedAnswerItem, true)">采纳参考分</el-button>
                   </div>
                 </article>
               </section>

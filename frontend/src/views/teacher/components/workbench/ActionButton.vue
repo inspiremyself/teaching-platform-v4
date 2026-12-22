@@ -6,55 +6,35 @@ withDefaults(
   { disabled: false, size: 'default' },
 )
 const emit = defineEmits<{ click: [] }>()
+
+const variantOf = (tone: ActionTone): { type: 'primary' | 'danger'; link: boolean } => {
+  if (tone === 'warning') return { type: 'danger', link: true }
+  if (tone === 'ghost') return { type: 'primary', link: true }
+  return { type: 'primary', link: false }
+}
 </script>
 
 <template>
-  <button
+  <el-button
     class="action-button"
     :class="[`action-button--${tone}`, { 'action-button--roomy': size === 'roomy' }]"
-    type="button"
+    :type="variantOf(tone).type"
+    :link="variantOf(tone).link"
     :disabled="disabled"
     @click="emit('click')"
   >
     {{ label }}
-  </button>
+  </el-button>
 </template>
 
 <style scoped>
-.action-button {
-  min-height: var(--control-height-md);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--el-color-primary);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-  transition: opacity var(--duration-fast) ease;
-}
-
-.action-button--ghost {
-  color: var(--el-color-primary);
-}
+/* 薄封装：颜色 / 高度 / 圆角 / 阴影统一由 el-button + L1 规格提供 */
+.action-button--ghost { font-weight: var(--font-weight-semibold); }
 
 .action-button--primary,
-.action-button--success {
-  background: var(--el-color-primary);
-  color: var(--color-text-inverse);
-}
+.action-button--success { font-weight: var(--font-weight-semibold); }
 
-.action-button--warning {
-  color: var(--el-color-danger);
-}
+.action-button--warning { font-weight: var(--font-weight-semibold); }
 
-.action-button--roomy {
-  min-height: var(--control-height-lg);
-  padding: var(--space-2) var(--space-3);
-}
-
-.action-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+.action-button--roomy { min-height: var(--control-height-lg); }
 </style>

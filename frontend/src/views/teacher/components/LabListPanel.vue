@@ -664,7 +664,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .lab-row__actions-grid :deep(.el-button) {
   width: 100%;
-  height: 36px;
+  height: var(--control-height-row);
   min-width: 0;
   margin-left: 0;
 }

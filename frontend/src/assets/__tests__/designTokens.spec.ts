@@ -560,7 +560,7 @@ describe('设计体系门禁', () => {
       ['新增量表章节', 'link:primary', 1],
       ['章节锚点', 'link:primary', 2],
       ['删除章节', 'link:danger', 1],
-      ['新增题目', 'link:primary', 2],
+      ['添加题目', 'link:primary', 2],
       ['删除', 'link:danger', 2],
       ['移除', 'link:danger', 2],
       ['新增选项', 'link:primary', 2],
@@ -638,6 +638,8 @@ describe('设计体系门禁', () => {
     expect(actionButtonStyle).not.toMatch(/\b\d+px\b/);
     expect(actionButtonStyle).not.toContain('!important');
     expect(actionButtonStyle).not.toContain('box-shadow');
+    expect(actionButtonStyle).toContain('<el-button');
+    expect(actionButtonStyle).not.toContain('<button');
 
     for (const [label, count] of expectedCount) {
       expect(actualCount.get(label) ?? 0, label).toBe(count);
@@ -1159,29 +1161,130 @@ describe('设计体系门禁', () => {
     expect(problems).toEqual([]);
   });
 
-  /** D5 / I4 / I10：三类按钮文案在三端保持同一变体。 */
+  /** D5 / I4 / I10：全站按钮变体按文案唯一（含 ActionButton 展开变体与页头主 CTA 规格）。 */
   it('#27 全站按钮变体按文案唯一', () => {
     const buttonFiles = walk(SRC).filter(
       file => file.endsWith('.vue') && !file.includes(`${sep}__tests__${sep}`),
     );
+    const expectedVariants = new Map<string, string>([
+      ['刷新', 'link:primary'],
+      ['重新加载', 'solid:primary'],
+      ['清空筛选', 'link:primary'],
+      ['上一个班级', 'link:primary'],
+      ['下一个班级', 'link:primary'],
+      ['从题库选题', 'link:primary'],
+      ['关闭', 'link:danger'],
+      ['取消', 'solid:default'],
+      ['删除', 'link:danger'],
+      ['实验报告', 'link:primary'],
+      ['提交评分', 'solid:primary'],
+      ['插入填空位', 'solid:primary'],
+      ['新增选项', 'link:primary'],
+      ['新增题目', 'solid:primary'],
+      ['添加题目', 'link:primary'],
+      ['清空', 'link:primary'],
+      ['移除', 'link:danger'],
+      ['采纳参考分', 'link:primary'],
+      ['提交实验', 'solid:primary'],
+    ]);
     const problems: string[] = [];
+    const variantByLabel = new Map<string, Set<string>>();
+    const record = (file: string, label: string, variant: string) => {
+      if (!variantByLabel.has(label)) variantByLabel.set(label, new Set());
+      variantByLabel.get(label)!.add(variant);
+      const expected = expectedVariants.get(label);
+      if (expected && variant !== expected) {
+        problems.push(`${file.replace(SRC, '')}: ${label} 应为 ${expected}，实测 ${variant}`);
+      }
+    };
+
     for (const file of buttonFiles) {
       const source = read(file);
+      const relative = file.replace(SRC, '');
       for (const match of matchAll(source, /<el-button\b[^>]*>[\s\S]*?<\/el-button>/g)) {
         const fragment = match[0];
-        const label = fragment.replace(/<[^>]+>/g, '').trim();
+        const head = fragment.match(/^<el-button\b[^>]*>/)?.[0] ?? '';
+        const label = fragment.slice(head.length).replace(/<[^>]+>/g, '').trim();
         if (!label) continue;
-        if (label.includes('刷新') && !(fragment.includes('link') && fragment.includes('type="primary"'))) {
-          problems.push(`${file.replace(SRC, '')}: ${label} 应为 link primary`);
+        const link = /\blink\b/.test(head);
+        const type = head.match(/\btype="([^"]+)"/)?.[1] ?? 'default';
+        record(file, label, `${link ? 'link' : 'solid'}:${type}`);
+        if (/\btype="success"\b/.test(head)) {
+          problems.push(`${relative}: ${label} 不得使用 type="success"`);
         }
-        if (label.includes('重新加载') && (fragment.includes('link') || !fragment.includes('type="primary"'))) {
-          problems.push(`${file.replace(SRC, '')}: ${label} 应为实心 primary`);
+        if (label.includes('刷新') && !(link && type === 'primary')) {
+          problems.push(`${relative}: ${label} 应为 link primary`);
         }
-        if (label.includes('清空筛选') && !(fragment.includes('link') && fragment.includes('type="primary"'))) {
-          problems.push(`${file.replace(SRC, '')}: ${label} 应为 link primary`);
+        if (label.includes('重新加载') && (link || type !== 'primary')) {
+          problems.push(`${relative}: ${label} 应为实心 primary`);
         }
+        if (label.includes('清空筛选') && !(link && type === 'primary')) {
+          problems.push(`${relative}: ${label} 应为 link primary`);
+        }
+      }
+      for (const match of matchAll(source, /<ActionButton\b[^>]*\/?>/g)) {
+        const head = match[0];
+        const label = head.match(/\blabel="([^"]+)"/)?.[1] ?? '';
+        const tone = head.match(/\btone="([^"]+)"/)?.[1] ?? 'default';
+        if (!label) continue;
+        const variant = tone === 'warning'
+          ? 'link:danger'
+          : tone === 'ghost'
+            ? 'link:primary'
+            : `solid:${tone === 'primary' || tone === 'success' ? 'primary' : 'default'}`;
+        record(file, label, variant);
+      }
+      for (const header of [
+        ...matchAll(source, /<template #actions>([\s\S]*?)<\/template>/g).map(hit => hit[1]),
+        ...matchAll(source, /<div class="[^"]*(?:workbench-header__actions|grading-header-actions|lab-steps-console__header-actions)[^"]*"[^>]*>([\s\S]*?)\n\s*<\/div>/g).map(hit => hit[1]),
+      ]) {
+        for (const head of matchAll(header, /<el-button\b[^>]*>/g).map(hit => hit[0])) {
+          if (/\bclass="[^"]+"/.test(head)) {
+            problems.push(`${relative}: 页头按钮不得使用自定义 class: ${head}`);
+          }
+          if (/\bplain\b/.test(head)) {
+            problems.push(`${relative}: 页头按钮不得使用 plain: ${head}`);
+          }
+          if (/\bsize="roomy"\b/.test(head)) {
+            problems.push(`${relative}: 页头按钮不得使用 size="roomy": ${head}`);
+          }
+        }
+      }
+      if (relative.includes('Questions.vue')) {
+        if (source.includes('question-console__ghost-button') || source.includes('question-console__primary-button')) {
+          problems.push(`${relative}: 页头自定义按钮 class 未清零`);
+        }
+      }
+      if (/\.el-button-(?:--primary\s*)?\{[^}]*--el-button-bg-color/.test(source)) {
+        problems.push(`${relative}: 不得局部覆盖 --el-button-bg-color`);
+      }
+    }
+    for (const [label, variants] of variantByLabel) {
+      if (expectedVariants.has(label) && variants.size > 1) {
+        problems.push(`${label}: 同文案存在多种变体 ${[...variants].join(' / ')}`);
       }
     }
     expect(problems).toEqual([]);
+  });
+
+  /** D8 / I5：按钮相关 CSS 规则的 min-height / height 无裸 px。 */
+  it('#28 按钮高度无裸 px', () => {
+    const allStyleFiles = walk(SRC).filter(
+      file => /\.(vue|css)$/.test(file) && !file.includes(`${sep}__tests__${sep}`),
+    );
+    const violations: string[] = [];
+    for (const file of allStyleFiles) {
+      const source = read(file);
+      const css = file.endsWith('.vue') ? extractStyleBlocks(source).join('\n') : source;
+      const rules = matchAll(css, /([^{}]+)\{([^}]*)\}/g);
+      for (const rule of rules) {
+        const selector = rule[1].replace(/\/\*[\s\S]*?\*\//g, '').trim();
+        if (!/(?:button|action)/i.test(selector)) continue;
+        for (const decl of matchAll(rule[2], /\b(min-height|height):\s*([^;]*)\b\d+px/g)) {
+          violations.push(`${file.replace(SRC, '')}: ${selector} -> ${decl[0]}`);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
   });
 });

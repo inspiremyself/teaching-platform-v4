@@ -8,7 +8,7 @@
             <p>维护本校本人的可复用题目，问卷引用后生成独立快照。</p>
           </div>
           <div class="workbench-header__actions">
-            <el-button link type="primary" @click="openCreate">新增题目</el-button>
+            <el-button link type="primary" @click="openCreate">添加题目</el-button>
           </div>
         </div>
       </section>

@@ -122,7 +122,6 @@
                       <el-button
                         link
                         type="primary"
-                        plain
                         :disabled="!question.answer?.id || question.answer?.suggestedScore == null || !canGradeAnswer"
                         @click="submitAnswerGrade(question.answer?.id || 0, true)"
                       >采纳参考分</el-button>

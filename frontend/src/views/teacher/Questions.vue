@@ -8,12 +8,10 @@
             <p class="question-console__subtitle">统一检索、维护和校验题库资产。</p>
           </div>
           <div class="workbench-header__actions question-console__hero-actions">
-            <el-button class="question-console__ghost-button" @click="openPickerDialog">挑选题目配置</el-button>
+            <el-button link type="primary" @click="openPickerDialog">挑选题目配置</el-button>
             <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-            <el-button class="question-console__ghost-button" @click="importVisible = true">批量导入</el-button>
-            <el-button type="primary" class="question-console__primary-button" @click="openCreateDialog">
-              新增题目
-            </el-button>
+            <el-button link type="primary" @click="importVisible = true">批量导入</el-button>
+            <el-button type="primary" @click="openCreateDialog">新增题目</el-button>
           </div>
         </div>
 
@@ -692,24 +690,6 @@ onMounted(() => {
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
-}
-
-.question-console__ghost-button,
-.question-console__primary-button {
-  min-height: 42px;
-  padding-inline: var(--space-5xl);
-  font-weight: 700;
-}
-
-.question-console__ghost-button {
-  border-color: var(--color-border-strong);
-  color: var(--color-slate-600);
-  background: var(--color-surface);
-}
-
-.question-console__primary-button {
-  border-color: var(--color-brand-teacher);
-  background: linear-gradient(135deg, var(--color-brand-teacher), var(--color-teal-800));
 }
 
 .question-console__config-shell {

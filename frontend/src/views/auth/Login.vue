@@ -645,7 +645,7 @@ onMounted(async () => {
 
 .login-btn {
   width: 100%;
-  height: 48px;
+  height: var(--control-height-xl);
   font-size: var(--font-size-md);
   font-weight: 600;
   border-radius: var(--radius-xl);

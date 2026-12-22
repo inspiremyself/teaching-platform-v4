@@ -283,8 +283,8 @@ const handleScoreChange = (localId: string, value: number | undefined) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--control-height-row);
+  height: var(--control-height-row);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-lg);
   background: var(--color-surface);

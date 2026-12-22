@@ -20,7 +20,7 @@
           <span class="question-dialog__editor-note">{{ toolbarLabel }}</span>
           <span class="question-dialog__editor-subnote">先点左侧选择正确答案，再填写选项文案。</span>
         </div>
-        <el-button type="primary" size="small" class="typed-objective-editor__add-button" @click="$emit('add-option')">
+        <el-button link type="primary" class="typed-objective-editor__add-button" @click="$emit('add-option')">
           新增选项
         </el-button>
       </div>
@@ -134,28 +134,6 @@ const updateOptionContent = (id: string, content: string) => {
 
 .typed-objective-editor__add-button {
   flex-shrink: 0;
-}
-
-.typed-objective-editor__add-button :deep(.el-button) {
-  font-weight: 700;
-}
-
-.typed-objective-editor__toolbar :deep(.el-button--primary) {
-  --el-button-bg-color: var(--color-brand-teacher);
-  --el-button-border-color: var(--color-brand-teacher);
-  --el-button-hover-bg-color: var(--color-brand-teacher-border);
-  --el-button-hover-border-color: var(--color-brand-teacher-border);
-  --el-button-active-bg-color: var(--color-teal-800);
-  --el-button-active-border-color: var(--color-teal-800);
-  min-height: 34px;
-  padding-inline: var(--space-4xl);
-  border-radius: var(--radius-pill);
-  box-shadow: 0 10px 20px rgba(15, 118, 110, 0.18);
-  font-weight: 700;
-}
-
-.typed-objective-editor__toolbar :deep(.el-button--primary:hover) {
-  transform: translateY(-1px);
 }
 
 .typed-objective-editor__option-list {
