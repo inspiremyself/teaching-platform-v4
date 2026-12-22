@@ -7,7 +7,7 @@
           <p>{{ workbenchHeadline }}</p>
         </div>
         <div class="workbench-header__actions">
-          <el-button type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
+          <el-button link type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
         </div>
       </div>
 
@@ -26,11 +26,7 @@
 
     <template v-else>
       <div v-if="loadError" class="state-card">
-        <AppEmptyState tone="error" title="教师工作台加载失败" :description="loadError">
-          <template #actions>
-            <el-button type="primary" @click="loadDashboard">重新加载</el-button>
-          </template>
-        </AppEmptyState>
+        <AppErrorState :description="loadError" @retry="loadDashboard" />
       </div>
 
       <div v-else class="dashboard-grid dashboard-grid--refactored">
@@ -96,7 +92,7 @@
                 <p>{{ trendFocusDescription }}</p>
               </article>
             </div>
-            <AppEmptyState v-else description="暂无趋势数据" />
+            <AppEmptyState v-else :description="emptyDescription('noData', '趋势数据')" />
           </el-card>
         </section>
 
@@ -144,7 +140,7 @@
                   </div>
                 </div>
               </div>
-              <AppEmptyState v-else description="当前没有待处理任务" />
+              <AppEmptyState v-else :description="emptyDescription('noTodo')" />
             </div>
           </el-card>
 
@@ -183,6 +179,8 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { inject } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { DashboardKey } from '@/composables/useDashboard';
@@ -194,25 +192,25 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 .dashboard-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .dashboard-grid--refactored {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.95fr);
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .dashboard-main--refactored,
 .dashboard-side--refactored {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .dashboard-panel {
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
   overflow: hidden;
@@ -221,17 +219,17 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 .dashboard-summary-strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 14px 16px 16px;
+  gap: var(--space-2xl);
+  padding: var(--space-4xl) var(--space-4) var(--space-4);
 }
 
 .dashboard-kpi-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4xl);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
@@ -241,7 +239,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-border);
   color: var(--color-brand-teacher);
   flex-shrink: 0;
@@ -258,45 +256,45 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
 
 .dashboard-kpi-row__body strong {
-  margin-top: 6px;
+  margin-top: var(--space-md);
   color: var(--color-text-primary);
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
 }
 
 .dashboard-kpi-row__body small {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
 
 .dashboard-card {
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .dashboard-card :deep(.el-card__header) {
   border-bottom: 1px solid var(--color-border);
-  padding: 14px 16px;
+  padding: var(--space-4xl) var(--space-4);
 }
 
 .dashboard-card :deep(.el-card__body) {
-  padding: 14px 16px 16px;
+  padding: var(--space-4xl) var(--space-4) var(--space-4);
 }
 
 .dashboard-card__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .dashboard-card__header--stacked {
@@ -304,7 +302,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 }
 
 .dashboard-card__header p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -312,7 +310,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 
 .dashboard-card__metrics {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .dashboard-card__metric {
@@ -320,13 +318,13 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
   flex-direction: column;
   align-items: flex-end;
   min-width: 82px;
-  padding: 9px 11px;
-  border-radius: 16px;
+  padding: var(--space-xl) var(--space-3xl);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
 .dashboard-card__metric--accent {
-  background: linear-gradient(180deg, #ecfeff, #ccfbf1);
+  background: linear-gradient(180deg, var(--color-teal-50), var(--color-teal-100));
 }
 
 .dashboard-card__metric span {
@@ -335,7 +333,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 }
 
 .dashboard-card__metric strong {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--font-size-2xl);
   color: var(--color-text-primary);
 }
@@ -348,7 +346,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 
 .trend-summary-grid {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .trend-summary-grid--compact {
@@ -356,8 +354,8 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 }
 
 .trend-summary-card {
-  padding: 14px;
-  border-radius: 16px;
+  padding: var(--space-4xl);
+  border-radius: var(--radius-xl);
   background: linear-gradient(180deg, var(--color-bg-app), var(--color-surface));
   border: 1px solid var(--color-border);
 }
@@ -371,13 +369,13 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 
 .trend-summary-card strong {
   display: block;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-xl);
   color: var(--color-text-primary);
 }
 
 .trend-summary-card p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
   color: var(--color-text-muted);
@@ -386,26 +384,26 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 .task-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .task-panel--compact {
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .task-overview-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .task-overview-strip--compact {
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .task-overview-item {
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -417,7 +415,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 
 .task-overview-item strong {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--font-size-lg);
   color: var(--color-text-primary);
 }
@@ -425,22 +423,22 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 .task-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .task-item {
   display: flex;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 12px;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
 
 .task-item__badge {
   width: 10px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--color-danger), #f97316);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--color-danger), var(--color-orange-500));
   flex-shrink: 0;
 }
 
@@ -453,7 +451,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .task-item__header strong {
@@ -468,8 +466,8 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 }
 
 .task-item__title {
-  margin: 6px 0 0;
-  color: #334155;
+  margin: var(--space-md) 0 0;
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
 }
@@ -478,8 +476,8 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin-top: 10px;
+  gap: var(--space-2xl);
+  margin-top: var(--space-2xl);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -497,16 +495,16 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 .guidance-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .guidance-list--compact {
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .guidance-item {
-  padding: 12px 14px;
-  border-radius: 12px;
+  padding: var(--space-3) var(--space-4xl);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background: var(--color-bg-app);
 }
@@ -520,21 +518,21 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 
 .guidance-item strong {
   display: block;
-  margin-top: 6px;
+  margin-top: var(--space-md);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-heading);
   color: var(--color-text-primary);
 }
 
 .guidance-item p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
 }
 
 .guidance-item--warn {
-  background: linear-gradient(180deg, var(--color-warning-soft), #fffbeb);
+  background: linear-gradient(180deg, var(--color-warning-soft), var(--color-amber-50));
 }
 
 .dashboard-side--refactored {
@@ -579,8 +577,8 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 
   .dashboard-card :deep(.el-card__header),
   .dashboard-card :deep(.el-card__body) {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding-left: var(--space-5xl);
+    padding-right: var(--space-5xl);
   }
 }
 </style>

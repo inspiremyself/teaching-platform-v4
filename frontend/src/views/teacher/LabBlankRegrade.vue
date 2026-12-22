@@ -8,10 +8,10 @@
             <p>维护当前实验填空题的可接受答案，保存后立即回刷分布并触发重评分。</p>
           </div>
           <div class="workbench-header__actions blank-regrade-hero__actions">
-            <el-button plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
-            <el-button plain :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
+            <el-button link type="primary" plain :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>
+            <el-button link type="primary" plain :disabled="!nextClassLab" @click="goLab(nextClassLab?.id)">下一个班级</el-button>
             <el-button plain @click="goBatchRegrade">批量重判总览</el-button>
-            <el-button type="primary" @click="refreshCurrentDistribution" :disabled="!selectedExperimentItemId">刷新</el-button>
+            <el-button link type="primary" @click="refreshCurrentDistribution" :disabled="!selectedExperimentItemId">刷新</el-button>
             <el-button type="primary" :loading="saving" :disabled="!selectedExperimentItemId" @click="saveAcceptedAnswers">保存可接受答案</el-button>
           </div>
         </div>
@@ -359,12 +359,12 @@ initialize();
 .blank-regrade-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .blank-regrade-panel {
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
 }
@@ -395,7 +395,7 @@ initialize();
 .blank-regrade-hero__actions,
 .blank-regrade-toolbar {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
   justify-content: flex-end;
 }
@@ -403,7 +403,7 @@ initialize();
 .blank-regrade-layout {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--space-4xl);
   align-items: start;
 }
 
@@ -411,19 +411,19 @@ initialize();
 .blank-regrade-main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .blank-regrade-panel {
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .blank-regrade-panel__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .blank-regrade-panel__header--split {
@@ -434,8 +434,8 @@ initialize();
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
+  padding: 0 var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-brand-teacher-soft);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
@@ -443,13 +443,13 @@ initialize();
 }
 
 .blank-regrade-chip strong {
-  margin-right: 4px;
+  margin-right: var(--space-1);
   color: var(--color-text-primary);
 }
 
 .blank-regrade-chip--accent {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--color-sky-50);
+  color: var(--color-sky-700);
 }
 
 .blank-regrade-chip--soft {
@@ -493,7 +493,7 @@ initialize();
   height: 38px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   color: var(--color-text-secondary);
   font-weight: 700;
@@ -504,7 +504,7 @@ initialize();
 .blank-regrade-item-card__meta {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -518,10 +518,10 @@ initialize();
 .blank-regrade-current-item {
   display: flex;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 12px;
-  padding: 14px 16px;
-  border-radius: 16px;
+  gap: var(--space-4xl);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
@@ -534,14 +534,14 @@ initialize();
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .blank-regrade-current-item__meta-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
-  margin-top: 10px;
+  gap: var(--space-2) var(--space-4xl);
+  margin-top: var(--space-2xl);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -552,19 +552,19 @@ initialize();
 
 .blank-regrade-accepted-list {
   display: flex;
-  gap: 6px;
+  gap: var(--space-md);
   flex-wrap: wrap;
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 .blank-regrade-answer-chip {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
   background: var(--color-success-soft);
-  color: #166534;
+  color: var(--color-green-800);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
@@ -581,10 +581,10 @@ initialize();
 .blank-regrade-empty {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
+  gap: var(--space-1);
+  padding: var(--space-4xl) var(--space-4);
   border: 1px dashed var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
@@ -599,11 +599,11 @@ initialize();
 }
 
 .blank-regrade-empty--compact {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4xl);
 }
 
 .blank-regrade-empty--table {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 @media (max-width: 1280px) {

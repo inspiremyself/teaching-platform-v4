@@ -11,7 +11,7 @@
               <el-option label="编号" value="id" />
               <el-option label="提交时间" value="createdAt" />
             </el-select>
-            <el-button type="primary" :loading="loading" @click="fetchData">刷新</el-button>
+            <el-button link type="primary" :loading="loading" @click="fetchData">刷新</el-button>
           </div>
         </div>
       </section>
@@ -42,7 +42,7 @@
           </div>
         </article>
       </div>
-      <AppEmptyState v-else-if="!loading" description="该学生暂无实验提交记录" />
+      <AppEmptyState v-else-if="!loading" :description="emptyDescription('noData', '实验提交记录')" />
       <AppListPagination
         :page="p.page.value"
         :page-size="p.pageSize.value"
@@ -55,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';

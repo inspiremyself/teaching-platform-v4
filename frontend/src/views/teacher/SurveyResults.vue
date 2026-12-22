@@ -42,19 +42,19 @@
     </div>
 
     <div v-if="loadError" class="survey-results-page__error">
-      <AppEmptyState tone="error" title="问卷结果加载失败" :description="loadError">
-        <template #actions><el-button type="primary" @click="fetchData">重新加载</el-button></template>
-      </AppEmptyState>
+      <AppErrorState :description="loadError" @retry="fetchData" />
     </div>
 
     <template v-else-if="result">
       <SurveyResultsPanel :results="result" :scope="scope" />
     </template>
-    <AppEmptyState v-else description="暂无数据" />
+    <AppEmptyState v-else :description="emptyDescription('noData')" />
   </div>
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';

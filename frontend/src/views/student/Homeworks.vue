@@ -13,44 +13,38 @@
         </div>
       </section>
 
-      <AppToolbarCard>
-        <div class="toolbar-row">
-          <div class="toolbar-search app-search-field">
-            <span class="material-symbols-outlined">search</span>
-            <el-input :model-value="filterText('keyword')" placeholder="搜索作业标题或班级" clearable @input="onKeywordInput" />
-          </div>
-          <el-select class="app-filter-field" :model-value="filterText('status')" placeholder="全部作业状态" clearable @change="onStatusChange">
-            <el-option label="全部作业状态" value="" />
-            <el-option label="进行中" :value="ACTIVITY_STATUS.PUBLISHED" />
-          </el-select>
-          <el-select class="app-filter-field" :model-value="filterText('submissionFilter')" placeholder="全部提交状态" clearable @change="onSubmissionChange">
-            <el-option label="全部提交状态" value="" />
-            <el-option label="未开始" value="NONE" />
-            <el-option label="已保存" :value="SUBMISSION_STATUS.SAVED" />
-            <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
-            <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
-          </el-select>
-          <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
-            <el-option label="编号" value="id" />
-            <el-option label="标题" value="title" />
-            <el-option label="截止时间" value="deadline" />
-          </el-select>
-          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
-        </div>
-      </AppToolbarCard>
+      <AppFilterToolbar
+        :model-value="filterText('keyword')"
+        search-placeholder="搜索作业标题或班级"
+        @search="onKeywordInput"
+        @clear="resetFilters"
+      >
+        <el-select class="app-filter-field" :model-value="filterText('status')" placeholder="全部作业状态" clearable @change="onStatusChange">
+          <el-option label="全部作业状态" value="" />
+          <el-option label="进行中" :value="ACTIVITY_STATUS.PUBLISHED" />
+        </el-select>
+        <el-select class="app-filter-field" :model-value="filterText('submissionFilter')" placeholder="全部提交状态" clearable @change="onSubmissionChange">
+          <el-option label="全部提交状态" value="" />
+          <el-option label="未开始" value="NONE" />
+          <el-option label="已保存" :value="SUBMISSION_STATUS.SAVED" />
+          <el-option label="已提交" :value="SUBMISSION_STATUS.SUBMITTED" />
+          <el-option label="已批改" :value="SUBMISSION_STATUS.GRADED" />
+        </el-select>
+        <el-select class="app-filter-field" :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">
+          <el-option label="编号" value="id" />
+          <el-option label="标题" value="title" />
+          <el-option label="截止时间" value="deadline" />
+        </el-select>
+      </AppFilterToolbar>
     </div>
 
     <section class="student-homework-list" v-loading="loading">
       <div v-if="loadError" class="state-card">
-        <AppEmptyState tone="error" title="作业任务加载失败" :description="loadError">
-          <template #actions>
-            <el-button type="primary" @click="fetchData">重新加载</el-button>
-          </template>
-        </AppEmptyState>
+        <AppErrorState :description="loadError" @retry="fetchData" />
       </div>
       <AppTableCard v-else>
         <template #header><h2>作业清单</h2></template>
-        <el-table :data="p.rows.value" empty-text="暂无匹配作业">
+        <el-table :data="p.rows.value" :empty-text="emptyDescription('noData', '匹配作业')">
           <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
           <el-table-column label="作业任务" min-width="280" fixed>
             <template #default="{ row }">
@@ -83,15 +77,16 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTIVITY_STATUS, SUBMISSION_STATUS } from '@/types/enums';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { listStudentHomeworks } from '@/api/homeworks';
 import type { HomeworkListItem, HomeworkSubmissionStatus } from '@/types/homework';
 import { resolveStatusPresentation } from '@/components/ui/statusPresentation';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
-import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppFilterToolbar from '@/components/ui/AppFilterToolbar.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
@@ -162,10 +157,10 @@ onMounted(fetchData);
 .student-homeworks-hero {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   align-items: stretch;
-  padding: 30px 32px;
-  border-radius: 16px;
+  padding: var(--space-9xl) var(--space-7);
+  border-radius: var(--radius-xl);
   background: radial-gradient(circle at top right, rgba(191, 219, 254, 0.4), transparent 28%),
     linear-gradient(135deg, rgba(255,255,255,0.95), rgba(219,234,254,0.9));
   border: 1px solid rgba(191, 219, 254, 0.7);
@@ -181,7 +176,7 @@ onMounted(fetchData);
 }
 
 .student-homeworks-hero p {
-  margin: 10px 0 0;
+  margin: var(--space-2xl) 0 0;
   max-width: 720px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-lg);
@@ -194,8 +189,8 @@ onMounted(fetchData);
   align-items: center;
   justify-content: center;
   min-width: 150px;
-  padding: 18px;
-  border-radius: 16px;
+  padding: var(--space-5xl);
+  border-radius: var(--radius-xl);
   background: var(--color-text-primary);
   color: var(--color-text-inverse);
 }
@@ -205,26 +200,26 @@ onMounted(fetchData);
 }
 
 .student-homeworks-hero__badge strong {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-4xl);
 }
 
 .student-homeworks-hero__badge small {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   color: rgba(255, 255, 255, 0.72);
 }
 
 .student-summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .student-summary-card {
   display: flex;
-  gap: 16px;
-  padding: 24px;
-  border-radius: 16px;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
@@ -241,7 +236,7 @@ onMounted(fetchData);
   justify-content: center;
   width: 54px;
   height: 54px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: rgba(37, 99, 235, 0.12);
   color: var(--color-brand-student-border);
   flex-shrink: 0;
@@ -254,12 +249,12 @@ onMounted(fetchData);
 
 .student-summary-card__icon--amber {
   background: rgba(254, 243, 199, 0.9);
-  color: #b45309;
+  color: var(--color-amber-700);
 }
 
 .student-summary-card__icon--green {
   background: rgba(220, 252, 231, 0.9);
-  color: #15803d;
+  color: var(--color-green-700);
 }
 
 .student-summary-card__label {
@@ -275,14 +270,14 @@ onMounted(fetchData);
 }
 
 .student-summary-card__value {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 
 .student-summary-card__desc {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -291,7 +286,7 @@ onMounted(fetchData);
 .student-homework-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 14px;
+  gap: var(--space-4xl);
   align-items: flex-start;
 }
 
@@ -304,26 +299,26 @@ onMounted(fetchData);
 }
 
 .student-homework-card__header h2 {
-  margin: 8px 0 0;
-  color: #191c22;
+  margin: var(--space-2) 0 0;
+  color: var(--color-slate-950);
 }
 
 .student-homework-card__meta-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .student-homework-card__meta-grid > div {
-  padding: 14px 16px;
-  border-radius: 16px;
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
 
 .student-homework-card__label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: var(--space-md);
   font-size: var(--font-size-base);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
@@ -332,7 +327,7 @@ onMounted(fetchData);
 }
 
 .student-homework-card__meta-grid strong {
-  color: #191c22;
+  color: var(--color-slate-950);
   font-size: var(--font-size-md);
 }
 
@@ -340,15 +335,15 @@ onMounted(fetchData);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .student-homework-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 999px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--color-brand-student-soft);
   color: var(--color-brand-student);
   font-size: var(--font-size-sm);
@@ -365,8 +360,8 @@ onMounted(fetchData);
 @media (max-width: 900px) {
   .student-homeworks-hero,
   .student-summary-card {
-    padding: 20px;
-    border-radius: 16px;
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
   }
 
   .student-homeworks-hero,
@@ -390,15 +385,15 @@ onMounted(fetchData);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .student-homeworks-header__summary {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border-soft);
   color: var(--color-text-secondary);
@@ -408,7 +403,7 @@ onMounted(fetchData);
 }
 
 .student-homeworks-page p {
-  margin: 2px 0 0;
+  margin: var(--space-2xs) 0 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-heading);
 }
@@ -425,9 +420,9 @@ onMounted(fetchData);
 .student-homework-card__topline {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-md);
   align-items: center;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .student-homework-card__title-wrap h2 {
@@ -438,7 +433,7 @@ onMounted(fetchData);
 }
 
 .student-homework-chip {
-  padding: 5px 8px;
+  padding: var(--space-sm) var(--space-2);
   font-size: var(--font-size-sm);
 }
 

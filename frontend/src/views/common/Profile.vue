@@ -319,11 +319,11 @@ const changePassword = async () => {
 .profile-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .profile-hero {
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .profile-hero__top {
@@ -344,7 +344,7 @@ const changePassword = async () => {
 .profile-summary-panel {
   display: grid;
   grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--space-4);
   align-items: stretch;
 }
 
@@ -353,25 +353,25 @@ const changePassword = async () => {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: var(--space-4xl);
+  padding: var(--space-5xl) var(--space-5);
   min-height: 148px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
-  background: linear-gradient(180deg, var(--color-surface) 0%, #f8fbff 100%);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-blue-50) 100%);
 }
 
 .profile-identity__meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .profile-avatar,
 .sidebar-avatar {
   width: 52px;
   height: 52px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -401,16 +401,16 @@ const changePassword = async () => {
 .profile-summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .profile-summary-item {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
@@ -427,7 +427,7 @@ const changePassword = async () => {
 }
 
 .profile-summary-item p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -436,7 +436,7 @@ const changePassword = async () => {
 .profile-grid {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .profile-sidebar-card,
@@ -448,10 +448,10 @@ const changePassword = async () => {
 }
 
 .profile-sidebar-card {
-  padding: 22px;
+  padding: var(--space-6xl);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
   position: sticky;
   top: 24px;
   align-self: start;
@@ -462,22 +462,22 @@ const changePassword = async () => {
 }
 
 .sidebar-avatar {
-  margin: 0 auto 14px;
+  margin: 0 auto var(--space-4xl);
 }
 
 .profile-sidebar-head p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
 }
 
 .profile-sidebar-block {
-  padding: 14px 16px;
-  border-radius: 16px;
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-app);
 }
 
 .profile-sidebar-block p {
-  margin: 10px 0 0;
+  margin: var(--space-2xl) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -486,8 +486,8 @@ const changePassword = async () => {
 .profile-sidebar-progress {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 10px;
+  gap: var(--space-2xl);
+  margin-top: var(--space-2xl);
 }
 
 .profile-sidebar-progress strong {
@@ -500,7 +500,7 @@ const changePassword = async () => {
   flex: 1;
   height: 8px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border-soft);
 }
 
@@ -514,21 +514,21 @@ const changePassword = async () => {
 .profile-overview-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .profile-overview-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
+  gap: var(--space-2xl);
+  padding: var(--space-3) var(--space-4xl);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
 
 .profile-overview-item .material-symbols-outlined {
-  margin-top: 2px;
+  margin-top: var(--space-2xs);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-base);
 }
@@ -541,7 +541,7 @@ const changePassword = async () => {
 }
 
 .profile-overview-item p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -550,23 +550,23 @@ const changePassword = async () => {
 .profile-content {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .profile-section-intro {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .profile-section-intro h2 {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-primary);
 }
 
 .profile-section-intro p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
@@ -577,7 +577,7 @@ const changePassword = async () => {
   align-items: center;
   justify-content: space-between;
   font-weight: 700;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .card-header-row--aligned-start {
@@ -585,7 +585,7 @@ const changePassword = async () => {
 }
 
 .card-header-row p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 500;
@@ -599,13 +599,13 @@ const changePassword = async () => {
 }
 
 .feedback-alert {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .profile-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .profile-form-grid__full {
@@ -629,14 +629,14 @@ const changePassword = async () => {
 
 .password-strength {
   display: flex;
-  gap: 6px;
-  margin: 8px 0 18px;
+  gap: var(--space-md);
+  margin: var(--space-2) 0 var(--space-5xl);
 }
 
 .strength-bar {
   flex: 1;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border);
 }
 

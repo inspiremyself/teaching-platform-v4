@@ -240,13 +240,13 @@ h1, h2, h3, h4, h5, h6 {
 .workbench-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .workbench-header {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
@@ -258,7 +258,7 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .workbench-header__main h1,
@@ -272,7 +272,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .workbench-header__main p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
@@ -295,9 +295,9 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: var(--control-height-md);
-  padding: 0 10px;
+  padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border-soft);
   background: var(--color-surface-muted);
@@ -368,8 +368,8 @@ h1, h2, h3, h4, h5, h6 {
 .workbench-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: var(--space-2xl);
+  padding: var(--space-4xl) var(--space-4);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
@@ -380,7 +380,7 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .workbench-toolbar__main {
@@ -417,8 +417,8 @@ h1, h2, h3, h4, h5, h6 {
   min-width: 260px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
@@ -442,7 +442,7 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   flex: 1 1 140px;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
   min-width: 140px;
 }
 
@@ -477,7 +477,7 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -494,8 +494,8 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: var(--space-3);
+  padding: var(--space-4xl) var(--space-4);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -508,7 +508,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .workbench-panel__header p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
@@ -597,7 +597,7 @@ h1, h2, h3, h4, h5, h6 {
   .catalog-item__link {
     grid-column: 2;
     justify-self: start;
-    margin-top: 2px;
+    margin-top: var(--space-2xs);
   }
 
   .grading-form {
@@ -614,7 +614,7 @@ h1, h2, h3, h4, h5, h6 {
 .section-card .el-card__header {
   background: var(--color-surface-muted) !important;
   border-bottom: 1px solid var(--color-border) !important;
-  padding: 14px 20px !important;
+  padding: var(--space-4xl) var(--space-5) !important;
 }
 .section-title {
   font-size: var(--font-size-lg);
@@ -660,7 +660,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .kpi-card__label { font-size: var(--font-size-base); opacity: 0.85; }
 .kpi-card__value { font-size: var(--font-size-3xl); font-weight: 700; line-height: var(--line-height-heading); }
-.kpi-card__desc { font-size: var(--font-size-sm); opacity: 0.75; margin-top: 2px; }
+.kpi-card__desc { font-size: var(--font-size-sm); opacity: 0.75; margin-top: var(--space-2xs); }
 
 /* ===== Quick Links ===== */
 .quick-links {
@@ -692,7 +692,7 @@ h1, h2, h3, h4, h5, h6 {
 /* ===== 全局滚动条美化 ===== */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 6px; }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: var(--radius-sm); }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-text-placeholder); }
 
 /* ===== 全局过渡 ===== */

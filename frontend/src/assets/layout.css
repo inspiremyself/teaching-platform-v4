@@ -23,7 +23,7 @@
 
 /* L1 骨架：学生端三域任务卡外壳与信息栅格（2026-11-25 PRD FR-3） */
 .app-task-card {
-  padding: var(--task-card-padding, var(--space-3) 14px);
+  padding: var(--task-card-padding, var(--space-3) var(--space-4xl));
 }
 
 .app-task-meta-grid {
@@ -87,7 +87,7 @@
 .identity-cell {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2xs);
 }
 
 .identity-cell strong {
@@ -175,7 +175,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--control-height-sm);
-  padding: 0 10px;
+  padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-surface-muted);
@@ -296,7 +296,7 @@
   grid-template-columns: var(--app-list-columns, 1fr);
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) 14px;
+  padding: var(--space-3) var(--space-4xl);
   background: var(--table-header-bg);
   color: var(--table-header-text);
   font-size: var(--table-header-font-size);
@@ -316,7 +316,7 @@
   grid-template-columns: var(--app-list-columns, 1fr);
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) 14px;
+  padding: var(--space-3) var(--space-4xl);
   border-bottom: 1px solid var(--color-border-soft);
   background: var(--color-surface);
 }
@@ -825,7 +825,7 @@ h4 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.25rem;
-  padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0));
   border-top: 1px solid #e2e8f0;
   background: rgba(248, 250, 252, 0.96);
   backdrop-filter: blur(12px);

@@ -30,7 +30,7 @@
 
     <template #detail>
     <div class="batch-grade-page" v-loading="loading">
-    <AppEmptyState v-if="!loading && !detail" description="未获取到报告详情" />
+    <AppEmptyState v-if="!loading && !detail" :description="emptyDescription('noData', '报告详情')" />
 
     <template v-else>
       <BehaviorSummaryCard v-if="detail" :submission-id="reportId" :step-list="stepList" />
@@ -136,6 +136,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
@@ -422,19 +423,19 @@ fetchData();
 .batch-grade-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .batch-grade-header,
 .batch-grade-panel {
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
 }
 
 .batch-grade-header {
-  padding: 16px 18px 14px;
+  padding: var(--space-4) var(--space-5xl) var(--space-4xl);
   background: linear-gradient(180deg, rgba(236, 254, 255, 0.82), rgba(255, 255, 255, 0.98));
 }
 
@@ -448,7 +449,7 @@ fetchData();
 .batch-grade-back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
   padding: 0;
   color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
@@ -467,11 +468,11 @@ fetchData();
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .batch-grade-meta {
-  margin-top: 12px;
+  margin-top: var(--space-3);
   justify-content: flex-start;
 }
 
@@ -479,12 +480,12 @@ fetchData();
 .preview-banner {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid #fde68a;
-  background: #fffbeb;
-  color: #b45309;
+  gap: var(--space-2);
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-amber-200);
+  background: var(--color-amber-50);
+  color: var(--color-amber-700);
   font-size: var(--font-size-base);
   font-weight: 600;
 }
@@ -497,8 +498,8 @@ fetchData();
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
+  padding: 0 var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-app);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
@@ -506,7 +507,7 @@ fetchData();
 }
 
 .batch-grade-chip strong {
-  margin-right: 4px;
+  margin-right: var(--space-1);
   color: var(--color-text-primary);
 }
 
@@ -516,7 +517,7 @@ fetchData();
 }
 
 .batch-grade-panel {
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .batch-grade-table {
@@ -526,7 +527,7 @@ fetchData();
 .batch-question-link {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-xs);
   width: 100%;
   padding: 0;
   color: var(--color-text-primary);
@@ -548,7 +549,7 @@ fetchData();
 .batch-answer-cell {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .batch-answer-text {
@@ -560,8 +561,8 @@ fetchData();
 }
 
 .batch-answer-cell :deep(.lab-answer-image-gallery) {
-  margin-top: 8px;
-  gap: 8px;
+  margin-top: var(--space-2);
+  gap: var(--space-2);
 }
 
 .batch-answer-cell :deep(.lab-answer-image-gallery__item) {
@@ -584,7 +585,7 @@ fetchData();
 }
 .batch-reference-note {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }

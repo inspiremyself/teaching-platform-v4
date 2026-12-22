@@ -1,6 +1,6 @@
 <template>
   <div class="student-homework-detail" v-loading="loading">
-    <AppEmptyState v-if="!loading && !detail" description="未获取到作业详情" />
+    <AppEmptyState v-if="!loading && !detail" :description="emptyDescription('noData', '作业详情')" />
 
     <template v-else-if="detail">
       <section ref="heroRef" class="detail-hero sticky-page-header">
@@ -291,6 +291,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, inject, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { clearBreadcrumbLabel, setBreadcrumbLabel } from '@/router/breadcrumb';
@@ -340,8 +341,8 @@ const navStickyStyle = computed(() =>
 }
 
 .detail-hero {
-  padding: 14px 16px;
-  border-radius: 16px;
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   background: radial-gradient(circle at top right, rgba(191, 219, 254, 0.28), transparent 24%),
     linear-gradient(135deg, rgba(255,255,255,0.96), rgba(248,250,252,0.96));
   /* 吸顶时卡片下方内容会滚动经过，渐变本身半透明，补一层不透明底色避免透字 */
@@ -352,18 +353,18 @@ const navStickyStyle = computed(() =>
 
 .detail-hero__actions {
   display: flex;
-  gap: 6px;
+  gap: var(--space-md);
 }
 
 .detail-hero__summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .detail-hero__actions :deep(.el-button) {
   min-height: 30px;
-  padding-inline: 12px;
+  padding-inline: var(--space-3);
 }
 
 .detail-hero__body {
@@ -393,31 +394,31 @@ const navStickyStyle = computed(() =>
 .detail-hero__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-md);
   justify-content: flex-start;
 }
 
 .detail-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 9px;
-  border-radius: 999px;
+  gap: var(--space-2);
+  padding: var(--space-md) var(--space-xl);
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
-  color: #334155;
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
 
 .detail-chip--status {
-  background: #dbeafe;
+  background: var(--el-color-primary-light-9);
   color: var(--color-brand-student);
 }
 
 .info-card__label,
 .detail-card__eyebrow {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: var(--space-md);
   font-size: var(--font-size-xs);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
@@ -445,9 +446,9 @@ const navStickyStyle = computed(() =>
 .detail-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
   padding: var(--space-4);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.04);
@@ -461,7 +462,7 @@ const navStickyStyle = computed(() =>
 .detail-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
 }
 
@@ -487,9 +488,9 @@ const navStickyStyle = computed(() =>
 
 .attachment-note {
   display: flex;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  gap: var(--space-3);
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-brand-student-soft);
   color: var(--color-brand-student);
 }
@@ -500,15 +501,15 @@ const navStickyStyle = computed(() =>
 }
 
 .attachment-note p {
-  margin: 4px 0 0;
-  color: #334155;
+  margin: var(--space-1) 0 0;
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
 }
 
 .attachment-entry {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
 }
@@ -527,14 +528,14 @@ const navStickyStyle = computed(() =>
 
 .answer-form :deep(.el-textarea__inner),
 .result-question-card :deep(.el-textarea__inner) {
-  border-radius: 12px;
-  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4xl);
 }
 
 .homework-question-wheel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-map-title {
@@ -610,7 +611,7 @@ const navStickyStyle = computed(() =>
 .homework-question-wheel__body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -621,7 +622,7 @@ const navStickyStyle = computed(() =>
 }
 
 .homework-question-wheel__body strong {
-  color: #191c22;
+  color: var(--color-slate-950);
   font-size: var(--font-size-base);
 }
 
@@ -631,23 +632,23 @@ const navStickyStyle = computed(() =>
 }
 
 .homework-question-prompt {
-  margin-bottom: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4xl);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
 }
 
 .homework-question-prompt__label {
-  margin-bottom: 8px;
-  color: #334155;
+  margin-bottom: var(--space-2);
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
 
 .code-callout {
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-brand-student-soft);
   color: var(--color-brand-student);
 }
@@ -658,15 +659,15 @@ const navStickyStyle = computed(() =>
 }
 
 .code-callout p {
-  margin: 4px 0 0;
-  color: #334155;
+  margin: var(--space-1) 0 0;
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
 }
 
 .homework-question-feedback {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  margin-top: var(--space-3);
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -674,8 +675,8 @@ const navStickyStyle = computed(() =>
 .homework-question-feedback__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-md);
   color: var(--color-brand-student);
   font-size: var(--font-size-xs);
   font-weight: 700;
@@ -692,15 +693,15 @@ const navStickyStyle = computed(() =>
 .feedback-stack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--space-md);
 }
 
 .feedback-pill {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px;
-  border-radius: 12px;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2xl);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -714,7 +715,7 @@ const navStickyStyle = computed(() =>
 }
 
 .feedback-pill strong {
-  color: #191c22;
+  color: var(--color-slate-950);
   font-size: var(--font-size-lg);
 }
 
@@ -725,15 +726,15 @@ const navStickyStyle = computed(() =>
 .homework-question-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .progress-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  gap: var(--space-2);
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -741,8 +742,8 @@ const navStickyStyle = computed(() =>
 .progress-panel__header {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  color: #334155;
+  gap: var(--space-2);
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
@@ -751,20 +752,20 @@ const navStickyStyle = computed(() =>
   width: 100%;
   height: 8px;
   overflow: hidden;
-  border-radius: 999px;
-  background: #dbeafe;
+  border-radius: var(--radius-pill);
+  background: var(--el-color-primary-light-9);
 }
 
 .progress-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(135deg, var(--color-brand-student-border), #38bdf8);
+  background: linear-gradient(135deg, var(--color-brand-student-border), var(--color-sky-400));
 }
 
 .result-question-card {
-  padding: 10px;
-  border-radius: 12px;
+  padding: var(--space-2xl);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -772,16 +773,16 @@ const navStickyStyle = computed(() =>
 .result-question-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2xl);
 }
 
 .result-question-card__badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 8px;
-  border-radius: 999px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
   background: var(--color-brand-student-soft);
   color: var(--color-brand-student);
   font-size: var(--font-size-xs);
@@ -789,8 +790,8 @@ const navStickyStyle = computed(() =>
 }
 
 .result-question-card h2 {
-  margin: 8px 0 0;
-  color: #191c22;
+  margin: var(--space-2) 0 0;
+  color: var(--color-slate-950);
 }
 
 .result-question-card__score {
@@ -813,8 +814,8 @@ const navStickyStyle = computed(() =>
   .detail-hero,
   .detail-card,
   .info-card {
-    padding: 14px;
-    border-radius: 16px;
+    padding: var(--space-4xl);
+    border-radius: var(--radius-xl);
   }
 
   .detail-hero__body,

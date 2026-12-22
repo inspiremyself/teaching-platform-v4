@@ -39,9 +39,7 @@
     </div>
 
     <div v-if="loadError" class="survey-editor__error">
-      <AppEmptyState tone="error" title="问卷加载失败" :description="loadError">
-        <template #actions><el-button type="primary" @click="loadDetail">重新加载</el-button></template>
-      </AppEmptyState>
+      <AppErrorState :description="loadError" @retry="loadDetail" />
     </div>
 
     <template v-else>
@@ -151,7 +149,7 @@
           <el-button link type="primary" @click="addSection(SURVEY_RENDER_MODE.LIST)">新增普通章节</el-button>
           <el-button link type="primary" @click="addSection(SURVEY_RENDER_MODE.MATRIX)">新增量表章节</el-button>
         </div>
-        <div class="survey-editor__section-anchors app-action-cell app-action-cell--tight">
+        <AppReadonlyAnchor class="survey-editor__section-anchors">
           <el-button
             v-for="(section, index) in form.sections"
             :key="section.id ?? index"
@@ -159,10 +157,10 @@
             type="primary"
             @click="goToSection(index)"
           >{{ section.title || `第 ${index + 1} 节` }}</el-button>
-        </div>
+        </AppReadonlyAnchor>
       </AppToolbarCard>
 
-      <AppEmptyState v-if="!restricted && !form.sections.length" description="尚未添加章节" />
+      <AppEmptyState v-if="!restricted && !form.sections.length" :description="emptyDescription('noData', '章节')" />
 
       <AppSectionCard v-if="restricted">
         <template #header><h2>问卷内容</h2></template>
@@ -202,7 +200,7 @@
               </div>
             </template>
           </section>
-          <AppEmptyState v-if="!previewSections.length" description="暂无可查看题目" />
+          <AppEmptyState v-if="!previewSections.length" :description="emptyDescription('noData', '可查看题目')" />
         </div>
       </AppSectionCard>
 
@@ -242,7 +240,7 @@
                 @update:question="value => updateQuestion(sectionIndex, questionIndex, value)"
                 @remove="section.questions.splice(questionIndex, 1)"
               />
-              <AppEmptyState v-if="!section.questions.length" description="该章节暂无题目" />
+              <AppEmptyState v-if="!section.questions.length" :description="emptyDescription('noData', '章节题目')" />
               <el-button link type="primary" @click="addQuestion(sectionIndex)">新增题目</el-button>
             </div>
           </el-collapse-item>
@@ -259,11 +257,14 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { resolveBreadcrumbTrail } from '@/router/breadcrumb';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppReadonlyAnchor from '@/components/ui/AppReadonlyAnchor.vue';
 import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';

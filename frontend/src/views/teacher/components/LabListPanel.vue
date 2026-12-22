@@ -69,7 +69,7 @@
       </template>
       <el-table
         :data="p.rows.value"
-        empty-text="暂无实验"
+        :empty-text="emptyDescription('noData', '实验')"
         @sort-change="p.onSortChange"
       >
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
@@ -181,7 +181,7 @@
               >
                 <el-button :loading="uploadingGuidance">{{ createForm.materialId ? '替换实验指导' : '上传实验指导' }}</el-button>
               </el-upload>
-              <el-button v-if="createForm.materialId" link type="danger" @click="clearGuidance">清空</el-button>
+              <el-button link type="primary" v-if="createForm.materialId" @click="clearGuidance">清空</el-button>
             </div>
           </div>
         </el-form-item>
@@ -237,6 +237,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { inject } from 'vue';
 import { indexWithPage } from '@/utils/tableIndex';
@@ -292,18 +293,18 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-2xl) var(--space-3);
   border: 1px dashed var(--color-border-soft);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
 }
 
 .lab-guidance-form__meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -320,7 +321,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .lab-guidance-form__actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 @media (max-width: 1024px) {
@@ -332,7 +333,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .labs-page {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .labs-header,
@@ -340,25 +341,25 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .side-card,
 .summary-card {
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
 }
 
 .labs-header {
-  padding: 12px 14px 10px;
+  padding: var(--space-3) var(--space-4xl) var(--space-2xl);
   background: linear-gradient(180deg, rgba(236, 254, 255, 0.72), rgba(255, 255, 255, 0.98));
 }
 
 .labs-header__top {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2xl);
   align-items: flex-start;
 }
 
 .labs-header__eyebrow {
-  margin-bottom: 2px;
+  margin-bottom: var(--space-2xs);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-xs);
   font-weight: 700;
@@ -367,7 +368,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .labs-header p {
-  margin: 2px 0 0;
+  margin: var(--space-2xs) 0 0;
   max-width: 520px;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -376,15 +377,15 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .labs-header__actions {
   display: flex;
-  gap: 6px;
+  gap: var(--space-md);
   flex-wrap: wrap;
 }
 
 .labs-header__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: var(--space-md);
+  margin-top: var(--space-2);
 }
 
 .labs-header__meta-item,
@@ -393,8 +394,8 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   display: inline-flex;
   align-items: center;
   min-height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-app);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
@@ -402,7 +403,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .labs-header__meta-item strong {
-  margin-right: 4px;
+  margin-right: var(--space-1);
   color: var(--color-text-primary);
 }
 
@@ -417,7 +418,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .labs-console__header p,
 .side-card p {
-  margin: 2px 0 0;
+  margin: var(--space-2xs) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-heading);
@@ -426,11 +427,11 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .labs-summary-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .summary-card {
-  padding: 10px 12px;
+  padding: var(--space-2xl) var(--space-3);
 }
 
 .summary-card__icon {
@@ -438,7 +439,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.18);
 }
 
@@ -460,22 +461,22 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .summary-card__icon--amber {
-  background: var(--color-warning-soft) !important;
-  color: #d97706 !important;
+  background: var(--color-warning-soft);
+  color: var(--color-amber-600);
 }
 
 .summary-card__icon--teal {
-  background: var(--color-brand-teacher-soft) !important;
-  color: var(--color-brand-teacher) !important;
+  background: var(--color-brand-teacher-soft);
+  color: var(--color-brand-teacher);
 }
 
 .summary-card__icon--violet {
-  background: var(--color-brand-admin-soft) !important;
-  color: var(--color-brand-admin) !important;
+  background: var(--color-brand-admin-soft);
+  color: var(--color-brand-admin);
 }
 
 .summary-card__label {
-  margin-top: 6px;
+  margin-top: var(--space-md);
   font-size: var(--font-size-xs);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
@@ -484,7 +485,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .summary-card__value {
-  margin-top: 2px;
+  margin-top: var(--space-2xs);
   font-size: var(--font-size-xl);
   font-weight: 700;
   color: inherit;
@@ -495,20 +496,20 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .summary-card__desc {
-  margin-top: 2px;
+  margin-top: var(--space-2xs);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-heading);
 }
 
 .summary-card__desc--spaced {
-  margin-top: 6px;
+  margin-top: var(--space-md);
 }
 
 .summary-card__header-line {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2xl);
   align-items: flex-start;
 }
 
@@ -526,15 +527,15 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .labs-console {
-  padding: 10px 12px 12px;
+  padding: var(--space-2xl) var(--space-3) var(--space-3);
 }
 
 .labs-console__header {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-end;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .labs-console__header h2 {
@@ -548,38 +549,38 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .labs-table-shell {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .lab-row {
   display: grid;
   grid-template-columns: minmax(0, 2.4fr) 0.9fr 1.15fr 248px;
-  gap: 10px;
+  gap: var(--space-2xl);
   align-items: center;
-  padding: 10px 12px;
+  padding: var(--space-2xl) var(--space-3);
   border: 1px solid var(--color-border-soft);
-  border-radius: 12px;
-  background: linear-gradient(180deg, var(--color-surface), #fbfdff);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-blue-50));
 }
 
 .lab-row__identity {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2xl);
   align-items: flex-start;
 }
 
 .lab-row__title-line {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-md);
   align-items: center;
 }
 
 .lab-row__meta-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 4px;
+  gap: var(--space-sm);
+  margin-top: var(--space-1);
 }
 
 .lab-row h3 {
@@ -587,15 +588,15 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   color: var(--color-text-primary);}
 
 .lab-row p {
-  margin: 3px 0 0;
+  margin: var(--space-xs) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   line-height: var(--line-height-heading);
 }
 
 .lab-class-chip {
-  padding: 2px 7px;
-  border-radius: 999px;
+  padding: var(--space-2xs) var(--space-lg);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-subtle);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
@@ -606,7 +607,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .lab-row__status {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-xs);
 }
 
 .meta-label {
@@ -632,7 +633,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .status-dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .status-dot--success {
@@ -651,14 +652,14 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  padding-right: 8px;
+  padding-right: var(--space-2);
 }
 
 .lab-row__actions-grid {
   display: grid;
   width: 228px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 16px;
+  gap: var(--space-4) var(--space-4);
 }
 
 .lab-row__actions-grid :deep(.el-button) {
@@ -668,8 +669,9 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   margin-left: 0;
 }
 
-.lab-row__toggle-action {
-  min-width: 0 !important;
+.lab-row__toggle-action,
+.lab-row .lab-row__toggle-action {
+  min-width: 0;
 }
 
 .labs-guidance-strip {
@@ -678,13 +680,13 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .side-card {
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-2xl);
 }
 
 .side-card__header {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
   color: var(--color-text-primary);
 }
 

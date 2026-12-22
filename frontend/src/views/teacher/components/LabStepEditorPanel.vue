@@ -433,7 +433,7 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -444,10 +444,10 @@ const onSortByChange = (value: unknown) => {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 20px;
-  padding: 18px 20px;
+  gap: var(--space-5);
+  padding: var(--space-5xl) var(--space-5);
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 18px 36px rgba(15, 23, 42, 0.06);
   flex-shrink: 0;
@@ -457,7 +457,7 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__header-side {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .lab-steps-console__header-side {
@@ -466,7 +466,7 @@ const onSortByChange = (value: unknown) => {
 }
 
 .lab-steps-console__section-kicker {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
@@ -475,7 +475,7 @@ const onSortByChange = (value: unknown) => {
 }
 
 .lab-steps-console__subtitle {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   max-width: 780px;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
@@ -487,7 +487,7 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__panel-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .lab-steps-console__header-actions {
@@ -501,8 +501,8 @@ const onSortByChange = (value: unknown) => {
   align-items: center;
   justify-content: center;
   min-height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
@@ -525,7 +525,7 @@ const onSortByChange = (value: unknown) => {
 
 .lab-steps-console__save-indicator.is-ready {
   background: var(--color-status-active-soft);
-  color: #047857;
+  color: var(--color-emerald-700);
 }
 
 .lab-steps-console__workspace {
@@ -534,7 +534,7 @@ const onSortByChange = (value: unknown) => {
   height: 100%;
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr) 320px;
-  gap: 16px;
+  gap: var(--space-4);
   overflow: visible;
 }
 
@@ -547,7 +547,7 @@ const onSortByChange = (value: unknown) => {
 
 .lab-steps-console__panel {
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 18px 36px rgba(15, 23, 42, 0.06);
 }
@@ -564,8 +564,8 @@ const onSortByChange = (value: unknown) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5xl);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -586,35 +586,35 @@ const onSortByChange = (value: unknown) => {
 }
 
 .lab-steps-console__panel-body--steps {
-  padding: 14px;
+  padding: var(--space-4xl);
 }
 
 .lab-steps-console__panel-body--editor,
 .lab-steps-console__panel-body--rail {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px;
+  gap: var(--space-4xl);
+  padding: var(--space-4);
 }
 
 .lab-steps-console__panel-body--editor {
   flex: 1;
   min-height: 0;
   align-items: stretch;
-  padding-right: 16px;
+  padding-right: var(--space-4);
   overflow: auto;
 }
 
 .lab-steps-console__panel-body--rail,
 .lab-steps-console__panel-body--steps {
-  padding-right: 10px;
+  padding-right: var(--space-2xl);
 }
 
 .lab-steps-console__step-list {
   --app-list-columns: var(--list-columns-content);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .lab-steps-console__step-card {
@@ -625,14 +625,14 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__add-step {
   width: 100%;
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   cursor: pointer;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .lab-steps-console__add-step:hover {
-  border-color: #99f6e4;
+  border-color: var(--color-teal-200);
   box-shadow: 0 12px 24px rgba(20, 184, 166, 0.12);
   transform: translateY(-1px);
 }
@@ -648,8 +648,8 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__step-topline {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
@@ -665,7 +665,7 @@ const onSortByChange = (value: unknown) => {
 }
 
 .lab-steps-console__step-copy p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -676,8 +676,8 @@ const onSortByChange = (value: unknown) => {
   align-items: center;
   margin-top: var(--space-1);
   min-height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
+  padding: 0 var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-warning-soft);
   color: var(--color-warning-strong);
   font-size: var(--font-size-xs);
@@ -686,7 +686,7 @@ const onSortByChange = (value: unknown) => {
 
 .lab-steps-console__step-state.is-ready {
   background: var(--color-status-active-soft);
-  color: #047857;
+  color: var(--color-emerald-700);
 }
 
 .lab-steps-console__inline-delete {
@@ -696,7 +696,7 @@ const onSortByChange = (value: unknown) => {
   width: 30px;
   height: 30px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   color: var(--color-danger);
   cursor: pointer;
@@ -706,8 +706,8 @@ const onSortByChange = (value: unknown) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 14px;
+  gap: var(--space-2);
+  padding: var(--space-4xl);
   border-style: dashed;
   color: var(--color-brand-teacher);
   font-size: var(--font-size-base);
@@ -721,13 +721,13 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__check-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .lab-steps-console__check-card {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4xl);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 
@@ -742,7 +742,7 @@ const onSortByChange = (value: unknown) => {
 
 .lab-steps-console__check-card strong {
   display: block;
-  margin-top: 6px;
+  margin-top: var(--space-md);
   color: var(--color-text-primary);
   font-size: var(--font-size-md);
   line-height: var(--line-height-caption);
@@ -751,7 +751,7 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__hint,
 .lab-steps-console__blank-summary,
 .lab-steps-console__switch-row p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -761,45 +761,45 @@ const onSortByChange = (value: unknown) => {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4xl);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
 .lab-steps-console__switch-row--compact {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2xl);
 }
 
 .lab-steps-console__rule-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .lab-steps-console__rule-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
 }
 
 .lab-steps-console__step-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
   flex-shrink: 0;
 }
 
 .lab-steps-console__inline-copy {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid #ccfbf1;
-  border-radius: 12px;
+  padding: 0 var(--space-2xl);
+  border: 1px solid var(--color-teal-100);
+  border-radius: var(--radius-lg);
   background: var(--color-brand-teacher-soft);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-xs);
@@ -809,7 +809,7 @@ const onSortByChange = (value: unknown) => {
 
 .lab-steps-console__inline-copy:hover {
   border-color: var(--color-brand-teacher-accent);
-  background: #ccfbf1;
+  background: var(--color-teal-100);
 }
 
 .lab-steps-console__inline-copy .material-symbols-outlined {
@@ -819,18 +819,18 @@ const onSortByChange = (value: unknown) => {
 .question-dialog__group,
 .question-dialog__validation {
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.96);
 }
 
 .question-dialog__group {
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .lab-steps-console__group--editor-core {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   flex: 0 0 auto;
   min-height: 0;
 }
@@ -857,7 +857,7 @@ const onSortByChange = (value: unknown) => {
 }
 
 .question-dialog__group-title {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   color: var(--color-text-primary);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
@@ -867,12 +867,12 @@ const onSortByChange = (value: unknown) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-dialog__group-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .lab-steps-console__cta-button :deep(span) {
@@ -889,11 +889,11 @@ const onSortByChange = (value: unknown) => {
   --el-button-border-color: var(--color-brand-teacher);
   --el-button-hover-bg-color: var(--color-brand-teacher-border);
   --el-button-hover-border-color: var(--color-brand-teacher-border);
-  --el-button-active-bg-color: #115e59;
-  --el-button-active-border-color: #115e59;
+  --el-button-active-bg-color: var(--color-teal-800);
+  --el-button-active-border-color: var(--color-teal-800);
   min-height: 34px;
-  padding-inline: 14px;
-  border-radius: 999px;
+  padding-inline: var(--space-4xl);
+  border-radius: var(--radius-pill);
   box-shadow: 0 10px 20px rgba(15, 118, 110, 0.18);
   font-weight: 700;
 }
@@ -905,12 +905,12 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-dialog__grid {
   display: grid;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .question-dialog__grid--step-base {
@@ -926,7 +926,7 @@ const onSortByChange = (value: unknown) => {
 }
 
 .lab-steps-console__form :deep(.el-form-item__label) {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -936,19 +936,19 @@ const onSortByChange = (value: unknown) => {
 .lab-steps-console__form :deep(.el-select__wrapper),
 .lab-steps-console__form :deep(.el-textarea__inner),
 .lab-steps-console__form :deep(.el-input-number) {
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 0 0 1px var(--color-border) inset;
   background: var(--color-bg-app);
 }
 
 .question-dialog__validation {
-  padding: 14px 16px;
-  border-color: #fed7aa;
+  padding: var(--space-4xl) var(--space-4);
+  border-color: var(--color-orange-200);
   background: var(--color-warning-soft);
 }
 
 .question-dialog__validation-title {
-  color: #9a3412;
+  color: var(--color-orange-800);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-wide);
@@ -964,9 +964,9 @@ const onSortByChange = (value: unknown) => {
 .lab-step-copy-dialog__list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
   margin: 0;
-  padding: 16px;
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -975,8 +975,8 @@ const onSortByChange = (value: unknown) => {
 .lab-step-copy-dialog__list > div {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
-  gap: 12px;
-  padding-bottom: 10px;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2xl);
   border-bottom: 1px dashed var(--color-border);
 }
 
@@ -1001,9 +1001,9 @@ const onSortByChange = (value: unknown) => {
 
 .lab-step-copy-dialog__option {
   display: inline-flex;
-  margin: 0 8px 6px 0;
-  padding: 2px 10px;
-  border-radius: 999px;
+  margin: 0 var(--space-2) var(--space-md) 0;
+  padding: var(--space-2xs) var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-brand-teacher-soft);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
@@ -1013,10 +1013,10 @@ const onSortByChange = (value: unknown) => {
 .lab-step-copy-dialog__code {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px;
+  gap: var(--space-2);
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 
@@ -1027,7 +1027,7 @@ const onSortByChange = (value: unknown) => {
 }
 
 .lab-step-copy-dialog__code :deep(.el-input__wrapper) {
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 0 0 1px var(--color-border) inset;
   background: var(--color-bg-app);
 }
@@ -1052,7 +1052,7 @@ const onSortByChange = (value: unknown) => {
 @media (max-width: 768px) {
   .lab-steps-console__workspace {
     grid-template-columns: 180px minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .lab-steps-console__column--rail {
@@ -1062,15 +1062,15 @@ const onSortByChange = (value: unknown) => {
   .lab-steps-console__panel-body--editor,
   .lab-steps-console__panel-body--rail,
   .lab-steps-console__panel-body--steps {
-    padding: 12px;
+    padding: var(--space-3);
   }
 
   .lab-steps-console__panel-header {
-    padding: 14px 16px;
+    padding: var(--space-4xl) var(--space-4);
   }
 
   .question-dialog__group {
-    padding: 14px;
+    padding: var(--space-4xl);
   }
 }
 

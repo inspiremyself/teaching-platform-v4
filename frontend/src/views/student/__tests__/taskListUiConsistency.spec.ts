@@ -110,10 +110,11 @@ describe('学生端列表页四段式 UI 一致性', () => {
   it('工具条统一共享 A 骨架与筛选控件类，不再写页面级固定筛选宽度', () => {
     const layout = source('../../../assets/layout.css')
     for (const page of filterPages()) {
-      expect(page).toContain('app-search-field')
+      const hasSharedToolbar = page.includes('<AppFilterToolbar')
+      expect(hasSharedToolbar || page.includes('class="toolbar-search app-search-field"')).toBe(true)
       expect(page).toContain('app-filter-field')
-      expect(page).toContain('class="toolbar-row"')
-      expect(page).toContain('class="toolbar-search app-search-field"')
+      expect(hasSharedToolbar || page.includes('class="toolbar-row"')).toBe(true)
+      expect(hasSharedToolbar || page.includes('class="toolbar-search app-search-field"')).toBe(true)
       expect(page).not.toContain('class="toolbar-filters"')
       expect(page).not.toMatch(/\.toolbar-search\s*\{/)
       expect(page).not.toMatch(/\.toolbar-filters\s*\{/)
@@ -121,12 +122,13 @@ describe('学生端列表页四段式 UI 一致性', () => {
       expect(page).not.toMatch(/\bwidth:\s*260px\b/)
       expect(page).not.toMatch(/\bwidth:\s*140px\b/)
       expect(page).toContain('resetFilters')
-      expect(page).toContain('清空筛选')
+      expect(hasSharedToolbar || page.includes('清空筛选')).toBe(true)
       expect((page.match(/class="app-filter-field"/g) ?? []).length).toBe((page.match(/<el-select\b/g) ?? []).length)
     }
     for (const page of pages()) {
-      expect(page).toContain('AppToolbarCard')
-      expect(page).toContain('@click="resetFilters"')
+      const usesSharedToolbar = page.includes('<AppFilterToolbar')
+      expect(usesSharedToolbar || page.includes('AppToolbarCard')).toBe(true)
+      expect(page.includes('@click="resetFilters"') || page.includes('@clear="resetFilters"')).toBe(true)
     }
     expect(materials()).toContain('AppToolbarCard')
     expect(materials()).toContain('@click="resetFilters"')
@@ -243,7 +245,7 @@ describe('学生端列表页四段式 UI 一致性', () => {
     for (const page of pages()) {
       expect(page).toContain('v-loading="loading"')
       expect(page).toContain('loadError')
-      expect(page).toContain('AppEmptyState')
+      expect(page).toMatch(/AppEmptyState|AppErrorState/)
       expect(page).toContain('empty-text=')
     }
     for (const label of ['继续考试', '开始考试', '查看结果', '暂不可用']) {

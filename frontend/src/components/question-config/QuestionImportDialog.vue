@@ -75,7 +75,7 @@
           class="question-import-dialog__table"
           :row-class-name="rowClassName"
           max-height="340"
-          empty-text="暂无可预览题目"
+          :empty-text="emptyDescription('noData', '可预览题目')"
         >
           <el-table-column label="行号" width="70">
             <template #default="{ row }">#{{ row.line }}</template>
@@ -146,6 +146,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { UploadFile } from 'element-plus'
@@ -433,7 +434,7 @@ watch(
 .question-import-dialog__file-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-import-dialog__file-panel-title {
@@ -446,10 +447,10 @@ watch(
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4xl);
   border: 1px dashed var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
 }
 
@@ -461,7 +462,7 @@ watch(
 .question-import-dialog__file-panel-meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
@@ -474,32 +475,32 @@ watch(
 .question-import-dialog__file-panel-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-import-dialog__file-panel-tips {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
 .question-import-dialog__alert {
-  margin-top: 2px;
+  margin-top: var(--space-2xs);
 }
 
 .question-import-dialog__summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-import-dialog__summary-chip {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: var(--space-1) var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-status-active-soft);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
@@ -507,41 +508,41 @@ watch(
 }
 
 .question-import-dialog__summary-chip--warn {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--color-amber-100);
+  color: var(--color-amber-700);
 }
 
 .question-import-dialog__summary-chip--error {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--color-red-100);
+  color: var(--color-red-700);
 }
 
 .question-import-dialog__table {
-  margin-top: 2px;
+  margin-top: var(--space-2xs);
 }
 
 .question-import-dialog__table :deep(.question-import-dialog__row--error) {
-  background: #fef2f2;
+  background: var(--color-danger-soft);
 }
 
 .question-import-dialog__table :deep(.question-import-dialog__row--error td) {
-  background: #fef2f2;
+  background: var(--color-danger-soft);
 }
 
 .question-import-dialog__table :deep(.question-import-dialog__row--skip) {
-  background: #fffbeb;
+  background: var(--color-amber-50);
 }
 
 .question-import-dialog__table :deep(.question-import-dialog__row--skip td) {
-  background: #fffbeb;
+  background: var(--color-amber-50);
 }
 
 .question-import-dialog__analysis-warn {
   display: inline-flex;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: #fef3c7;
-  color: #b45309;
+  padding: var(--space-hairline) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-amber-100);
+  color: var(--color-amber-700);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
@@ -549,7 +550,7 @@ watch(
 .question-import-dialog__progress {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-import-dialog__progress :deep(.el-progress) {
@@ -564,8 +565,8 @@ watch(
 
 .question-import-dialog__results {
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-2xl) var(--space-3);
   background: var(--color-surface-muted);
 }
 
@@ -573,7 +574,7 @@ watch(
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
 }
@@ -581,7 +582,7 @@ watch(
 .question-import-dialog__results-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
   max-height: 180px;
   margin: 0;
   padding: 0;
@@ -592,7 +593,7 @@ watch(
 .question-import-dialog__result-item {
   display: grid;
   grid-template-columns: 54px 140px 54px 1fr;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: baseline;
   font-size: var(--font-size-sm);
 }
@@ -608,15 +609,15 @@ watch(
 }
 
 .question-import-dialog__result-item.is-success .question-import-dialog__result-status {
-  color: #047857;
+  color: var(--color-emerald-700);
 }
 
 .question-import-dialog__result-item.is-skipped .question-import-dialog__result-status {
-  color: #b45309;
+  color: var(--color-amber-700);
 }
 
 .question-import-dialog__result-item.is-failed .question-import-dialog__result-status {
-  color: #b91c1c;
+  color: var(--color-red-700);
 }
 
 .question-import-dialog__result-message {
@@ -626,6 +627,6 @@ watch(
 .question-import-dialog__footer {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 </style>

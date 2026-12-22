@@ -7,7 +7,7 @@
             <h1>操作日志</h1>
           </div>
           <div class="workbench-header__actions">
-            <el-button type="primary" :loading="loading" @click="loadLogs">刷新</el-button>
+            <el-button link type="primary" :loading="loading" @click="loadLogs">刷新</el-button>
           </div>
         </div>
       </section>
@@ -31,7 +31,7 @@
     </div>
 
     <AppTableCard>
-      <el-table :data="rows" v-loading="loading" empty-text="暂无操作日志">
+      <el-table :data="rows" v-loading="loading" :empty-text="emptyDescription('noData', '操作日志')">
         <el-table-column type="index" label="序号" width="48" align="left" :index="indexWithPage(page, pageSize)" />
         <el-table-column label="时间" min-width="160">
           <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
@@ -81,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { onMounted, ref } from 'vue';
 import { indexWithPage } from '@/utils/tableIndex';
 import { listAuditLogs } from '@/api/admin';

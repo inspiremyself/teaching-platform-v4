@@ -7,7 +7,7 @@
           <p>优先看待完成任务与最近反馈。</p>
         </div>
         <div class="workbench-header__actions">
-          <el-button type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
+          <el-button link type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
         </div>
       </div>
 
@@ -22,11 +22,7 @@
 
     <template v-else>
       <div v-if="loadError" class="state-card">
-        <AppEmptyState tone="error" title="学生工作台加载失败" :description="loadError">
-          <template #actions>
-            <el-button type="primary" @click="loadDashboard">重新加载</el-button>
-          </template>
-        </AppEmptyState>
+        <AppErrorState :description="loadError" @retry="loadDashboard" />
       </div>
 
       <div v-else class="student-grid">
@@ -50,7 +46,7 @@
                 <span class="material-symbols-outlined student-task-card__arrow">arrow_forward_ios</span>
               </button>
             </div>
-            <AppEmptyState v-else description="当前没有待办任务" />
+            <AppEmptyState v-else :description="emptyDescription('noTodo')" />
           </section>
 
           <section class="student-card">
@@ -59,7 +55,7 @@
             </div>
             <AppTableCard v-if="recentFeedback.length">
               <template #header><h2>最近反馈</h2></template>
-              <el-table :data="recentFeedback" empty-text="暂时没有新的评分反馈">
+              <el-table :data="recentFeedback" :empty-text="emptyDescription('noData', '新的评分反馈')">
                 <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
                 <el-table-column label="标题与说明" min-width="280">
                   <template #default="{ row }">
@@ -69,7 +65,7 @@
                 </el-table-column>
               </el-table>
             </AppTableCard>
-            <AppEmptyState v-else description="暂时没有新的评分反馈" />
+            <AppEmptyState v-else :description="emptyDescription('noData', '新的评分反馈')" />
           </section>
         </section>
       </div>
@@ -78,6 +74,8 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
@@ -172,7 +170,7 @@ onMounted(loadDashboard);
 
 .student-dashboard p {
   margin: var(--space-2) 0 0;
-  color: #414753;
+  color: var(--color-slate-600);
   font-size: var(--font-size-base);
 }
 
@@ -203,14 +201,14 @@ onMounted(loadDashboard);
 
 .card-head-row p {
   margin: var(--space-1) 0 0;
-  color: #727785;
+  color: var(--color-slate-500);
   font-size: var(--font-size-sm);
 }
 
 .section-title {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 
 .task-stack,
@@ -229,7 +227,7 @@ onMounted(loadDashboard);
   width: 100%;
   padding: var(--space-4);
   border-radius: var(--radius-xl);
-  background: #f9f9ff;
+  background: var(--color-blue-50);
   cursor: pointer;
 }
 
@@ -240,27 +238,27 @@ onMounted(loadDashboard);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #a0f399;
-  color: #217128;
+  background: var(--color-green-300);
+  color: var(--color-green-700);
 }
 
 .student-task-card h3 {
   margin: 0;
   font-size: var(--font-size-lg);
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 
 .student-task-card p,
 .feedback-item p {
   margin: 0;
-  color: #727785;
+  color: var(--color-slate-500);
   line-height: var(--line-height-body);
   font-size: var(--font-size-base);
 }
 
 .student-task-card__arrow {
   margin-left: auto;
-  color: #727785;
+  color: var(--color-slate-500);
 }
 
 .feedback-item {
@@ -274,11 +272,11 @@ onMounted(loadDashboard);
   height: 12px;
   border-radius: var(--radius-pill);
   margin-top: var(--space-2);
-  background: #005bbf;
+  background: var(--color-blue-700);
 }
 
 .feedback-item strong {
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 
 </style>

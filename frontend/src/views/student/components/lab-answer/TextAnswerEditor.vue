@@ -413,15 +413,15 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .text-answer-editor__images {
-  margin-top: 14px;
+  margin-top: var(--space-4xl);
 }
 
 .text-answer-editor__images-header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-  color: #334155;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2xl);
+  color: var(--color-slate-600);
   font-size: var(--font-size-base);
   font-weight: 600;
 }
@@ -435,8 +435,8 @@ onBeforeUnmount(() => {
 .text-answer-editor__thumb-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .text-answer-editor__thumb {
@@ -448,7 +448,7 @@ onBeforeUnmount(() => {
   width: 112px;
   height: 112px;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   cursor: zoom-in;
@@ -459,8 +459,8 @@ onBeforeUnmount(() => {
   top: 6px;
   right: 6px;
   border: none;
-  border-radius: 999px;
-  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  padding: var(--space-2xs) var(--space-2);
   background: rgba(15, 23, 42, 0.72);
   color: var(--color-text-inverse);
   font-size: var(--font-size-sm);
@@ -469,7 +469,7 @@ onBeforeUnmount(() => {
 
 .text-answer-editor__badge {
   display: inline-block;
-  margin-top: 6px;
+  margin-top: var(--space-md);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
 }
@@ -477,7 +477,7 @@ onBeforeUnmount(() => {
 .text-answer-editor__upload-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
   flex-wrap: wrap;
 }
 
@@ -487,12 +487,12 @@ onBeforeUnmount(() => {
 
 .text-answer-editor__upload-tip {
   flex: 1 1 100%;
-  margin: 4px 0 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #99f6e4;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-teal-200);
   background: var(--color-brand-teacher-soft);
-  color: #115e59;
+  color: var(--color-teal-800);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
 }
@@ -504,16 +504,16 @@ onBeforeUnmount(() => {
 
 .text-answer-editor__upload-tip kbd {
   display: inline-block;
-  margin: 0 1px;
-  padding: 1px 6px;
-  border: 1px solid #5eead4;
-  border-radius: 6px;
+  margin: 0 var(--space-hairline);
+  padding: var(--space-hairline) var(--space-md);
+  border: 1px solid var(--color-teal-300);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  color: #134e4a;
+  color: var(--color-teal-900);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;
   line-height: var(--line-height-heading);
-  box-shadow: 0 1px 0 #ccfbf1;
+  box-shadow: 0 1px 0 var(--color-teal-100);
 }
 </style>

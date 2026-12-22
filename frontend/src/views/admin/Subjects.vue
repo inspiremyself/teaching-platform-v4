@@ -40,7 +40,7 @@
     </div>
 
     <AppTableCard>
-      <el-table :data="rows" v-loading="loading" empty-text="暂无学科数据" @sort-change="onSortChange">
+      <el-table :data="rows" v-loading="loading" :empty-text="emptyDescription('noData', '学科数据')" @sort-change="onSortChange">
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="name" label="学科" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
@@ -111,13 +111,14 @@
       </el-form>
       <template #footer>
         <el-button @click="platformDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="platformSubmitting" @click="submitPlatformEnable">启用</el-button>
+        <el-button link type="primary" :loading="platformSubmitting" @click="submitPlatformEnable">启用</el-button>
       </template>
     </AppDialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { onMounted, reactive, ref } from 'vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';

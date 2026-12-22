@@ -114,35 +114,35 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .content-preview__paragraph {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   line-height: 1.8;
 }
 
 .content-preview__paragraph--tip {
-  padding-left: 10px;
-  border-left: 3px solid #e6a23c;
+  padding-left: var(--space-2xl);
+  border-left: 3px solid var(--color-ep-warning);
 }
 
 .content-preview__paragraph--example {
-  padding-left: 10px;
-  border-left: 3px solid #409eff;
+  padding-left: var(--space-2xl);
+  border-left: 3px solid var(--color-ep-primary);
 }
 
 .content-preview__paragraph--note {
-  color: #6b7785;
+  color: var(--color-slate-500);
 }
 
 .content-preview__sentence {
-  margin-right: 6px;
+  margin-right: var(--space-md);
 }
 
 .content-preview__image {
   display: block;
   max-width: 100%;
-  margin: 8px 0;
+  margin: var(--space-2) 0;
 }
 
 .content-preview__empty {
-  color: #909399;
+  color: var(--el-color-info);
 }
 </style>

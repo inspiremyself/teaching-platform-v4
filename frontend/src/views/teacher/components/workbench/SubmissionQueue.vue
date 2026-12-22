@@ -105,7 +105,7 @@ const emptyText = () => (isQuestion() ? '当前实验暂无题项' : '暂无提�
 
 .submission-queue__item.app-list-row {
   gap: var(--space-3);
-  padding: var(--space-3) 14px;
+  padding: var(--space-3) var(--space-4xl);
   border-width: 0 0 1px;
   border-style: solid;
   border-color: var(--color-border-soft);
@@ -131,7 +131,7 @@ const emptyText = () => (isQuestion() ? '当前实验暂无题项' : '暂无提�
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-pill);
-  padding: 2px 8px;
+  padding: var(--space-2xs) var(--space-2);
   background: var(--color-warning-soft);
   color: var(--color-warning-strong);
   font-size: var(--font-size-xs);

@@ -42,7 +42,7 @@
 
     <template #detail>
       <main class="submission-panel" v-loading="loading">
-        <AppEmptyState v-if="!selectedSubmission" description="请选择左侧提交记录查看详情" />
+        <AppEmptyState v-if="!selectedSubmission" :description="emptyDescription('noSelection')" />
         <div v-else class="grade-dialog">
           <section class="grade-dialog__main">
             <div class="grade-dialog__identity-grid sticky-page-header">
@@ -120,12 +120,12 @@
                         保存本题
                       </el-button>
                       <el-button
+                        link
+                        type="primary"
                         plain
                         :disabled="!question.answer?.id || question.answer?.suggestedScore == null || !canGradeAnswer"
                         @click="submitAnswerGrade(question.answer?.id || 0, true)"
-                      >
-                        采纳参考分
-                      </el-button>
+                      >采纳参考分</el-button>
                     </div>
                     <div v-else class="question-grade-item__meta">
                       <span>系统得分 {{ question.answer?.score ?? question.answer?.autoScore ?? '—' }} / {{ question.score }}</span>
@@ -207,6 +207,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -584,34 +585,34 @@ onMounted(fetchData);
 .submissions-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-6);
 }
 
 .submissions-hero {
   overflow: hidden;
-  border-radius: 16px;
-  padding: 28px 32px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-8xl) var(--space-7);
   background: radial-gradient(circle at right top, rgba(191, 219, 254, 0.18), transparent 32%),
-    linear-gradient(135deg, var(--color-text-primary), #1e3a8a 58%, var(--color-brand-student-border));
+    linear-gradient(135deg, var(--color-text-primary), var(--color-action-hover) 58%, var(--color-brand-student-border));
   box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
 }
 
 .submissions-hero__content {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
   color: var(--color-info-soft);
 }
 
 .submissions-hero__heading {
   display: flex;
   justify-content: space-between;
-  gap: 18px;
+  gap: var(--space-5xl);
   align-items: flex-start;
 }
 
 .submissions-hero__heading p {
-  margin: 10px 0 0;
+  margin: var(--space-2xl) 0 0;
   max-width: 760px;
   font-size: var(--font-size-lg);
   line-height: var(--line-height-body);
@@ -620,18 +621,18 @@ onMounted(fetchData);
 
 .submissions-hero__actions {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .summary-card {
-  padding: 24px;
-  border-radius: 16px;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
 }
 
 .summary-card--primary {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   color: var(--color-text-inverse);
   background: linear-gradient(135deg, var(--color-brand-teacher), var(--color-brand-teacher-accent));
 }
@@ -648,7 +649,7 @@ onMounted(fetchData);
   justify-content: center;
   width: 54px;
   height: 54px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.18);
   color: var(--color-text-inverse);
   flex-shrink: 0;
@@ -656,12 +657,12 @@ onMounted(fetchData);
 
 .summary-card__icon--amber {
   background: rgba(254, 243, 199, 0.9);
-  color: #b45309;
+  color: var(--color-amber-700);
 }
 
 .summary-card__icon--green {
   background: rgba(220, 252, 231, 0.9);
-  color: #15803d;
+  color: var(--color-green-700);
 }
 
 .summary-card__label {
@@ -677,7 +678,7 @@ onMounted(fetchData);
 }
 
 .summary-card__value {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
@@ -688,29 +689,29 @@ onMounted(fetchData);
 }
 
 .summary-card__desc {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
   color: var(--color-text-muted);
 }
 
 .summary-card__desc--spaced {
-  margin-top: 18px;
+  margin-top: var(--space-5xl);
 }
 
 .summary-card__header-line {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
 }
 
 .summary-chip {
   display: inline-flex;
   align-items: center;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #dbeafe;
+  padding: var(--space-md) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--el-color-primary-light-9);
   color: var(--color-info);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -718,7 +719,7 @@ onMounted(fetchData);
 
 .toolbar-card__main {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   justify-content: space-between;
   align-items: center;
 }
@@ -726,11 +727,11 @@ onMounted(fetchData);
 .toolbar-search {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   flex: 1;
-  padding: 0 16px;
+  padding: 0 var(--space-4);
   min-height: 52px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -742,7 +743,7 @@ onMounted(fetchData);
 
 .toolbar-filters {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .toolbar-filters :deep(.el-select) {
@@ -752,7 +753,7 @@ onMounted(fetchData);
 .toolbar-card__meta {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
@@ -766,13 +767,13 @@ onMounted(fetchData);
 .submissions-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(340px, 0.9fr);
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .submissions-list-panel,
 .quick-grade-card {
-  padding: 24px;
-  border-radius: 16px;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 0 18px 36px rgba(15, 23, 42, 0.06);
@@ -786,7 +787,7 @@ onMounted(fetchData);
 
 .panel-header p,
 .quick-grade-card__header p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
 }
@@ -794,17 +795,17 @@ onMounted(fetchData);
 .submission-list-shell {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 18px;
+  gap: var(--space-4xl);
+  margin-top: var(--space-5xl);
 }
 
 .submission-row {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   width: 100%;
-  padding: 18px 20px;
-  border-radius: 16px;
+  padding: var(--space-5xl) var(--space-5);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-app);
   text-align: left;
@@ -814,14 +815,14 @@ onMounted(fetchData);
 
 .submission-row:hover,
 .submission-row--active {
-  border-color: #93c5fd;
+  border-color: var(--el-color-primary-light-7);
   background: var(--color-info-soft);
   box-shadow: 0 12px 24px rgba(59, 130, 246, 0.12);
 }
 
 .submission-row__identity {
   display: flex;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .submission-row__avatar {
@@ -830,8 +831,8 @@ onMounted(fetchData);
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 16px;
-  background: #dbeafe;
+  border-radius: var(--radius-xl);
+  background: var(--el-color-primary-light-9);
   color: var(--color-info);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
@@ -841,7 +842,7 @@ onMounted(fetchData);
 .submission-row__name-line {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
   flex-wrap: wrap;
 }
 
@@ -857,7 +858,7 @@ onMounted(fetchData);
 }
 
 .submission-row__identity p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
@@ -866,12 +867,12 @@ onMounted(fetchData);
 .submission-row__meta-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .submission-row__meta-grid > div {
-  padding: 12px 14px;
-  border-radius: 16px;
+  padding: var(--space-3) var(--space-4xl);
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid var(--color-border);
 }
@@ -880,7 +881,7 @@ onMounted(fetchData);
 .quick-grade-card__label,
 .identity-box__label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: var(--space-md);
   font-size: var(--font-size-sm);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
@@ -903,26 +904,26 @@ onMounted(fetchData);
 .quick-grade-card {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .quick-grade-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
 }
 
 .quick-grade-card__stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .quick-grade-card__stats > div,
 .identity-box {
-  padding: 14px 16px;
-  border-radius: 16px;
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
 }
@@ -933,14 +934,14 @@ onMounted(fetchData);
 
 .identity-box small {
   display: block;
-  margin-top: 6px;
+  margin-top: var(--space-md);
   color: var(--color-text-muted);
 }
 
 .quick-grade-card__section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .quick-grade-card__section-title,
@@ -954,11 +955,11 @@ onMounted(fetchData);
 .quick-grade-card__muted,
 .answer-text {
   margin: 0;
-  padding: 16px;
-  border-radius: 16px;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
-  color: #334155;
+  color: var(--color-slate-600);
   font-size: var(--font-size-md);
   line-height: var(--line-height-body);
   white-space: pre-wrap;
@@ -968,7 +969,7 @@ onMounted(fetchData);
 .grade-dialog {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.9fr);
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .grade-dialog__main,
@@ -976,31 +977,31 @@ onMounted(fetchData);
 .grade-form-card {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .grade-dialog__identity-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .grade-dialog__content-card,
 .grade-form-card {
-  padding: 20px;
-  border-radius: 16px;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
 }
 
 .grade-form {
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .quick-comment-block {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .quick-comment-block p {
@@ -1015,14 +1016,14 @@ onMounted(fetchData);
 .quick-comment-block__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .quick-comment-chip {
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   border: none;
-  border-radius: 999px;
-  background: #dbeafe;
+  border-radius: var(--radius-pill);
+  background: var(--el-color-primary-light-9);
   color: var(--color-info);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -1053,8 +1054,8 @@ onMounted(fetchData);
   .summary-card,
   .submissions-list-panel,
   .quick-grade-card {
-    padding: 20px;
-    border-radius: 16px;
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
   }
 
   .submissions-hero__heading,

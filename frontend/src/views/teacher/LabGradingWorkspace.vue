@@ -48,7 +48,7 @@
 
         <AppEmptyState
           v-if="workspace.queue.value.length === 0 && !loading"
-          description="本实验暂无提交，可到班级总览查看未提交学生"
+          :description="emptyDescription('noData', '本实验提交')"
         />
         <template v-else-if="workspace.detail.value">
           <section
@@ -144,6 +144,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -391,20 +392,20 @@ onMounted(async () => {
 .submission-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .question-card {
-  padding: 14px 16px;
-  border: 1px solid #dbe5ef;
-  border-radius: 16px;
+  padding: var(--space-4xl) var(--space-4);
+  border: 1px solid var(--color-slate-200);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 
 .question-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2xl);
   align-items: baseline;
 }
 
@@ -419,11 +420,11 @@ onMounted(async () => {
 }
 
 .question-card__prompt {
-  margin: 8px 0;
-  padding: 10px 12px;
-  border-radius: 12px;
+  margin: var(--space-2) 0;
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
-  color: #334155;
+  color: var(--color-slate-600);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
   white-space: pre-wrap;
@@ -431,9 +432,9 @@ onMounted(async () => {
 
 .answer-pane {
   min-height: 40px;
-  padding: 10px 12px;
+  padding: var(--space-2xl) var(--space-3);
   border: 1px solid var(--color-border-soft);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   color: var(--color-text-primary);
   font-size: var(--font-size-base);
@@ -445,26 +446,26 @@ onMounted(async () => {
 .question-card__grade {
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr);
-  gap: 10px;
-  margin-top: 12px;
+  gap: var(--space-2xl);
+  margin-top: var(--space-3);
 }
 
 .question-card__actions {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--space-2);
+  margin-top: var(--space-2xl);
 }
 
 .summary-text {
-  padding: 12px 14px;
-  border: 1px solid #dbe5ef;
-  border-radius: 12px;
+  padding: var(--space-3) var(--space-4xl);
+  border: 1px solid var(--color-slate-200);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
 }
 
 .summary-text h4 {
-  margin: 0 0 6px;
-  color: #334155;
+  margin: 0 0 var(--space-md);
+  color: var(--color-slate-600);
 }
 
 .summary-text div {
@@ -477,7 +478,7 @@ onMounted(async () => {
 .grading-summary {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .grading-summary h2 {
@@ -488,13 +489,13 @@ onMounted(async () => {
 .grading-summary__row {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2xl);
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
 }
 
 .grading-summary__row--total {
-  padding-top: 10px;
+  padding-top: var(--space-2xl);
   border-top: 1px solid var(--color-border);
   font-weight: 700;
   color: var(--color-text-primary);

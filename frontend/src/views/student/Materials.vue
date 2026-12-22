@@ -45,14 +45,10 @@
 
     <section class="student-materials-list" v-loading="loading">
       <!-- D7 / U6：加载失败态与空态、只读态并列可验证；保留 v-loading 与表格空态 -->
-      <AppEmptyState v-if="loadError" tone="error" title="加载失败" description="加载失败，请稍后重试">
-        <template #actions>
-          <el-button link type="primary" @click="fetchData">重新加载</el-button>
-        </template>
-      </AppEmptyState>
+      <AppErrorState v-if="loadError" description="加载失败，请稍后重试" @retry="fetchData" />
       <AppTableCard v-else>
         <template #header><h2>资料清单</h2></template>
-        <el-table :data="p.rows.value" empty-text="暂无匹配资料">
+        <el-table :data="p.rows.value" :empty-text="emptyDescription('noData', '匹配资料')">
           <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
           <el-table-column label="类型" width="72" align="center">
             <template #default="{ row }">
@@ -98,8 +94,10 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppErrorState from '@/components/ui/AppErrorState.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
@@ -212,9 +210,9 @@ onMounted(fetchData);
 .student-materials-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.55fr);
-  gap: 18px;
-  padding: 30px 32px;
-  border-radius: 16px;
+  gap: var(--space-5xl);
+  padding: var(--space-9xl) var(--space-7);
+  border-radius: var(--radius-xl);
   background: radial-gradient(circle at top right, rgba(45, 212, 191, 0.18), transparent 28%),
     linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(240, 253, 250, 0.96));
 }
@@ -247,7 +245,7 @@ onMounted(fetchData);
 }
 
 .student-materials-hero p {
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   max-width: 760px;
   font-size: var(--font-size-lg);
 }
@@ -255,16 +253,16 @@ onMounted(fetchData);
 .student-materials-hero__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 22px;
+  gap: var(--space-4xl);
+  margin-top: var(--space-6xl);
 }
 
 .student-materials-hero__meta-item {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 16px;
+  gap: var(--space-3);
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   background: rgba(15, 118, 110, 0.08);
   color: var(--color-brand-teacher);
 }
@@ -285,16 +283,16 @@ onMounted(fetchData);
 }
 
 .student-materials-hero__meta-item small {
-  color: #4b5563;
+  color: var(--color-slate-600);
 }
 
 .student-materials-hero__panel {
   display: flex;
-  gap: 14px;
+  gap: var(--space-4xl);
   align-items: flex-start;
-  padding: 20px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--color-brand-teacher), #115e59);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--color-brand-teacher), var(--color-teal-800));
   color: var(--color-text-inverse);
 }
 
@@ -309,7 +307,7 @@ onMounted(fetchData);
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.16);
 }
 
@@ -336,7 +334,7 @@ onMounted(fetchData);
   place-items: center;
   width: 50px;
   height: 50px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   flex-shrink: 0;
 }
 
@@ -347,14 +345,14 @@ onMounted(fetchData);
 .student-materials-summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .materials-summary-card {
   display: flex;
-  gap: 16px;
-  padding: 22px;
-  border-radius: 16px;
+  gap: var(--space-4);
+  padding: var(--space-6xl);
+  border-radius: var(--radius-xl);
 }
 
 .materials-summary-card--primary {
@@ -377,7 +375,7 @@ onMounted(fetchData);
   place-items: center;
   width: 50px;
   height: 50px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: rgba(15, 118, 110, 0.14);
   color: var(--color-brand-teacher);
   flex-shrink: 0;
@@ -389,7 +387,7 @@ onMounted(fetchData);
 }
 
 .materials-summary-card__icon--teal {
-  background: #ecfeff;
+  background: var(--color-teal-50);
   color: var(--color-brand-teacher);
 }
 
@@ -398,7 +396,7 @@ onMounted(fetchData);
 }
 
 .materials-summary-card__value {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
@@ -409,14 +407,14 @@ onMounted(fetchData);
 }
 
 .materials-summary-card__desc {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-base);
 }
 
 .materials-summary-card__header-row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
 
@@ -424,8 +422,8 @@ onMounted(fetchData);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: var(--space-md) var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--color-status-active-soft);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
@@ -433,7 +431,7 @@ onMounted(fetchData);
 }
 
 .materials-summary-card__desc--spaced {
-  margin-top: 2px;
+  margin-top: var(--space-2xs);
 }
 
 
@@ -442,7 +440,7 @@ onMounted(fetchData);
 }
 
 .material-row-card__desc {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
   line-height: var(--line-height-body);
@@ -464,7 +462,7 @@ onMounted(fetchData);
 .material-row-card__meta span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
 }
 
 .material-row-card__meta .material-symbols-outlined {
@@ -474,15 +472,15 @@ onMounted(fetchData);
 .material-row-card__actions {
   display: flex;
   align-items: center;
-  padding: 16px 18px;
-  border-radius: 16px;
+  padding: var(--space-4) var(--space-5xl);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
 .material-row-card__actions :deep(.el-button) {
   min-height: 40px;
-  padding-inline: 18px;
-  border-radius: 999px;
+  padding-inline: var(--space-5xl);
+  border-radius: var(--radius-pill);
   background: var(--color-brand-teacher);
   border-color: var(--color-brand-teacher);
   font-weight: 700;
@@ -504,13 +502,13 @@ onMounted(fetchData);
 }
 
 .material-row-card__icon--indigo {
-  background: #eef2ff;
-  color: #4f46e5;
+  background: var(--color-indigo-50);
+  color: var(--color-indigo-600);
 }
 
 .material-row-card__icon--amber {
-  background: #fffbeb;
-  color: #d97706;
+  background: var(--color-amber-50);
+  color: var(--color-amber-600);
 }
 
 .material-row-card__icon--slate {
@@ -541,8 +539,8 @@ onMounted(fetchData);
 @media (max-width: 768px) {
   .student-materials-hero,
   .materials-summary-card {
-    padding: 18px;
-    border-radius: 16px;
+    padding: var(--space-5xl);
+    border-radius: var(--radius-xl);
   }
 
   .student-materials-hero__meta {

@@ -47,7 +47,7 @@ const note = computed(() =>
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 0;
   overflow: visible;
 }
@@ -69,9 +69,9 @@ const note = computed(() =>
 }
 
 .question-dialog__subjective-panel :deep(.el-textarea__inner) {
-  border-radius: 16px;
-  box-shadow: 0 0 0 1px #dbe4f0 inset;
-  background: #ffffff;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 1px var(--color-border-soft) inset;
+  background: var(--color-surface);
   line-height: 1.65;
 }
 

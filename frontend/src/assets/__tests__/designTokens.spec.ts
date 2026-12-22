@@ -550,7 +550,7 @@ describe('设计体系门禁', () => {
       ['复制', 'link:primary', 1],
       ['发布', 'solid:primary', 2],
       ['关闭', 'link:danger', 2],
-      ['重新加载', 'solid:primary', 7],
+      ['重新加载', 'solid:primary', 0],
       ['保存草稿', 'solid:primary', 1],
       ['保存核查配置', 'link:primary', 1],
       ['清除配置', 'link:danger', 1],
@@ -572,7 +572,7 @@ describe('设计体系门禁', () => {
       ['新增组', 'link:primary', 1],
       ['移除组', 'link:danger', 1],
       ['生成题目', 'solid:primary', 1],
-      ['刷新', 'solid:primary', 2],
+      ['刷新', 'link:primary', 2],
       ['填写/查看', 'link:primary', 1],
       ['提交问卷', 'solid:primary', 2],
       ['取消', 'solid:default', 3],
@@ -627,7 +627,7 @@ describe('设计体系门禁', () => {
       }
     }
 
-    expect(total).toBe(60);
+    expect(total).toBe(53);
 
     const actionButtonStyle = read(join(SRC, 'views/teacher/components/workbench/ActionButton.vue'));
     expect(actionButtonStyle).toContain('.action-button--ghost {');
@@ -874,7 +874,7 @@ describe('设计体系门禁', () => {
       .filter(file => file.endsWith('.vue') && read(file).includes('<el-table'));
     let actionBlocks = 0;
     const existingImportantCounts: Record<string, number> = {
-      'views/teacher/components/LabListPanel.vue': 7,
+      'views/teacher/components/LabListPanel.vue': 0,
     };
     for (const file of tableFiles) {
       const source = read(file);
@@ -1039,8 +1039,11 @@ describe('设计体系门禁', () => {
     expect(scores).not.toMatch(/\.group-section\s*\{[^}]*(border:|background:|border-radius:|padding:)/);
 
     const materials = read(join(SRC, 'views/student/Materials.vue'));
-    expect(materials).toContain('tone="error" title="加载失败"');
-    expect(materials).toContain('<el-button link type="primary" @click="fetchData">重新加载</el-button>');
+    expect(materials).toContain('<AppErrorState v-if="loadError"');
+    expect(materials).toContain('@retry="fetchData"');
+    const errorState = read(join(SRC, 'components/ui/AppErrorState.vue'));
+    expect(errorState).toContain('tone="error" :title="EMPTY_COPY.loadFailed.title"');
+    expect(errorState).toContain('<el-button type="primary" @click="emit(\'retry\')">重新加载</el-button>');
     expect(materials).toMatch(/\.materials-summary-card__label\s*\{[^}]*color: var\(--color-text-primary\);/);
 
     for (const relative of ['views/teacher/Surveys.vue', 'views/teacher/SurveyQuestionLibrary.vue']) {
@@ -1095,5 +1098,90 @@ describe('设计体系门禁', () => {
       'box-shadow: 0 0 0 1px var(--color-border) inset;',
     );
     expect(tokens).toContain('--content-reader-sidebar-width: 300px;');
+  });
+
+  /** D1 / D2 / I1：全站 spacing 与圆角裸 px 清零（tokens.css 是唯一允许裸值的源）。 */
+  it('#24 全站间距与圆角无裸 px', () => {
+    const allStyleFiles = walk(SRC).filter(
+      file => /\.(vue|css)$/.test(file) && !file.includes(`${sep}__tests__${sep}`),
+    );
+    const spacingPattern =
+      /\b((?:padding|margin)(?:-(?:top|right|bottom|left|inline|block))?|gap|border-radius):\s*[^;]*\b\d+px/g;
+    const violations: string[] = [];
+    for (const file of allStyleFiles) {
+      const source = read(file);
+      const css = file.endsWith('.vue') ? extractStyleBlocks(source).join('\n') : source;
+      for (const match of matchAll(css, spacingPattern)) {
+        violations.push(`${file.replace(SRC, '')}: ${match[0]}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  /** D7 / I6 / I9：三个新共享组件必须各有 ≥2 个真实引用。 */
+  it('#25 新增共享组件均有真实引用', () => {
+    const allSources = walk(SRC).filter(
+      file => /\.(vue|ts)$/.test(file) && !file.includes(`${sep}__tests__${sep}`),
+    );
+    for (const name of ['AppFilterToolbar', 'AppErrorState', 'AppReadonlyAnchor']) {
+      const refs = allSources.filter(
+        file => !file.endsWith(`${name}.vue`) && read(file).includes(name),
+      );
+      expect(refs.length, name).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  /** D6 / I5 / I12：空态文案只能来自 emptyStateCopy.ts，不得散落中文字面量。 */
+  it('#26 空态文案来自单一来源', () => {
+    const copySource = read(join(SRC, 'components/ui/emptyStateCopy.ts'));
+    for (const key of ['loadFailed', 'noData', 'noSelection', 'noTodo']) {
+      expect(copySource).toContain(`${key}:`);
+    }
+
+    const problems: string[] = [];
+    const vueFiles = walk(SRC).filter(file => file.endsWith('.vue') && !file.includes(`${sep}__tests__${sep}`));
+    for (const file of vueFiles) {
+      const source = read(file);
+      const relative = file.replace(SRC, '');
+      if (/(?<!:)empty-text="[\u4e00-\u9fa5]/.test(source)) {
+        problems.push(`${relative}: empty-text 中文字面量`);
+      }
+      if (/<AppEmptyState\b[^>]*?(?<!:)description="[\u4e00-\u9fa5]/.test(source)) {
+        problems.push(`${relative}: AppEmptyState description 中文字面量`);
+      }
+      const hasCopyImport =
+        source.includes("from '@/components/ui/emptyStateCopy'") ||
+        source.includes("from './emptyStateCopy'");
+      if (source.includes('emptyDescription(') && !hasCopyImport) {
+        problems.push(`${relative}: emptyDescription 未从单一来源导入`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  /** D5 / I4 / I10：三类按钮文案在三端保持同一变体。 */
+  it('#27 全站按钮变体按文案唯一', () => {
+    const buttonFiles = walk(SRC).filter(
+      file => file.endsWith('.vue') && !file.includes(`${sep}__tests__${sep}`),
+    );
+    const problems: string[] = [];
+    for (const file of buttonFiles) {
+      const source = read(file);
+      for (const match of matchAll(source, /<el-button\b[^>]*>[\s\S]*?<\/el-button>/g)) {
+        const fragment = match[0];
+        const label = fragment.replace(/<[^>]+>/g, '').trim();
+        if (!label) continue;
+        if (label.includes('刷新') && !(fragment.includes('link') && fragment.includes('type="primary"'))) {
+          problems.push(`${file.replace(SRC, '')}: ${label} 应为 link primary`);
+        }
+        if (label.includes('重新加载') && (fragment.includes('link') || !fragment.includes('type="primary"'))) {
+          problems.push(`${file.replace(SRC, '')}: ${label} 应为实心 primary`);
+        }
+        if (label.includes('清空筛选') && !(fragment.includes('link') && fragment.includes('type="primary"'))) {
+          problems.push(`${file.replace(SRC, '')}: ${label} 应为 link primary`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
   });
 });

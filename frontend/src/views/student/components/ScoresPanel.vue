@@ -8,7 +8,7 @@
           </div>
         </div>
         <div class="workbench-header__actions scores-hero__actions">
-          <el-button type="primary" @click="loadScores" :loading="loading">刷新</el-button>
+          <el-button link type="primary" @click="loadScores" :loading="loading">刷新</el-button>
         </div>
       </div>
 
@@ -23,11 +23,7 @@
 
     <template v-else>
       <div v-if="loadError" class="state-card">
-        <AppEmptyState tone="error" title="成绩总览加载失败" :description="loadError">
-          <template #actions>
-            <el-button type="primary" @click="loadScores">重新加载</el-button>
-          </template>
-        </AppEmptyState>
+        <AppErrorState :description="loadError" @retry="loadScores" />
       </div>
 
       <template v-else>
@@ -81,7 +77,7 @@
                 </div>
                 <span class="metric-card__pill">{{ groupedScores.length }} 个成绩分组</span>
               </div>
-              <el-progress :percentage="completionRateNumeric" :stroke-width="10" :show-text="false" color="#0d9488" />
+              <el-progress :percentage="completionRateNumeric" :stroke-width="10" :show-text="false" color="var(--color-brand-teacher-border)" />
             </article>
           </div>
         </section>
@@ -118,7 +114,7 @@
 
                   <AppTableCard v-if="section.records.length" class="group-section__body">
                     <template #header><h2>{{ section.label }}记录</h2></template>
-                    <el-table :data="section.records" empty-text="该分组暂无最近评分记录">
+                    <el-table :data="section.records" :empty-text="emptyDescription('noData', '分组最近评分记录')">
                       <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
                       <el-table-column label="项目" min-width="280" fixed>
                         <template #default="{ row }">
@@ -136,11 +132,11 @@
                       </el-table-column>
                     </el-table>
                   </AppTableCard>
-                  <AppEmptyState v-else description="该分组暂无最近评分记录" />
+                  <AppEmptyState v-else :description="emptyDescription('noData', '分组最近评分记录')" />
                 </section>
               </div>
 
-              <AppEmptyState v-else description="暂无分组表现数据" />
+              <AppEmptyState v-else :description="emptyDescription('noData', '分组表现数据')" />
             </section>
 
             <section class="scores-card">
@@ -153,7 +149,7 @@
 
               <AppTableCard v-if="recentHighlights.length">
                 <template #header><h2>评分记录明细</h2></template>
-                <el-table :data="recentHighlights" empty-text="暂无最近评分记录">
+                <el-table :data="recentHighlights" :empty-text="emptyDescription('noData', '最近评分记录')">
                   <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
                   <el-table-column label="项目" min-width="280" fixed>
                     <template #default="{ row }">
@@ -172,7 +168,7 @@
                 </el-table>
               </AppTableCard>
 
-              <AppEmptyState v-else description="暂无最近评分记录" />
+              <AppEmptyState v-else :description="emptyDescription('noData', '最近评分记录')" />
             </section>
           </section>
 
@@ -199,7 +195,7 @@
 
                 <AppTableCard>
                   <template #header><h2>反馈清单</h2></template>
-                  <el-table :data="feedbackNotes" empty-text="暂无反馈说明">
+                  <el-table :data="feedbackNotes" :empty-text="emptyDescription('noData', '反馈说明')">
                     <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
                     <el-table-column label="标题与说明" min-width="280">
                       <template #default="{ row }">
@@ -211,7 +207,7 @@
                 </AppTableCard>
               </div>
 
-              <AppEmptyState v-else description="暂无反馈说明" />
+              <AppEmptyState v-else :description="emptyDescription('noData', '反馈说明')" />
             </section>
 
             <section class="scores-card">
@@ -224,7 +220,7 @@
 
               <AppTableCard>
                 <template #header><h2>改进建议</h2></template>
-                <el-table :data="actionableInsights" empty-text="暂无改进建议">
+                <el-table :data="actionableInsights" :empty-text="emptyDescription('noData', '改进建议')">
                   <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
                   <el-table-column label="标题与说明" min-width="280">
                     <template #default="{ row }">
@@ -243,6 +239,8 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { inject } from 'vue';
 import { ScoresKey } from '@/composables/useScores';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -261,21 +259,21 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   gap: var(--space-4);
 }
 .scores-header {
-  padding: 10px 12px 6px;
+  padding: var(--space-2xl) var(--space-3) var(--space-md);
 }
 .scores-header__title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .scores-hero {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 20px;
-  padding: 30px 32px;
-  border-radius: 16px;
+  gap: var(--space-5);
+  padding: var(--space-9xl) var(--space-7);
+  border-radius: var(--radius-xl);
   background: radial-gradient(circle at top right, rgba(45, 212, 191, 0.16), transparent 30%),
     linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(240, 253, 250, 0.92));
   border: 1px solid rgba(153, 246, 228, 0.6);
@@ -289,7 +287,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   color: var(--color-brand-teacher);
 }
 .scores-hero__subtitle {
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   max-width: 820px;
   color: var(--color-text-secondary);
   line-height: var(--line-height-body);
@@ -297,21 +295,21 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .scores-hero__actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   flex-shrink: 0;
 }
 .overview-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.92fr);
-  gap: 22px;
+  gap: var(--space-6xl);
 }
 .overall-card {
   position: relative;
   overflow: hidden;
   min-height: 320px;
-  padding: 30px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--color-brand-teacher-border), var(--color-brand-teacher-accent) 58%, #5eead4);
+  padding: var(--space-9xl);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--color-brand-teacher-border), var(--color-brand-teacher-accent) 58%, var(--color-teal-300));
   color: var(--color-text-inverse);
   box-shadow: 0 24px 54px rgba(13, 148, 136, 0.28);
 }
@@ -320,12 +318,12 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--space-8xl);
 }
 .overall-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .overall-card__label {
   font-size: var(--font-size-base);
@@ -333,11 +331,11 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   color: rgba(255, 255, 255, 0.82);
 }
 .overall-card h2 {
-  margin: 10px 0 0;}
+  margin: var(--space-2xl) 0 0;}
 .overall-card__badge {
   align-self: flex-start;
-  padding: 8px 14px;
-  border-radius: 999px;
+  padding: var(--space-2) var(--space-4xl);
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(10px);
   font-size: var(--font-size-sm);
@@ -346,7 +344,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .overall-card__metric-row {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   align-items: flex-end;
 }
 .overall-card__value {
@@ -355,7 +353,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   font-weight: var(--font-weight-bold);
 }
 .overall-card__desc {
-  margin: 14px 0 0;
+  margin: var(--space-4xl) 0 0;
   max-width: 540px;
   color: rgba(255, 255, 255, 0.84);
   line-height: var(--line-height-body);
@@ -363,9 +361,9 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .overall-card__trend {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
+  gap: var(--space-2xl);
+  padding: var(--space-3) var(--space-4xl);
+  border-radius: var(--radius-xl);
   background: rgba(15, 23, 42, 0.14);
   color: rgba(255, 255, 255, 0.88);
   max-width: 240px;
@@ -374,11 +372,11 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .overall-card__stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 .overall-stat {
-  padding: 16px 18px;
-  border-radius: 16px;
+  padding: var(--space-4) var(--space-5xl);
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
@@ -389,7 +387,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overall-stat strong {
   display: block;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
 }
@@ -399,19 +397,19 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   bottom: -84px;
   width: 260px;
   height: 260px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.1);
 }
 .metric-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .metric-card {
   display: flex;
-  gap: 16px;
-  padding: 22px;
-  border-radius: 16px;
+  gap: var(--space-4);
+  padding: var(--space-6xl);
+  border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.84);
   border: 1px solid rgba(193, 198, 214, 0.42);
   box-shadow: 0 18px 40px rgba(25, 28, 34, 0.06);
@@ -419,35 +417,35 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .metric-card__icon {
   width: 46px;
   height: 46px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: #d7e2ff;
-  color: #0052ae;
+  background: var(--color-blue-100);
+  color: var(--color-blue-700);
 }
 .metric-card__icon--1 {
   background: var(--color-success-soft);
-  color: #15803d;
+  color: var(--color-green-700);
 }
 .metric-card__icon--2 {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--color-amber-100);
+  color: var(--color-amber-700);
 }
 .metric-card__label {
   font-size: var(--font-size-base);
   color: var(--color-text-muted);
 }
 .metric-card__value {
-  margin-top: 6px;
+  margin-top: var(--space-md);
   font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-bold);
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 .metric-card__desc {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -460,21 +458,21 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .metric-card__pill {
   display: inline-flex;
   align-items: center;
-  padding: 6px 10px;
-  border-radius: 999px;
+  padding: var(--space-md) var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-subtle);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
 .metric-card__bullets {
-  margin: 14px 0 0;
-  padding-left: 18px;
+  margin: var(--space-4xl) 0 0;
+  padding-left: var(--space-5xl);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -500,21 +498,21 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 .card-header-row--tight {
   align-items: flex-start;
 }
 .card-header-row p {
-  margin: 6px 0 0;
-  color: #727785;
+  margin: var(--space-md) 0 0;
+  color: var(--color-slate-500);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
 }
 .section-title {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 .header-meta {
   font-size: var(--font-size-sm);
@@ -541,35 +539,35 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .group-section__title-wrap {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 .group-section__icon {
   width: 44px;
   height: 44px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 .group-section__icon--lab {
-  background: #ccfbf1;
+  background: var(--color-teal-100);
   color: var(--color-brand-teacher);
 }
 .group-section__icon--homework {
-  background: #dbeafe;
+  background: var(--el-color-primary-light-9);
   color: var(--color-brand-student);
 }
 .group-section__icon--exam {
-  background: #ffedd5;
+  background: var(--color-orange-100);
   color: var(--color-warning-strong);
 }
 .group-section h3 {
   margin: 0;
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 .group-section__title-wrap p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -577,13 +575,13 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--space-2xs);
 }
 .group-section__badge {
   display: inline-flex;
   align-items: center;
-  padding: 6px 10px;
-  border-radius: 999px;
+  padding: var(--space-md) var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-subtle);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
@@ -593,7 +591,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-bold);
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 .group-section__meta small {
   color: var(--color-text-muted);
@@ -601,18 +599,18 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .record-table {
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
 }
 .record-table__head,
 .record-table__row {
   display: grid;
   grid-template-columns: minmax(180px, 1.4fr) 0.65fr 1fr 0.7fr 0.65fr;
-  gap: 14px;
+  gap: var(--space-4xl);
   align-items: center;
 }
 .record-table__head {
-  padding: 14px 18px;
+  padding: var(--space-4xl) var(--space-5xl);
   background: var(--color-bg-app);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
@@ -621,8 +619,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   text-transform: uppercase;
 }
 .record-table__row {
-  padding: 16px 18px;
-  border-top: 1px solid #eef2f7;
+  padding: var(--space-4) var(--space-5xl);
+  border-top: 1px solid var(--color-slate-100);
 }
 .record-table__cell {
   color: var(--color-text-secondary);
@@ -630,7 +628,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   line-height: var(--line-height-body);
 }
 .record-table__cell--name strong {
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 .record-table__cell--score {
   color: var(--color-brand-teacher);
@@ -654,26 +652,26 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .exam-record-card h4 {
   margin: 0;
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 .exam-record-card p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 .score-pill {
   display: inline-flex;
   align-items: center;
-  padding: 8px 12px;
-  border-radius: 16px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xl);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   color: var(--color-brand-teacher);
-  background: #ccfbf1;
+  background: var(--color-teal-100);
 }
 .score-pill--exam {
   color: var(--color-warning-strong);
-  background: #ffedd5;
+  background: var(--color-orange-100);
 }
 .exam-record-card__type {
   align-self: flex-start;
@@ -713,8 +711,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .recent-record-item__type {
   display: inline-flex;
   align-items: center;
-  padding: 5px 9px;
-  border-radius: 999px;
+  padding: var(--space-sm) var(--space-xl);
+  border-radius: var(--radius-pill);
   background: var(--color-border);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
@@ -722,7 +720,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .recent-record-item h3 {
   margin: 0;
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 .recent-record-item__time {
   color: var(--color-text-muted);
@@ -737,7 +735,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .feedback-panel {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 /* D7：嵌套内容块只靠 gap 分隔，不再自带 border / background / radius / 横向 padding */
 .feedback-hero {
@@ -748,11 +746,11 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .feedback-hero__avatar {
   width: 46px;
   height: 46px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ccfbf1;
+  background: var(--color-teal-100);
   color: var(--color-brand-teacher);
   flex-shrink: 0;
 }
@@ -762,13 +760,13 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   color: var(--color-brand-teacher);
 }
 .feedback-hero h3 {
-  margin: 8px 0 0;
-  color: #191c22;
+  margin: var(--space-2) 0 0;
+  color: var(--color-slate-950);
 }
 .feedback-hero p,
 .feedback-item p,
 .action-item p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   line-height: var(--line-height-body);
   font-size: var(--font-size-base);
@@ -779,7 +777,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .feedback-item strong,
 .action-item strong {
-  color: #191c22;
+  color: var(--color-slate-950);
   font-size: var(--font-size-md);
 }
 .feedback-item--positive,
@@ -828,7 +826,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 
   .record-table__row {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .exam-record-grid .app-list-head,
@@ -861,30 +859,30 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 /* Student score refactor overrides */
 .scores-page {
-  gap: 16px;
+  gap: var(--space-4);
 }
 .scores-hero__subtitle {
   display: none;
 }
 .overview-grid,
 .workspace-grid {
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 .metric-stack,
 .workspace-main,
 .workspace-side,
 .group-section-list,
 .feedback-panel {
-  gap: 6px;
+  gap: var(--space-md);
 }
 .overall-card,
 .metric-card {
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
 }
 .overall-card {
   min-height: 0;
-  padding: 10px 12px;
+  padding: var(--space-2xl) var(--space-3);
   box-shadow: 0 8px 20px rgba(13, 148, 136, 0.12);
 }
 .overview-grid--compact {
@@ -895,7 +893,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   min-height: auto;
 }
 .overall-card__content {
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 .overall-card__metric-row {
   align-items: flex-start;
@@ -904,24 +902,24 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   font-size: var(--font-size-5xl);
 }
 .overall-card__desc {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   line-height: var(--line-height-caption);
   max-width: none;
 }
 .overall-card__stats {
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 .overall-card__stats--compact {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .overall-stat {
-  padding: 10px 12px;
-  border-radius: 16px;
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-xl);
 }
 .overall-card h2 {
-  margin: 6px 0 0;}
+  margin: var(--space-md) 0 0;}
 .overall-card__badge {
-  padding: 5px 8px;
+  padding: var(--space-sm) var(--space-2);
   font-size: var(--font-size-sm);
 }
 .metric-card__value {
@@ -936,7 +934,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   }
 }
 .metric-stack--compact {
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 .metric-card {
   padding: var(--space-3);
@@ -947,16 +945,16 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overall-card--dense {
   min-height: 0;
-  padding: 16px 18px;
+  padding: var(--space-4) var(--space-5xl);
 }
 .overall-card--plain {
   background: var(--color-surface);
-  color: #191c22;
+  color: var(--color-slate-950);
   border: 1px solid rgba(193, 198, 214, 0.45);
   box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
 }
 .overall-card--dense .overall-card__content {
-  gap: 12px;
+  gap: var(--space-3);
 }
 .overall-card__metric-row--dense {
   display: block;
@@ -964,13 +962,13 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .overall-card__value-block {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
 }
 .overall-card--dense .overall-card__value {
   font-size: var(--font-size-3xl);
-  color: #191c22;
+  color: var(--color-slate-950);
 }
-.overall-card--dense h2 {color: #191c22;
+.overall-card--dense h2 {color: var(--color-slate-950);
 }
 .overall-card--plain .overall-card__label,
 .overall-card--plain .overall-card__desc {
@@ -979,7 +977,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .overall-card--plain .overall-card__badge {
   align-self: flex-start;
   justify-self: end;
-  background: #ecfeff;
+  background: var(--color-teal-50);
   color: var(--color-brand-teacher);
 }
 .overall-card--plain .overall-stat {
@@ -999,26 +997,26 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overall-card--dense .overall-card__stats--dense {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-2);
 }
 .overall-card--dense .overall-stat {
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-2xl);
 }
 .overall-stat--compact {
   min-height: 0;
 }
 .overall-card--dense .overall-stat strong {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--font-size-lg);
 }
 .metric-card--compact {
-  padding: 10px;
+  padding: var(--space-2xl);
 }
 .metric-card--compact .metric-card__value {
   font-size: var(--font-size-xl);
 }
 .metric-card--compact .metric-card__desc {
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 @media (max-width: 900px) {
   .overview-grid--dense,
@@ -1034,10 +1032,10 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overall-card--flat {
   min-height: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  color: #191c22;
+  color: var(--color-slate-950);
   border: 1px solid rgba(193, 198, 214, 0.45);
   box-shadow: 0 8px 24px rgba(25, 28, 34, 0.05);
 }
@@ -1045,18 +1043,18 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .overall-card__flat-main {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
-  gap: 8px;
+  gap: var(--space-2);
   align-items: start;
 }
 .overall-card__flat-score {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .overall-card__flat-score-label {
   font-size: var(--font-size-sm);
@@ -1067,12 +1065,12 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   font-size: var(--font-size-2xl);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-bold);
-  color: #191c22;
+  color: var(--color-slate-950);
 }
 .overall-card__flat-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--space-md);
 }
 .overall-card__desc--flat {
   margin-top: 0;
@@ -1087,32 +1085,32 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   align-items: start;
 }
 .metric-card {
-  gap: 12px;
-  padding: 10px;
-  border-radius: 12px;
+  gap: var(--space-3);
+  padding: var(--space-2xl);
+  border-radius: var(--radius-lg);
 }
 .metric-card__icon {
   width: 34px;
   height: 34px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 .metric-card__label {
   font-size: var(--font-size-xs);
 }
 .metric-card__value {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--font-size-xl);
 }
 .metric-card__desc {
-  margin-top: 2px;
+  margin-top: var(--space-2xs);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-heading);
 }
 .metric-card--progress {
-  gap: 8px;
+  gap: var(--space-2);
 }
 .metric-card__pill {
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-xs);
 }
 .workspace-main,
@@ -1120,7 +1118,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   gap: var(--space-4);
 }
 .card-header-row p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-heading);
 }
@@ -1131,52 +1129,52 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   font-size: var(--font-size-sm);
 }
 .group-section-list {
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 .group-section__header {
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: var(--space-2xl);
+  margin-bottom: var(--space-2);
 }
 .group-section__title-wrap {
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 .group-section__icon {
   width: 30px;
   height: 30px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }.group-section__title-wrap p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--font-size-sm);
 }
 .group-section__badge {
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
 }
 .group-section__meta strong {
   font-size: var(--font-size-2xl);
 }
 .record-table {
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 .record-table__head {
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-2xl);
 }
 .record-table__row {
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-2xl);
 }
 .record-table__cell {
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
 }
 .score-pill {
-  padding: 6px 9px;
-  border-radius: 12px;
+  padding: var(--space-md) var(--space-xl);
+  border-radius: var(--radius-lg);
   font-size: var(--font-size-xs);
 }
 .recent-record-item__score {
   font-size: var(--font-size-lg);
 }
 .feedback-panel {
-  gap: 6px;
+  gap: var(--space-md);
 }
 .feedback-hero {
   gap: var(--space-2);
@@ -1184,14 +1182,14 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .feedback-hero__avatar {
   width: 32px;
   height: 32px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 .feedback-hero h3 {
-  margin: 4px 0 0;}
+  margin: var(--space-1) 0 0;}
 .feedback-hero p,
 .feedback-item p,
 .action-item p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   line-height: var(--line-height-caption);
   font-size: var(--font-size-base);
 }

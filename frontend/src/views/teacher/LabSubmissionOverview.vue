@@ -14,7 +14,7 @@
       <span class="workbench-meta__item workbench-meta__item--accent">{{ overview?.labTitle || '暂无实验' }}</span>
     </template>
     <AppTableCard v-loading="loading">
-      <el-table :data="p.rows.value" empty-text="暂无总览数据" @sort-change="p.onSortChange">
+      <el-table :data="p.rows.value" :empty-text="emptyDescription('noData', '总览数据')" @sort-change="p.onSortChange">
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
         <el-table-column prop="studentName" label="学生" min-width="280" fixed sortable="custom">
           <template #default="{ row: student }">
@@ -98,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { onMounted, ref } from 'vue';
@@ -305,7 +306,7 @@ onMounted(() => {
 .overview-cell__badge {
   font-size: var(--font-size-sm);
   font-weight: 600;
-  color: #334155;
+  color: var(--color-slate-600);
 }
 
 .overview-cell__meta {
@@ -334,7 +335,7 @@ onMounted(() => {
 .overview-matrix__action-head,
 .overview-matrix__action {
   min-width: 150px;
-  background: #fdfefe;
+  background: var(--color-white-muted);
 }
 
 .overview-matrix__action-head {
@@ -351,7 +352,7 @@ onMounted(() => {
 .overview-matrix__behavior-head,
 .overview-matrix__behavior {
   min-width: 130px;
-  background: #fdfefe;
+  background: var(--color-white-muted);
 }
 
 .overview-matrix__behavior-head {

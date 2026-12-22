@@ -32,7 +32,7 @@ defineProps<{
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 14px;
+  gap: var(--space-4xl);
   min-height: 0;
   overflow: visible;
 }
@@ -42,24 +42,24 @@ defineProps<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .typed-editor-shell__actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .typed-editor-shell__validation {
-  padding: 14px 16px;
-  border-color: #fdba74;
-  background: linear-gradient(180deg, #fff7ed, #fffaf5);
+  padding: var(--space-4xl) var(--space-4);
+  border-color: var(--color-orange-300);
+  background: linear-gradient(180deg, var(--color-warning-soft), var(--color-orange-50-warm));
 }
 
 .typed-editor-shell__validation ul {
-  margin: 10px 0 0;
-  padding-left: 18px;
-  color: #9a3412;
+  margin: var(--space-2xl) 0 0;
+  padding-left: var(--space-5xl);
+  color: var(--color-orange-800);
   font-size: var(--font-size-sm);
   line-height: 1.6;
 }
@@ -67,10 +67,10 @@ defineProps<{
 .typed-editor-shell__body {
   display: block;
   min-height: 0;
-  padding: 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-surface-muted));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   overflow: visible;
 }

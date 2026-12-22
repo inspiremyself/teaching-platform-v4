@@ -11,7 +11,7 @@
     </div>
     <div class="content-reader__layout">
       <aside class="content-reader__sidebar">
-        <AppEmptyState v-if="reader.groups.value.length === 0" description="暂无布置的学习内容" />
+        <AppEmptyState v-if="reader.groups.value.length === 0" :description="emptyDescription('noData', '布置的学习内容')" />
         <div v-for="group in reader.groups.value" :key="group.assignmentGroupId" class="content-reader__group">
           <div class="content-reader__group-title">{{ group.coursewareTitle }}</div>
           <div class="content-reader__sections">
@@ -32,7 +32,7 @@
       </aside>
 
       <section class="content-reader__main" v-loading="reader.loading.value">
-        <AppEmptyState v-if="!reader.sectionContent.value" description="请选择左侧小节开始阅读" />
+        <AppEmptyState v-if="!reader.sectionContent.value" :description="emptyDescription('noSelection')" />
         <template v-else>
           <h2 class="content-reader__title">{{ reader.sectionContent.value.heading }}</h2>
           <div ref="readerRef" class="content-reader__math">
@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { parseParagraphs, studentContentKey } from '@/composables/useStudentContent';
@@ -152,11 +153,11 @@ onBeforeUnmount(() => {
 }
 
 .content-reader__group {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2xl);
 }
 
 .content-reader__group-title {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   font-weight: 600;
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
@@ -165,16 +166,16 @@ onBeforeUnmount(() => {
 .content-reader__sections {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding-left: 10px;
+  gap: var(--space-2xs);
+  padding-left: var(--space-2xl);
 }
 
 .content-reader__section {
   border: none;
   background: transparent;
   text-align: left;
-  padding: 3px 6px;
-  border-radius: 6px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -198,7 +199,7 @@ onBeforeUnmount(() => {
 }
 
 .content-reader__title {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
   font-size: var(--font-size-2xl);
 }
 
@@ -207,42 +208,42 @@ onBeforeUnmount(() => {
 }
 
 .content-reader__paragraph {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   line-height: var(--line-height-body);
 }
 
 .content-reader__paragraph--tip {
-  padding-left: 10px;
-  border-left: 3px solid #e6a23c;
+  padding-left: var(--space-2xl);
+  border-left: 3px solid var(--color-ep-warning);
 }
 
 .content-reader__paragraph--example {
-  padding-left: 10px;
-  border-left: 3px solid #409eff;
+  padding-left: var(--space-2xl);
+  border-left: 3px solid var(--color-ep-primary);
 }
 
 .content-reader__paragraph--note {
-  color: #6b7785;
+  color: var(--color-slate-500);
 }
 
 .content-reader__sentence {
-  margin-right: 6px;
+  margin-right: var(--space-md);
 }
 
 .content-reader__image {
   display: block;
   max-width: 100%;
-  margin: 8px 0;
+  margin: var(--space-2) 0;
 }
 
 .content-reader__audio {
   display: block;
   width: 100%;
   max-width: 420px;
-  margin: 8px 0;
+  margin: var(--space-2) 0;
 }
 
 .content-reader__empty {
-  color: #909399;
+  color: var(--el-color-info);
 }
 </style>

@@ -204,7 +204,7 @@ describe('全站列表表头 / 序号列 / 列宽规格', () => {
     expect(scores).not.toMatch(/\.group-section\s*\{[^}]*(border:|background:|border-radius:|padding:)/)
 
     const materials = source('../student/Materials.vue')
-    expect(materials).toContain('tone="error" title="加载失败"')
-    expect(materials).toContain('<el-button link type="primary" @click="fetchData">重新加载</el-button>')
+    expect(materials).toContain('<AppErrorState v-if="loadError"')
+    expect(materials).toContain('@retry="fetchData"')
   })
 })

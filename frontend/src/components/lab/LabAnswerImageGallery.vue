@@ -148,8 +148,8 @@ onBeforeUnmount(() => {
 .lab-answer-image-gallery {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 12px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .lab-answer-image-gallery__item {
@@ -161,15 +161,15 @@ onBeforeUnmount(() => {
   width: 120px;
   height: 120px;
   object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
   cursor: zoom-in;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .lab-answer-image-gallery__caption {
-  margin-top: 6px;
-  color: #64748b;
+  margin-top: var(--space-md);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: 1.4;
   word-break: break-all;

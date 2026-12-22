@@ -25,7 +25,7 @@
       <el-table
         :data="rows"
         v-loading="loading"
-        empty-text="暂无题目库题目"
+        :empty-text="emptyDescription('noData', '题目库题目')"
         @selection-change="onSelectionChange"
       >
         <el-table-column type="selection" width="48" />
@@ -54,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, ref, watch } from 'vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';

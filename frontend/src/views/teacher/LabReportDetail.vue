@@ -39,7 +39,7 @@
 
     <template #detail>
     <div class="detail-page" v-loading="loading">
-    <AppEmptyState v-if="!loading && !detail" description="未获取到报告详情" />
+    <AppEmptyState v-if="!loading && !detail" :description="emptyDescription('noData', '报告详情')" />
 
     <template v-else-if="detail">
       <div v-if="isSavedPreview" class="preview-banner">
@@ -161,7 +161,7 @@
                   </el-form>
                   <div class="footer-actions footer-actions--inline">
                     <el-button plain :disabled="!gradeFormMap[gradeKey(selectedAnswerItem)]?.answerId || isReadOnly" @click="confirmSingleStep(selectedAnswerItem, false)">确认本题项</el-button>
-                    <el-button plain :disabled="!gradeFormMap[gradeKey(selectedAnswerItem)]?.answerId || selectedAnswerItem.suggestedScore == null || isReadOnly" @click="confirmSingleStep(selectedAnswerItem, true)">采纳参考分</el-button>
+                    <el-button link type="primary" plain :disabled="!gradeFormMap[gradeKey(selectedAnswerItem)]?.answerId || selectedAnswerItem.suggestedScore == null || isReadOnly" @click="confirmSingleStep(selectedAnswerItem, true)">采纳参考分</el-button>
                   </div>
                 </article>
               </section>
@@ -212,6 +212,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -629,18 +630,18 @@ fetchData();
 .detail-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 /* 学生未提交时的只读预览提示 */
 .preview-banner {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid #fde68a;
-  background: #fffbeb;
-  color: #b45309;
+  gap: var(--space-2);
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-amber-200);
+  background: var(--color-amber-50);
+  color: var(--color-amber-700);
   font-size: var(--font-size-base);
   font-weight: 600;
 }
@@ -656,16 +657,16 @@ fetchData();
   text-transform: uppercase;
 }
 .detail-eyebrow {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   color: var(--color-brand-teacher);
 }
 .detail-summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 .detail-summary-text-card__body {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   line-height: var(--line-height-body);
   white-space: pre-wrap;
@@ -676,15 +677,15 @@ fetchData();
 .answer-card,
 .final-card {
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
 }
 .summary-tile {
-  padding: 14px 16px;
+  padding: var(--space-4xl) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
   min-height: 104px;
 }
 .summary-tile--primary {
@@ -705,7 +706,7 @@ fetchData();
 .detail-layout {
   display: grid;
   grid-template-columns: 276px minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--space-4xl);
   align-items: start;
 }
 .detail-sidebar {
@@ -713,14 +714,14 @@ fetchData();
   top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .sidebar-card {
-  padding: 14px;
+  padding: var(--space-4xl);
 }
 .sidebar-card__header {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
   color: var(--color-text-primary);
 }
@@ -728,8 +729,8 @@ fetchData();
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--space-2);
+  margin-top: var(--space-2xl);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -749,42 +750,42 @@ fetchData();
 .detail-main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 .answer-card {
-  padding: 16px;
+  padding: var(--space-4);
 }
 .answer-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
-  padding-bottom: 12px;
+  padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-border-soft);
 }
 .answer-card__eyebrow {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   color: var(--color-brand-teacher);
 }
 .answer-card__header-meta {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
   align-items: flex-end;
 }
 .answer-card__body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 12px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 .answer-pane {
-  padding: 14px;
-  border-radius: 16px;
+  padding: var(--space-4xl);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 .pane-title {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-primary);
   font-weight: 700;
   font-size: var(--font-size-base);
@@ -796,7 +797,7 @@ fetchData();
   font-size: var(--font-size-md);
 }
 .pane-file-row {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
@@ -807,37 +808,37 @@ fetchData();
 .insight-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 12px;
+  gap: var(--space-3);
 }
 .insight-card {
-  padding: 14px;
-  border-radius: 16px;
+  padding: var(--space-4xl);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border-soft);
   background: var(--color-surface);
 }
 .insight-card--grading {
-  background: linear-gradient(180deg, var(--color-surface), #fbfdff);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-blue-50));
 }
 .insight-line {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2xl);
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
 .insight-line + .insight-line {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 .insight-line strong {
   color: var(--color-text-primary);
 }
 .insight-detail {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
 }
 .grading-form {
   display: grid;
   grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
 }
 .grading-form :deep(.el-form-item) {
   margin-bottom: 0;
@@ -849,22 +850,22 @@ fetchData();
   max-width: 220px;
 }
 .final-card {
-  padding: 16px;
+  padding: var(--space-4);
 }
 .final-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 .footer-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 .footer-actions--inline {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 @media (max-width: 1280px) {
   .detail-summary-grid,

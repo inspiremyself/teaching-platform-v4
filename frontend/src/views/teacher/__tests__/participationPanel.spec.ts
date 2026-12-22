@@ -50,7 +50,7 @@ describe('教师参与面板', () => {
     expect(panelSource).toContain('查看名单');
     expect(panelSource).toContain('未开始');
     expect(panelSource).toContain('已参与');
-    expect(panelSource).toContain('暂无活动数据');
+    expect(panelSource).toContain("emptyDescription('noData', '活动数据')");
     expect(panelSource).toContain('participationRate');
     expect(panelSource).toContain('completionRate');
   });

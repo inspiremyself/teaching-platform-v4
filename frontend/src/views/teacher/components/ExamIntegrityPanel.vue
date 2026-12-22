@@ -139,7 +139,7 @@ void props
 
 .exam-integrity-panel__total {
   border-radius: var(--radius-pill);
-  padding: 4px 10px;
+  padding: var(--space-1) var(--space-2xl);
   background: var(--color-bg-app);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
@@ -156,7 +156,7 @@ void props
 .exam-integrity-panel__metric {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   padding: var(--space-2);
   border-radius: var(--radius-md);
   background: var(--color-bg-app);
@@ -208,7 +208,7 @@ void props
 
 .exam-integrity-panel__event-meta,
 .exam-integrity-panel__event-payload {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-caption);

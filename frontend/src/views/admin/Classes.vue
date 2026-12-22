@@ -39,7 +39,7 @@
     </div>
 
     <AppTableCard>
-      <el-table :data="rows" v-loading="loading" empty-text="暂无班级数据" @sort-change="onSortChange">
+      <el-table :data="rows" v-loading="loading" :empty-text="emptyDescription('noData', '班级数据')" @sort-change="onSortChange">
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="name" label="班级" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
@@ -108,7 +108,7 @@
             <strong>教师指派</strong>
             <el-button size="small" @click="addTeacherRow">添加教师</el-button>
           </div>
-          <el-table :data="form.teachers" size="small" empty-text="请至少添加一名教师">
+          <el-table :data="form.teachers" size="small" :empty-text="emptyDescription('noData', '教师')">
             <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
             <el-table-column label="教师" min-width="280">
               <template #default="{ row }">
@@ -169,6 +169,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { computed, onMounted, reactive, ref } from 'vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
@@ -425,7 +426,7 @@ onMounted(refresh);
   display: inline-flex;
   flex-direction: column;
   /* 双行标签内紧邻间距，非布局间距 */
-  gap: 1px;
+  gap: var(--space-hairline);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
   background: var(--primary-light);

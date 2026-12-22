@@ -356,7 +356,7 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('label="操作" :width="ACTION_COLUMN_WIDTHS.participation" align="left" fixed="right"');
       expect(s).toContain('<AppActionCell>');
       // 空态保留
-      expect(s).toContain('暂无活动数据');
+      expect(s).toContain("emptyDescription('noData', '活动数据')");
     });
 
     it('ContentBrowsePanel：内部 ID 并入辅助信息，副标题限 1 行，操作右对齐', () => {
@@ -476,11 +476,11 @@ describe('问卷列表时间口径与列宽', () => {
     expect(library).not.toMatch(/\.app-action-cell[^{]*\{[^}]*(gap|margin-left):/);
 
     const editor = read('../SurveyEditor.vue');
-    expect(editor).toContain('class="survey-editor__section-anchors app-action-cell app-action-cell--tight"');
+    expect(editor).toContain('<AppReadonlyAnchor class="survey-editor__section-anchors">');
     expect(editor).not.toMatch(/\.survey-editor__section-anchors\s*\{[^}]*(gap|margin-left):/);
 
     const detail = read('../../student/SurveyDetail.vue');
-    expect(detail).toContain('class="student-survey-detail-anchors app-action-cell app-action-cell--tight"');
+    expect(detail).toContain('<AppReadonlyAnchor class="student-survey-detail-anchors">');
     expect(detail).not.toMatch(/\.student-survey-detail-anchors\s*\{[^}]*(gap|margin-left):/);
   });
 });
@@ -499,7 +499,7 @@ describe('问卷结果页汇总与逐题子卡', () => {
     expect(panel).toContain('class="survey-results-panel__question-card"');
     expect(panel).toContain('<h3>{{ stat.stem }}</h3>');
     expect(panel).toContain(':data="toFrequencyRows(stat)"');
-    expect(panel).toContain('empty-text="该题暂无选项统计"');
+    expect(panel).toContain(":empty-text=\"emptyDescription('noData', '该题选项统计')\"");
     expect(panel).toContain('<AppSectionCard>');
     expect(panel).toContain('.survey-results-panel__question-card {');
     expect(panel).not.toContain('padding: var(--space-4) 0;');
@@ -591,9 +591,9 @@ describe('W6 卡片 / 嵌套块 / 状态空态规格', () => {
     expect(library).toContain('<AppTableCard v-else>');
 
     const materials = read('../../student/Materials.vue');
-    expect(materials).toContain('tone="error" title="加载失败"');
-    expect(materials).toContain('<el-button link type="primary" @click="fetchData">重新加载</el-button>');
+    expect(materials).toContain('<AppErrorState v-if="loadError"');
+    expect(materials).toContain('@retry="fetchData"');
     expect(materials).toContain('v-loading="loading"');
-    expect(materials).toContain('empty-text="暂无匹配资料"');
+    expect(materials).toContain(":empty-text=\"emptyDescription('noData', '匹配资料')\"");
   });
 });

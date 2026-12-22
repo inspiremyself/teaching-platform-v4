@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import { ASSIGNMENT_TARGET_TYPE } from '@/types/enums'
 import type { AssignmentTargetType } from '@/types/enums'
@@ -45,20 +47,11 @@ const handleStudentIds = (value: unknown) => {
       </el-radio-group>
 
       <div v-if="targetType === ASSIGNMENT_TARGET_TYPE.STUDENT" class="assignment-target__students">
-        <AppEmptyState
-          v-if="error"
-          tone="error"
-          title="学生列表加载失败"
-          :description="error"
-        >
-          <template #actions>
-            <el-button type="primary" @click="emit('retry')">重试</el-button>
-          </template>
-        </AppEmptyState>
+        <AppErrorState v-if="error" :description="error" @retry="emit('retry')" />
         <AppEmptyState
           v-else-if="!loading && students.length === 0"
           title="暂无学生"
-          description="该班暂无学生"
+          :description="emptyDescription('noData', '班级学生')"
         />
         <el-select
           v-else

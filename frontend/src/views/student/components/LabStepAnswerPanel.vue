@@ -26,7 +26,7 @@
       </div>
     </div>
 
-    <AppEmptyState v-if="!loading && !detail" description="未获取到实验题项数据" />
+    <AppEmptyState v-if="!loading && !detail" :description="emptyDescription('noData', '实验题项数据')" />
 
     <template v-else-if="detail">
       <section class="lab-info-card">
@@ -285,6 +285,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { inject } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { StudentLabStepsKey } from '@/composables/useStudentLabSteps';
@@ -307,23 +308,23 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   align-self: center;
   color: var(--el-text-color-secondary);
   font-size: var(--font-size-sm);
-  margin-right: 8px;
+  margin-right: var(--space-2);
 }
 .header-meta-chip {
   display: inline-flex;
   align-items: center;
   min-height: 30px;
-  padding: 0 10px;
-  border-radius: 999px;
+  padding: 0 var(--space-2xl);
+  border-radius: var(--radius-pill);
   border: 1px solid rgba(148, 163, 184, 0.22);
   background: var(--color-surface);
-  color: #334155;
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
 /* 实验信息卡默认收起为单行摘要条；展开态仍限高并内部滚动，避免挤压作答区 */
 .lab-info-card {
-  padding: 12px 18px;
+  padding: var(--space-3) var(--space-5xl);
   flex-shrink: 0;
   max-height: 38vh;
   overflow-y: auto;
@@ -332,14 +333,14 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .lab-info-card__header h3 {
   margin: 0;
   font-size: var(--font-size-lg);
 }
 .lab-info-card__header p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
@@ -349,27 +350,27 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 }
 .lab-info-card__toggle .material-symbols-outlined {
   font-size: var(--font-size-lg);
-  margin-left: 2px;
+  margin-left: var(--space-2xs);
 }
 .lab-info-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: 12px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 .lab-info-section {
   margin-top: 0;
 }
 .lab-info-tile {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4xl);
   border-radius: var(--radius-lg);
   background: var(--color-bg-app);
 }
 .lab-info-tile .lab-info-section__title {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 4px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
 }
 .lab-info-tile .material-symbols-outlined {
   font-size: var(--font-size-lg);
@@ -377,8 +378,8 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .lab-info-empty {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px;
+  gap: var(--space-2);
+  padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   color: var(--color-text-muted);
@@ -387,7 +388,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   font-size: var(--font-size-xl);
 }
 .lab-info-section__title {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-md);
   color: var(--color-action-primary);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -403,7 +404,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .lab-info-guidance {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 .lab-info-comment {
@@ -450,18 +451,18 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .summary-card,
 .sticky-footer {
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
 }
 .sidebar-card,
 .summary-card {
-  padding: 16px;
+  padding: var(--space-4);
 }
 .summary-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
 }
 .workflow-item__eyebrow,
@@ -478,8 +479,8 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .progress-panel__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 6px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-md);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -487,14 +488,14 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .progress-track {
   height: 6px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border);
 }
 .progress-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-action-primary), #60a5fa);
+  background: linear-gradient(90deg, var(--color-action-primary), var(--el-color-primary-light-5));
 }
 .workflow-progress {
   margin-top: var(--space-3);
@@ -555,12 +556,12 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 }
 .workflow-item__body strong {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--space-2xs);
   font-size: var(--font-size-md);
 }
 .workflow-item__body small {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -583,7 +584,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .steps-main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -591,18 +592,18 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .steps-main__scroll {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
   min-height: 0;
   overflow: auto;
-  padding-right: 4px;
+  padding-right: var(--space-1);
   overscroll-behavior: contain;
 }
 .focus-state-pill {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
+  padding: 0 var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-brand-student-soft);
   color: var(--color-action-primary);
   font-size: var(--font-size-sm);
@@ -610,16 +611,16 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 }
 .focus-state-pill--saved {
   background: var(--color-success-soft);
-  color: #15803d;
+  color: var(--color-green-700);
 }
 .focus-state-pill--saving,
 .focus-state-pill--dirty {
-  background: #fffbeb;
-  color: #b45309;
+  background: var(--color-amber-50);
+  color: var(--color-amber-700);
 }
 .focus-state-pill--error {
   background: var(--color-danger-soft);
-  color: #b91c1c;
+  color: var(--color-red-700);
 }
 .focus-state-pill--readonly,
 .focus-state-pill--idle {
@@ -627,14 +628,14 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   color: var(--color-text-secondary);
 }
 .question-card {
-  padding: 18px 20px;
+  padding: var(--space-5xl) var(--space-5);
 }
 .question-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 14px;
+  gap: var(--space-4xl);
   align-items: flex-start;
-  padding-bottom: 12px;
+  padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-border-soft);
 }
 .question-card__header-side {
@@ -644,8 +645,8 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   flex-shrink: 0;
 }
 .question-card__score {
-  padding: 6px 10px;
-  border-radius: 12px;
+  padding: var(--space-md) var(--space-2xl);
+  border-radius: var(--radius-lg);
   background: var(--color-brand-student-soft);
   font-size: var(--font-size-md);
   font-weight: 700;
@@ -653,21 +654,21 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .question-card__body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 14px;
+  gap: var(--space-4xl);
+  margin-top: var(--space-4xl);
 }
 .question-card__prompt,
 .feedback-card,
 .answer-card {
-  padding: 14px 16px;
-  border-radius: 16px;
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 .question-card__prompt--embedded {
   line-height: var(--line-height-body);
 }
 .pane-title {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-primary);
   font-weight: 700;
 }
@@ -679,28 +680,28 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .answer-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 .answer-card__hint {
   margin: 0;
 }
 .save-state-banner--saved {
-  border-color: #86efac;
-  background: #f0fdf4;
-  color: #166534;
+  border-color: var(--color-green-300);
+  background: var(--color-green-50);
+  color: var(--color-green-800);
 }
 .save-state-banner--saving,
 .save-state-banner--dirty {
-  border-color: #fcd34d;
-  background: #fffbeb;
-  color: #92400e;
+  border-color: var(--color-amber-300);
+  background: var(--color-amber-50);
+  color: var(--color-amber-800);
 }
 .save-state-banner--error {
-  border-color: #fca5a5;
+  border-color: var(--color-red-300);
   background: var(--color-danger-soft);
-  color: #b91c1c;
+  color: var(--color-red-700);
 }
 .save-state-banner--readonly,
 .save-state-banner--idle {
@@ -710,38 +711,38 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 }
 .code-callout,
 .summary-required-tip {
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border-radius: 16px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-xl);
   font-size: var(--font-size-sm);
 }
 .code-callout {
   background: var(--color-brand-student-soft);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--el-color-primary-light-8);
 }
 .code-callout__title {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-md);
   color: var(--color-brand-student);
   font-weight: 700;
 }
 .summary-required-tip {
   background: var(--color-danger-soft);
-  border: 1px solid #fecaca;
-  color: #b91c1c;
+  border: 1px solid var(--color-red-200);
+  color: var(--color-red-700);
 }
 .sticky-footer {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: center;
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(14px);
   flex-shrink: 0;
 }
 .sticky-footer__status {
   display: inline-flex;
-  gap: 10px;
+  gap: var(--space-2xl);
   align-items: center;
 }
 .sticky-footer__status .material-symbols-outlined {
@@ -750,14 +751,14 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .sticky-footer__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-2xl);
   justify-content: flex-end;
 }
 @media (max-width: 1280px) {
   .lab-steps-page {
     height: auto;
     overflow: visible;
-    padding-bottom: 96px;
+    padding-bottom: var(--space-14xl);
   }
 
   .steps-layout {

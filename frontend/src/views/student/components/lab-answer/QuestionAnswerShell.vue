@@ -25,21 +25,21 @@ defineProps<{
 
 <style scoped>
 .question-answer-shell {
-  padding: 14px 16px;
-  border-radius: 16px;
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
 .question-answer-shell__header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: flex-start;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .question-answer-shell__title {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-primary);
   font-weight: 700;
 }
@@ -54,10 +54,10 @@ defineProps<{
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
+  padding: 0 var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: var(--color-border);
-  color: #334155;
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }

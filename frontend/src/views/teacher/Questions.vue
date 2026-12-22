@@ -120,7 +120,7 @@
       <el-table
         :data="p.rows.value"
         v-loading="loading"
-        empty-text="暂无题目数据"
+        :empty-text="emptyDescription('noData', '题目数据')"
         class="question-console__table"
         @sort-change="p.onSortChange"
       >
@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -646,12 +647,12 @@ onMounted(() => {
 
 <style scoped>
 .question-console {
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .question-console__config-shell {
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96));
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
 }
@@ -659,7 +660,7 @@ onMounted(() => {
 .question-console__section-kicker {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -674,11 +675,11 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .question-console__subtitle {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   max-width: 720px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-md);
@@ -690,33 +691,33 @@ onMounted(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-console__ghost-button,
 .question-console__primary-button {
   min-height: 42px;
-  padding-inline: 18px;
+  padding-inline: var(--space-5xl);
   font-weight: 700;
 }
 
 .question-console__ghost-button {
   border-color: var(--color-border-strong);
-  color: #334155;
+  color: var(--color-slate-600);
   background: var(--color-surface);
 }
 
 .question-console__primary-button {
   border-color: var(--color-brand-teacher);
-  background: linear-gradient(135deg, var(--color-brand-teacher), #115e59);
+  background: linear-gradient(135deg, var(--color-brand-teacher), var(--color-teal-800));
 }
 
 .question-console__config-shell {
-  padding: 18px 20px;
+  padding: var(--space-5xl) var(--space-5);
 }
 
 .question-console__config-subtitle {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   max-width: 760px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
@@ -724,7 +725,7 @@ onMounted(() => {
 }
 
 .question-console__section-title {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-primary);
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
@@ -736,7 +737,7 @@ onMounted(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .question-console__summary-text,
@@ -785,16 +786,16 @@ onMounted(() => {
 .question-console__quick-tag-list {
   display: flex;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-console__quick-tag {
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 var(--space-4xl);
   border: 1px solid var(--color-border-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  color: #334155;
+  color: var(--color-slate-600);
   font-size: var(--font-size-sm);
   font-weight: 700;
   cursor: pointer;
@@ -802,13 +803,13 @@ onMounted(() => {
 }
 
 .question-console__quick-tag.is-active {
-  border-color: #99f6e4;
-  background: #ccfbf1;
-  color: #115e59;
+  border-color: var(--color-teal-200);
+  background: var(--color-teal-100);
+  color: var(--color-teal-800);
 }
 
 .question-console__table {
-  margin-top: 14px;
+  margin-top: var(--space-4xl);
 }
 
 .question-row__identity {
@@ -820,7 +821,7 @@ onMounted(() => {
 .question-row__identity-main {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
   white-space: nowrap;
   color: var(--color-brand-teacher);
@@ -838,7 +839,7 @@ onMounted(() => {
 .question-row__metric-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-chip,
@@ -846,20 +847,20 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 0 9px;
-  border-radius: 999px;
+  padding: 0 var(--space-xl);
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
 }
 
 .question-chip--type {
-  background: #dbeafe;
+  background: var(--el-color-primary-light-9);
   color: var(--color-info);
 }
 
 .question-chip--score,
 .question-chip--difficulty {
-  background: #ecfeff;
+  background: var(--color-teal-50);
   color: var(--color-brand-teacher);
 }
 
@@ -871,12 +872,12 @@ onMounted(() => {
 .question-row__stem {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-row__stem-text {
   margin: 0;
-  color: #1e293b;
+  color: var(--color-slate-800);
   font-size: var(--font-size-md);
   line-height: var(--line-height-body);
   font-weight: 600;
@@ -894,7 +895,7 @@ onMounted(() => {
 .question-row__difficulty {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
 }
 
 .question-row__difficulty-label {
@@ -905,7 +906,7 @@ onMounted(() => {
 
 .question-row__difficulty-stars {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .question-row__difficulty-star {

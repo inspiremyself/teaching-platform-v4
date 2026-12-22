@@ -1,7 +1,7 @@
 <template>
   <div class="lab-report-view" v-loading="loading">
     <AppBreadcrumb />
-    <AppEmptyState v-if="!loading && !detail" description="未获取到实验报告" />
+    <AppEmptyState v-if="!loading && !detail" :description="emptyDescription('noData', '实验报告')" />
 
     <template v-else-if="detail">
       <div class="sticky-page-head sticky-page-header">
@@ -71,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { useRoute } from 'vue-router';
@@ -110,8 +111,8 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 <style scoped>
 .lab-report-view {
   min-height: calc(100vh - 42px);
-  background: #f0f4f8;
-  padding: 24px 20px 40px;
+  background: var(--color-fill-light);
+  padding: var(--space-6) var(--space-5) var(--space-10xl);
 }
 
 .lab-report-view :deep(.app-breadcrumb) {
@@ -130,32 +131,32 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 }
 
 .lab-report-sheet__body {
-  padding: 28px 28px 32px;
+  padding: var(--space-8xl) var(--space-8xl) var(--space-7);
 }
 
 .lab-report-header {
   text-align: center;
-  margin-bottom: 24px;
-  padding-bottom: 20px;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
   border-bottom: 1px solid var(--color-border);
 }
 
 .lab-report-header p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
 }
 
 .lab-report-meta {
-  margin-bottom: 28px;
+  margin-bottom: var(--space-8xl);
 }
 
 .lab-report-meta__chips {
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .lab-report-section {
-  margin-bottom: 28px;
+  margin-bottom: var(--space-8xl);
 }
 
 .lab-report-section:last-child {
@@ -163,7 +164,7 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 }
 
 .lab-report-section h2 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   color: var(--color-text-primary);
   font-family: 'DM Sans', 'Inter', sans-serif;
 }
@@ -171,11 +172,11 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 .lab-report-block {
   white-space: pre-wrap;
   word-break: break-word;
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
-  color: #334155;
+  color: var(--color-slate-600);
   line-height: var(--line-height-body);
   font-size: var(--font-size-md);
   min-height: 24px;
@@ -186,10 +187,10 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 }
 
 .lab-report-step {
-  padding: 16px 18px;
-  margin-bottom: 14px;
+  padding: var(--space-4) var(--space-5xl);
+  margin-bottom: var(--space-4xl);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 
@@ -198,15 +199,15 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 }
 
 .lab-report-step h3 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   color: var(--color-text-primary);}
 
 .lab-report-step__badge {
   display: inline-block;
-  margin-right: 6px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #ecfeff;
+  margin-right: var(--space-md);
+  padding: var(--space-2xs) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-teal-50);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -214,12 +215,12 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 }
 
 .lab-report-prompt {
-  margin: 0 0 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4xl);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
-  color: #334155;
+  color: var(--color-slate-600);
   white-space: pre-wrap;
   word-break: break-word;
   line-height: var(--line-height-body);
@@ -227,7 +228,7 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 }
 
 .lab-report-label {
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-md);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -236,8 +237,8 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 
 .lab-report-answer-pane {
   min-height: 48px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  padding: var(--space-3) var(--space-4xl);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border-soft);
   color: var(--color-text-primary);
@@ -249,11 +250,11 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 
 @media (max-width: 900px) {
   .lab-report-view {
-    padding: 16px 12px 32px;
+    padding: var(--space-4) var(--space-3) var(--space-7);
   }
 
   .lab-report-sheet__body {
-    padding: 20px 16px 24px;
+    padding: var(--space-5) var(--space-4) var(--space-6);
   }
 }
 
@@ -263,9 +264,9 @@ onUnmounted(() => clearBreadcrumbLabel(route));
     padding: 0;
   }
 
-  .lab-report-sheet {
-    box-shadow: none !important;
-    border: none !important;
+  .lab-report-view .lab-report-sheet {
+    box-shadow: none;
+    border: 0;
   }
 
   .lab-report-step {

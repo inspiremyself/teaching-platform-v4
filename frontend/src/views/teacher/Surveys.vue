@@ -40,12 +40,10 @@
 
     <!-- D7 / U1：错误态不放入 AppTableCard，表格卡只承载表格 / 分页 / 表格空态 -->
     <div v-if="loadError">
-      <AppEmptyState tone="error" title="问卷列表加载失败" :description="loadError">
-        <template #actions><el-button type="primary" @click="fetchData">重新加载</el-button></template>
-      </AppEmptyState>
+      <AppErrorState :description="loadError" @retry="fetchData" />
     </div>
     <AppTableCard v-else>
-      <el-table :data="rows" v-loading="loading" empty-text="暂无问卷" @sort-change="onSortChange">
+      <el-table :data="rows" v-loading="loading" :empty-text="emptyDescription('noData', '问卷')" @sort-change="onSortChange">
         <el-table-column type="index" label="序号" width="48" :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="title" label="问卷标题" min-width="240" sortable="custom" show-overflow-tooltip />
         <el-table-column label="状态" min-width="100">
@@ -103,12 +101,13 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppListPagination from '@/components/ui/AppListPagination.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';

@@ -38,7 +38,7 @@ describe('实验结果三栏工作区', () => {
   });
 
   it('空态有明确文案且行为摘要按 number 类型收窄', () => {
-    expect(source).toContain('本实验暂无提交，可到班级总览查看未提交学生');
+    expect(source).toContain("emptyDescription('noData', '本实验提交')");
     expect(source).toContain('workspace.queue.value.length === 0');
     expect(source).toContain("typeof workspace.selectedId.value === 'number'");
   });

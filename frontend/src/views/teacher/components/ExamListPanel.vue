@@ -72,7 +72,7 @@
       <el-table
         :data="p.rows.value"
         v-loading="loading"
-        empty-text="暂无考试"
+        :empty-text="emptyDescription('noData', '考试')"
         @sort-change="p.onSortChange"
       >
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
@@ -316,6 +316,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { inject } from 'vue';
 import { indexWithPage } from '@/utils/tableIndex';
@@ -387,19 +388,19 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 .console-hero {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .console-hero__main {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .console-breadcrumb {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -412,37 +413,37 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 .console-title-row {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   align-items: flex-end;
 }
 
 .console-title-row p {
-  margin: 10px 0 0;
+  margin: var(--space-2xl) 0 0;
   color: var(--color-text-muted);
   max-width: 720px;
 }
 
 .console-actions {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .console-button {
   border: none;
-  border-radius: 16px;
-  padding: 12px 18px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-3) var(--space-5xl);
   font-size: var(--font-size-md);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   cursor: pointer;
 }
 
 .console-button--secondary {
-  background: #eef2ff;
-  color: #334155;
+  background: var(--color-indigo-50);
+  color: var(--color-slate-600);
 }
 
 .console-button--primary {
@@ -454,23 +455,23 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 .context-strip {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
-  border: 1px solid #dbeafe;
-  background: linear-gradient(135deg, var(--color-info-soft), #ecfeff 55%, var(--color-bg-app));
-  border-radius: 16px;
-  padding: 22px 24px;
+  gap: var(--space-5);
+  border: 1px solid var(--el-color-primary-light-9);
+  background: linear-gradient(135deg, var(--color-info-soft), var(--color-teal-50) 55%, var(--color-bg-app));
+  border-radius: var(--radius-xl);
+  padding: var(--space-6xl) var(--space-6);
 }
 
 .context-strip__lead {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: center;
 }
 
 .context-strip__badge {
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: linear-gradient(135deg, var(--color-brand-teacher), var(--color-brand-teacher-accent));
   color: var(--color-text-inverse);
   display: flex;
@@ -488,27 +489,27 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .context-strip__value {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
 }
 
 .context-strip__meta {
-  margin-top: 6px;
+  margin-top: var(--space-md);
   color: var(--color-text-secondary);
 }
 
 .context-strip__stats {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
   align-items: stretch;
 }
 
 .mini-stat {
   min-width: 120px;
-  border-radius: 16px;
-  padding: 14px 16px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-4xl) var(--space-4);
   background: rgba(255, 255, 255, 0.76);
   border: 1px solid rgba(148, 163, 184, 0.18);
 }
@@ -520,25 +521,25 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 
 .mini-stat__value {
   display: block;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-2xl);
 }
 
 .console-grid {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .console-summaries {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .summary-card {
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
   color: var(--color-text-inverse);
   box-shadow: 0 18px 38px rgba(15, 23, 42, 0.09);
 }
@@ -548,11 +549,11 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .summary-card--slate {
-  background: linear-gradient(135deg, var(--color-text-primary), #334155);
+  background: linear-gradient(135deg, var(--color-text-primary), var(--color-slate-600));
 }
 
 .summary-card--line {
-  background: linear-gradient(135deg, var(--color-info), #38bdf8);
+  background: linear-gradient(135deg, var(--color-info), var(--color-sky-400));
 }
 
 .summary-card__eyebrow {
@@ -563,13 +564,13 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .summary-card__value {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
 }
 
 .summary-card__desc {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
   font-size: var(--font-size-base);
   opacity: 0.78;
 }
@@ -578,42 +579,42 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: center;
 }
 
 .toolbar-card__dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-brand-teacher-accent);
 }
 
 .table-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
-  margin-bottom: 18px;
+  margin-bottom: var(--space-5xl);
 }
 
 .table-card__header h2 {
   margin: 0;}
 
 .table-card__header p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
 }
 
 .table-card__chips {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2xl);
   flex-wrap: wrap;
 }
 
 .table-chip {
-  padding: 8px 12px;
-  border-radius: 999px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--color-brand-teacher-soft);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-sm);
@@ -622,14 +623,14 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 
 .exam-cell {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
 
 .exam-cell__icon {
   width: 50px;
   height: 50px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -657,7 +658,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 
 .exam-cell__title-row {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2xl);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -672,13 +673,13 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 .timeline-cell {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .exam-cell__meta span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
@@ -688,15 +689,15 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .exam-cell__desc {
-  margin: 10px 0 0;
+  margin: var(--space-2xl) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
 }
 
 .timeline-item {
-  padding: 10px 12px;
-  border-radius: 16px;
+  padding: var(--space-2xl) var(--space-3);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
@@ -704,7 +705,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
   display: block;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-  margin-bottom: 6px;
+  margin-bottom: var(--space-md);
 }
 
 .timeline-item strong {
@@ -712,8 +713,8 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .submission-cell {
-  padding: 14px;
-  border-radius: 16px;
+  padding: var(--space-4xl);
+  border-radius: var(--radius-xl);
   background: linear-gradient(180deg, var(--color-bg-app), var(--color-bg-subtle));
   border: 1px solid var(--color-border);
 }
@@ -725,7 +726,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .submission-cell__label {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--font-size-sm);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-caps);
@@ -734,7 +735,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .submission-cell__hint {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
@@ -743,7 +744,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 .action-cell {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
@@ -762,19 +763,19 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 .dialog-main {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .dialog-block {
-  padding: 18px;
+  padding: var(--space-5xl);
 }
 
 .dialog-block__header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 14px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4xl);
 }
 
 .dialog-block {
@@ -791,7 +792,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .dialog-block__desc {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
@@ -799,39 +800,39 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 
 .dialog-block__actions {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2xl);
   flex-wrap: wrap;
 }
 
 .exam-dialog__hint {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
 }
 
 .exam-dialog__hint--danger {
-  color: #b91c1c;
+  color: var(--color-red-700);
   font-weight: 600;
 }
 
 .legacy-inline-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .dialog-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .exam-dialog__lockdown-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--space-2xl);
   width: 100%;
 }
 
@@ -839,8 +840,8 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: var(--space-2xl);
+  padding: var(--space-2) var(--space-2xl);
   border-radius: var(--radius-md);
   background: var(--color-bg-app);
   color: var(--color-text-secondary);
@@ -852,11 +853,11 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .exam-dialog__form :deep(.el-form-item + .el-form-item) {
-  margin-top: 14px;
+  margin-top: var(--space-4xl);
 }
 
 .exam-dialog__form :deep(.el-form-item__label) {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 700;

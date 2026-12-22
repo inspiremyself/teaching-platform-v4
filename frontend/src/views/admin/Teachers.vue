@@ -20,26 +20,21 @@
         </div>
       </section>
 
-      <AppToolbarCard>
-        <div class="toolbar-row">
-          <el-input
-            v-model="searchQuery"
-            placeholder="搜索账号或姓名"
-            clearable
-            class="app-search-field"
-            @change="onFilterChange"
-            @clear="onFilterChange"
-          />
-          <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
-            <el-option label="在职" value="ACTIVE" />
-            <el-option label="停用" value="DISABLED" />
-          </el-select>
-        </div>
-      </AppToolbarCard>
+      <AppFilterToolbar
+        :model-value="searchQuery"
+        search-placeholder="搜索账号或姓名"
+        @search="onKeywordSearch"
+        @clear="resetFilters"
+      >
+        <el-select v-model="statusFilter" clearable placeholder="全部状态" class="app-filter-field" @change="onFilterChange">
+          <el-option label="在职" value="ACTIVE" />
+          <el-option label="停用" value="DISABLED" />
+        </el-select>
+      </AppFilterToolbar>
     </div>
 
     <AppTableCard>
-      <el-table :data="rows" v-loading="loading" empty-text="暂无教师数据" @sort-change="onSortChange">
+      <el-table :data="rows" v-loading="loading" :empty-text="emptyDescription('noData', '教师数据')" @sort-change="onSortChange">
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="displayName" label="教师" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
@@ -96,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { onMounted, reactive, ref } from 'vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';
@@ -107,12 +103,23 @@ import { ElMessage } from 'element-plus';
 import { changeTeacherStatus, createTeacher, listTeachers, updateTeacher } from '@/api/admin';
 import type { AdminTeacher, TeacherStatus } from '@/types/admin';
 import AppTableCard from '@/components/ui/AppTableCard.vue';
-import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
+import AppFilterToolbar from '@/components/ui/AppFilterToolbar.vue';
 import { useCrudTable, type CrudSubmitHandlers } from '@/composables/useCrudTable';
 import { indexWithPage } from '@/utils/tableIndex';
 
 const searchQuery = ref('');
 const statusFilter = ref<TeacherStatus | ''>('');
+
+const onKeywordSearch = (value: string): void => {
+  searchQuery.value = value;
+  onFilterChange();
+};
+
+const resetFilters = (): void => {
+  searchQuery.value = '';
+  statusFilter.value = '';
+  onFilterChange();
+};
 
 const form = reactive({
   username: '',

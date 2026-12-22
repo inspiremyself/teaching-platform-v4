@@ -154,7 +154,7 @@ describe('教师问卷编辑器约束', () => {
     expect(editor).toContain('>保存核查配置</el-button>');
     expect(editor).toContain('问卷内容');
     expect(editor).toContain('readonly');
-    expect(editor).toContain('暂无可查看题目');
+    expect(editor).toContain("emptyDescription('noData', '可查看题目')");
     expect(editor).toContain('问卷已结束，仅可修改质量核查配置；如需修改题目请在列表复制为新草稿。');
     expect(editor).not.toContain('>复制为新草稿</el-button>');
     expect(editor).not.toContain('v-else-if="closed"');
@@ -349,7 +349,7 @@ describe('教师问卷编辑器约束', () => {
     expect(results).not.toContain('<AppTableCard>');
     expect(results).toContain('<AppToolbarCard>');
     expect(results).toContain('<SurveyResultsPanel :results="result" :scope="scope" />');
-    expect(results).toContain('<AppEmptyState v-else description="暂无数据" />');
+    expect(results).toContain('<AppEmptyState v-else :description="emptyDescription(\'noData\')" />');
   });
 
   it('页面级返回按钮已删除，回退统一由面包屑承担', () => {

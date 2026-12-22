@@ -11,7 +11,7 @@
           <p class="timeline-drawer__meta">
             共 {{ total }} 条行为事件<template v-if="total > timeline.length">，当前显示最近 {{ timeline.length }} 条</template>；按时间倒序排列。
           </p>
-          <AppEmptyState v-if="!timeline.length" description="暂无行为事件" />
+          <AppEmptyState v-if="!timeline.length" :description="emptyDescription('noData', '行为事件')" />
           <el-timeline v-else class="timeline-drawer__list">
             <el-timeline-item
               v-for="(item, index) in reversedTimeline"
@@ -32,7 +32,7 @@
           <p class="timeline-drawer__meta">
             学生在每道题上的停留时长（STEP_VIEW / LAB_LEAVE 事件聚合）；跳过标记表示停留 ≤ 1s。
           </p>
-          <AppEmptyState v-if="stepDwellItems.length === 0" description="无逐题停留数据" />
+          <AppEmptyState v-if="stepDwellItems.length === 0" :description="emptyDescription('noData', '逐题停留数据')" />
           <div v-else class="step-dwell-list">
             <div
               v-for="item in stepDwellItems"
@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import type { LabBehaviorTimelineItem } from '@/types/lab';
@@ -162,11 +163,11 @@ const maxDwellMs = computed(() =>
 .timeline-drawer {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .timeline-drawer__tabs :deep(.el-tabs__header) {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .timeline-drawer__meta {
@@ -179,7 +180,7 @@ const maxDwellMs = computed(() =>
 .timeline-entry {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2xs);
 }
 
 .timeline-entry strong {
@@ -199,28 +200,28 @@ const maxDwellMs = computed(() =>
 .step-dwell-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .step-dwell-row {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2xl);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: linear-gradient(180deg, var(--color-surface), #fbfdff);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-blue-50));
 }
 
 .step-dwell-row--skip {
-  border-color: #fecaca;
+  border-color: var(--color-red-200);
   background: linear-gradient(180deg, var(--color-surface), var(--color-danger-soft));
 }
 
 .step-dwell-row__label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
   flex-wrap: wrap;
 }
 
@@ -242,10 +243,10 @@ const maxDwellMs = computed(() =>
 .step-dwell-row__skip-tag {
   font-size: var(--font-size-xs);
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 999px;
+  padding: var(--space-2xs) var(--space-md);
+  border-radius: var(--radius-pill);
   background: var(--color-danger-soft);
-  color: #b91c1c;
+  color: var(--color-red-700);
   letter-spacing: var(--letter-spacing-wide);
 }
 </style>

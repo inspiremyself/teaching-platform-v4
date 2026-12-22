@@ -12,7 +12,7 @@
       <el-button link type="primary" @click="router.push(`/teacher/surveys/${p.surveyId.value}/results`)">查看统计</el-button>
       <el-button link type="primary" :disabled="!p.previousItem.value" @click="p.goPrevious()">上一份</el-button>
       <el-button link type="primary" :disabled="!p.nextItem.value" @click="p.goNext()">下一份</el-button>
-      <el-button type="primary" :disabled="p.loading.value" @click="p.fetchAll()">刷新</el-button>
+      <el-button link type="primary" :disabled="p.loading.value" @click="p.fetchAll()">刷新</el-button>
     </template>
 
     <template #queue>
@@ -38,9 +38,7 @@
     <template #detail>
       <main class="survey-response-panel" v-loading="p.loading.value">
         <div v-if="p.loadError.value" class="survey-response-panel__error">
-          <AppEmptyState tone="error" title="答卷加载失败" :description="p.loadError.value">
-            <template #actions><el-button type="primary" @click="p.fetchAll()">重新加载</el-button></template>
-          </AppEmptyState>
+          <AppErrorState :description="p.loadError.value" @retry="p.fetchAll()" />
         </div>
         <template v-else-if="p.detail.value && p.selectedResponse.value">
           <section class="survey-response-context sticky-page-header">
@@ -92,10 +90,10 @@
           </AppSectionCard>
           <AppEmptyState
             v-if="!p.sections.value.length"
-            description="该问卷暂无可查看题目"
+            :description="emptyDescription('noData', '问卷可查看题目')"
           />
         </template>
-        <AppEmptyState v-else description="请选择左侧答卷查看详情" />
+        <AppEmptyState v-else :description="emptyDescription('noSelection')" />
       </main>
     </template>
 
@@ -127,6 +125,8 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';

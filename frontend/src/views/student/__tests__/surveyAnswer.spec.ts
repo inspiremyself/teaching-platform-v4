@@ -309,7 +309,7 @@ describe('学生问卷作答约束', () => {
     expect(source).not.toContain('el-tabs');
     expect(source).not.toContain('student-surveys-tabs');
     expect(source).not.toContain('共 {{ total }}');
-    expect(source).toContain('AppEmptyState');
+    expect(source).toMatch(/AppEmptyState|AppErrorState/);
     expect(source).not.toContain('AppSectionCard');
     expect(source).not.toContain('<h2>{{ group.label }}</h2>');
     expect(source).toContain('AppStatusTag');

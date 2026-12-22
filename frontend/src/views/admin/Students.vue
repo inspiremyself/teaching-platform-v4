@@ -40,7 +40,7 @@
     </div>
 
     <AppTableCard>
-      <el-table :data="rows" v-loading="loading" empty-text="暂无学生数据" @sort-change="onSortChange">
+      <el-table :data="rows" v-loading="loading" :empty-text="emptyDescription('noData', '学生数据')" @sort-change="onSortChange">
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(page, pageSize)" />
         <el-table-column prop="displayName" label="学生" min-width="280" sortable="custom" fixed>
           <template #default="{ row }">
@@ -192,7 +192,7 @@
 
       <section v-if="importResult" class="import-result">
         <strong>成功 {{ importResult.successCount }} 条，失败 {{ importResult.failureCount }} 条</strong>
-        <el-table :data="importResult.failures" size="small" empty-text="无失败记录" class="app-mt-2">
+        <el-table :data="importResult.failures" size="small" :empty-text="emptyDescription('noData', '失败记录')" class="app-mt-2">
           <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
           <el-table-column prop="row" label="行号" min-width="160" />
           <el-table-column prop="reason" label="失败原因" min-width="160" />
@@ -208,6 +208,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { onMounted, reactive, ref } from 'vue';
 import AppActionCell from '@/components/ui/AppActionCell.vue';

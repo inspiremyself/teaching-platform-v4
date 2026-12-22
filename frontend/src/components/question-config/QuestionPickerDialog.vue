@@ -37,7 +37,7 @@
           :data="p.rows.value"
           v-loading="p.loading.value"
           row-key="id"
-          empty-text="暂无可选题目"
+          :empty-text="emptyDescription('noData', '可选题目')"
           class="question-picker-dialog__table"
         >
           <el-table-column width="56">
@@ -94,6 +94,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { listQuestions } from '@/api/questions'
@@ -301,7 +302,7 @@ watch(
 }
 
 .question-picker-dialog__panel {
-  padding: 16px;
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -310,13 +311,13 @@ watch(
 .question-picker-dialog__filters-grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .question-picker-dialog__field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-picker-dialog__field-label {
@@ -328,13 +329,13 @@ watch(
 }
 
 .question-picker-dialog__table {
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 
 .question-picker-dialog__cell-main {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
 }
 
 .question-picker-dialog__cell-main strong {

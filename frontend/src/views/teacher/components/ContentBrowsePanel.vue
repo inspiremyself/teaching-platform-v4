@@ -91,7 +91,7 @@
     </section>
 
     <section class="teacher-content__list app-list-table" v-loading="teacherContent.loading.value">
-      <AppEmptyState v-if="p.rows.value.length === 0" description="暂无可浏览的课件" />
+      <AppEmptyState v-if="p.rows.value.length === 0" :description="emptyDescription('noData', '可浏览的课件')" />
       <template v-if="p.rows.value.length">
         <div class="app-list-head" role="row">
           <span class="app-list-index" role="columnheader">序号</span>
@@ -115,13 +115,11 @@
           <span class="teacher-content__actions app-action-cell">
             <el-button link type="primary" @click="onOpen(item.id)">查看小节</el-button>
             <el-button
-              v-if="item.status === COURSEWARE_STATUS.PUBLISHED"
               link
               type="primary"
+              v-if="item.status === COURSEWARE_STATUS.PUBLISHED"
               @click="onAssign(item.id)"
-            >
-              布置
-            </el-button>
+            >布置</el-button>
           </span>
         </el-card>
       </template>
@@ -164,7 +162,7 @@
           :value="item.id"
         />
       </el-select>
-      <el-table :data="teacherContent.assignments.value" empty-text="该班级暂无布置记录">
+      <el-table :data="teacherContent.assignments.value" :empty-text="emptyDescription('noData', '班级布置记录')">
         <el-table-column type="index" label="序号" width="48" align="left" :index="plainIndex" />
         <el-table-column prop="coursewareTitle" label="课件" min-width="280">
           <template #default="scope">
@@ -192,6 +190,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { inject, onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
@@ -292,8 +291,8 @@ const onAssignmentCreated = async () => {
 .filter-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .teacher-content__list {
@@ -338,15 +337,15 @@ const onAssignmentCreated = async () => {
 }
 
 .teacher-content__section {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-5xl);
 }
 
 .teacher-content__section-title {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
 }
 
 .teacher-content__class-select {
   width: 260px;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 </style>

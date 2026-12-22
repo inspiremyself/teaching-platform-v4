@@ -14,8 +14,8 @@ describe('学习内容页页头与骨架规格', () => {
   })
 
   it('保留两处空态与左右两栏', () => {
-    expect(source).toContain('description="暂无布置的学习内容"')
-    expect(source).toContain('description="请选择左侧小节开始阅读"')
+    expect(source).toContain("emptyDescription('noData', '布置的学习内容')")
+    expect(source).toContain("emptyDescription('noSelection')")
     expect(source).toContain('class="content-reader__layout"')
     expect(source).toContain('class="content-reader__sidebar"')
     expect(source).toContain('class="content-reader__main"')

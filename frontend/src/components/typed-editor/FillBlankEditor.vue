@@ -113,7 +113,7 @@ defineExpose({
   display: grid;
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--space-4xl);
   align-items: start;
   min-height: 0;
 }
@@ -129,7 +129,7 @@ defineExpose({
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 10px;
+  gap: var(--space-2xl);
   width: 100%;
   min-height: 0;
   padding: 0;
@@ -140,7 +140,7 @@ defineExpose({
 }
 
 .question-dialog__blank-panel-title {
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   font-weight: 800;
 }
@@ -148,31 +148,31 @@ defineExpose({
 .question-dialog__blank-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
   align-items: start;
 }
 
 .question-dialog__blank-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid #dbe4f0;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  padding: var(--space-3) var(--space-4xl);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-surface-muted));
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.035);
 }
 
 .question-dialog__blank-card-head {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
 }
 
 .question-dialog__blank-card-head strong {
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   font-weight: 800;
 }
@@ -183,9 +183,9 @@ defineExpose({
 
 .question-dialog__blank-card :deep(.el-textarea__inner),
 .typed-fill-editor__main :deep(.el-textarea__inner) {
-  border-radius: 18px;
-  box-shadow: 0 0 0 1px #dbe4f0 inset;
-  background: #ffffff;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 1px var(--color-border-soft) inset;
+  background: var(--color-surface);
   line-height: 1.65;
 }
 
@@ -200,10 +200,10 @@ defineExpose({
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid #fecaca;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fff1f2, #ffe4e6);
-  color: #dc2626;
+  border: 1px solid var(--color-red-200);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--color-rose-50), var(--color-rose-200));
+  color: var(--color-danger-strong);
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
@@ -219,11 +219,11 @@ defineExpose({
 }
 
 .question-dialog__blank-empty {
-  padding: 16px;
-  border: 1px dashed #cbd5e1;
-  border-radius: 16px;
-  background: #ffffff;
-  color: #64748b;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-slate-300);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: 1.6;
 }

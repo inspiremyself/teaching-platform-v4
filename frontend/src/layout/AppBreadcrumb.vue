@@ -38,7 +38,7 @@ const items = computed(() =>
   display: flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
   /* 与 .main-content__shell 共用 token，避免宽屏下面包屑与内容列错位 */
   width: 100%;
   max-width: var(--app-shell-max-width);
@@ -47,11 +47,11 @@ const items = computed(() =>
   font-size: var(--font-size-lg);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
-  color: var(--primary-color, #0f766e);
+  color: var(--primary-color, var(--color-brand-teacher));
 }
 
 .app-breadcrumb__link {
-  color: var(--primary-color, #0f766e);
+  color: var(--primary-color, var(--color-brand-teacher));
   text-decoration: none;
 }
 
@@ -60,17 +60,17 @@ const items = computed(() =>
 }
 
 .app-breadcrumb__link:focus-visible {
-  outline: 2px solid var(--primary-color, #0f766e);
+  outline: 2px solid var(--primary-color, var(--color-brand-teacher));
   outline-offset: 2px;
 }
 
 .app-breadcrumb__separator,
 .app-breadcrumb__text {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .app-breadcrumb__text[aria-current='page'] {
-  color: #0f172a;
+  color: var(--color-text-primary);
 }
 
 @media (min-width: 1440px) {
@@ -90,7 +90,7 @@ const items = computed(() =>
     height: auto;
     min-height: 34px;
     flex-wrap: wrap;
-    padding: 4px 0;
+    padding: var(--space-1) 0;
     font-size: var(--font-size-sm);
     letter-spacing: var(--letter-spacing-wide);
   }

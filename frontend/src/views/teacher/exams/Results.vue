@@ -154,7 +154,7 @@
             </article>
           </section>
         </div>
-        <AppEmptyState v-else description="请选择左侧提交记录查看详情" />
+        <AppEmptyState v-else :description="emptyDescription('noSelection')" />
       </main>
     </template>
 
@@ -257,6 +257,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { EXAM_SUBMISSION_STATUS, SUBMISSION_STATUS } from '@/types/enums';
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -701,7 +702,7 @@ onMounted(fetchData)
 .grading-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-6);
 }
 
 .grading-header-card,
@@ -711,22 +712,22 @@ onMounted(fetchData)
 .action-panel {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 18px 38px rgba(15, 23, 42, 0.06);
 }
 
 .grading-header-card {
-  padding: 24px 28px;
+  padding: var(--space-6) var(--space-8xl);
   display: flex;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   align-items: flex-end;
 }
 
 .grading-breadcrumb {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -737,23 +738,23 @@ onMounted(fetchData)
 }
 
 .grading-header-card p {
-  margin: 10px 0 0;
+  margin: var(--space-2xl) 0 0;
   color: var(--color-text-muted);
 }
 
 .grading-header-actions {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .header-button {
   border: none;
-  border-radius: 16px;
-  padding: 12px 16px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-3) var(--space-4);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: var(--font-size-md);
   font-weight: 700;
   cursor: pointer;
@@ -761,7 +762,7 @@ onMounted(fetchData)
 
 .header-button--secondary {
   background: var(--color-bg-app);
-  color: #334155;
+  color: var(--color-slate-600);
 }
 
 .header-button--primary {
@@ -772,12 +773,12 @@ onMounted(fetchData)
 .grading-summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .summary-card {
-  border-radius: 16px;
-  padding: 22px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-6xl);
 }
 
 .summary-card--teal {
@@ -791,7 +792,7 @@ onMounted(fetchData)
 }
 
 .summary-card--slate {
-  background: linear-gradient(135deg, var(--color-text-primary), #334155);
+  background: linear-gradient(135deg, var(--color-text-primary), var(--color-slate-600));
   color: var(--color-text-inverse);
 }
 
@@ -808,7 +809,7 @@ onMounted(fetchData)
 }
 
 .summary-card__value {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
   font-size: var(--font-size-4xl);
   font-weight: var(--font-weight-bold);
 }
@@ -819,7 +820,7 @@ onMounted(fetchData)
 }
 
 .summary-card__desc {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
   font-size: var(--font-size-base);
   opacity: 0.76;
 }
@@ -832,11 +833,11 @@ onMounted(fetchData)
 .queue-search {
   display: flex;
   align-items: center;
-  gap: 10px;
-  border-radius: 16px;
+  gap: var(--space-2xl);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-app);
-  padding: 0 14px;
+  padding: 0 var(--space-4xl);
 }
 
 .queue-search :deep(.el-input__wrapper) {
@@ -845,14 +846,14 @@ onMounted(fetchData)
 }
 
 .queue-filter-row {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .queue-meta-row {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
+  gap: var(--space-3);
+  margin-top: var(--space-2xl);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -860,7 +861,7 @@ onMounted(fetchData)
 .queue-avatar {
   width: 44px;
   height: 44px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: linear-gradient(135deg, var(--color-brand-teacher), var(--color-brand-teacher-accent));
   color: var(--color-text-inverse);
   display: flex;
@@ -871,8 +872,8 @@ onMounted(fetchData)
 }
 
 .queue-status {
-  padding: 4px 8px;
-  border-radius: 999px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
   font-weight: 700;
 }
@@ -900,21 +901,21 @@ onMounted(fetchData)
 .submission-panel__inner {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .question-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .question-card {
-  padding: 22px;
+  padding: var(--space-6xl);
 }
 
 .question-card--manual {
-  border-color: #99f6e4;
+  border-color: var(--color-teal-200);
   box-shadow: 0 18px 38px rgba(20, 184, 166, 0.08);
 }
 
@@ -925,19 +926,19 @@ onMounted(fetchData)
 .question-card__header {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
 
 .question-card__title-wrap {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-badge {
   min-width: 34px;
   height: 34px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--color-brand-teacher);
   color: var(--color-text-inverse);
   display: inline-flex;
@@ -955,14 +956,14 @@ onMounted(fetchData)
   margin: 0;}
 
 .question-card p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
 
 .question-status {
-  padding: 6px 10px;
-  border-radius: 999px;
+  padding: var(--space-md) var(--space-2xl);
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
@@ -983,16 +984,16 @@ onMounted(fetchData)
 }
 
 .question-card__body {
-  margin-top: 18px;
+  margin-top: var(--space-5xl);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .answer-block {
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .answer-block--light {
@@ -1009,7 +1010,7 @@ onMounted(fetchData)
 }
 
 .answer-block__value {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
   color: var(--color-text-primary);
   line-height: var(--line-height-body);
   white-space: pre-wrap;
@@ -1018,18 +1019,18 @@ onMounted(fetchData)
 .answer-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .manual-grade-box {
-  border-radius: 16px;
-  border: 1px solid #ccfbf1;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-teal-100);
   background: var(--color-brand-teacher-soft);
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .manual-grade-suggestion {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   color: var(--color-brand-teacher);
   font-size: var(--font-size-base);
   font-weight: 700;
@@ -1038,13 +1039,13 @@ onMounted(fetchData)
 .manual-grade-box__row {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .manual-grade-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .manual-grade-field--full {
@@ -1060,9 +1061,9 @@ onMounted(fetchData)
 .auto-grade-tip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: 16px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4xl);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
@@ -1072,38 +1073,38 @@ onMounted(fetchData)
 .summary-side {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5xl);
 }
 
 .score-panel,
 .action-panel {
-  padding: 22px;
+  padding: var(--space-6xl);
 }
 
 .score-panel__subtitle {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
 
 .score-summary-list {
-  margin-top: 16px;
+  margin-top: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .score-summary-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 16px;
-  border-radius: 16px;
+  padding: var(--space-4xl) var(--space-4);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
 .score-summary-item--total {
-  background: linear-gradient(135deg, var(--color-text-primary), #334155);
+  background: linear-gradient(135deg, var(--color-text-primary), var(--color-slate-600));
   color: var(--color-text-inverse);
 }
 
@@ -1112,7 +1113,7 @@ onMounted(fetchData)
 }
 
 .completion-block {
-  margin-top: 18px;
+  margin-top: var(--space-5xl);
 }
 
 .completion-block__row {
@@ -1125,24 +1126,24 @@ onMounted(fetchData)
 }
 
 .completion-bar {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
   width: 100%;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border);
   overflow: hidden;
 }
 
 .completion-bar__fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(90deg, var(--color-brand-teacher), var(--color-brand-teacher-accent));
 }
 
 .completion-block__hint,
 .completion-block--empty,
 .grade-draft-hint {
-  margin: 10px 0 0;
+  margin: var(--space-2xl) 0 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
 }
@@ -1153,12 +1154,12 @@ onMounted(fetchData)
 }
 
 .grade-draft-hint {
-  color: #b45309;
+  color: var(--color-amber-700);
   font-weight: 700;
 }
 
 .action-panel {
-  background: linear-gradient(180deg, var(--color-text-primary), #1e293b);
+  background: linear-gradient(180deg, var(--color-text-primary), var(--color-slate-800));
   color: var(--color-text-inverse);
 }
 
@@ -1166,8 +1167,8 @@ onMounted(fetchData)
 .action-panel__secondary {
   width: 100%;
   border: none;
-  border-radius: 16px;
-  padding: 14px 16px;
+  border-radius: var(--radius-xl);
+  padding: var(--space-4xl) var(--space-4);
   font-size: var(--font-size-md);
   font-weight: 700;
   cursor: pointer;
@@ -1179,11 +1180,11 @@ onMounted(fetchData)
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .action-panel__secondary {
-  margin-top: 10px;
+  margin-top: var(--space-2xl);
   background: rgba(255, 255, 255, 0.08);
   color: var(--color-border);
 }
@@ -1195,21 +1196,21 @@ onMounted(fetchData)
 }
 
 .grading-readonly-alert {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   --el-alert-bg-color: rgba(148, 163, 184, 0.16);
   --el-alert-title-text-color: var(--color-border);
   --el-alert-description-text-color: var(--color-border-strong);
 }
 
 .action-panel__meta {
-  margin-top: 18px;
+  margin-top: var(--space-5xl);
   border-top: 1px solid rgba(226, 232, 240, 0.12);
-  padding-top: 18px;
+  padding-top: var(--space-5xl);
 }
 
 .action-panel__tip {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2xl);
   color: var(--color-border-strong);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);

@@ -64,7 +64,7 @@
         </article>
       </div>
     </template>
-    <AppEmptyState v-else-if="!loading" description="暂无行为数据（历史提交或未采集）" />
+    <AppEmptyState v-else-if="!loading" :description="emptyDescription('noData', '行为数据（历史提交或未采集）')" />
 
     <BehaviorTimelineDrawer
       v-model="drawerVisible"
@@ -77,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
@@ -144,21 +145,21 @@ onMounted(() => {
 
 <style scoped>
 .behavior-summary-card {
-  border: 1px solid #dbe5ef;
-  border-radius: 16px;
+  border: 1px solid var(--color-slate-200);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4xl);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .behavior-summary-card__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
 }
 
 .behavior-summary-card__eyebrow {
@@ -167,7 +168,7 @@ onMounted(() => {
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
   color: var(--color-brand-teacher);
-  margin-bottom: 2px;
+  margin-bottom: var(--space-2xs);
 }
 
 .behavior-summary-card__header h3 {
@@ -178,7 +179,7 @@ onMounted(() => {
 .behavior-summary-card__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .risk-tag--muted {
@@ -189,17 +190,17 @@ onMounted(() => {
 .behavior-metrics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .behavior-metric {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 8px 10px;
+  gap: var(--space-xs);
+  padding: var(--space-2) var(--space-2xl);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: linear-gradient(180deg, var(--color-surface), #fbfdff);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-blue-50));
 }
 
 .behavior-metric__label {
@@ -212,8 +213,8 @@ onMounted(() => {
   color: var(--color-text-primary);
 }
 
-.behavior-metric__value--small {
-  font-size: var(--font-size-sm) !important;
+.behavior-metric strong.behavior-metric__value--small {
+  font-size: var(--font-size-sm);
 }
 
 .behavior-metric small {
@@ -223,7 +224,7 @@ onMounted(() => {
 }
 
 .behavior-metric__subtext--warn {
-  color: #b45309;
+  color: var(--color-amber-700);
   font-weight: 600;
 }
 

@@ -14,7 +14,7 @@
           class="survey-results-panel__question-card"
         >
           <h3>{{ stat.stem }}</h3>
-          <el-table :data="toFrequencyRows(stat)" empty-text="该题暂无选项统计">
+          <el-table :data="toFrequencyRows(stat)" :empty-text="emptyDescription('noData', '该题选项统计')">
             <el-table-column prop="optionKey" label="选项" min-width="140" />
             <el-table-column prop="label" label="文案" min-width="240" />
             <el-table-column prop="count" label="频次" min-width="140" />
@@ -24,12 +24,12 @@
           </el-table>
         </section>
       </div>
-      <AppEmptyState v-if="!(results.questionStats ?? []).length" description="暂无逐题统计" />
+      <AppEmptyState v-if="!(results.questionStats ?? []).length" :description="emptyDescription('noData', '逐题统计')" />
     </AppSectionCard>
 
     <AppTableCard>
       <template #header><h2>交叉表</h2></template>
-      <el-table :data="results.crossTabs ?? []" empty-text="暂无交叉表">
+      <el-table :data="results.crossTabs ?? []" :empty-text="emptyDescription('noData', '交叉表')">
         <el-table-column prop="groupQuestionId" label="分组题 ID" min-width="140" />
         <el-table-column prop="groupOptionKey" label="分组选项" min-width="140" />
         <el-table-column prop="optionKey" label="答案选项" min-width="140" />
@@ -45,12 +45,13 @@
           <p>{{ item.textValue }}</p>
         </li>
       </ul>
-      <AppEmptyState v-else description="暂无文本答案" />
+      <AppEmptyState v-else :description="emptyDescription('noData', '文本答案')" />
     </AppSectionCard>
   </div>
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';

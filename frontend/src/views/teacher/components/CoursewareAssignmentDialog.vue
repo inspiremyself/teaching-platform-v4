@@ -81,7 +81,7 @@
 
     <template #footer>
       <el-button @click="emit('close')">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="onSubmit">布置</el-button>
+      <el-button link type="primary" :loading="submitting" @click="onSubmit">布置</el-button>
     </template>
   </AppDialog>
 </template>
@@ -234,8 +234,8 @@ watch(
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .assignment-dialog__class-name {
@@ -249,27 +249,27 @@ watch(
 .assignment-dialog__sections {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .assignment-dialog__hint {
   margin: 0;
-  color: #909399;
+  color: var(--el-color-info);
   font-size: var(--font-size-sm);
 }
 
 .assignment-dialog__order {
-  border-top: 1px solid #ebeef5;
-  padding-top: 8px;
+  border-top: 1px solid var(--color-ep-fill);
+  padding-top: var(--space-2);
 }
 
 .assignment-dialog__order-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .assignment-dialog__dash {
-  margin: 0 8px;
+  margin: 0 var(--space-2);
 }
 </style>

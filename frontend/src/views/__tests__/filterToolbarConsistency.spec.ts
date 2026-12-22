@@ -4,6 +4,12 @@ import { describe, expect, it } from 'vitest'
 const source = (relative: string): string =>
   readFileSync(new URL(relative, import.meta.url), 'utf8')
 
+const hasToolbarSkeleton = (code: string): boolean =>
+  code.includes('<AppFilterToolbar') || code.includes('class="toolbar-row"')
+
+const hasSearchSkeleton = (code: string): boolean =>
+  code.includes('<AppFilterToolbar') || code.includes('app-search-field')
+
 const listPages = [
   '../student/Labs.vue',
   '../student/Homeworks.vue',
@@ -74,7 +80,7 @@ describe('筛选区统一与滚动露出修复', () => {
   it('9 个自定义搜索页统一 A 骨架，B/C 自绘类不残留', () => {
     for (const page of customSearchPages) {
       const code = source(page)
-      expect(code, page).toContain('app-search-field')
+      expect(hasSearchSkeleton(code), page).toBe(true)
       expect(code, page).toContain('app-filter-field')
       expect(code, page).not.toContain('flex: 0 0 260px;')
       expect(code, page).not.toContain('width: 140px;')
@@ -83,8 +89,8 @@ describe('筛选区统一与滚动露出修复', () => {
 
     for (const page of aSkeletonPages) {
       const code = source(page)
-      expect(code, page).toContain('class="toolbar-row"')
-      expect(code, page).toContain('class="toolbar-search app-search-field"')
+      expect(hasToolbarSkeleton(code), page).toBe(true)
+      expect(hasSearchSkeleton(code), page).toBe(true)
       expect(code, page).not.toContain('class="toolbar-filters"')
       expect(code, page).not.toContain('workbench-toolbar__main')
       expect(code, page).not.toContain('workbench-toolbar__search')

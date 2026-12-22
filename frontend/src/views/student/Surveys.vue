@@ -8,7 +8,7 @@
             <p>按填写状态查看已发布给自己的问卷。</p>
           </div>
           <div class="workbench-header__actions">
-            <el-button type="primary" @click="fetchData">刷新</el-button>
+            <el-button link type="primary" @click="fetchData">刷新</el-button>
           </div>
         </div>
       </section>
@@ -28,9 +28,7 @@
     </div>
 
     <div v-if="loadError" class="student-surveys__error">
-      <AppEmptyState tone="error" title="问卷加载失败" :description="loadError">
-        <template #actions><el-button type="primary" @click="fetchData">重新加载</el-button></template>
-      </AppEmptyState>
+      <AppErrorState :description="loadError" @retry="fetchData" />
     </div>
 
     <AppTableCard v-else>
@@ -70,9 +68,9 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';
 import AppTableCard from '@/components/ui/AppTableCard.vue';

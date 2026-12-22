@@ -15,7 +15,7 @@
               <el-option label="学生姓名" value="studentName" />
               <el-option label="学号" value="studentNo" />
             </el-select>
-            <el-button type="primary" :loading="loading" @click="fetchWall">刷新</el-button>
+            <el-button link type="primary" :loading="loading" @click="fetchWall">刷新</el-button>
           </div>
         </div>
         <p v-if="wall?.content" class="answers-wall-prompt">{{ wall.content }}</p>
@@ -45,7 +45,7 @@
           <p v-if="entry.teacherComment" class="answers-wall-comment">教师评语：{{ entry.teacherComment }}</p>
         </article>
       </template>
-      <AppEmptyState v-else-if="!loading" description="暂无学生答案" />
+      <AppEmptyState v-else-if="!loading" :description="emptyDescription('noData', '学生答案')" />
       <AppListPagination
         :page="p.page.value"
         :page-size="p.pageSize.value"
@@ -58,6 +58,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import { onMounted, onUnmounted, ref } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -132,7 +133,7 @@ onUnmounted(() => clearBreadcrumbLabel(route));
   padding: var(--space-3) var(--space-4);
   background: var(--color-bg-app);
   border-radius: var(--radius-lg);
-  color: #334155;
+  color: var(--color-slate-600);
   line-height: var(--line-height-body);
 }
 
@@ -186,7 +187,7 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 .answers-wall-text {
   white-space: pre-wrap;
   line-height: var(--line-height-body);
-  color: #1e293b;
+  color: var(--color-slate-700);
 }
 
 .answers-wall-comment {

@@ -91,11 +91,11 @@
             <div class="material-row__actions app-action-cell">
               <el-button type="primary" plain @click="download(row.id, row.fileName)">下载</el-button>
               <el-button @click="openEditDialog(row)">编辑资料信息</el-button>
-              <el-button type="danger" plain @click="remove(row.id)">删除</el-button>
+              <el-button link type="danger" plain @click="remove(row.id)">删除</el-button>
             </div>
           </article>
         </template>
-        <AppEmptyState v-else description="暂无匹配资料" />
+        <AppEmptyState v-else :description="emptyDescription('noData', '匹配资料')" />
       </div>
       <AppListPagination
         :page="p.page.value"
@@ -225,6 +225,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { deleteMaterial, downloadMaterial, listMaterials, updateMaterial, uploadMaterial } from '@/api/materials';
@@ -490,11 +491,11 @@ onMounted(() => {
 .materials-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .materials-meta {
-  row-gap: 10px;
+  row-gap: var(--space-2xl);
 }
 
 .materials-console {
@@ -506,14 +507,14 @@ onMounted(() => {
 .materials-toolbar-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .materials-toolbar-card__main {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 
@@ -561,17 +562,17 @@ onMounted(() => {
 }
 
 .materials-console {
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .materials-console__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #eef2f7;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-slate-100);
 }
 
 .materials-console__header h2 {
@@ -580,7 +581,7 @@ onMounted(() => {
 }
 
 .materials-console__header p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -596,7 +597,7 @@ onMounted(() => {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
 }
 
 .material-row__icon .material-symbols-outlined {
@@ -604,10 +605,10 @@ onMounted(() => {
 }
 
 .material-row__icon--red { background: var(--color-danger-soft); color: var(--color-danger-strong); }
-.material-row__icon--orange { background: var(--color-warning-soft); color: #ea580c; }
-.material-row__icon--emerald { background: var(--color-status-active-soft); color: #059669; }
+.material-row__icon--orange { background: var(--color-warning-soft); color: var(--color-orange-600); }
+.material-row__icon--emerald { background: var(--color-status-active-soft); color: var(--color-emerald-600); }
 .material-row__icon--violet { background: var(--color-brand-admin-soft); color: var(--color-brand-admin); }
-.material-row__icon--cyan { background: #ecfeff; color: #0891b2; }
+.material-row__icon--cyan { background: var(--color-teal-50); color: var(--color-cyan-600); }
 .material-row__icon--blue { background: var(--color-info-soft); color: var(--color-brand-student-border); }
 
 .material-row__primary {
@@ -617,7 +618,7 @@ onMounted(() => {
 .material-row__title-line {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
   flex-wrap: wrap;
 }
 
@@ -627,7 +628,7 @@ onMounted(() => {
 }
 
 .material-row__description {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-caption);
   color: var(--color-text-secondary);
@@ -640,14 +641,14 @@ onMounted(() => {
 .material-row__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 8px;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .material-row__meta span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -659,7 +660,7 @@ onMounted(() => {
 .material-row__visibility {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-start;
 }
 
@@ -672,15 +673,15 @@ onMounted(() => {
 .material-row__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .material-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 999px;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-2xl);
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-wide);
@@ -693,7 +694,7 @@ onMounted(() => {
 
 .material-chip--public {
   background: var(--color-status-active-soft);
-  color: #047857;
+  color: var(--color-emerald-700);
 }
 
 .material-chip--teacher {
@@ -733,31 +734,31 @@ onMounted(() => {
 .materials-dialog__grid--2col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .materials-dialog__context-card,
 .materials-dialog__group {
-  padding: 18px;
+  padding: var(--space-5xl);
 }
 
 .materials-dialog__context-card strong {
   display: block;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   color: var(--color-text-primary);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
 }
 
 .materials-dialog__context-card p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
 }
 
 .materials-dialog__group-title {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4xl);
   color: var(--color-text-primary);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
@@ -766,7 +767,7 @@ onMounted(() => {
 .materials-dialog__form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .materials-dialog__form :deep(.el-form-item) {
@@ -774,7 +775,7 @@ onMounted(() => {
 }
 
 .materials-dialog__form :deep(.el-form-item__label) {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -791,7 +792,7 @@ onMounted(() => {
 .materials-dialog__file-input {
   width: 100%;
   min-height: 42px;
-  padding: 10px 12px;
+  padding: var(--space-2xl) var(--space-3);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-info-soft);
@@ -827,7 +828,7 @@ onMounted(() => {
 
 @media (max-width: 640px) {
   .materials-console {
-    padding: 18px;
+    padding: var(--space-5xl);
     border-radius: var(--radius-xl);
   }
 

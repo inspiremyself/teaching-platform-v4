@@ -359,7 +359,7 @@ onMounted(async () => {
 }
 
 .login-left {
-  padding: 56px 48px 80px;
+  padding: var(--space-12xl) var(--space-11xl) var(--space-13xl);
   background: radial-gradient(circle at top left, rgba(20, 184, 166, 0.28), transparent 35%), linear-gradient(135deg, var(--color-text-primary) 0%, var(--color-brand-teacher) 100%);
   display: flex;
   align-items: center;
@@ -368,7 +368,7 @@ onMounted(async () => {
 
 .hero-panel {
   max-width: 540px;
-  padding: 40px;
+  padding: var(--space-10xl);
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.08);
@@ -377,8 +377,8 @@ onMounted(async () => {
 }
 
 .hero-eyebrow {
-  margin: 0 0 16px;
-  color: #99f6e4;
+  margin: 0 0 var(--space-4);
+  color: var(--color-teal-200);
   font-size: var(--font-size-sm);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-caps);
@@ -387,7 +387,7 @@ onMounted(async () => {
 
 .brand-title {
   color: var(--color-text-inverse);
-  margin: 0 0 18px;
+  margin: 0 0 var(--space-5xl);
 }
 
 .brand-desc {
@@ -400,14 +400,14 @@ onMounted(async () => {
 .feature-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 28px;
+  gap: var(--space-4xl);
+  margin-top: var(--space-8xl);
 }
 
 .feature-card {
   display: flex;
-  gap: 12px;
-  padding: 18px;
+  gap: var(--space-3);
+  padding: var(--space-5xl);
   border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -415,11 +415,11 @@ onMounted(async () => {
 }
 
 .feature-card span {
-  color: #99f6e4;
+  color: var(--color-teal-200);
 }
 
 .feature-card h3 {
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-md);
 }
 
 .feature-card p {
@@ -436,7 +436,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 56px 48px 80px;
+  padding: var(--space-12xl) var(--space-11xl) var(--space-13xl);
   background: var(--color-surface-muted);
 }
 
@@ -445,7 +445,7 @@ onMounted(async () => {
   box-sizing: border-box;
   background: var(--color-surface);
   border-radius: var(--radius-xl);
-  padding: 40px;
+  padding: var(--space-10xl);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
 }
 
@@ -469,7 +469,7 @@ onMounted(async () => {
 
 .login-card-header h2 {
   color: var(--color-text-primary);
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-md);
 }
 
 .login-card-header p {
@@ -520,7 +520,7 @@ onMounted(async () => {
 }
 
 .login-alert {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .role-group {
@@ -652,7 +652,7 @@ onMounted(async () => {
 }
 
 .login-footer-tip {
-  margin-top: 16px;
+  margin-top: var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   text-align: center;
@@ -665,14 +665,14 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 32px 24px;
+  padding: 0 var(--space-7) var(--space-6);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
 .login-footer div {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .login-footer a {
@@ -692,13 +692,13 @@ onMounted(async () => {
   .login-right {
     width: 100%;
     min-width: 0;
-    padding: 40px 20px 24px;
+    padding: var(--space-10xl) var(--space-5) var(--space-6);
   }
 
   .login-footer {
-    padding: 0 16px 16px;
+    padding: 0 var(--space-4) var(--space-4);
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
   }
 }
 </style>

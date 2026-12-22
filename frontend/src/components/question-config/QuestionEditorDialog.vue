@@ -63,7 +63,7 @@
           <div class="question-editor-dialog__group-title question-editor-dialog__group-title--row">
             <span>题干与讲评</span>
             <div v-if="form.type === 'FILL'" class="question-editor-dialog__group-actions">
-              <el-button size="small" @click="triggerBlankInsert">插入填空位</el-button>
+              <el-button type="primary" size="small" @click="triggerBlankInsert">插入填空位</el-button>
             </div>
           </div>
 
@@ -409,7 +409,7 @@ watch(
 
 .question-editor-dialog__group,
 .question-editor-dialog__validation {
-  padding: 14px;
+  padding: var(--space-4xl);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -424,9 +424,9 @@ watch(
 .question-editor-dialog__meta-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-md);
   min-height: 28px;
-  padding: 0 10px;
+  padding: 0 var(--space-2xl);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
@@ -445,7 +445,7 @@ watch(
 }
 
 .question-editor-dialog__group-title {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2xl);
   color: var(--color-text-primary);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
@@ -455,17 +455,17 @@ watch(
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-editor-dialog__group-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .question-editor-dialog__grid {
   display: grid;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .question-editor-dialog__grid--3col {
@@ -479,7 +479,7 @@ watch(
 .question-editor-dialog__form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .question-editor-dialog__form :deep(.el-form-item) {
@@ -487,7 +487,7 @@ watch(
 }
 
 .question-editor-dialog__form :deep(.el-form-item__label) {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);

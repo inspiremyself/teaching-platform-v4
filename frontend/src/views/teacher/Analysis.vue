@@ -7,7 +7,7 @@
           <p>查看当前教学活动在班级、任务类型与趋势维度的真实分析数据。</p>
         </div>
         <div class="workbench-header__actions">
-          <el-button type="primary" @click="loadAnalysis" :loading="loading">刷新</el-button>
+          <el-button link type="primary" @click="loadAnalysis" :loading="loading">刷新</el-button>
         </div>
       </div>
     </section>
@@ -16,11 +16,7 @@
 
     <template v-else>
       <div v-if="loadError" class="state-card">
-        <AppEmptyState tone="error" title="分析页加载失败" :description="loadError">
-          <template #actions>
-            <el-button type="primary" @click="loadAnalysis">重新加载</el-button>
-          </template>
-        </AppEmptyState>
+        <AppErrorState :description="loadError" @retry="loadAnalysis" />
       </div>
 
       <template v-else>
@@ -120,7 +116,7 @@
                   </div>
                 </div>
               </div>
-              <AppEmptyState v-else description="暂无趋势数据" />
+              <AppEmptyState v-else :description="emptyDescription('noData', '趋势数据')" />
             </el-card>
 
             <el-card class="analysis-card" shadow="never">
@@ -144,7 +140,7 @@
                   <p>{{ item.gradedCount }} 条评分记录</p>
                 </div>
               </div>
-              <AppEmptyState v-else description="暂无班级对比数据" />
+              <AppEmptyState v-else :description="emptyDescription('noData', '班级对比数据')" />
             </el-card>
 
             <ParticipationPanel v-if="participationOverview.length" :overview="participationOverview" />
@@ -166,7 +162,7 @@
                   <span class="breakdown-score">{{ formatScore(item.avgScore) }}</span>
                 </div>
               </div>
-              <AppEmptyState v-else description="暂无类型分布" />
+              <AppEmptyState v-else :description="emptyDescription('noData', '类型分布')" />
             </el-card>
 
             <el-card class="analysis-card" shadow="never">
@@ -181,7 +177,7 @@
                   <p>{{ item.description }}</p>
                 </div>
               </div>
-              <AppEmptyState v-else description="暂无洞察信息" />
+              <AppEmptyState v-else :description="emptyDescription('noData', '洞察信息')" />
             </el-card>
           </aside>
         </div>
@@ -191,6 +187,8 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, ref } from 'vue';
 import { getAnalysis } from '@/api/teacher';
 import ParticipationPanel from '@/views/teacher/components/ParticipationPanel.vue';
@@ -267,7 +265,7 @@ onMounted(loadAnalysis);
 .analysis-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .analysis-header {
@@ -279,7 +277,7 @@ onMounted(loadAnalysis);
 }
 
 .analysis-header p {
-  margin: 6px 0 0;
+  margin: var(--space-md) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
@@ -287,22 +285,22 @@ onMounted(loadAnalysis);
 .analysis-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .analysis-summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .analysis-summary-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: var(--space-3);
+  padding: var(--space-4xl) var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
@@ -312,8 +310,8 @@ onMounted(loadAnalysis);
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: #ecfeff;
+  border-radius: var(--radius-lg);
+  background: var(--color-teal-50);
   color: var(--color-brand-teacher);
   flex-shrink: 0;
 }
@@ -327,13 +325,13 @@ onMounted(loadAnalysis);
 
 .analysis-summary-card strong {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   color: var(--color-text-primary);
   font-size: var(--font-size-2xl);
 }
 
 .analysis-scope-note {
-  margin: 0 0 2px;
+  margin: 0 0 var(--space-2xs);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);
@@ -343,12 +341,12 @@ onMounted(loadAnalysis);
 .analysis-side {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .analysis-card {
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
@@ -356,11 +354,11 @@ onMounted(loadAnalysis);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .card-header-row p {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -374,22 +372,22 @@ onMounted(loadAnalysis);
 .trend-card-panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .trend-card-panel__overview {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .trend-overview-chip {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
+  gap: var(--space-1);
+  padding: var(--space-4xl) var(--space-4);
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: linear-gradient(180deg, var(--color-surface), var(--color-bg-app));
 }
 
@@ -424,14 +422,14 @@ onMounted(loadAnalysis);
 .trend-legend {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 
 .trend-legend__item {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -441,7 +439,7 @@ onMounted(loadAnalysis);
   display: inline-block;
   width: 28px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .trend-legend__swatch--bars {
@@ -452,7 +450,7 @@ onMounted(loadAnalysis);
   position: relative;
   width: 14px;
   height: 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
   border: 3px solid var(--color-text-primary);
   box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
@@ -461,11 +459,11 @@ onMounted(loadAnalysis);
 .trend-chart-shell {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
   height: 240px;
-  padding: 16px 18px 14px 14px;
+  padding: var(--space-4) var(--space-5xl) var(--space-4xl) var(--space-4xl);
   border: 1px solid var(--color-border-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(255, 255, 255, 0.98)),
     radial-gradient(circle at top left, rgba(20, 184, 166, 0.08), transparent 42%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -477,7 +475,7 @@ onMounted(loadAnalysis);
   justify-content: space-between;
   align-items: flex-end;
   height: 100%;
-  padding: 2px 0 26px;
+  padding: var(--space-2xs) 0 var(--space-7xl);
 }
 
 .trend-y-axis span {
@@ -490,10 +488,10 @@ onMounted(loadAnalysis);
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 14px;
+  gap: var(--space-4xl);
   height: 100%;
   min-height: 0;
-  padding: 2px 0 0;
+  padding: var(--space-2xs) 0 0;
   overflow: hidden;
 }
 
@@ -517,7 +515,7 @@ onMounted(loadAnalysis);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
   min-width: 0;
   z-index: 1;
 }
@@ -526,7 +524,7 @@ onMounted(loadAnalysis);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-2xs);
   min-height: 38px;
 }
 
@@ -549,15 +547,15 @@ onMounted(loadAnalysis);
   display: flex;
   align-items: flex-end;
   border: 1px solid rgba(203, 213, 225, 0.7);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(241, 245, 249, 0.45));
-  padding: 0 0 6px;
+  padding: 0 0 var(--space-md);
   overflow: visible;
 }
 
 .trend-bar-fill {
   width: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(180deg, rgba(20, 184, 166, 0.52) 0%, rgba(15, 118, 110, 0.86) 100%);
   box-shadow: 0 10px 18px rgba(15, 118, 110, 0.16);
 }
@@ -595,14 +593,14 @@ onMounted(loadAnalysis);
 .insight-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .comparison-item,
 .breakdown-item,
 .insight-item {
-  padding: 16px;
-  border-radius: 16px;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-app);
 }
 
@@ -610,34 +608,34 @@ onMounted(loadAnalysis);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   font-weight: 700;
 }
 
 .comparison-item__score,
 .breakdown-score {
-  color: #004d64;
+  color: var(--color-cyan-900);
   font-weight: var(--font-weight-bold);
 }
 
 .comparison-progress-bg {
   width: 100%;
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border);
   overflow: hidden;
 }
 
 .comparison-progress-fill {
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #004d64, var(--color-brand-teacher-accent));
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-cyan-900), var(--color-brand-teacher-accent));
 }
 
 .comparison-item p,
 .breakdown-item p,
 .insight-item p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
 }
@@ -646,10 +644,10 @@ onMounted(loadAnalysis);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
-.insight-item--positive { background: #ecfeff; }
+.insight-item--positive { background: var(--color-teal-50); }
 .insight-item--highlight { background: var(--color-info-soft); }
 .insight-item--warning { background: var(--color-warning-soft); }
 
@@ -665,13 +663,13 @@ onMounted(loadAnalysis);
   .trend-chart-shell {
     grid-template-columns: 1fr;
     height: auto;
-    padding-left: 16px;
+    padding-left: var(--space-4);
   }
   .trend-y-axis {
     display: none;
   }
   .trend-chart {
-    gap: 10px;
+    gap: var(--space-2xl);
     height: 230px;
   }
   .trend-bar-meta span,

@@ -187,29 +187,29 @@ const handleKeydown = (event: KeyboardEvent) => {
 <style scoped>
 .code-editor-shell {
   overflow: hidden;
-  border: 1px solid #1e293b;
-  border-radius: 16px;
+  border: 1px solid var(--color-slate-800);
+  border-radius: var(--radius-xl);
   background: var(--color-text-primary);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .code-editor-shell.is-readonly {
-  border-color: #334155;
+  border-color: var(--color-slate-600);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 0 0 1px rgba(148, 163, 184, 0.08);
 }
 
 .code-editor-shell.is-focused {
-  border-color: #60a5fa;
+  border-color: var(--el-color-primary-light-5);
   box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.24), 0 18px 36px rgba(15, 23, 42, 0.18);
 }
 
 .code-editor-shell__toolbar {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4xl);
   border-bottom: 1px solid rgba(148, 163, 184, 0.18);
   background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
 }
@@ -218,32 +218,32 @@ const handleKeydown = (event: KeyboardEvent) => {
 .code-editor-shell__toolbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2xl);
   flex-wrap: wrap;
 }
 
 .code-editor-shell__traffic {
   display: inline-flex;
-  gap: 6px;
+  gap: var(--space-md);
 }
 
 .code-editor-shell__traffic i {
   width: 10px;
   height: 10px;
   display: block;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .code-editor-shell__traffic i:nth-child(1) {
-  background: #f87171;
+  background: var(--color-red-400);
 }
 
 .code-editor-shell__traffic i:nth-child(2) {
-  background: #fbbf24;
+  background: var(--color-amber-400);
 }
 
 .code-editor-shell__traffic i:nth-child(3) {
-  background: #4ade80;
+  background: var(--color-green-400);
 }
 
 .code-editor-shell__title,
@@ -253,8 +253,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 }
 
 .code-editor-shell__status {
-  padding: 4px 8px;
-  border-radius: 999px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
   font-weight: 700;
 }
@@ -266,12 +266,12 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 .code-editor-shell__status--editing {
   background: rgba(59, 130, 246, 0.16);
-  color: #bfdbfe;
+  color: var(--el-color-primary-light-8);
 }
 
 .code-editor-shell__status--filled {
   background: rgba(16, 185, 129, 0.16);
-  color: #a7f3d0;
+  color: var(--color-green-200);
 }
 
 .code-editor-shell__status--readonly {
@@ -280,8 +280,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 }
 
 .code-editor-shell__readonly {
-  padding: 4px 8px;
-  border-radius: 999px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
   background: rgba(148, 163, 184, 0.16);
   color: var(--color-border-strong);
   font-size: var(--font-size-xs);
@@ -289,10 +289,10 @@ const handleKeydown = (event: KeyboardEvent) => {
 }
 
 .code-editor-shell__language {
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: var(--space-1) var(--space-2xl);
+  border-radius: var(--radius-pill);
   background: rgba(59, 130, 246, 0.16);
-  color: #bfdbfe;
+  color: var(--el-color-primary-light-8);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
@@ -312,7 +312,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 16px 8px 16px 0;
+  padding: var(--space-4) var(--space-2) var(--space-4) 0;
   background: rgba(15, 23, 42, 0.95);
   color: var(--color-text-muted);
   font-family: ui-monospace, SFMono-Regular, SFMono, Menlo, Consolas, monospace;
@@ -325,8 +325,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 .code-editor-shell__line-numbers span {
   display: block;
-  border-radius: 8px;
-  padding-right: 4px;
+  border-radius: var(--radius-md);
+  padding-right: var(--space-1);
 }
 
 .code-editor-shell__line-numbers span.is-active {
@@ -337,7 +337,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 .code-editor-shell__textarea {
   width: 100%;
   min-height: 320px;
-  padding: 16px;
+  padding: var(--space-4);
   border: none;
   resize: vertical;
   outline: none;
@@ -371,8 +371,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 .code-editor-shell__footer {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px 12px;
+  gap: var(--space-3);
+  padding: var(--space-2xl) var(--space-4xl) var(--space-3);
   border-top: 1px solid rgba(148, 163, 184, 0.14);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
@@ -396,7 +396,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 
   .code-editor-shell__line-numbers {
-    padding-right: 6px;
+    padding-right: var(--space-md);
   }
 }
 </style>

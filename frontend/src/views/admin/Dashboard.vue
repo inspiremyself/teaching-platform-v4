@@ -7,7 +7,7 @@
           <p>{{ schoolName }} — 本校组织数据摘要</p>
         </div>
         <div class="workbench-header__actions">
-          <el-button type="primary" :loading="loading" @click="loadSummary">刷新</el-button>
+          <el-button link type="primary" :loading="loading" @click="loadSummary">刷新</el-button>
         </div>
       </div>
 

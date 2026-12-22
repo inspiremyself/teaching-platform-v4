@@ -100,34 +100,34 @@ const updateOptionContent = (id: string, content: string) => {
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   min-height: 0;
   overflow: visible;
 }
 
 .typed-objective-editor__toolbar {
   align-items: flex-start;
-  padding: 12px 14px;
-  border: 1px solid #dbe4f0;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  padding: var(--space-3) var(--space-4xl);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-surface-muted));
   box-shadow: 0 10px 20px rgba(15, 23, 42, 0.04);
 }
 
 .typed-objective-editor__toolbar-copy {
   min-width: 0;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .question-dialog__editor-note {
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   font-weight: 800;
   line-height: 1.4;
 }
 
 .question-dialog__editor-subnote {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: 1.5;
 }
@@ -141,15 +141,15 @@ const updateOptionContent = (id: string, content: string) => {
 }
 
 .typed-objective-editor__toolbar :deep(.el-button--primary) {
-  --el-button-bg-color: #0f766e;
-  --el-button-border-color: #0f766e;
-  --el-button-hover-bg-color: #0d9488;
-  --el-button-hover-border-color: #0d9488;
-  --el-button-active-bg-color: #115e59;
-  --el-button-active-border-color: #115e59;
+  --el-button-bg-color: var(--color-brand-teacher);
+  --el-button-border-color: var(--color-brand-teacher);
+  --el-button-hover-bg-color: var(--color-brand-teacher-border);
+  --el-button-hover-border-color: var(--color-brand-teacher-border);
+  --el-button-active-bg-color: var(--color-teal-800);
+  --el-button-active-border-color: var(--color-teal-800);
   min-height: 34px;
-  padding-inline: 14px;
-  border-radius: 999px;
+  padding-inline: var(--space-4xl);
+  border-radius: var(--radius-pill);
   box-shadow: 0 10px 20px rgba(15, 118, 110, 0.18);
   font-weight: 700;
 }
@@ -161,7 +161,7 @@ const updateOptionContent = (id: string, content: string) => {
 .typed-objective-editor__option-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2xl);
   min-height: 0;
   overflow: visible;
 }
@@ -169,21 +169,21 @@ const updateOptionContent = (id: string, content: string) => {
 .question-dialog__option-card {
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr) 44px;
-  gap: 10px;
+  gap: var(--space-2xl);
   align-items: stretch;
-  padding: 10px;
-  border: 1px solid #dbe4f0;
-  border-radius: 16px;
-  background: #ffffff;
+  padding: var(--space-2xl);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.03);
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
 .question-dialog__option-card :deep(.el-input__wrapper) {
   min-height: 44px;
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px #dbe4f0 inset;
-  background: #ffffff;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 1px var(--color-border-soft) inset;
+  background: var(--color-surface);
 }
 
 .question-dialog__option-remove {
@@ -193,10 +193,10 @@ const updateOptionContent = (id: string, content: string) => {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #fecaca;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #fff1f2, #ffe4e6);
-  color: #dc2626;
+  border: 1px solid var(--color-red-200);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--color-rose-50), var(--color-rose-200));
+  color: var(--color-danger-strong);
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
@@ -215,7 +215,7 @@ const updateOptionContent = (id: string, content: string) => {
   display: grid;
   width: 100%;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--space-2xl);
   align-content: start;
   min-height: 0;
 }
@@ -230,7 +230,7 @@ const updateOptionContent = (id: string, content: string) => {
   }
 
   .question-dialog__option-card {
-    padding: 12px;
+    padding: var(--space-3);
   }
 
   .question-dialog__option-remove {

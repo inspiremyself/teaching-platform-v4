@@ -10,10 +10,10 @@
         @update:model-value="updateLanguage"
       >
         <el-option
-          v-for="language in languageOptions"
-          :key="language"
-          :label="language"
-          :value="language"
+          v-for="option in languageOptions"
+          :key="option"
+          :label="option"
+          :value="option"
         />
       </el-select>
     </div>
@@ -83,19 +83,19 @@ const updateLanguage = (value: string) => {
 .code-lab-answer-editor {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .code-lab-answer-editor__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .code-lab-answer-editor__label {
-  color: #334155;
+  color: var(--color-slate-600);
   font-size: var(--font-size-base);
   font-weight: 700;
 }

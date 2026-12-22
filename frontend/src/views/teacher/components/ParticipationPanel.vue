@@ -40,7 +40,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <AppEmptyState v-else description="暂无活动数据" />
+      <AppEmptyState v-else :description="emptyDescription('noData', '活动数据')" />
     </article>
 
     <AppDialog v-model="dialogVisible" size="lg" title="未开始名单" @closed="closeDetail">
@@ -65,7 +65,7 @@
           <template #default="scope">{{ scope.row.submittedAt || '-' }}</template>
         </el-table-column>
       </el-table>
-      <AppEmptyState v-else-if="!error" description="暂无学生名单" />
+      <AppEmptyState v-else-if="!error" :description="emptyDescription('noData', '学生名单')" />
       <template #footer>
         <el-button @click="dialogVisible = false">关闭</el-button>
       </template>
@@ -74,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTION_COLUMN_WIDTHS } from '@/utils/actionColumnWidth';
 import { useTeacherParticipation } from '@/composables/useTeacherParticipation';
 import type { TeacherParticipationOverview } from '@/types/analysis';
@@ -97,7 +98,7 @@ const completionLabel = (value: 'COMPLETED' | 'IN_PROGRESS') =>
 <style scoped>
 .participation-panel {
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -105,9 +106,9 @@ const completionLabel = (value: 'COMPLETED' | 'IN_PROGRESS') =>
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  padding: 16px;
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
-  border-radius: 8px;
+  padding: var(--space-4);
+  border: 1px solid var(--el-border-color-lighter, var(--color-ep-fill));
+  border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
@@ -115,32 +116,32 @@ const completionLabel = (value: 'COMPLETED' | 'IN_PROGRESS') =>
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .participation-panel__eyebrow {
-  color: #909399;
+  color: var(--el-color-info);
   font-size: var(--font-size-sm);
 }
 
 .participation-panel__title {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--font-size-lg);
 }
 
 .participation-panel__rates {
   display: flex;
-  gap: 12px;
-  color: #409eff;
+  gap: var(--space-3);
+  color: var(--color-ep-primary);
   font-size: var(--font-size-base);
 }
 
 .participation-panel__metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin: 12px 0;
-  color: #606266;
+  gap: var(--space-4);
+  margin: var(--space-3) 0;
+  color: var(--color-slate-500);
   font-size: var(--font-size-base);
 }
 
@@ -151,7 +152,7 @@ const completionLabel = (value: 'COMPLETED' | 'IN_PROGRESS') =>
 }
 
 .participation-student-cell span {
-  color: #909399;
+  color: var(--el-color-info);
   font-size: var(--font-size-sm);
 }
 </style>

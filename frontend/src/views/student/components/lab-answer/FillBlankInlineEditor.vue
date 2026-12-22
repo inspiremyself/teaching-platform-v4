@@ -149,7 +149,7 @@ const updateBlank = (index: number, value: string) => {
 .fill-blank-inline-editor {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4xl);
 }
 
 .fill-blank-inline-editor__prompt {
@@ -165,16 +165,16 @@ const updateBlank = (index: number, value: string) => {
 .fill-blank-inline-editor__blank {
   display: inline-flex;
   align-items: center;
-  margin: 0 4px;
+  margin: 0 var(--space-1);
   vertical-align: middle;
 }
 
 .fill-blank-inline-editor__input {
   min-width: 6ch;
   max-width: min(18ch, 38vw);
-  padding: 0 2px 6px;
+  padding: 0 var(--space-2xs) var(--space-md);
   border: none;
-  border-bottom: 2px solid #60a5fa;
+  border-bottom: 2px solid var(--el-color-primary-light-5);
   background: transparent;
   color: var(--color-text-primary);
   font: inherit;
@@ -193,17 +193,17 @@ const updateBlank = (index: number, value: string) => {
 
 .fill-blank-inline-editor__fallback {
   display: grid;
-  gap: 12px;
-  padding-top: 4px;
+  gap: var(--space-3);
+  padding-top: var(--space-1);
 }
 
 .fill-blank-inline-editor__fallback-item {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .fill-blank-inline-editor__fallback-item label {
-  color: #334155;
+  color: var(--color-slate-600);
   font-size: var(--font-size-base);
   font-weight: 700;
 }
@@ -212,7 +212,7 @@ const updateBlank = (index: number, value: string) => {
   .fill-blank-inline-editor__blank {
     display: flex;
     width: auto;
-    margin: 6px 2px;
+    margin: var(--space-md) var(--space-2xs);
   }
 
   .fill-blank-inline-editor__input {

@@ -113,7 +113,13 @@ describe('列表页顶部头与冗余收敛', () => {
       const text = source(file)
       expect(text).toContain('class="sticky-page-head sticky-page-header"')
       expect(text).not.toContain(`${header} sticky-page-header`)
-      expect(text.indexOf('sticky-page-head')).toBeLessThan(text.indexOf('AppToolbarCard') >= 0 ? text.indexOf('AppToolbarCard') : text.indexOf('student-materials-toolbar'))
+      const toolbarIndex = Math.max(
+        text.indexOf('AppToolbarCard'),
+        text.indexOf('AppFilterToolbar'),
+        text.indexOf('student-materials-toolbar'),
+      )
+      expect(toolbarIndex).toBeGreaterThan(-1)
+      expect(text.indexOf('sticky-page-head')).toBeLessThan(toolbarIndex)
     }
     const exams = source('../student/exams/List.vue')
     expect(exams).not.toContain('exam-inline-hint')
@@ -143,7 +149,9 @@ describe('列表页顶部头与冗余收敛', () => {
       const text = source(file)
       expect(text).toContain('class="sticky-page-head sticky-page-header"')
       expect(text).not.toContain(`${header} sticky-page-header`)
-      expect(text.indexOf('sticky-page-head')).toBeLessThan(text.indexOf('AppToolbarCard'))
+      const toolbarIndex = Math.max(text.indexOf('AppToolbarCard'), text.indexOf('AppFilterToolbar'))
+      expect(toolbarIndex).toBeGreaterThan(-1)
+      expect(text.indexOf('sticky-page-head')).toBeLessThan(toolbarIndex)
     }
     expect(source('../teacher/StudentLabSubmissions.vue')).toContain('class="sticky-page-head sticky-page-header"')
     expect(source('../teacher/components/ContentBrowsePanel.vue')).not.toContain('sticky-page-header')
@@ -162,7 +170,9 @@ describe('列表页顶部头与冗余收敛', () => {
       const text = source(file)
       expect(text).toContain('class="sticky-page-head sticky-page-header"')
       expect(text).not.toContain('workbench-header sticky-page-header')
-      expect(text.indexOf('sticky-page-head')).toBeLessThan(text.indexOf('AppToolbarCard'))
+      const toolbarIndex = Math.max(text.indexOf('AppToolbarCard'), text.indexOf('AppFilterToolbar'))
+      expect(toolbarIndex).toBeGreaterThan(-1)
+      expect(text.indexOf('sticky-page-head')).toBeLessThan(toolbarIndex)
     }
     for (const file of [
       '../admin/Schools.vue',

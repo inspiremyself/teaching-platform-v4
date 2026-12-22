@@ -27,7 +27,7 @@
           </div>
           <el-button v-if="!readOnly" type="primary" :loading="submitting" @click="submit">提交问卷</el-button>
         </div>
-        <div class="student-survey-detail-anchors app-action-cell app-action-cell--tight">
+        <AppReadonlyAnchor class="student-survey-detail-anchors">
           <el-button
             v-for="section in sectionAnchors"
             :key="section.index"
@@ -35,14 +35,12 @@
             type="primary"
             @click="goToSection(section.index)"
           >{{ section.title }}</el-button>
-        </div>
+        </AppReadonlyAnchor>
       </AppToolbarCard>
     </div>
 
     <div v-if="loadError" class="student-survey-detail__error">
-      <AppEmptyState tone="error" title="问卷加载失败" :description="loadError">
-        <template #actions><el-button type="primary" @click="loadDetail">重新加载</el-button></template>
-      </AppEmptyState>
+      <AppErrorState :description="loadError" @retry="loadDetail" />
     </div>
 
     <template v-else-if="detail">
@@ -90,7 +88,7 @@
         </AppSectionCard>
       </section>
 
-      <AppEmptyState v-if="!detail.sections.length" description="该问卷暂无题目" />
+      <AppEmptyState v-if="!detail.sections.length" :description="emptyDescription('noData', '问卷题目')" />
 
       <AppToolbarCard v-if="detail.sections.length">
         <div class="student-survey-detail-toolbar">
@@ -152,11 +150,14 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { clearBreadcrumbLabel, resolveBreadcrumbTrail, setBreadcrumbLabel } from '@/router/breadcrumb';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppReadonlyAnchor from '@/components/ui/AppReadonlyAnchor.vue';
 import AppSectionCard from '@/components/ui/AppSectionCard.vue';
 import AppStatusTag from '@/components/ui/AppStatusTag.vue';
 import AppToolbarCard from '@/components/ui/AppToolbarCard.vue';

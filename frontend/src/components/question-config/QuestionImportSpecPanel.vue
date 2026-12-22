@@ -68,12 +68,12 @@ const codeRules = [
 .question-import-spec {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
 }
 
 .question-import-spec__title {
-  margin: 4px 0 0;
-  color: #0f172a;
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
 }
 

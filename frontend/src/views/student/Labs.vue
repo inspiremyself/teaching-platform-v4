@@ -38,15 +38,11 @@
 
     <section class="lab-list-shell" v-loading="loading">
       <div v-if="loadError" class="state-card">
-        <AppEmptyState tone="error" title="实验任务加载失败" :description="loadError">
-          <template #actions>
-            <el-button type="primary" @click="fetchData">重新加载</el-button>
-          </template>
-        </AppEmptyState>
+        <AppErrorState :description="loadError" @retry="fetchData" />
       </div>
       <AppTableCard v-else>
         <template #header><h2>实验台账</h2></template>
-        <el-table :data="p.rows.value" empty-text="暂无匹配实验任务">
+        <el-table :data="p.rows.value" :empty-text="emptyDescription('noData', '匹配实验任务')">
           <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
           <el-table-column label="实验任务" min-width="280" fixed>
             <template #default="{ row }">
@@ -79,6 +75,8 @@
 </template>
 
 <script setup lang="ts">
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
+import AppErrorState from '@/components/ui/AppErrorState.vue';
 import { SUBMISSION_STATUS } from '@/types/enums';
 import type { SubmissionStatus } from '@/types/enums';
 import { computed, onMounted, ref } from 'vue';

@@ -37,15 +37,11 @@
 
     <section class="exam-grid" v-loading="loading">
       <div v-if="loadError" class="state-card">
-        <AppEmptyState tone="error" title="考试任务加载失败" :description="loadError">
-          <template #actions>
-            <el-button type="primary" @click="loadExams">重新加载</el-button>
-          </template>
-        </AppEmptyState>
+        <AppErrorState :description="loadError" @retry="loadExams" />
       </div>
       <AppTableCard v-else>
         <template #header><h2>考试清单</h2></template>
-        <el-table :data="p.rows.value" empty-text="暂无匹配考试">
+        <el-table :data="p.rows.value" :empty-text="emptyDescription('noData', '匹配考试')">
           <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
           <el-table-column label="考试任务" min-width="280" fixed>
             <template #default="{ row }">
@@ -111,6 +107,8 @@
 </template>
 
 <script setup lang="ts">
+import AppErrorState from '@/components/ui/AppErrorState.vue';
+import { emptyDescription } from '@/components/ui/emptyStateCopy';
 import { ACTIVITY_STATUS, EXAM_SUBMISSION_STATUS, SUBMISSION_STATUS } from '@/types/enums';
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -261,8 +259,8 @@ onMounted(loadExams)
 }
 
 .student-exams-page p {
-  margin: 6px 0 0;
-  color: #414753;
+  margin: var(--space-md) 0 0;
+  color: var(--color-slate-600);
   max-width: 760px;
 }
 
@@ -290,7 +288,7 @@ onMounted(loadExams)
 
 .exam-card h2 {
   margin: 0;
-  color: #191c22;
+  color: var(--color-slate-950);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -303,8 +301,8 @@ onMounted(loadExams)
 .start-dialog {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  color: #191c22;
+  gap: var(--space-3);
+  color: var(--color-slate-950);
 }
 
 .start-dialog h3 {
@@ -314,43 +312,43 @@ onMounted(loadExams)
 
 .start-dialog__class {
   margin: 0;
-  color: #414753;
+  color: var(--color-slate-600);
   font-size: var(--font-size-base);
 }
 
 .start-dialog__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .start-dialog__item {
-  background: #f7f8fa;
+  background: var(--color-bg-app);
   border-radius: var(--radius-lg);
-  padding: 12px;
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
 }
 
 .start-dialog__item span {
   font-size: var(--font-size-sm);
-  color: #6b7280;
+  color: var(--color-slate-500);
 }
 
 .start-dialog__notice {
   margin: 0;
-  padding: 10px 12px;
+  padding: var(--space-2xl) var(--space-3);
   border-radius: var(--radius-lg);
-  background: #fff7e6;
-  color: #9a5b00;
+  background: var(--color-orange-50);
+  color: var(--color-amber-800);
   font-size: var(--font-size-base);
 }
 
 .start-dialog__rules {
   margin: 0;
-  padding-left: 18px;
-  color: #414753;
+  padding-left: var(--space-5xl);
+  color: var(--color-slate-600);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
 }
