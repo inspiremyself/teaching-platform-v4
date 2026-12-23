@@ -12,8 +12,8 @@
         <p>{{ lockdown.fullscreenFailureReason || '强制全屏期间不能作答，返回全屏成功后才会恢复答题区。' }}</p>
         <p>{{ integritySummary }}</p>
         <div class="exam-lockdown-mask__actions">
-          <button class="primary-action" type="button" :disabled="lockdown.fullscreenPending" @click="lockdown.continueExam">返回全屏</button>
-          <button class="secondary-action" type="button" @click="safeLeave">安全离开本页</button>
+          <el-button class="app-custom-button primary-action" :disabled="lockdown.fullscreenPending" @click="lockdown.continueExam" link type="primary">返回全屏</el-button>
+          <el-button class="app-custom-button secondary-action" @click="safeLeave" link type="primary">安全离开本页</el-button>
         </div>
       </div>
     </div>
@@ -36,10 +36,10 @@
               <p>{{ detail.description || '确认时间与规则后即可开始。' }}</p>
             </div>
             <div class="intro-actions">
-              <button class="primary-action" type="button" :loading="false" :disabled="starting || notStarted" @click="doStart">
+              <el-button class="app-custom-button primary-action" :loading="false" :disabled="starting || notStarted" @click="doStart" type="primary">
                 <span class="material-symbols-outlined">play_circle</span>
                 {{ starting ? '正在开始考试' : '开始考试' }}
-              </button>
+              </el-button>
             </div>
           </div>
 
@@ -100,9 +100,9 @@
               <small>{{ limitText }} · 到点自动交卷</small>
             </div>
           </div>
-          <button class="primary-action primary-action--danger" type="button" :disabled="submitting || deadlineReached" @click="confirmSubmit">
+          <el-button class="app-custom-button primary-action primary-action--danger" :disabled="submitting || deadlineReached" @click="confirmSubmit" type="primary">
             交卷
-          </button>
+          </el-button>
         </div>
       </header>
 
@@ -125,9 +125,9 @@
       <div v-if="deadlineSubmitFailed" class="submit-failure-bar">
         <span class="material-symbols-outlined">error</span>
         <p>考试已结束，自动交卷失败，请立即重试或联系教师</p>
-        <button class="primary-action primary-action--danger" type="button" :disabled="submitting" @click="doSubmit({ manual: true })">
+        <el-button class="app-custom-button primary-action primary-action--danger" :disabled="submitting" @click="doSubmit({ manual: true })" type="primary">
           重新交卷
-        </button>
+        </el-button>
       </div>
 
       <div class="taking-grid">
@@ -226,9 +226,9 @@
             </div>
 
             <div class="question-card__footer">
-              <button class="secondary-action" type="button" :disabled="currentIndex === 0" @click="currentIndex -= 1">上一题</button>
+              <el-button class="app-custom-button secondary-action" :disabled="currentIndex === 0" @click="currentIndex -= 1" link type="primary">上一题</el-button>
               <div class="question-card__footer-actions">
-                <button class="secondary-action" type="button" :disabled="currentIndex >= questions.length - 1" @click="currentIndex += 1">下一题</button>
+                <el-button class="app-custom-button secondary-action" :disabled="currentIndex >= questions.length - 1" @click="currentIndex += 1" link type="primary">下一题</el-button>
               </div>
             </div>
           </article>
@@ -236,35 +236,33 @@
 
       </div>
 
-      <button
-        type="button"
-        class="taking-map-fab"
+      <el-button
+        class="app-custom-button taking-map-fab"
         :aria-expanded="takingMapOpen ? 'true' : 'false'"
         @click="takingMapOpen = !takingMapOpen"
       >
         <span class="material-symbols-outlined">grid_view</span>题号导航
-      </button>
+      </el-button>
       <section v-if="takingMapOpen" class="taking-map-drawer" aria-label="题号导航">
         <header class="taking-map-drawer__header">
           <h3 class="question-map-title">题号导航</h3>
           <div class="taking-map-drawer__tools">
             <span>{{ progressPercent }}%</span>
-            <button type="button" class="taking-map-drawer__close" @click="takingMapOpen = false">关闭</button>
+            <el-button class="app-custom-button taking-map-drawer__close" @click="takingMapOpen = false">取消</el-button>
           </div>
           <div class="progress-track">
             <div class="progress-track__fill" :style="{ width: `${progressPercent}%` }"></div><!-- 动态值：按作答进度计算宽度 -->
           </div>
         </header>
         <div class="question-map-grid">
-          <button
+          <el-button
             v-for="(question, index) in questions"
             :key="question.questionId"
-            type="button"
-            :class="['question-map-item', questionMapTone(question.questionId, index), { 'is-current': index === currentIndex }]"
+            :class="['app-custom-button', 'question-map-item', questionMapTone(question.questionId, index), { 'is-current': index === currentIndex }]"
             @click="currentIndex = index; takingMapOpen = false"
           >
             {{ index + 1 }}
-          </button>
+          </el-button>
         </div>
         <div class="map-legend">
           <span><i class="dot dot--done"></i>已作答</span>
@@ -386,29 +384,27 @@
       </div>
 
       <template v-if="resultMode === 'result' && questions.length">
-        <button
-          type="button"
-          class="result-map-fab"
+        <el-button
+          class="app-custom-button result-map-fab"
           :aria-expanded="resultMapOpen ? 'true' : 'false'"
           @click="resultMapOpen = !resultMapOpen"
         >
           <span class="material-symbols-outlined">grid_view</span>对错速览
-        </button>
+        </el-button>
         <section v-if="resultMapOpen" class="result-map-drawer" aria-label="对错速览">
           <header class="result-map-drawer__header">
             <h3 class="question-map-title">对错速览</h3>
-            <button type="button" class="result-map-drawer__close" @click="resultMapOpen = false">关闭</button>
+            <el-button class="app-custom-button result-map-drawer__close" @click="resultMapOpen = false">取消</el-button>
           </header>
           <div class="question-map-grid">
-            <button
+            <el-button
               v-for="(question, index) in questions"
               :key="question.questionId"
-              type="button"
-              :class="['question-map-item', resultMapItemClass(question)]"
+              :class="['app-custom-button', 'question-map-item', resultMapItemClass(question)]"
               @click="scrollToResultQuestion(question.questionId); resultMapOpen = false"
             >
               {{ index + 1 }}
-            </button>
+            </el-button>
           </div>
           <div class="map-legend">
             <span><i class="dot dot--correct"></i>答对</span>
@@ -721,7 +717,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  min-width: 120px;
+  min-width: var(--size-120);
   flex: 1 1 120px;
 }
 .result-summary-strip__label {
@@ -1026,8 +1022,8 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: var(--size-24);
+  height: var(--size-24);
   border-radius: var(--radius-lg);
   background: var(--color-bg-subtle);
   color: var(--color-slate-600);
@@ -1055,7 +1051,7 @@ onUnmounted(() => {
 .progress-track {
   margin-top: var(--space-2xl);
   width: 100%;
-  height: 8px;
+  height: var(--size-8);
   border-radius: var(--radius-pill);
   background: var(--color-border);
   overflow: hidden;
@@ -1118,8 +1114,8 @@ onUnmounted(() => {
 
 .dot {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: var(--size-10);
+  height: var(--size-10);
   border-radius: var(--radius-pill);
   margin-right: var(--space-2);
 }
@@ -1382,7 +1378,7 @@ onUnmounted(() => {
       env(safe-area-inset-bottom, 0px)
   );
   z-index: var(--z-mobile-nav);
-  width: 320px;
+  width: var(--size-320);
   max-height: 60vh;
   overflow-y: auto;
   padding: var(--space-4);
@@ -1467,7 +1463,7 @@ onUnmounted(() => {
   right: var(--space-6);
   bottom: calc(var(--space-7) + var(--space-4) + var(--control-height-lg) + var(--space-2) + var(--control-height-lg) + var(--space-2) + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-mobile-nav);
-  width: 320px;
+  width: var(--size-320);
   max-height: 60vh;
   overflow-y: auto;
   padding: var(--space-4);

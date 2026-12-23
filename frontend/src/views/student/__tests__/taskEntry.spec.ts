@@ -40,7 +40,7 @@ describe('学生端三域进入层级', () => {
     expect(lab).not.toContain('status-card')
     expect(lab).not.toContain('question-focus-strip')
     expect(lab).toContain('workflow-progress')
-    expect(lab).toContain('grid-template-columns: 280px minmax(0, 1fr)')
+    expect(lab).toContain('grid-template-columns: var(--size-280) minmax(0, 1fr)')
 
     const homework = source('../components/HomeworkAnswerPanel.vue')
     expect(homework).not.toContain('detail-card--meta')
@@ -69,7 +69,7 @@ describe('学生端三域进入层级', () => {
   it('三域详情/结果页横铺空间、合并摘要与伸缩抽屉落地', () => {
     const lab = source('../components/LabStepAnswerPanel.vue')
     const labStyles = lab.slice(lab.indexOf('<style scoped>'))
-    expect(labStyles).toContain('grid-template-columns: 280px minmax(0, 1fr)')
+    expect(labStyles).toContain('grid-template-columns: var(--size-280) minmax(0, 1fr)')
     expect(labStyles).toContain('gap: var(--space-4)')
 
     const homework = source('../components/HomeworkAnswerPanel.vue')
@@ -80,7 +80,7 @@ describe('学生端三域进入层级', () => {
     expect(homeworkTemplate).toContain('attachment-entry')
     expect(homeworkTemplate).not.toContain('detail-side-column')
     expect(homeworkTemplate).toContain('detail-workspace--with-nav')
-    expect(homework).toContain('grid-template-columns: 280px minmax(0, 1fr)')
+    expect(homework).toContain('grid-template-columns: var(--size-280) minmax(0, 1fr)')
 
     const exam = source('../components/ExamAnswerPanel.vue')
     const examTemplate = exam.slice(0, exam.indexOf('<script setup'))

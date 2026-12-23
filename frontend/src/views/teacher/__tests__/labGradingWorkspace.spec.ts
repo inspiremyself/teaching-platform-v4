@@ -58,8 +58,8 @@ describe('实验结果三栏工作区', () => {
   });
 
   it('三档布局使用 1024/1280 移动优先规则并移除 900px 联动', () => {
-    expect(workbenchCss).toContain('grid-template-columns: 240px minmax(0, 1fr);');
-    expect(workbenchCss).toContain('grid-template-columns: 240px minmax(0, 1fr) 280px;');
+    expect(workbenchCss).toContain('grid-template-columns: var(--size-240) minmax(0, 1fr);');
+    expect(workbenchCss).toContain('grid-template-columns: var(--size-240) minmax(0, 1fr) var(--size-280);');
     expect(workbenchCss).toContain('@media (min-width: 1024px)');
     expect(workbenchCss).toContain('@media (min-width: 1280px)');
     expect(workbenchCss).not.toContain('@media (min-width: 900px)');

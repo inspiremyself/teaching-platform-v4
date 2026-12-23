@@ -99,37 +99,35 @@
     </template>
 
     <template v-if="!readOnly && questionMetas.length">
-      <button
-        type="button"
-        class="survey-map-fab"
+      <el-button
+        class="app-custom-button survey-map-fab"
         :aria-expanded="mapOpen ? 'true' : 'false'"
         @click="toggleMap"
       >
         <span class="material-symbols-outlined">grid_view</span>题目导航
-      </button>
+      </el-button>
       <section v-if="mapOpen" class="survey-map-drawer" aria-label="题目导航">
         <header class="survey-map-drawer__header">
           <h3 class="question-map-title">题目导航</h3>
           <span>{{ progressPercent }}%</span>
-          <button type="button" class="survey-map-drawer__close" @click="mapOpen = false">关闭</button>
+          <el-button class="app-custom-button survey-map-drawer__close" @click="mapOpen = false">取消</el-button>
           <div class="survey-map-progress"><div class="survey-map-progress__fill" :style="{ width: `${progressPercent}%` }"></div></div>
         </header>
         <div class="survey-map-groups">
           <div v-for="group in surveyMapGroups" :key="group.key" class="survey-map-group">
             <h4 class="survey-map-group__title">{{ group.title }}</h4>
             <div class="survey-map-grid">
-              <button
+              <el-button
                 v-for="item in group.metas"
                 :key="item.meta.globalIndex"
-                type="button"
-                class="survey-map-item"
+                class="app-custom-button survey-map-item"
                 :class="[surveyMapTone(item.meta), { 'is-current': item.meta.globalIndex === currentQuestionIndex }]"
                 :aria-label="`第 ${item.meta.globalIndex} 题`"
                 @click="goToQuestion(item.meta)"
               >
                 <span class="survey-map-item__index">{{ item.meta.globalIndex }}</span>
                 <span class="survey-map-item__type">{{ item.typeLabel }}</span>
-              </button>
+              </el-button>
             </div>
           </div>
         </div>
@@ -441,7 +439,7 @@ onMounted(() => {
   bottom: var(--space-7);
   z-index: var(--z-mobile-nav);
   display: flex;
-  width: min(320px, calc(100vw - var(--space-4) * 2));
+  width: min(var(--size-320), calc(100vw - var(--space-4) * 2));
   max-height: 60vh;
   flex-direction: column;
   gap: var(--space-3);

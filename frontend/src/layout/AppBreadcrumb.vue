@@ -43,7 +43,7 @@ const items = computed(() =>
   width: 100%;
   max-width: var(--app-shell-max-width);
   margin: 0 auto;
-  height: 42px;
+  height: var(--size-42);
   font-size: var(--font-size-lg);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
@@ -88,7 +88,7 @@ const items = computed(() =>
 @media (max-width: 899px) {
   .app-breadcrumb {
     height: auto;
-    min-height: 34px;
+    min-height: var(--size-34);
     flex-wrap: wrap;
     padding: var(--space-1) 0;
     font-size: var(--font-size-sm);

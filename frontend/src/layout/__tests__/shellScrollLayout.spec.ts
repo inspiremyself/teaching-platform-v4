@@ -17,7 +17,7 @@ describe('全端壳层滚动稳定性', () => {
     const htmlRule = ruleOf(globalCss, 'html {');
     expect(htmlRule).toContain('scrollbar-gutter: stable');
     expect(htmlRule).toContain('overflow-y: scroll');
-    expect(globalCss).toContain('::-webkit-scrollbar { width: 6px; height: 6px; }');
+    expect(globalCss).toContain('::-webkit-scrollbar { width: var(--size-6); height: var(--size-6); }');
     expect(globalCss).not.toContain('overflow-x: hidden');
   });
 

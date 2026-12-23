@@ -73,7 +73,7 @@ onMounted(fetchSchool);
 
 <style scoped>
 .school-card {
-  max-width: 520px;
+  max-width: var(--size-520);
   padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);

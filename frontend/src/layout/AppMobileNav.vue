@@ -10,10 +10,10 @@
       <span class="material-symbols-outlined">{{ item.icon }}</span>
       <span>{{ item.label }}</span>
     </router-link>
-    <button type="button" class="mobile-nav__item mobile-nav__item--button" @click="emit('logout')">
+    <el-button class="app-custom-button mobile-nav__item mobile-nav__item--button" @click="emit('logout')">
       <span class="material-symbols-outlined">logout</span>
       <span>退出</span>
-    </button>
+    </el-button>
   </nav>
 </template>
 

@@ -525,8 +525,8 @@ onMounted(() => {
 }
 
 .toolbar-search > .material-symbols-outlined {
-  width: 36px;
-  height: 36px;
+  width: var(--size-36);
+  height: var(--size-36);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -537,7 +537,7 @@ onMounted(() => {
 }
 
 .toolbar-search :deep(.el-input__wrapper) {
-  min-height: 40px;
+  min-height: var(--size-40);
   border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
 }
@@ -550,14 +550,14 @@ onMounted(() => {
 }
 
 .toolbar-filters :deep(.el-select__wrapper) {
-  min-height: 40px;
+  min-height: var(--size-40);
   border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
 }
 
 .toolbar-divider {
-  width: 1px;
-  height: 12px;
+  width: var(--size-1);
+  height: var(--size-12);
   background: var(--color-border-strong);
 }
 
@@ -588,15 +588,15 @@ onMounted(() => {
 
 .materials-list-shell {
   --app-list-columns: var(--list-columns-materials-teacher);
-  min-height: 160px;
+  min-height: var(--size-160);
 }
 
 .material-row__icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--size-44);
+  height: var(--size-44);
   border-radius: var(--radius-xl);
 }
 
@@ -703,8 +703,8 @@ onMounted(() => {
 }
 
 .material-chip__dot {
-  width: 7px;
-  height: 7px;
+  width: var(--size-7);
+  height: var(--size-7);
   border-radius: 50%;
   background: currentColor;
 }
@@ -791,7 +791,7 @@ onMounted(() => {
 
 .materials-dialog__file-input {
   width: 100%;
-  min-height: 42px;
+  min-height: var(--size-42);
   padding: var(--space-2xl) var(--space-3);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);

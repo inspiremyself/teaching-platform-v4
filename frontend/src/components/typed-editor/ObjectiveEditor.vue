@@ -44,14 +44,13 @@
 
           <el-input :model-value="option.content" placeholder="输入选项内容" @update:model-value="updateOptionContent(option.id, $event)" />
 
-          <button
-            type="button"
-            class="question-dialog__option-remove"
+          <el-button
+            class="app-custom-button question-dialog__option-remove"
             :disabled="options.length <= 2"
             @click="$emit('remove-option', option.id)"
           >
             <span class="material-symbols-outlined">delete</span>
-          </button>
+          </el-button>
         </article>
       </div>
     </div>
@@ -146,7 +145,7 @@ const updateOptionContent = (id: string, content: string) => {
 
 .question-dialog__option-card {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr) 44px;
+  grid-template-columns: var(--size-148) minmax(0, 1fr) var(--size-44);
   gap: var(--space-2xl);
   align-items: stretch;
   padding: var(--space-2xl);
@@ -158,7 +157,7 @@ const updateOptionContent = (id: string, content: string) => {
 }
 
 .question-dialog__option-card :deep(.el-input__wrapper) {
-  min-height: 44px;
+  min-height: var(--size-44);
   border-radius: var(--radius-xl);
   box-shadow: 0 0 0 1px var(--color-border-soft) inset;
   background: var(--color-surface);
@@ -169,8 +168,8 @@ const updateOptionContent = (id: string, content: string) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--size-44);
+  height: var(--size-44);
   border: 1px solid var(--color-red-200);
   border-radius: var(--radius-xl);
   background: linear-gradient(180deg, var(--color-rose-50), var(--color-rose-200));

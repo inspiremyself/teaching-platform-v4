@@ -345,7 +345,7 @@ const onAssignmentCreated = async () => {
 }
 
 .teacher-content__class-select {
-  width: 260px;
+  width: var(--size-260);
   margin-bottom: var(--space-4);
 }
 </style>

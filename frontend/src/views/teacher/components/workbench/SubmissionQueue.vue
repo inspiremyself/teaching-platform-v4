@@ -63,11 +63,10 @@ const emptyText = () => (isQuestion() ? '当前实验暂无题项' : '暂无提�
           <span class="app-list-index" role="columnheader">序号</span>
           <span role="columnheader">{{ secondColumnLabel() }}</span>
         </div>
-        <button
+        <el-button
           v-for="(item, index) in items"
           :key="String(item.id)"
-          type="button"
-          class="submission-queue__item app-list-row"
+          class="app-custom-button submission-queue__item app-list-row"
           :class="{ 'is-active': String(item.id) === String(selectedId) }"
           @click="emit('select', item.id)"
         >
@@ -89,7 +88,7 @@ const emptyText = () => (isQuestion() ? '当前实验暂无题项' : '暂无提�
             <span v-if="item.draftFlag" class="submission-queue__draft">有未保存的评分</span>
             <span v-if="item.integrityCount" class="submission-queue__integrity">违规 {{ item.integrityCount }} 次</span>
           </span>
-        </button>
+        </el-button>
         <p v-if="items.length === 0" class="submission-queue__empty">{{ emptyText() }}</p>
       </div>
     </div>
@@ -106,7 +105,7 @@ const emptyText = () => (isQuestion() ? '当前实验暂无题项' : '暂无提�
 .submission-queue__item.app-list-row {
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4xl);
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--size-1);
   border-style: solid;
   border-color: var(--color-border-soft);
   border-radius: 0;

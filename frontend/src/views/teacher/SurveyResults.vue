@@ -112,7 +112,7 @@ onMounted(fetchData);
 }
 
 .survey-results-page__scope-select {
-  width: 140px;
+  width: var(--size-140);
 }
 
 .survey-results-page__scope-hint {

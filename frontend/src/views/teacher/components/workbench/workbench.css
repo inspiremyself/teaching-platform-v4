@@ -125,8 +125,8 @@
 }
 
 .status-pill__dot {
-  width: 6px;
-  height: 6px;
+  width: var(--size-6);
+  height: var(--size-6);
   border-radius: 50%;
   background: currentColor;
 }
@@ -190,7 +190,7 @@
   overflow: auto;
 }
 
-.submission-queue__item {
+.el-button.submission-queue__item {
   display: grid;
   gap: var(--space-xs);
   width: 100%;
@@ -202,7 +202,7 @@
   cursor: pointer;
 }
 
-.submission-queue__item.is-active {
+.el-button.submission-queue__item.is-active {
   border-color: var(--wb-primary);
   background: var(--wb-primary-soft);
 }
@@ -272,7 +272,7 @@
 
 @media (min-width: 1024px) {
   .grading-layout {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: var(--size-240) minmax(0, 1fr);
   }
 
   .grading-layout__summary {
@@ -312,7 +312,7 @@
 
 @media (min-width: 1280px) {
   .grading-layout {
-    grid-template-columns: 240px minmax(0, 1fr) 280px;
+    grid-template-columns: var(--size-240) minmax(0, 1fr) var(--size-280);
   }
 
   .grading-layout__summary {

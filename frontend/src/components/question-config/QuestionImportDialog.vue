@@ -583,7 +583,7 @@ watch(
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  max-height: 180px;
+  max-height: var(--size-180);
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -592,7 +592,7 @@ watch(
 
 .question-import-dialog__result-item {
   display: grid;
-  grid-template-columns: 54px 140px 54px 1fr;
+  grid-template-columns: var(--size-54) var(--size-140) var(--size-54) 1fr;
   gap: var(--space-2);
   align-items: baseline;
   font-size: var(--font-size-sm);

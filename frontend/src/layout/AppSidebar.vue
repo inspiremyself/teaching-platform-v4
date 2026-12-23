@@ -10,15 +10,14 @@
       </div>
     </div>
 
-    <button
-      type="button"
-      class="sidebar-toggle"
+    <el-button
+      class="app-custom-button sidebar-toggle"
       :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
       @click="emit('toggle')"
     >
       <span class="material-symbols-outlined">{{ collapsed ? 'chevron_right' : 'chevron_left' }}</span>
       <span v-if="!collapsed">收起侧栏</span>
-    </button>
+    </el-button>
 
     <nav class="sidebar-nav" :aria-label="sidebarNavLabel">
       <router-link

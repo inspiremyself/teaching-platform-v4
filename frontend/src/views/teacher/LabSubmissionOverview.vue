@@ -18,10 +18,10 @@
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
         <el-table-column prop="studentName" label="学生" min-width="280" fixed sortable="custom">
           <template #default="{ row: student }">
-            <button type="button" class="overview-student-link" @click="goStudentSubmissions(student.studentId, student.studentName, student.studentNo)">
+            <el-button class="app-custom-button overview-student-link" @click="goStudentSubmissions(student.studentId, student.studentName, student.studentNo)">
               <strong class="app-table-title-cell" :title="student.studentName">{{ student.studentName }}</strong>
               <span>{{ student.studentNo }}</span>
-            </button>
+            </el-button>
           </template>
         </el-table-column>
         <el-table-column
@@ -31,7 +31,7 @@
           min-width="160"
         >
           <template #header>
-            <button type="button" class="overview-item-link" @click="goItemWall(item.stepId)">{{ item.title }}</button>
+            <el-button class="app-custom-button overview-item-link" @click="goItemWall(item.stepId)">{{ item.title }}</el-button>
           </template>
           <template #default="{ row: student }">
             <div class="overview-cell">
@@ -248,7 +248,7 @@ onMounted(() => {
 .overview-matrix {
   width: 100%;
   border-collapse: collapse;
-  min-width: 720px;
+  min-width: var(--size-720);
 }
 
 .overview-matrix th,
@@ -264,12 +264,12 @@ onMounted(() => {
   left: 0;
   background: var(--color-bg-app);
   z-index: 1;
-  min-width: 180px;
+  min-width: var(--size-180);
   text-align: left;
 }
 
 .overview-matrix__item-head {
-  min-width: 140px;
+  min-width: var(--size-140);
   background: var(--color-bg-app);
 }
 
@@ -329,12 +329,12 @@ onMounted(() => {
 }
 
 .overview-matrix__status {
-  min-width: 110px;
+  min-width: var(--size-110);
 }
 
 .overview-matrix__action-head,
 .overview-matrix__action {
-  min-width: 150px;
+  min-width: var(--size-150);
   background: var(--color-white-muted);
 }
 
@@ -351,7 +351,7 @@ onMounted(() => {
 
 .overview-matrix__behavior-head,
 .overview-matrix__behavior {
-  min-width: 130px;
+  min-width: var(--size-130);
   background: var(--color-white-muted);
 }
 

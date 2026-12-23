@@ -111,7 +111,7 @@
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-200), 1fr));
   gap: var(--space-4);
 }
 
@@ -287,6 +287,33 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* 卡片 / 导航 / 图标类按钮的 L1 中性载体：重置 EP 默认外观，由页面 scoped 类提供具体样式 */
+.el-button.app-custom-button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: var(--line-height-body);
+  height: auto;
+  min-height: 0;
+  box-shadow: none;
+}
+
+.el-button.app-custom-button:hover,
+.el-button.app-custom-button:focus-visible {
+  background: transparent;
+}
+
+.el-button.app-custom-button.is-link {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 /* 实心主按钮统一轻阴影；link 按钮保持无阴影 */
 .el-button--primary:not(.is-link) { box-shadow: var(--shadow-sm); }
 
@@ -338,7 +365,7 @@
 /* 工具栏筛选控件统一弹性比例：搜索 flex:2 / 下限 240px，下拉 flex:1 / 下限 140px */
 .app-search-field {
   flex: 2 1 240px;
-  min-width: 240px;
+  min-width: var(--size-240);
   width: auto;
   max-width: none;
 }
@@ -347,13 +374,13 @@
 .app-filter-field--md,
 .app-filter-field--wide {
   flex: 1 1 140px;
-  min-width: 140px;
+  min-width: var(--size-140);
   width: auto;
 }
 
 /* 表格内评分输入宽度 */
 .app-score-input {
-  width: 140px;
+  width: var(--size-140);
 }
 
 /* 静态下间距（替代内联 margin-top） */
@@ -461,7 +488,7 @@ h4 {
   flex-direction: column;
   min-height: 100vh;
   font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
-  background-color: #f8fafc;
+  background-color: var(--color-surface-muted);
 }
 
 @media (min-width: 900px) {
@@ -513,8 +540,8 @@ h4 {
     top: 0;
     bottom: 0;
     left: 0;
-    background-color: #f8fafc;
-    border-right: 1px solid #e2e8f0;
+    background-color: var(--color-surface-muted);
+    border-right: 1px solid var(--color-border);
     padding: 1.25rem 0;
     overflow-y: auto;
     z-index: 40;
@@ -540,7 +567,7 @@ h4 {
     justify-content: center;
   }
 
-  .app-layout--sidebar-collapsed .sidebar-toggle {
+  .app-layout--sidebar-collapsed .el-button.sidebar-toggle {
     width: calc(100% - 1rem);
     margin-left: 0.5rem;
     margin-right: 0.5rem;
@@ -625,7 +652,7 @@ h4 {
   text-overflow: ellipsis;
 }
 
-.sidebar-toggle {
+.el-button.sidebar-toggle {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -640,11 +667,11 @@ h4 {
   font-weight: 600;
   cursor: pointer;
 }
-.sidebar-toggle:hover {
+.el-button.sidebar-toggle:hover {
   border-color: var(--primary-border);
   color: var(--primary-color);
 }
-.sidebar-toggle:focus-visible {
+.el-button.sidebar-toggle:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
@@ -663,7 +690,7 @@ h4 {
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
   min-height: 3.75rem;
-  color: #475569;
+  color: var(--color-text-secondary);
   text-decoration: none;
   font-size: var(--font-size-xl);
   font-weight: 500;
@@ -671,11 +698,11 @@ h4 {
   transition: all 0.2s;
 }
 .nav-item:hover {
-  background-color: #f1f5f9;
+  background-color: var(--color-bg-subtle);
   transform: translateX(4px);
 }
 .nav-item .material-symbols-outlined {
-  color: #94a3b8;
+  color: var(--color-text-placeholder);
   font-size: var(--font-size-xl);
   transition: color 0.2s;
 }
@@ -833,12 +860,12 @@ h4 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.25rem;
   padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0));
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-border);
   background: rgba(248, 250, 252, 0.96);
   backdrop-filter: blur(12px);
 }
 
-.mobile-nav__item {
+:is(a, .el-button).mobile-nav__item {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -846,7 +873,7 @@ h4 {
   gap: 0.2rem;
   min-height: 3.5rem;
   border-radius: 0.9rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-decoration: none;
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -861,7 +888,7 @@ h4 {
   color: var(--primary-color);
 }
 
-.mobile-nav__item--button {
+.el-button.mobile-nav__item--button {
   border: 0;
   padding: 0;
   background: transparent;

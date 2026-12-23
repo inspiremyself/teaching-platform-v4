@@ -63,16 +63,15 @@
           <div class="question-console__quick-tags">
             <span class="question-console__field-label">快捷视图</span>
             <div class="question-console__quick-tag-list">
-              <button
+              <el-button
                 v-for="view in quickViews"
                 :key="view.key"
-                type="button"
-                class="question-console__quick-tag"
+                class="app-custom-button question-console__quick-tag"
                 :class="{ 'is-active': activeQuickView === view.key }"
                 @click="applyQuickView(view.key)"
               >
                 {{ view.label }}
-              </button>
+              </el-button>
             </div>
           </div>
         </div>
@@ -678,7 +677,7 @@ onMounted(() => {
 
 .question-console__subtitle {
   margin: var(--space-2) 0 0;
-  max-width: 720px;
+  max-width: var(--size-720);
   color: var(--color-text-secondary);
   font-size: var(--font-size-md);
   line-height: var(--line-height-body);
@@ -698,7 +697,7 @@ onMounted(() => {
 
 .question-console__config-subtitle {
   margin: var(--space-2) 0 0;
-  max-width: 760px;
+  max-width: var(--size-760);
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
@@ -770,7 +769,7 @@ onMounted(() => {
 }
 
 .question-console__quick-tag {
-  min-height: 40px;
+  min-height: var(--size-40);
   padding: 0 var(--space-4xl);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
@@ -826,7 +825,7 @@ onMounted(() => {
 .question-row__metric-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  min-height: var(--size-24);
   padding: 0 var(--space-xl);
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);

@@ -32,11 +32,11 @@
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="indexWithPage(p.page.value, p.pageSize.value)" />
         <el-table-column prop="stepNo" label="题项" min-width="280" fixed sortable="custom">
           <template #default="scope">
-            <button type="button" class="blank-batch-question-link" @click="goDetail(scope.row.id)">
+            <el-button class="app-custom-button blank-batch-question-link" @click="goDetail(scope.row.id)">
               <span>第{{ scope.row.stepNo }}题 · {{ questionTypeLabel(scope.row.questionType) }}</span>
               <strong class="app-table-title-cell" :title="scope.row.title">{{ scope.row.title }}</strong>
               <small>{{ scope.row.content || '暂无题项说明' }}</small>
-            </button>
+            </el-button>
           </template>
         </el-table-column>
         <el-table-column label="分值" width="90">
@@ -311,7 +311,7 @@ initialize();
 }
 
 .blank-batch-chip {
-  min-height: 28px;
+  min-height: var(--size-28);
   padding: 0 var(--space-3);
   background: var(--color-bg-app);
   color: var(--color-text-secondary);
@@ -362,7 +362,7 @@ initialize();
 }
 
 .blank-batch-answer-chip {
-  min-height: 24px;
+  min-height: var(--size-24);
   padding: 0 var(--space-2);
   background: var(--color-success-soft);
   color: var(--color-green-800);

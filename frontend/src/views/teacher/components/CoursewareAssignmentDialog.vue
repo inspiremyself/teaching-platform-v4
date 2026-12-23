@@ -239,11 +239,11 @@ watch(
 }
 
 .assignment-dialog__class-name {
-  min-width: 120px;
+  min-width: var(--size-120);
 }
 
 .assignment-dialog__student-input {
-  width: 260px;
+  width: var(--size-260);
 }
 
 .assignment-dialog__sections {

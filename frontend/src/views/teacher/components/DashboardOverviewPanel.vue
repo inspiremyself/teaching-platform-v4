@@ -135,7 +135,7 @@
                     <p class="task-item__title app-table-title-cell" :title="localizedTaskTitle(task.title)">{{ localizedTaskTitle(task.title) }}</p>
                     <div class="task-item__meta-row">
                       <span>{{ localizedActorText(task.actor) }}</span>
-                      <button type="button" class="task-item__link" @click="router.push(task.route)">处理</button>
+                      <el-button class="app-custom-button task-item__link" @click="router.push(task.route)">处理</el-button>
                     </div>
                   </div>
                 </div>
@@ -197,7 +197,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 
 .dashboard-grid--refactored {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.95fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(var(--size-340), 0.95fr);
   gap: var(--space-4xl);
 }
 
@@ -237,8 +237,8 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--size-36);
+  height: var(--size-36);
   border-radius: var(--radius-lg);
   background: var(--color-border);
   color: var(--color-brand-teacher);
@@ -317,7 +317,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  min-width: 82px;
+  min-width: var(--size-82);
   padding: var(--space-xl) var(--space-3xl);
   border-radius: var(--radius-xl);
   background: var(--color-bg-app);
@@ -436,7 +436,7 @@ const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, su
 }
 
 .task-item__badge {
-  width: 10px;
+  width: var(--size-10);
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--color-danger), var(--color-orange-500));
   flex-shrink: 0;

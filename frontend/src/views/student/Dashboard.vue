@@ -35,7 +35,7 @@
               </div>
             </div>
             <div v-if="upcomingTasks.length" class="task-stack">
-              <button v-for="task in upcomingTasks" :key="`${task.type}-${task.title}`" type="button" class="student-task-card" @click="router.push(task.route)">
+              <el-button v-for="task in upcomingTasks" :key="`${task.type}-${task.title}`" class="app-custom-button student-task-card" @click="router.push(task.route)">
                 <div class="student-task-card__icon">
                   <span class="material-symbols-outlined">task_alt</span>
                 </div>
@@ -44,7 +44,7 @@
                   <p>{{ localizedTaskType(task.type) }} · {{ formatShortDateTime(task.dueAt, { fallback: '时间待定' }) }}</p>
                 </div>
                 <span class="material-symbols-outlined student-task-card__arrow">arrow_forward_ios</span>
-              </button>
+              </el-button>
             </div>
             <AppEmptyState v-else :description="emptyDescription('noTodo')" />
           </section>
@@ -232,8 +232,8 @@ onMounted(loadDashboard);
 }
 
 .student-task-card__icon {
-  width: 48px;
-  height: 48px;
+  width: var(--size-48);
+  height: var(--size-48);
   border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
@@ -268,8 +268,8 @@ onMounted(loadDashboard);
 }
 
 .feedback-item__dot {
-  width: 12px;
-  height: 12px;
+  width: var(--size-12);
+  height: var(--size-12);
   border-radius: var(--radius-pill);
   margin-top: var(--space-2);
   background: var(--color-blue-700);

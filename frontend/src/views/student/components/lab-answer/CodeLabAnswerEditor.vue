@@ -101,6 +101,6 @@ const updateLanguage = (value: string) => {
 }
 
 .code-lab-answer-editor__select {
-  width: 180px;
+  width: var(--size-180);
 }
 </style>

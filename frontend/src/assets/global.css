@@ -143,7 +143,7 @@ h1, h2, h3, h4, h5, h6 {
   --el-dialog-padding-primary: var(--space-6);
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 64px);
+  max-height: calc(100vh - var(--size-64));
   padding: 0;
   overflow: hidden;
 }
@@ -216,7 +216,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 768px) {
   .el-dialog {
-    max-height: calc(100vh - 32px);
+    max-height: calc(100vh - var(--size-32));
   }
 
   .el-dialog .el-dialog__header,
@@ -316,8 +316,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .workbench-meta__item--accent {
-  background: #ecfeff;
-  border-color: #99f6e4;
+  background: var(--color-teal-50);
+  border-color: var(--color-teal-200);
   color: var(--color-brand-teacher);
 }
 
@@ -396,7 +396,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .workbench-toolbar__search {
   flex: 0 0 260px;
-  width: 260px;
+  width: var(--size-260);
   min-width: 0;
   box-sizing: border-box;
   display: flex;
@@ -418,7 +418,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .workbench-search {
   flex: 1;
-  min-width: 260px;
+  min-width: var(--size-260);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -447,7 +447,7 @@ h1, h2, h3, h4, h5, h6 {
   flex: 1 1 140px;
   flex-direction: column;
   gap: var(--space-md);
-  min-width: 140px;
+  min-width: var(--size-140);
 }
 
 .workbench-filter .el-select {
@@ -591,7 +591,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .catalog-item {
-    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-columns: var(--size-40) minmax(0, 1fr);
   }
 
   .lab-info-grid {
@@ -623,7 +623,7 @@ h1, h2, h3, h4, h5, h6 {
 .section-title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  color: #1E293B;
+  color: var(--color-slate-800);
 }
 
 /* ===== 通用 KPI 卡片 ===== */
@@ -652,8 +652,8 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
+  width: var(--size-52);
+  height: var(--size-52);
   border-radius: var(--radius-lg);
   background: rgba(255,255,255,0.2);
   flex-shrink: 0;
@@ -694,7 +694,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ===== 全局滚动条美化 ===== */
-::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar { width: var(--size-6); height: var(--size-6); }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: var(--radius-sm); }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-text-placeholder); }

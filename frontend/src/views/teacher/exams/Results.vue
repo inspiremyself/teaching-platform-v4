@@ -216,34 +216,31 @@
             title="仅用于历史异常记录，确认后不可修改"
             class="grading-readonly-alert"
           />
-          <button
+          <el-button
             v-if="canFinalizeObjective"
-            class="action-panel__primary"
-            type="button"
+            class="app-custom-button action-panel__primary"
             :disabled="submitting"
             @click="submitGrade"
-          >
+            type="primary">
             <span class="material-symbols-outlined">check_circle</span>
             确认客观题评分并结案
-          </button>
-          <button
+          </el-button>
+          <el-button
             v-else-if="detail?.status !== EXAM_SUBMISSION_STATUS.IN_PROGRESS && !isPureObjective"
-            class="action-panel__primary"
-            type="button"
+            class="app-custom-button action-panel__primary"
             :disabled="!canSaveGrade"
             @click="submitGrade"
-          >
+            type="primary">
             <span class="material-symbols-outlined">save</span>
             保存评分
-          </button>
-          <button
-            type="button"
-            :class="detail?.status === SUBMISSION_STATUS.GRADED ? 'action-panel__primary' : 'action-panel__secondary'"
+          </el-button>
+          <el-button
+            :class="['app-custom-button', detail?.status === SUBMISSION_STATUS.GRADED ? 'action-panel__primary' : 'action-panel__secondary']"
             :disabled="!nextSubmission"
             @click="workspace.selectSubmission(nextSubmission!.submissionId)"
-          >
+            link type="primary">
             切换到下一份
-          </button>
+          </el-button>
           <div class="action-panel__meta">
             <div class="action-panel__tip">
               <span class="material-symbols-outlined">tips_and_updates</span>
@@ -859,8 +856,8 @@ onMounted(fetchData)
 }
 
 .queue-avatar {
-  width: 44px;
-  height: 44px;
+  width: var(--size-44);
+  height: var(--size-44);
   border-radius: var(--radius-xl);
   background: linear-gradient(135deg, var(--color-brand-teacher), var(--color-brand-teacher-accent));
   color: var(--color-text-inverse);
@@ -936,8 +933,8 @@ onMounted(fetchData)
 }
 
 .question-badge {
-  min-width: 34px;
-  height: 34px;
+  min-width: var(--size-34);
+  height: var(--size-34);
   border-radius: var(--radius-lg);
   background: var(--color-brand-teacher);
   color: var(--color-text-inverse);
@@ -1038,7 +1035,7 @@ onMounted(fetchData)
 
 .manual-grade-box__row {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-columns: var(--size-180) minmax(0, 1fr);
   gap: var(--space-4xl);
 }
 
@@ -1128,7 +1125,7 @@ onMounted(fetchData)
 .completion-bar {
   margin-top: var(--space-2xl);
   width: 100%;
-  height: 10px;
+  height: var(--size-10);
   border-radius: var(--radius-pill);
   background: var(--color-border);
   overflow: hidden;

@@ -157,9 +157,9 @@
               <div class="quick-comment-block">
                 <p>快捷评语</p>
                 <div class="quick-comment-block__chips">
-                  <button type="button" class="quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('论述详尽，结构较完整。')">论述详尽</button>
-                  <button type="button" class="quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('逻辑清晰，可继续加强细节论证。')">逻辑清晰</button>
-                  <button type="button" class="quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('建议补充格式规范与关键步骤说明。')">需加强格式</button>
+                  <el-button class="app-custom-button quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('论述详尽，结构较完整。')">论述详尽</el-button>
+                  <el-button class="app-custom-button quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('逻辑清晰，可继续加强细节论证。')">逻辑清晰</el-button>
+                  <el-button class="app-custom-button quick-comment-chip" :disabled="!canEditOverall" @click="appendQuickComment('建议补充格式规范与关键步骤说明。')">需加强格式</el-button>
                 </div>
               </div>
             </div>
@@ -612,7 +612,7 @@ onMounted(fetchData);
 
 .submissions-hero__heading p {
   margin: var(--space-2xl) 0 0;
-  max-width: 760px;
+  max-width: var(--size-760);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-body);
   color: rgba(219, 234, 254, 0.86);
@@ -646,8 +646,8 @@ onMounted(fetchData);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 54px;
-  height: 54px;
+  width: var(--size-54);
+  height: var(--size-54);
   border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.18);
   color: var(--color-text-inverse);
@@ -729,7 +729,7 @@ onMounted(fetchData);
   gap: var(--space-3);
   flex: 1;
   padding: 0 var(--space-4);
-  min-height: 52px;
+  min-height: var(--size-52);
   border-radius: var(--radius-xl);
   background: var(--color-bg-app);
   border: 1px solid var(--color-border);
@@ -746,7 +746,7 @@ onMounted(fetchData);
 }
 
 .toolbar-filters :deep(.el-select) {
-  width: 180px;
+  width: var(--size-180);
 }
 
 .toolbar-card__meta {
@@ -758,14 +758,14 @@ onMounted(fetchData);
 }
 
 .toolbar-divider {
-  width: 1px;
-  height: 14px;
+  width: var(--size-1);
+  height: var(--size-14);
   background: var(--color-border-strong);
 }
 
 .submissions-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(340px, 0.9fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(var(--size-340), 0.9fr);
   gap: var(--space-5);
 }
 
@@ -828,8 +828,8 @@ onMounted(fetchData);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--size-44);
+  height: var(--size-44);
   border-radius: var(--radius-xl);
   background: var(--el-color-primary-light-9);
   color: var(--color-info);
@@ -967,7 +967,7 @@ onMounted(fetchData);
 
 .grade-dialog {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.9fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(var(--size-280), 0.9fr);
   gap: var(--space-5);
 }
 

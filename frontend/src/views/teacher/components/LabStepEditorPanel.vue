@@ -50,11 +50,10 @@
                   <span role="columnheader">步骤</span>
                   <span role="columnheader">操作</span>
                 </div>
-                <button
+                <el-button
                   v-for="(row, index) in p.rows.value"
                   :key="row.id"
-                  type="button"
-                  class="lab-steps-console__step-card app-list-row"
+                  class="app-custom-button lab-steps-console__step-card app-list-row"
                   :class="{ 'is-active': row.id === activeExistingStepId, 'is-ready': isStepConfigured(row) }"
                   @click="selectStep(row.id)"
                 >
@@ -71,31 +70,29 @@
                     </span>
                   </div>
                   <div class="lab-steps-console__step-actions app-action-cell">
-                    <button
-                      type="button"
-                      class="lab-steps-console__inline-copy"
+                    <el-button
+                      class="app-custom-button lab-steps-console__inline-copy"
                       title="复制到题库"
                       @click.stop="openCopyDialog(row)"
                     >
                       <span class="material-symbols-outlined">bookmark_add</span>
                       <span>复制到题库</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="lab-steps-console__inline-delete"
+                    </el-button>
+                    <el-button
+                      class="app-custom-button lab-steps-console__inline-delete"
                       title="删除题项"
                       @click.stop="remove(row.id)"
                     >
                       <span class="material-symbols-outlined">delete</span>
-                    </button>
+                    </el-button>
                   </div>
-                </button>
+                </el-button>
               </div>
 
-              <button type="button" class="lab-steps-console__add-step" @click="openCreatePanel">
+              <el-button class="app-custom-button lab-steps-console__add-step" @click="openCreatePanel">
                 <span class="material-symbols-outlined">add_circle</span>
                 <span>新增实验题项</span>
-              </button>
+              </el-button>
             </div>
             <AppListPagination
               :page="p.page.value"
@@ -462,7 +459,7 @@ const onSortByChange = (value: unknown) => {
 
 .lab-steps-console__header-side {
   align-items: flex-end;
-  min-width: 320px;
+  min-width: var(--size-320);
 }
 
 .lab-steps-console__section-kicker {
@@ -476,7 +473,7 @@ const onSortByChange = (value: unknown) => {
 
 .lab-steps-console__subtitle {
   margin: var(--space-2) 0 0;
-  max-width: 780px;
+  max-width: var(--size-780);
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   line-height: var(--line-height-body);
@@ -500,7 +497,7 @@ const onSortByChange = (value: unknown) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 30px;
+  min-height: var(--size-30);
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
@@ -533,7 +530,7 @@ const onSortByChange = (value: unknown) => {
   min-height: 0;
   height: 100%;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 320px;
+  grid-template-columns: var(--size-300) minmax(0, 1fr) var(--size-320);
   gap: var(--space-4);
   overflow: visible;
 }
@@ -675,7 +672,7 @@ const onSortByChange = (value: unknown) => {
   display: inline-flex;
   align-items: center;
   margin-top: var(--space-1);
-  min-height: 26px;
+  min-height: var(--size-26);
   padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   background: var(--color-warning-soft);
@@ -693,8 +690,8 @@ const onSortByChange = (value: unknown) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: var(--size-30);
+  height: var(--size-30);
   border: none;
   border-radius: var(--radius-lg);
   background: var(--color-bg-app);
@@ -796,7 +793,7 @@ const onSortByChange = (value: unknown) => {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 30px;
+  min-height: var(--size-30);
   padding: 0 var(--space-2xl);
   border: 1px solid var(--color-teal-100);
   border-radius: var(--radius-lg);
@@ -892,7 +889,7 @@ const onSortByChange = (value: unknown) => {
 }
 
 .question-dialog__grid--step-base {
-  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-columns: var(--size-180) minmax(0, 1fr);
 }
 
 .question-dialog__grid--rail {
@@ -952,7 +949,7 @@ const onSortByChange = (value: unknown) => {
 
 .lab-step-copy-dialog__list > div {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: var(--size-72) minmax(0, 1fr);
   gap: var(--space-3);
   padding-bottom: var(--space-2xl);
   border-bottom: 1px dashed var(--color-border);
@@ -1012,7 +1009,7 @@ const onSortByChange = (value: unknown) => {
 
 @media (max-width: 1280px) {
   .lab-steps-console__workspace {
-    grid-template-columns: 260px minmax(0, 1fr) 280px;
+    grid-template-columns: var(--size-260) minmax(0, 1fr) var(--size-280);
   }
 
   .app-list-head,
@@ -1029,7 +1026,7 @@ const onSortByChange = (value: unknown) => {
 
 @media (max-width: 768px) {
   .lab-steps-console__workspace {
-    grid-template-columns: 180px minmax(0, 1fr);
+    grid-template-columns: var(--size-180) minmax(0, 1fr);
     gap: var(--space-3);
   }
 

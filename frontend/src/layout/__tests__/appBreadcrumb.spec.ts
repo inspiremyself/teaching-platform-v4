@@ -128,7 +128,7 @@ describe('AppBreadcrumb.vue', () => {
     // 紧凑常显：不再对 .app-breadcrumb 使用 display: none
     expect(source).not.toContain('display: none')
     // 紧凑标记
-    expect(source).toContain('min-height: 34px')
+    expect(source).toContain('min-height: var(--size-34)')
     expect(source).toContain('flex-wrap: wrap')
   })
 })

@@ -686,7 +686,7 @@ fetchData();
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  min-height: 104px;
+  min-height: var(--size-104);
 }
 .summary-tile--primary {
   border: none;
@@ -705,7 +705,7 @@ fetchData();
 }
 .detail-layout {
   display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
+  grid-template-columns: var(--size-276) minmax(0, 1fr);
   gap: var(--space-4xl);
   align-items: start;
 }
@@ -837,7 +837,7 @@ fetchData();
 }
 .grading-form {
   display: grid;
-  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  grid-template-columns: minmax(var(--size-160), var(--size-220)) minmax(0, 1fr);
   gap: var(--space-3);
 }
 .grading-form :deep(.el-form-item) {
@@ -847,7 +847,7 @@ fetchData();
   min-width: 0;
 }
 .grading-form__item--score {
-  max-width: 220px;
+  max-width: var(--size-220);
 }
 .final-card {
   padding: var(--space-4);

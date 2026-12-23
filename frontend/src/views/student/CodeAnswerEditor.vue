@@ -228,8 +228,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 }
 
 .code-editor-shell__traffic i {
-  width: 10px;
-  height: 10px;
+  width: var(--size-10);
+  height: var(--size-10);
   display: block;
   border-radius: var(--radius-pill);
 }
@@ -299,7 +299,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 .code-editor-shell__body {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: var(--size-52) minmax(0, 1fr);
 }
 
 .code-editor-shell__gutter {
@@ -336,7 +336,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 .code-editor-shell__textarea {
   width: 100%;
-  min-height: 320px;
+  min-height: var(--size-320);
   padding: var(--space-4);
   border: none;
   resize: vertical;
@@ -392,7 +392,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 
   .code-editor-shell__body {
-    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-columns: var(--size-42) minmax(0, 1fr);
   }
 
   .code-editor-shell__line-numbers {

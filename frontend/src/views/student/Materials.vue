@@ -209,7 +209,7 @@ onMounted(fetchData);
 
 .student-materials-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.55fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(var(--size-260), 0.55fr);
   gap: var(--space-5xl);
   padding: var(--space-9xl) var(--space-7);
   border-radius: var(--radius-xl);
@@ -246,7 +246,7 @@ onMounted(fetchData);
 
 .student-materials-hero p {
   margin: var(--space-3) 0 0;
-  max-width: 760px;
+  max-width: var(--size-760);
   font-size: var(--font-size-lg);
 }
 
@@ -304,8 +304,8 @@ onMounted(fetchData);
 .student-materials-hero__panel-icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: var(--size-48);
+  height: var(--size-48);
   flex-shrink: 0;
   border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.16);
@@ -332,8 +332,8 @@ onMounted(fetchData);
 .material-row-card__icon {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: var(--size-50);
+  height: var(--size-50);
   border-radius: var(--radius-xl);
   flex-shrink: 0;
 }
@@ -373,8 +373,8 @@ onMounted(fetchData);
 .materials-summary-card__icon {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: var(--size-50);
+  height: var(--size-50);
   border-radius: var(--radius-xl);
   background: rgba(15, 118, 110, 0.14);
   color: var(--color-brand-teacher);

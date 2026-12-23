@@ -351,7 +351,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .homeworks-hero__heading p {
-  max-width: 720px;
+  max-width: var(--size-720);
   margin: var(--space-2xl) 0 0;
   font-size: var(--font-size-lg);
   line-height: var(--line-height-body);
@@ -417,8 +417,8 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 54px;
-  height: 54px;
+  width: var(--size-54);
+  height: var(--size-54);
   border-radius: var(--radius-xl);
   background: rgba(255, 255, 255, 0.18);
   color: var(--color-text-inverse);
@@ -519,7 +519,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .homework-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
+  grid-template-columns: minmax(0, 1fr) var(--size-200);
   gap: var(--space-4);
   padding: var(--space-6);
   border-radius: var(--radius-xl);
@@ -673,7 +673,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .homework-dialog__group-desc {
   margin: 0;
-  max-width: 560px;
+  max-width: var(--size-560);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-body);

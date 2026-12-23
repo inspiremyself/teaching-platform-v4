@@ -261,7 +261,7 @@ onMounted(loadExams)
 .student-exams-page p {
   margin: var(--space-md) 0 0;
   color: var(--color-slate-600);
-  max-width: 760px;
+  max-width: var(--size-760);
 }
 
 .exam-card__head {

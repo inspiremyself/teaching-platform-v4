@@ -177,7 +177,7 @@ onMounted(fetchData);
 
 .student-homeworks-hero p {
   margin: var(--space-2xl) 0 0;
-  max-width: 720px;
+  max-width: var(--size-720);
   color: var(--color-text-secondary);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-body);
@@ -188,7 +188,7 @@ onMounted(fetchData);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 150px;
+  min-width: var(--size-150);
   padding: var(--space-5xl);
   border-radius: var(--radius-xl);
   background: var(--color-text-primary);
@@ -234,8 +234,8 @@ onMounted(fetchData);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 54px;
-  height: 54px;
+  width: var(--size-54);
+  height: var(--size-54);
   border-radius: var(--radius-xl);
   background: rgba(37, 99, 235, 0.12);
   color: var(--color-brand-student-border);
@@ -391,7 +391,7 @@ onMounted(fetchData);
 .student-homeworks-header__summary {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  min-height: var(--size-24);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--color-bg-app);

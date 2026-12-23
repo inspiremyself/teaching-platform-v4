@@ -420,7 +420,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 .console-title-row p {
   margin: var(--space-2xl) 0 0;
   color: var(--color-text-muted);
-  max-width: 720px;
+  max-width: var(--size-720);
 }
 
 .console-actions {
@@ -469,8 +469,8 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .context-strip__badge {
-  width: 56px;
-  height: 56px;
+  width: var(--size-56);
+  height: var(--size-56);
   border-radius: var(--radius-xl);
   background: linear-gradient(135deg, var(--color-brand-teacher), var(--color-brand-teacher-accent));
   color: var(--color-text-inverse);
@@ -507,7 +507,7 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .mini-stat {
-  min-width: 120px;
+  min-width: var(--size-120);
   border-radius: var(--radius-xl);
   padding: var(--space-4xl) var(--space-4);
   background: rgba(255, 255, 255, 0.76);
@@ -584,8 +584,8 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .toolbar-card__dot {
-  width: 6px;
-  height: 6px;
+  width: var(--size-6);
+  height: var(--size-6);
   border-radius: var(--radius-pill);
   background: var(--color-brand-teacher-accent);
 }
@@ -628,8 +628,8 @@ const progressText = (row: { status: string; submissionCount: number | null }): 
 }
 
 .exam-cell__icon {
-  width: 50px;
-  height: 50px;
+  width: var(--size-50);
+  height: var(--size-50);
   border-radius: var(--radius-xl);
   display: flex;
   align-items: center;

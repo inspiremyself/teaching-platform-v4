@@ -99,11 +99,10 @@
               <div class="progress-track"><span class="progress-fill" :style="{ width: `${progressPercent}%` }"></span></div><!-- 动态值：按分步作答进度计算宽度 -->
             </div>
             <div class="workflow-list">
-              <button
+              <el-button
                 v-for="(item, index) in labItems"
                 :key="item.id"
-                type="button"
-                class="workflow-item"
+                class="app-custom-button workflow-item"
                 :class="{
                   'workflow-item--active': index === currentIndex,
                   'workflow-item--done': hasSavedAnswer(item),
@@ -122,7 +121,7 @@
                     </template>
                   </small>
                 </div>
-              </button>
+              </el-button>
             </div>
           </article>
         </aside>
@@ -313,7 +312,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .header-meta-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
+  min-height: var(--size-30);
   padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   border: 1px solid rgba(148, 163, 184, 0.22);
@@ -418,7 +417,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 }
 .steps-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: var(--size-280) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: stretch;
   flex: 1;
@@ -485,7 +484,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
   font-weight: 600;
 }
 .progress-track {
-  height: 6px;
+  height: var(--size-6);
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--color-border);
@@ -600,7 +599,7 @@ const { QuestionAnswerShell, ChoiceAnswerEditor, FillBlankInlineEditor, TextAnsw
 .focus-state-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
+  min-height: var(--size-28);
   padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   background: var(--color-brand-student-soft);

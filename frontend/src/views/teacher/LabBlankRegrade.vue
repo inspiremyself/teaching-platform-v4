@@ -402,7 +402,7 @@ initialize();
 
 .blank-regrade-layout {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-columns: var(--size-320) minmax(0, 1fr);
   gap: var(--space-4xl);
   align-items: start;
 }
@@ -433,7 +433,7 @@ initialize();
 .blank-regrade-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
+  min-height: var(--size-28);
   padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   background: var(--color-brand-teacher-soft);
@@ -489,8 +489,8 @@ initialize();
 }
 
 .blank-regrade-item-card__badge {
-  width: 38px;
-  height: 38px;
+  width: var(--size-38);
+  height: var(--size-38);
   display: grid;
   place-items: center;
   border-radius: var(--radius-lg);
@@ -547,7 +547,7 @@ initialize();
 }
 
 .blank-regrade-current-item__accepted {
-  min-width: 240px;
+  min-width: var(--size-240);
 }
 
 .blank-regrade-accepted-list {
@@ -560,7 +560,7 @@ initialize();
 .blank-regrade-answer-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  min-height: var(--size-24);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--color-success-soft);

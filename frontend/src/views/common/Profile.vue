@@ -343,7 +343,7 @@ const changePassword = async () => {
 
 .profile-summary-panel {
   display: grid;
-  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  grid-template-columns: minmax(var(--size-240), var(--size-320)) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: stretch;
 }
@@ -355,7 +355,7 @@ const changePassword = async () => {
   justify-content: center;
   gap: var(--space-4xl);
   padding: var(--space-5xl) var(--space-5);
-  min-height: 148px;
+  min-height: var(--size-148);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
   background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-blue-50) 100%);
@@ -369,8 +369,8 @@ const changePassword = async () => {
 
 .profile-avatar,
 .sidebar-avatar {
-  width: 52px;
-  height: 52px;
+  width: var(--size-52);
+  height: var(--size-52);
   border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
@@ -435,7 +435,7 @@ const changePassword = async () => {
 
 .profile-grid {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: var(--size-280) minmax(0, 1fr);
   gap: var(--space-5);
 }
 
@@ -498,7 +498,7 @@ const changePassword = async () => {
 
 .profile-sidebar-progress__track {
   flex: 1;
-  height: 8px;
+  height: var(--size-8);
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--color-border-soft);
@@ -624,7 +624,7 @@ const changePassword = async () => {
 }
 
 .security-form {
-  max-width: 560px;
+  max-width: var(--size-560);
 }
 
 .password-strength {
@@ -635,7 +635,7 @@ const changePassword = async () => {
 
 .strength-bar {
   flex: 1;
-  height: 6px;
+  height: var(--size-6);
   border-radius: var(--radius-pill);
   background: var(--color-border);
 }

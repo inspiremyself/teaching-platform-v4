@@ -425,7 +425,7 @@ watch(
   display: inline-flex;
   align-items: center;
   gap: var(--space-md);
-  min-height: 28px;
+  min-height: var(--size-28);
   padding: 0 var(--space-2xl);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);

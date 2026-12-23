@@ -49,48 +49,43 @@
           </label>
 
           <div class="question-config-list__actions">
-            <button
-              type="button"
-              class="question-config-list__icon-button"
+            <el-button
+              class="app-custom-button question-config-list__icon-button"
               :disabled="busy || reorderLocked || index === 0"
               @click="moveItem(index, -1)"
             >
               <span class="material-symbols-outlined">arrow_upward</span>
-            </button>
-            <button
-              type="button"
-              class="question-config-list__icon-button"
+            </el-button>
+            <el-button
+              class="app-custom-button question-config-list__icon-button"
               :disabled="busy || reorderLocked || index === items.length - 1"
               @click="moveItem(index, 1)"
             >
               <span class="material-symbols-outlined">arrow_downward</span>
-            </button>
-            <button
+            </el-button>
+            <el-button
               v-if="copyable && item.sourceType !== 'BANK'"
-              type="button"
-              class="question-config-list__icon-button"
+              class="app-custom-button question-config-list__icon-button"
               title="复制到题库"
               :disabled="busy"
               @click="$emit('copyToBank', item)"
             >
               <span class="material-symbols-outlined">bookmark_add</span>
-            </button>
-            <button
-              type="button"
-              class="question-config-list__icon-button"
+            </el-button>
+            <el-button
+              class="app-custom-button question-config-list__icon-button"
               :disabled="busy || contentLocked"
               @click="$emit('edit', item)"
             >
               <span class="material-symbols-outlined">edit</span>
-            </button>
-            <button
-              type="button"
-              class="question-config-list__icon-button question-config-list__icon-button--danger"
+            </el-button>
+            <el-button
+              class="app-custom-button question-config-list__icon-button question-config-list__icon-button--danger"
               :disabled="busy || contentLocked"
               @click="$emit('remove', item.localId)"
-            >
+             link type="danger">
               <span class="material-symbols-outlined">delete</span>
-            </button>
+            </el-button>
           </div>
         </div>
       </article>
@@ -213,7 +208,7 @@ const handleScoreChange = (localId: string, value: number | undefined) => {
 .question-config-list__option {
   display: inline-flex;
   align-items: center;
-  min-height: 26px;
+  min-height: var(--size-26);
   padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);

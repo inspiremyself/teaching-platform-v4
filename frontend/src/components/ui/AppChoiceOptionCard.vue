@@ -1,7 +1,6 @@
 <template>
-  <button
-    type="button"
-    class="app-choice-option-card"
+  <el-button
+    class="app-custom-button app-choice-option-card"
     :class="{
       'is-selected': selected,
       'is-disabled': disabled,
@@ -17,7 +16,7 @@
     <span class="app-choice-option-card__marker">{{ optionKey }}</span>
     <span v-if="!compact" class="app-choice-option-card__label">{{ label }}</span>
     <span v-if="stateText" class="app-choice-option-card__state">{{ stateText }}</span>
-  </button>
+  </el-button>
 </template>
 
 <script setup lang="ts">

@@ -431,7 +431,7 @@ onMounted(async () => {
 }
 
 .answer-pane {
-  min-height: 40px;
+  min-height: var(--size-40);
   padding: var(--space-2xl) var(--space-3);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-lg);
@@ -445,7 +445,7 @@ onMounted(async () => {
 
 .question-card__grade {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
+  grid-template-columns: var(--size-140) minmax(0, 1fr);
   gap: var(--space-2xl);
   margin-top: var(--space-3);
 }

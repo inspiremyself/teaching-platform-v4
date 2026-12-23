@@ -153,13 +153,13 @@ onBeforeUnmount(() => {
 }
 
 .lab-answer-image-gallery__item {
-  width: 120px;
+  width: var(--size-120);
   margin: 0;
 }
 
 .lab-answer-image-gallery__image {
-  width: 120px;
-  height: 120px;
+  width: var(--size-120);
+  height: var(--size-120);
   object-fit: cover;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);

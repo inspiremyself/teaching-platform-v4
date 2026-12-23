@@ -53,7 +53,7 @@ defineProps<{
 .question-answer-shell__chip {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
+  min-height: var(--size-28);
   padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   background: var(--color-border);

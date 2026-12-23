@@ -263,7 +263,7 @@ describe('学生端列表页四段式 UI 一致性', () => {
     expect(scoresPanel()).toContain('class="group-section"')
     expect(scoresPanel()).not.toContain('class="app-list-head"')
     expect(scoresPanel()).toContain('<AppTableCard')
-    expect(dashboard()).toContain('class="student-task-card"')
+    expect(dashboard()).toContain('class="app-custom-button student-task-card"')
     expect(dashboard()).toContain('<AppTableCard')
     expect(dashboard()).not.toContain('sticky-page-header')
   })

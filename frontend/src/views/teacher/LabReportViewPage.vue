@@ -110,19 +110,19 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 
 <style scoped>
 .lab-report-view {
-  min-height: calc(100vh - 42px);
+  min-height: calc(100vh - var(--size-42));
   background: var(--color-fill-light);
   padding: var(--space-6) var(--space-5) var(--space-10xl);
 }
 
 .lab-report-view :deep(.app-breadcrumb) {
-  max-width: 880px;
+  max-width: var(--size-880);
 }
 
 .lab-report-view .sticky-page-head,
 .lab-report-view .workbench-header,
 .lab-report-sheet {
-  max-width: 880px;
+  max-width: var(--size-880);
   margin: 0 auto;
 }
 
@@ -179,11 +179,11 @@ onUnmounted(() => clearBreadcrumbLabel(route));
   color: var(--color-slate-600);
   line-height: var(--line-height-body);
   font-size: var(--font-size-md);
-  min-height: 24px;
+  min-height: var(--size-24);
 }
 
 .lab-report-block--summary {
-  min-height: 48px;
+  min-height: var(--size-48);
 }
 
 .lab-report-step {
@@ -236,7 +236,7 @@ onUnmounted(() => clearBreadcrumbLabel(route));
 }
 
 .lab-report-answer-pane {
-  min-height: 48px;
+  min-height: var(--size-48);
   padding: var(--space-3) var(--space-4xl);
   border-radius: var(--radius-lg);
   background: var(--color-bg-app);

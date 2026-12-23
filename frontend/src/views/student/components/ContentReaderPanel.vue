@@ -15,18 +15,14 @@
         <div v-for="group in reader.groups.value" :key="group.assignmentGroupId" class="content-reader__group">
           <div class="content-reader__group-title">{{ group.coursewareTitle }}</div>
           <div class="content-reader__sections">
-            <button
+            <el-button
               v-for="section in group.sections"
               :key="section.sectionId"
-              type="button"
-              :class="[
-                'content-reader__section',
-                { 'content-reader__section--active': isActive(group.coursewareId, section.sectionId) },
-              ]"
+              :class="['app-custom-button', 'content-reader__section', { 'content-reader__section--active': isActive(group.coursewareId, section.sectionId) }]"
               @click="onSelect(group, section.sectionId)"
             >
               {{ section.heading }}
-            </button>
+            </el-button>
           </div>
         </div>
       </aside>
@@ -239,7 +235,7 @@ onBeforeUnmount(() => {
 .content-reader__audio {
   display: block;
   width: 100%;
-  max-width: 420px;
+  max-width: var(--size-420);
   margin: var(--space-2) 0;
 }
 

@@ -369,7 +369,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .labs-header p {
   margin: var(--space-2xs) 0 0;
-  max-width: 520px;
+  max-width: var(--size-520);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-heading);
@@ -393,7 +393,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .labs-console__hint {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
+  min-height: var(--size-22);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--color-bg-app);
@@ -435,8 +435,8 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .summary-card__icon {
-  width: 28px;
-  height: 28px;
+  width: var(--size-28);
+  height: var(--size-28);
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
@@ -521,8 +521,8 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .toolbar-divider {
-  width: 1px;
-  height: 14px;
+  width: var(--size-1);
+  height: var(--size-14);
   background: var(--color-border-soft);
 }
 
@@ -554,7 +554,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .lab-row {
   display: grid;
-  grid-template-columns: minmax(0, 2.4fr) 0.9fr 1.15fr 248px;
+  grid-template-columns: minmax(0, 2.4fr) 0.9fr 1.15fr var(--size-248);
   gap: var(--space-2xl);
   align-items: center;
   padding: var(--space-2xl) var(--space-3);
@@ -631,8 +631,8 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 }
 
 .status-dot {
-  width: 6px;
-  height: 6px;
+  width: var(--size-6);
+  height: var(--size-6);
   border-radius: var(--radius-pill);
 }
 
@@ -657,7 +657,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .lab-row__actions-grid {
   display: grid;
-  width: 228px;
+  width: var(--size-228);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4) var(--space-4);
 }
@@ -700,7 +700,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   }
 
   .lab-row {
-    grid-template-columns: minmax(0, 1.8fr) 0.9fr 1fr 228px;
+    grid-template-columns: minmax(0, 1.8fr) 0.9fr 1fr var(--size-228);
   }
 
   .lab-row__status,
@@ -733,7 +733,7 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   }
 
   .lab-row__actions-grid {
-    width: 228px;
+    width: var(--size-228);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -49,10 +49,10 @@
         <el-table-column type="index" label="序号" width="48" align="left" fixed :index="plainIndex" />
         <el-table-column label="题项" min-width="280" fixed>
           <template #default="scope">
-            <button type="button" class="batch-question-link" @click="goDetail(itemKey(scope.row))">
+            <el-button class="app-custom-button batch-question-link" @click="goDetail(itemKey(scope.row))">
               <span>题项 {{ scope.row.stepNo || '-' }} / {{ questionTypeLabel(scope.row.questionType) }}</span>
               <strong class="app-table-title-cell" :title="scope.row.stepTitle || scope.row.title || '未命名题项'">{{ scope.row.stepTitle || scope.row.title || '未命名题项' }}</strong>
-            </button>
+            </el-button>
           </template>
         </el-table-column>
         <el-table-column label="学生答案" min-width="320">
@@ -497,7 +497,7 @@ fetchData();
 .batch-grade-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
+  min-height: var(--size-28);
   padding: 0 var(--space-2xl);
   border-radius: var(--radius-pill);
   background: var(--color-bg-app);
@@ -566,12 +566,12 @@ fetchData();
 }
 
 .batch-answer-cell :deep(.lab-answer-image-gallery__item) {
-  width: 72px;
+  width: var(--size-72);
 }
 
 .batch-answer-cell :deep(.lab-answer-image-gallery__image) {
-  width: 72px;
-  height: 72px;
+  width: var(--size-72);
+  height: var(--size-72);
 }
 
 .batch-answer-cell :deep(.lab-answer-image-gallery__caption) {

@@ -202,7 +202,7 @@ onMounted(fetchData);
 }
 
 .labs-header-card p {
-  max-width: 720px;
+  max-width: var(--size-720);
 }
 
 .student-lab-card__row {

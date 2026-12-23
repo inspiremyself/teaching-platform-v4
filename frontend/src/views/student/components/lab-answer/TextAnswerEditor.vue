@@ -29,14 +29,13 @@
             class="text-answer-editor__thumb-image"
             @click="handleThumbClick(image.path)"
           />
-          <button
+          <el-button
             v-if="!disabled"
-            type="button"
-            class="text-answer-editor__remove"
+            class="app-custom-button text-answer-editor__remove"
             @click.stop="removeImage(index)"
-          >
+           link type="danger">
             删除
-          </button>
+          </el-button>
           <span v-if="image.compressed" class="text-answer-editor__badge">已压缩</span>
         </div>
       </div>
@@ -441,12 +440,12 @@ onBeforeUnmount(() => {
 
 .text-answer-editor__thumb {
   position: relative;
-  width: 112px;
+  width: var(--size-112);
 }
 
 .text-answer-editor__thumb-image {
-  width: 112px;
-  height: 112px;
+  width: var(--size-112);
+  height: var(--size-112);
   object-fit: cover;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);

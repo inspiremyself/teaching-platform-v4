@@ -76,11 +76,10 @@
             </div>
 
             <div class="homework-question-wheel">
-              <button
+              <el-button
                 v-for="(question, index) in detail.questions"
                 :key="question.id"
-                type="button"
-                class="homework-question-wheel__item"
+                class="app-custom-button homework-question-wheel__item"
                 :class="{
                   'is-active': currentQuestionIndex === index,
                   'is-done': isQuestionAnswered(question),
@@ -95,7 +94,7 @@
                   <strong>第{{ question.sortOrder }}题</strong>
                   <small>{{ questionTypeLabel(question.type) }} · {{ question.score }} 分</small>
                 </span>
-              </button>
+              </el-button>
             </div>
           </article>
         </div>
@@ -385,7 +384,7 @@ const navStickyStyle = computed(() =>
 
 .detail-hero__desc {
   margin: 0;
-  max-width: 680px;
+  max-width: var(--size-680);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-heading);
@@ -433,7 +432,7 @@ const navStickyStyle = computed(() =>
 }
 
 .detail-workspace--with-nav {
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: var(--size-280) minmax(0, 1fr);
 }
 
 .detail-nav-column,
@@ -470,7 +469,7 @@ const navStickyStyle = computed(() =>
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-heading);
-  max-width: 140px;
+  max-width: var(--size-140);
   text-align: right;
 }
 
@@ -557,7 +556,7 @@ const navStickyStyle = computed(() =>
 
 .homework-question-wheel__item {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: var(--size-40) minmax(0, 1fr);
   gap: var(--space-2);
   align-items: center;
   width: 100%;
@@ -589,8 +588,8 @@ const navStickyStyle = computed(() =>
 .homework-question-wheel__badge {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--size-40);
+  height: var(--size-40);
   border-radius: var(--radius-md);
   background: var(--color-border);
   color: var(--color-text-primary);
@@ -750,7 +749,7 @@ const navStickyStyle = computed(() =>
 
 .progress-track {
   width: 100%;
-  height: 8px;
+  height: var(--size-8);
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--el-color-primary-light-9);

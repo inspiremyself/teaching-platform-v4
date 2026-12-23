@@ -183,7 +183,7 @@ void props
 }
 
 .exam-integrity-panel__timeline {
-  max-height: 320px;
+  max-height: var(--size-320);
   overflow-y: auto;
   display: flex;
   flex-direction: column;

@@ -284,7 +284,7 @@ onMounted(loadAnalysis);
 
 .analysis-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(var(--size-320), 1fr);
   gap: var(--space-4);
 }
 
@@ -306,8 +306,8 @@ onMounted(loadAnalysis);
 }
 
 .analysis-summary-card__icon {
-  width: 34px;
-  height: 34px;
+  width: var(--size-34);
+  height: var(--size-34);
   display: grid;
   place-items: center;
   border-radius: var(--radius-lg);
@@ -437,8 +437,8 @@ onMounted(loadAnalysis);
 
 .trend-legend__swatch {
   display: inline-block;
-  width: 28px;
-  height: 10px;
+  width: var(--size-28);
+  height: var(--size-10);
   border-radius: var(--radius-pill);
 }
 
@@ -448,8 +448,8 @@ onMounted(loadAnalysis);
 
 .trend-legend__swatch--score {
   position: relative;
-  width: 14px;
-  height: 14px;
+  width: var(--size-14);
+  height: var(--size-14);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   border: 3px solid var(--color-text-primary);
@@ -458,9 +458,9 @@ onMounted(loadAnalysis);
 
 .trend-chart-shell {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: var(--size-44) minmax(0, 1fr);
   gap: var(--space-3);
-  height: 240px;
+  height: var(--size-240);
   padding: var(--space-4) var(--space-5xl) var(--space-4xl) var(--space-4xl);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
@@ -525,7 +525,7 @@ onMounted(loadAnalysis);
   flex-direction: column;
   align-items: center;
   gap: var(--space-2xs);
-  min-height: 38px;
+  min-height: var(--size-38);
 }
 
 .trend-bar-meta strong {
@@ -542,8 +542,8 @@ onMounted(loadAnalysis);
 
 .trend-bar-track {
   position: relative;
-  width: 26px;
-  height: 162px;
+  width: var(--size-26);
+  height: var(--size-162);
   display: flex;
   align-items: flex-end;
   border: 1px solid rgba(203, 213, 225, 0.7);
@@ -620,7 +620,7 @@ onMounted(loadAnalysis);
 
 .comparison-progress-bg {
   width: 100%;
-  height: 8px;
+  height: var(--size-8);
   border-radius: var(--radius-pill);
   background: var(--color-border);
   overflow: hidden;
@@ -670,7 +670,7 @@ onMounted(loadAnalysis);
   }
   .trend-chart {
     gap: var(--space-2xl);
-    height: 230px;
+    height: var(--size-230);
   }
   .trend-bar-meta span,
   .trend-bar-score-marker span {

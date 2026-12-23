@@ -37,20 +37,18 @@
         </div>
 
         <div class="login-mode" role="group" aria-label="登录方式">
-          <button
-            type="button"
-            class="login-mode__item"
+          <el-button
+            class="app-custom-button login-mode__item"
             :class="{ 'login-mode__item--active': loginMode === 'account' }"
             :aria-pressed="loginMode === 'account'"
             @click="switchMode('account')"
-          >账号登录</button>
-          <button
-            type="button"
-            class="login-mode__item"
+          >账号登录</el-button>
+          <el-button
+            class="app-custom-button login-mode__item"
             :class="{ 'login-mode__item--active': loginMode === 'demo' }"
             :aria-pressed="loginMode === 'demo'"
             @click="switchMode('demo')"
-          >演示账号</button>
+          >演示账号</el-button>
         </div>
 
         <el-alert v-if="errorMessage" type="error" :closable="false" :title="errorMessage" class="login-alert" />
@@ -69,9 +67,9 @@
               <template #label>
                 <span class="role-label">
                   <span>当前身份</span>
-                  <button type="button" class="school-code-toggle" @click.stop="toggleSchoolCode">
+                  <el-button class="app-custom-button school-code-toggle" @click.stop="toggleSchoolCode">
                     {{ schoolCodeVisible ? '收起学校编码' : '跨校同名账号？填写学校编码' }}
-                  </button>
+                  </el-button>
                 </span>
               </template>
               <el-radio-group v-model="form.role" class="role-group">
@@ -99,11 +97,10 @@
 
           <template v-else>
             <div class="demo-list">
-              <button
+              <el-button
                 v-for="item in DEMO_ACCOUNTS"
                 :key="item.role"
-                type="button"
-                class="demo-account"
+                class="app-custom-button demo-account"
                 :class="{ 'demo-account--active': demoPickedRole === item.role }"
                 :aria-pressed="demoPickedRole === item.role"
                 @click="fillDemo(item.role)"
@@ -113,7 +110,7 @@
                   <span class="demo-account__meta">{{ item.account }} · 密码 {{ item.password }}</span>
                 </span>
                 <span class="demo-account__action">{{ demoPickedRole === item.role ? '已填入' : '填入' }}</span>
-              </button>
+              </el-button>
             </div>
 
             <el-form-item>
@@ -353,7 +350,7 @@ onMounted(async () => {
 .login-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 576px;
+  grid-template-columns: minmax(0, 1fr) var(--size-576);
   grid-template-rows: minmax(0, 1fr) auto;
   background: var(--color-surface-muted);
 }
@@ -367,7 +364,7 @@ onMounted(async () => {
 }
 
 .hero-panel {
-  max-width: 540px;
+  max-width: var(--size-540);
   padding: var(--space-10xl);
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255, 255, 255, 0.14);

@@ -21,9 +21,9 @@
           <article v-for="blank in blanks" :key="blank.index" class="question-dialog__blank-card">
             <div class="question-dialog__blank-card-head">
               <strong>空 {{ blank.index }}</strong>
-              <button type="button" class="question-dialog__blank-remove" :title="`删除空 ${blank.index}`" @click="$emit('remove-blank', blank.index)">
+              <el-button class="app-custom-button question-dialog__blank-remove" :title="`删除空 ${blank.index}`" @click="$emit('remove-blank', blank.index)">
                 <span class="material-symbols-outlined">delete</span>
-              </button>
+              </el-button>
             </div>
             <el-input
               :model-value="blank.answersText"
@@ -178,7 +178,7 @@ defineExpose({
 }
 
 .question-dialog__blank-card :deep(.el-textarea__inner) {
-  min-height: 108px;
+  min-height: var(--size-108);
 }
 
 .question-dialog__blank-card :deep(.el-textarea__inner),
@@ -190,15 +190,15 @@ defineExpose({
 }
 
 .typed-fill-editor__main :deep(.el-textarea__inner) {
-  min-height: 200px;
+  min-height: var(--size-200);
 }
 
 .question-dialog__blank-remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: var(--size-34);
+  height: var(--size-34);
   padding: 0;
   border: 1px solid var(--color-red-200);
   border-radius: var(--radius-lg);
@@ -244,7 +244,7 @@ defineExpose({
   }
 
   .question-dialog__blank-remove {
-    width: 34px;
+    width: var(--size-34);
   }
 }
 </style>

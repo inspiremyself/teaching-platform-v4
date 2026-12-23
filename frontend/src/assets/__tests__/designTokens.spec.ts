@@ -575,7 +575,9 @@ describe('设计体系门禁', () => {
       ['刷新', 'link:primary', 2],
       ['填写/查看', 'link:primary', 1],
       ['提交问卷', 'solid:primary', 2],
-      ['取消', 'solid:default', 3],
+      ['取消', 'solid:default', 4],
+      ['题目导航', 'solid:default', 1],
+      ['题目导航项', 'solid:default', 1],
     ];
     const expectedVariant = new Map(expected.map(([label, variant]) => [label, variant]));
     const expectedCount = new Map(expected.map(([label, , count]) => [label, count]));
@@ -585,6 +587,8 @@ describe('设计体系门禁', () => {
       const compact = body.replace(/\s+/g, ' ').trim();
       if (compact.includes('section.title')) return '章节锚点';
       if (compact.includes('group.key') || compact.includes('item.actionLabel') || compact.includes('row.actionLabel')) return '填写/查看';
+      if (compact.includes('grid_view</span>题目导航')) return '题目导航';
+      if (compact.includes('survey-map-item__index')) return '题目导航项';
       return compact;
     };
     const variantOf = (head: string): string => {
@@ -627,7 +631,7 @@ describe('设计体系门禁', () => {
       }
     }
 
-    expect(total).toBe(53);
+    expect(total).toBe(56);
 
     const actionButtonStyle = read(join(SRC, 'views/teacher/components/workbench/ActionButton.vue'));
     expect(actionButtonStyle).toContain('.action-button--ghost {');
@@ -1283,6 +1287,62 @@ describe('设计体系门禁', () => {
         for (const decl of matchAll(rule[2], /\b(min-height|height):\s*([^;]*)\b\d+px/g)) {
           violations.push(`${file.replace(SRC, '')}: ${selector} -> ${decl[0]}`);
         }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  /** D1 / D8 / I1：tokens.css 是唯一允许裸色值的源；全站其余 .vue/.css 的 hex = 0。 */
+  it('#29 tokens.css 之外无裸 hex', () => {
+    const allStyleFiles = walk(SRC).filter(
+      file => /\.(vue|css)$/.test(file)
+        && !file.includes(`${sep}__tests__${sep}`)
+        && !file.endsWith(`${sep}tokens.css`),
+    );
+    const violations: string[] = [];
+    for (const file of allStyleFiles) {
+      const source = read(file);
+      const css = file.endsWith('.vue') ? extractStyleBlocks(source).join('\n') : source;
+      for (const hit of matchAll(css, /#[0-9A-Fa-f]{3,8}\b/g)) {
+        violations.push(`${file.replace(SRC, '')}: ${hit[0]}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  /** D2 / D4 / D8 / I3：尺寸声明无裸 px（媒体查询断点条件行豁免，tokens.css 是唯一裸值源）。 */
+  it('#30 全站尺寸声明无裸 px', () => {
+    const allStyleFiles = walk(SRC).filter(
+      file => /\.(vue|css)$/.test(file)
+        && !file.includes(`${sep}__tests__${sep}`)
+        && !file.endsWith(`${sep}tokens.css`),
+    );
+    const sizePattern =
+      /\b(width|height|max-width|min-width|max-height|min-height|grid-template-columns|grid-template-rows|flex-basis):\s*[^;]*\b\d+px/g;
+    const violations: string[] = [];
+    for (const file of allStyleFiles) {
+      const source = read(file);
+      const css = file.endsWith('.vue') ? extractStyleBlocks(source).join('\n') : source;
+      for (const line of css.split('\n')) {
+        if (/@media|@container/.test(line)) continue;
+        for (const hit of matchAll(line, sizePattern)) {
+          violations.push(`${file.replace(SRC, '')}: ${hit[0]}`);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  /** D3 / D8 / I4：全站按钮载体唯一为 el-button，模板无原生 <button>。 */
+  it('#31 全站模板无原生 button', () => {
+    const vueFiles = walk(SRC).filter(
+      file => file.endsWith('.vue') && !file.includes(`${sep}__tests__${sep}`),
+    );
+    const violations: string[] = [];
+    for (const file of vueFiles) {
+      const template = read(file).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+      for (const hit of matchAll(template, /<button\b/g)) {
+        violations.push(`${file.replace(SRC, '')}: ${hit[0]}`);
       }
     }
     expect(violations).toEqual([]);

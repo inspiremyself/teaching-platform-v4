@@ -7,9 +7,9 @@ const source = (relative: string): string =>
 describe('AppChoiceOptionCard 共享选中卡片', () => {
   const code = source('../AppChoiceOptionCard.vue');
 
-  it('根元素为原生 button 且暴露 toggle 事件与选中可访问语义', () => {
-    expect(code).toContain('<button');
-    expect(code).toContain('type="button"');
+  it('根元素为 el-button 中性载体且暴露 toggle 事件与选中可访问语义', () => {
+    expect(code).toContain('<el-button');
+    expect(code).toContain('app-custom-button');
     expect(code).toContain("defineEmits<{ toggle: [] }>()");
     expect(code).toContain(':aria-label="ariaLabel"');
     expect(code).toContain(':aria-pressed="selected"');

@@ -288,7 +288,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .scores-hero__subtitle {
   margin: var(--space-3) 0 0;
-  max-width: 820px;
+  max-width: var(--size-820);
   color: var(--color-text-secondary);
   line-height: var(--line-height-body);
 }
@@ -300,13 +300,13 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overview-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.92fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(var(--size-320), 0.92fr);
   gap: var(--space-6xl);
 }
 .overall-card {
   position: relative;
   overflow: hidden;
-  min-height: 320px;
+  min-height: var(--size-320);
   padding: var(--space-9xl);
   border-radius: var(--radius-xl);
   background: linear-gradient(135deg, var(--color-brand-teacher-border), var(--color-brand-teacher-accent) 58%, var(--color-teal-300));
@@ -354,7 +354,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overall-card__desc {
   margin: var(--space-4xl) 0 0;
-  max-width: 540px;
+  max-width: var(--size-540);
   color: rgba(255, 255, 255, 0.84);
   line-height: var(--line-height-body);
 }
@@ -366,7 +366,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   border-radius: var(--radius-xl);
   background: rgba(15, 23, 42, 0.14);
   color: rgba(255, 255, 255, 0.88);
-  max-width: 240px;
+  max-width: var(--size-240);
   line-height: var(--line-height-body);
 }
 .overall-card__stats {
@@ -395,8 +395,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   position: absolute;
   right: -70px;
   bottom: -84px;
-  width: 260px;
-  height: 260px;
+  width: var(--size-260);
+  height: var(--size-260);
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.1);
 }
@@ -415,8 +415,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   box-shadow: 0 18px 40px rgba(25, 28, 34, 0.06);
 }
 .metric-card__icon {
-  width: 46px;
-  height: 46px;
+  width: var(--size-46);
+  height: var(--size-46);
   border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
@@ -479,7 +479,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.46fr) minmax(320px, 0.9fr);
+  grid-template-columns: minmax(0, 1.46fr) minmax(var(--size-320), 0.9fr);
   gap: var(--space-4);
 }
 .workspace-main,
@@ -542,8 +542,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   gap: var(--space-4xl);
 }
 .group-section__icon {
-  width: 44px;
-  height: 44px;
+  width: var(--size-44);
+  height: var(--size-44);
   border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
@@ -605,7 +605,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 .record-table__head,
 .record-table__row {
   display: grid;
-  grid-template-columns: minmax(180px, 1.4fr) 0.65fr 1fr 0.7fr 0.65fr;
+  grid-template-columns: minmax(var(--size-180), 1.4fr) 0.65fr 1fr 0.7fr 0.65fr;
   gap: var(--space-4xl);
   align-items: center;
 }
@@ -744,8 +744,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   align-items: flex-start;
 }
 .feedback-hero__avatar {
-  width: 46px;
-  height: 46px;
+  width: var(--size-46);
+  height: var(--size-46);
   border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
@@ -886,7 +886,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   box-shadow: 0 8px 20px rgba(13, 148, 136, 0.12);
 }
 .overview-grid--compact {
-  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(var(--size-280), 0.9fr);
   align-items: start;
 }
 .overall-card--compact {
@@ -940,7 +940,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   padding: var(--space-3);
 }
 .overview-grid--dense {
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.82fr);
+  grid-template-columns: minmax(0, 1fr) minmax(var(--size-260), 0.82fr);
   align-items: start;
 }
 .overall-card--dense {
@@ -1026,7 +1026,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   }
 }
 .overview-grid--flat {
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.82fr);
+  grid-template-columns: minmax(0, 1fr) minmax(var(--size-260), 0.82fr);
   gap: var(--space-3);
   align-items: start;
 }
@@ -1047,7 +1047,7 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
 }
 .overall-card__flat-main {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: var(--size-120) minmax(0, 1fr);
   gap: var(--space-2);
   align-items: start;
 }
@@ -1090,8 +1090,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   border-radius: var(--radius-lg);
 }
 .metric-card__icon {
-  width: 34px;
-  height: 34px;
+  width: var(--size-34);
+  height: var(--size-34);
   border-radius: var(--radius-lg);
 }
 .metric-card__label {
@@ -1139,8 +1139,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   gap: var(--space-2xl);
 }
 .group-section__icon {
-  width: 30px;
-  height: 30px;
+  width: var(--size-30);
+  height: var(--size-30);
   border-radius: var(--radius-lg);
 }.group-section__title-wrap p {
   margin: var(--space-1) 0 0;
@@ -1180,8 +1180,8 @@ const scoreText = (value: number) => `${formatScore(value, { stripTrailingZero: 
   gap: var(--space-2);
 }
 .feedback-hero__avatar {
-  width: 32px;
-  height: 32px;
+  width: var(--size-32);
+  height: var(--size-32);
   border-radius: var(--radius-lg);
 }
 .feedback-hero h3 {
