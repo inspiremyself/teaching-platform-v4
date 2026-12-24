@@ -131,4 +131,23 @@ describe('AppBreadcrumb.vue', () => {
     expect(source).toContain('min-height: var(--size-34)')
     expect(source).toContain('flex-wrap: wrap')
   })
+
+  it('面包屑行高留白与字号档位维持既定规格', () => {
+    const source = componentSource()
+    expect(source).toContain('line-height: var(--line-height-heading);')
+    expect(source).toContain('margin-bottom: var(--space-2);')
+    expect(source).not.toContain('margin-bottom: var(--space-3)')
+    expect(source).toContain('height: var(--size-42);')
+    expect(source).toContain('font-size: var(--font-size-lg);')
+    expect(source).toContain('font-weight: 700;')
+    expect(source).toContain('letter-spacing: var(--letter-spacing-caps);')
+  })
+
+  it('sticky 页头遮罩带与 top 对齐且不改动', () => {
+    const globalCss = readFileSync(new URL('../../assets/global.css', import.meta.url), 'utf8')
+    expect(globalCss).toContain('top: var(--space-3);')
+    expect(globalCss).toContain('z-index: var(--z-sticky-header);')
+    expect(globalCss).toContain('top: calc(-1 * var(--space-3));')
+    expect(globalCss).toContain('height: var(--space-3);')
+  })
 })

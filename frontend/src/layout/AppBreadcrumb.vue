@@ -44,9 +44,11 @@ const items = computed(() =>
   max-width: var(--app-shell-max-width);
   margin: 0 auto;
   height: var(--size-42);
+  line-height: var(--line-height-heading);
   font-size: var(--font-size-lg);
   font-weight: 700;
   letter-spacing: var(--letter-spacing-caps);
+  margin-bottom: var(--space-2);
   color: var(--primary-color, var(--color-brand-teacher));
 }
 
