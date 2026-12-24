@@ -5,11 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>{{ pageTitle }}</h1>
-            <p
-              v-for="paragraph in descriptionParagraphs"
-              :key="paragraph.label"
-              class="student-survey-detail__description"
-            ><span class="student-survey-detail__description-label">{{ paragraph.label }}：</span>{{ paragraph.text }}</p>
           </div>
           <div class="workbench-header__actions">
             <AppStatusTag v-bind="studentSurveyStatusPresentation(detail?.status ?? '', detail?.submitted)" />
@@ -173,7 +168,6 @@ import {
   normalizeReviewAnswers,
   questionMeta,
   studentSurveyStatusPresentation,
-  surveyDescriptionParagraphs,
   surveyQuestionTypeLabel,
   unansweredRequiredQuestions,
 } from '@/utils/surveyForm';
@@ -188,7 +182,6 @@ const loading = ref(false);
 const submitting = ref(false);
 const loadError = ref('');
 
-const descriptionParagraphs = computed(() => surveyDescriptionParagraphs(detail.value?.description));
 const readOnly = computed(() => isSurveyReadOnly(detail.value));
 const surveyId = computed(() => route.params.id as string);
 const questions = computed(() => (detail.value?.sections ?? []).flatMap(section => section.questions));
@@ -348,17 +341,6 @@ onMounted(() => {
 <style scoped>
 .student-survey-detail__error {
   padding: var(--space-5);
-}
-
-.student-survey-detail__description {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-caption);
-  white-space: pre-line;
-}
-
-.student-survey-detail__description-label {
-  font-weight: var(--font-weight-medium);
 }
 
 .student-survey-detail-toolbar {

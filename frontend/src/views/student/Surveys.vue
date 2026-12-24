@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>调研问卷</h1>
-            <p>按填写状态查看已发布给自己的问卷。</p>
           </div>
           <div class="workbench-header__actions">
             <el-button link type="primary" @click="fetchData">刷新</el-button>

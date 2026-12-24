@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>批量重判</h1>
-            <p>集中展示全部填空题的答案分布与可接受答案，支持逐题刷新、重判与跳转。</p>
           </div>
           <div class="workbench-header__actions blank-batch-actions">
             <el-button link type="primary" :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>

@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>教学资料</h1>
-            <p>集中管理上传、可见范围、下载和资料信息维护。</p>
           </div>
           <div class="workbench-header__actions">
             <el-button type="primary" @click="openUploadDialog">上传资料</el-button>
@@ -16,8 +15,6 @@
           <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 总资料</span>
           <span class="workbench-meta__item"><strong>{{ publicCount }}</strong> 全体可见</span>
           <span class="workbench-meta__item"><strong>{{ teacherOnlyCount }}</strong> 教师内部</span>
-          <span class="workbench-meta__item">{{ activeVisibilityLabel }}</span>
-          <span class="workbench-meta__item">{{ activeCategoryLabel }}</span>
         </div>
       </section>
 
@@ -291,15 +288,6 @@ const categoryOptions = computed(() => {
   const categories = p.rows.value.map(row => row.category.trim()).filter(Boolean);
   const extraCategories = [...new Set(categories)].filter(category => !materialCategoryOptions.includes(category));
   return [...materialCategoryOptions, ...extraCategories];
-});
-
-const activeVisibilityLabel = computed(() => {
-  const value = filterText('visibility');
-  return value ? visibilityLabel(value as MaterialVisibility) : '全部可见范围';
-});
-const activeCategoryLabel = computed(() => {
-  const value = filterText('category');
-  return value ? categoryLabel(value) : '全部类别';
 });
 
 const fetchData = async () => {

@@ -271,13 +271,6 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: var(--font-weight-bold);
 }
 
-.workbench-header__main p {
-  margin: var(--space-md) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-body);
-}
-
 .workbench-header__actions {
   display: flex;
   align-items: center;

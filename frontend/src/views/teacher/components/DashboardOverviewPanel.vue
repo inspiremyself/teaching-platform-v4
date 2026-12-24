@@ -4,7 +4,6 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>总览</h1>
-          <p>{{ workbenchHeadline }}</p>
         </div>
         <div class="workbench-header__actions">
           <el-button link type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
@@ -185,7 +184,7 @@ import { inject } from 'vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { DashboardKey } from '@/composables/useDashboard';
 import AppMetaChip from '@/components/ui/AppMetaChip.vue';
-const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, summaryCardPills, localizedSummaryCards, trendTotalCount, trendAverageText, trendPulseShortText, peakTrendValue, peakTrendDate, peakTrendHint, urgentTaskCount, distinctActorsCount, riskAlertCount, taskPressureLevel, taskPressureText, workbenchHeadline, heroStatusText, trendFocusTitle, trendFocusDescription, riskAlertSummary, riskAlertDetail, recommendedActionTitle, recommendedActionDescription, riskActionTitle, riskActionDescription, localizedSummarySignal, loadDashboard, padIndex, localizedTaskLabel, localizedTaskTitle, localizedActorText } = inject(DashboardKey)!;
+const { router, loading, loaded, loadError, trend, recentTasks, summaryIcons, summaryCardPills, localizedSummaryCards, trendTotalCount, trendAverageText, trendPulseShortText, peakTrendValue, peakTrendDate, peakTrendHint, urgentTaskCount, distinctActorsCount, riskAlertCount, taskPressureLevel, taskPressureText, heroStatusText, trendFocusTitle, trendFocusDescription, riskAlertSummary, riskAlertDetail, recommendedActionTitle, recommendedActionDescription, riskActionTitle, riskActionDescription, localizedSummarySignal, loadDashboard, padIndex, localizedTaskLabel, localizedTaskTitle, localizedActorText } = inject(DashboardKey)!;
 </script>
 
 <style scoped>

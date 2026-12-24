@@ -8,9 +8,8 @@ const glyphWidth = (ch: string): number => {
   return CJK.test(ch) ? 18 : 10;
 };
 
-const SOLID_LABELS = new Set(['发布']);
 const buttonWidth = (label: string): number =>
-  [...label].reduce((sum, ch) => sum + glyphWidth(ch), 0) + (SOLID_LABELS.has(label) ? 32 : 6);
+  [...label].reduce((sum, ch) => sum + glyphWidth(ch), 0) + 6;
 
 export function actionColumnWidth(variants: readonly ActionLabelVariant[]): number {
   if (!variants.length || variants.some((variant) => !variant.length)) {

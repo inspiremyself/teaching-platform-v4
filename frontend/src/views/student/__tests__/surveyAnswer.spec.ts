@@ -260,12 +260,12 @@ describe('学生问卷作答约束', () => {
     expect(surveyDescriptionParagraphs('')).toEqual([]);
   });
 
-  it('详情页头去学号与动态标题覆盖，说明分段与章节导航落地', () => {
+  it('详情页头去学号与动态标题覆盖，章节导航落地', () => {
     const source = detailSource();
     expect(source).not.toContain('学号：<strong>');
     expect(source).not.toContain('const studentNo');
-    expect(source).toContain('surveyDescriptionParagraphs');
-    expect(source).toContain('student-survey-detail__description-label');
+    expect(source).not.toContain('surveyDescriptionParagraphs');
+    expect(source).not.toContain('student-survey-detail__description-label');
     expect(source).toContain('surveyMapGroups');
     expect(source).toContain('survey-map-group__title');
     expect(source).toContain('survey-map-item__type');

@@ -41,7 +41,6 @@ export interface WorkbenchMeta {
   draft: number
   inProgress: number
   submissions: number
-  hint: string
 }
 
 export interface QueueItemVM {

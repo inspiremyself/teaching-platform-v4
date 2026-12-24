@@ -40,7 +40,6 @@
         <section class="workbench-header">
           <div class="workbench-header__main">
             <h1>{{ detail?.labTitle || '实验报告' }}</h1>
-            <p>{{ detail?.className || '未标注班级' }} · {{ detail?.submitStatus || '未知状态' }}</p>
           </div>
         </section>
       </div>

@@ -4,9 +4,6 @@
       <div class="lab-steps-console__header-main workbench-header__main">
         <div>
           <h1>实验步骤配置</h1>
-          <p class="lab-steps-console__subtitle">
-            左侧切换实验题项，中间集中维护题干与结构化答案，右侧压缩展示分值、约束与质量检查。
-          </p>
         </div>
       </div>
 

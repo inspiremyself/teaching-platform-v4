@@ -9,7 +9,6 @@
           <div class="workbench-header__top">
             <div class="workbench-header__main lab-report-header">
               <h1>{{ detail.reportTitle }}</h1>
-              <p>{{ detail.reportDate }}</p>
             </div>
           </div>
 

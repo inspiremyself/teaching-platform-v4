@@ -548,7 +548,7 @@ describe('设计体系门禁', () => {
       ['上一份', 'link:primary', 1],
       ['下一份', 'link:primary', 1],
       ['复制', 'link:primary', 1],
-      ['发布', 'solid:primary', 2],
+      ['发布', 'link:primary', 2],
       ['关闭', 'link:danger', 2],
       ['重新加载', 'solid:primary', 0],
       ['保存草稿', 'solid:primary', 1],
@@ -813,7 +813,7 @@ describe('设计体系门禁', () => {
       "viewResult: 'link-primary'",
       "edit: 'link-primary'",
       "copy: 'link-primary'",
-      "publish: 'solid-primary'",
+      "publish: 'link-primary'",
       "close: 'link-danger'",
       'actionButtonProps',
     ]) {
@@ -853,7 +853,7 @@ describe('设计体系门禁', () => {
       ['实验报告', 'link:primary'],
       ['编辑题目', 'link:primary'],
       ['复制编码', 'link:primary'],
-      ['发布', 'solid:primary'],
+      ['发布', 'link:primary'],
       ['提交', 'solid:primary'],
       ['关闭', 'link:danger'],
       ['停用', 'link:danger'],
@@ -957,11 +957,11 @@ describe('设计体系门禁', () => {
 
   it('#21 操作列宽度来自 manifest 且保留左对齐右固定', () => {
     const expectedWidths: Record<string, number> = {
-      surveys: 352,
+      surveys: 328,
       questions: 232,
-      labList: 352,
-      examList: 272,
-      homeworkList: 272,
+      labList: 328,
+      examList: 240,
+      homeworkList: 240,
       labReportBatchGrade: 216,
       labBlankRegradeBatch: 160,
       labSubmissionOverview: 184,
@@ -974,7 +974,7 @@ describe('设计体系门禁', () => {
       adminSchools: 72,
       platformSubjects: 72,
       platformTextbooks: 72,
-      platformCourses: 232,
+      platformCourses: 208,
       platformCredits: 104,
     };
     for (const [key, width] of Object.entries(expectedWidths)) {

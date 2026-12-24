@@ -206,6 +206,7 @@
               </el-button>
               <el-button link type="primary" @click="onPreview(row.id)">预览</el-button>
               <el-button
+                link
                 type="primary"
                 :disabled="row.status !== 'DRAFT'"
                 @click="onPublish(row.id)"

@@ -127,8 +127,8 @@ describe('列表页顶部头与冗余收敛', () => {
     expect(exams).not.toContain('当前排序：')
     expect(exams).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
     const materials = source('../student/Materials.vue')
-    expect(materials.indexOf('student-materials-toolbar')).toBeLessThan(materials.indexOf('student-materials-updates'))
-    expect(materials.indexOf('student-materials-updates')).toBeLessThan(materials.indexOf('student-materials-list'))
+    expect(materials).not.toContain('student-materials-updates')
+    expect(materials.indexOf('student-materials-toolbar')).toBeLessThan(materials.indexOf('student-materials-list'))
   })
 
   it('教师 6 页挂类且 2 个无页头页不新增', () => {

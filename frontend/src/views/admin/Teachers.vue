@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>教师管理</h1>
-            <p>维护本校教师账号、姓名与启停状态。</p>
           </div>
           <div class="workbench-header__actions">
             <el-button type="primary" @click="openCreateDialog">

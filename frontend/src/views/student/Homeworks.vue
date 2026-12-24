@@ -6,10 +6,10 @@
           <div class="workbench-header__main">
             <h1>作业任务</h1>
           </div>
-          <div class="workbench-meta student-homeworks-header__stats">
-            <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong><span>任务总数</span></span>
-            <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ activeCount }}</strong><span>进行中</span></span>
-          </div>
+        </div>
+        <div class="workbench-meta">
+          <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong><span>任务总数</span></span>
+          <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ activeCount }}</strong><span>进行中</span></span>
         </div>
       </section>
 

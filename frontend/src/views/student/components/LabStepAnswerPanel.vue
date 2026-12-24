@@ -4,7 +4,6 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h2>{{ detail?.title || '实验作答' }}</h2>
-          <p>{{ readonly ? '查看作答内容与教师反馈。' : '按题目顺序作答。' }}</p>
           <div v-if="detail" class="workbench-meta">
             <span class="header-meta-chip">{{ submissionLabel(detail.submissionStatus) }}</span>
             <span class="header-meta-chip">{{ experimentTypeLabel(detail.experimentType) }}</span>

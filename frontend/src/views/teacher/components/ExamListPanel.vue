@@ -1,7 +1,6 @@
 <template>
   <WorkbenchShell
     title="考试"
-    description="围绕发布、进行、收卷和批改入口维护考试闭环。"
     sticky-header
   >
     <template #actions>
@@ -10,7 +9,6 @@
     </template>
     <template #meta>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.total }}</strong> 任务总数</span>
-      <span class="workbench-meta__item"><strong>{{ workbench.meta.value.filtered }}</strong> 筛选结果</span>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.draft }}</strong> 草稿</span>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.inProgress }}</strong> 进行中</span>
       <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ workbench.meta.value.submissions }}</strong> 累计提交</span>

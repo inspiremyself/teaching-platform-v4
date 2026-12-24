@@ -79,6 +79,12 @@ describe('学生端列表页四段式 UI 一致性', () => {
     expect(homeworks()).not.toContain('已提交/批改')
     expect(exams()).not.toContain('student-exams-meta')
     expect(exams()).not.toContain('activeFilterLabel')
+    for (const page of [labs(), homeworks(), exams()]) {
+      const topEnd = page.indexOf('</div>\n        <div class="workbench-meta">')
+      const metaStart = page.indexOf('<div class="workbench-meta">')
+      expect(topEnd, '统计胶囊须在 __top 之后').toBeGreaterThan(-1)
+      expect(metaStart).toBeGreaterThan(topEnd)
+    }
   })
 
   it('页头去渐变与裸 padding，五页外层 gap 统一 token', () => {
@@ -264,6 +270,8 @@ describe('学生端列表页四段式 UI 一致性', () => {
     expect(scoresPanel()).not.toContain('class="app-list-head"')
     expect(scoresPanel()).toContain('<AppTableCard')
     expect(dashboard()).toContain('class="app-custom-button student-task-card"')
+    expect(dashboard()).toContain('.task-stack .el-button + .el-button')
+    expect(dashboard()).toContain('margin-left: 0;')
     expect(dashboard()).toContain('<AppTableCard')
     expect(dashboard()).not.toContain('sticky-page-header')
   })

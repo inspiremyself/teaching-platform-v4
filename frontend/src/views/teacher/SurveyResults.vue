@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>问卷结果</h1>
-            <p>{{ result?.title ?? '问卷统计概览' }}</p>
           </div>
         </div>
       </section>

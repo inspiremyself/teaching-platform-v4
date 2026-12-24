@@ -2,7 +2,6 @@
   <WorkbenchShell
     sticky-header
     title="实验结果"
-    description="班级全员 × 子题矩阵。点击学生名查看历次提交，点击题列查看全班答案。"
   >
     <template #actions>
       <ActionButton label="刷新" tone="ghost" :disabled="loading" @click="fetchOverview" />

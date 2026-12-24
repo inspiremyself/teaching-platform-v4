@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>学科管理</h1>
-            <p>维护本校学科字典，供班级指派学科教师时使用。</p>
           </div>
           <div class="workbench-header__actions">
             <el-button @click="openPlatformDialog">从平台启用</el-button>

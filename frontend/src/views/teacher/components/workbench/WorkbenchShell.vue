@@ -3,7 +3,7 @@ import AppToolbarCard from '@/components/ui/AppToolbarCard.vue'
 import './workbench.css'
 
 withDefaults(
-  defineProps<{ title: string; description: string; stickyHeader?: boolean }>(),
+  defineProps<{ title: string; stickyHeader?: boolean }>(),
   { stickyHeader: false },
 )
 defineSlots<{
@@ -21,7 +21,6 @@ defineSlots<{
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>{{ title }}</h1>
-            <p>{{ description }}</p>
           </div>
           <div class="workbench-header__actions">
             <slot name="actions" />

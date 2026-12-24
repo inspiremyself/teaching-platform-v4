@@ -4,7 +4,6 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>欢迎回来{{ displayNameSuffix }}。</h1>
-          <p>优先看待完成任务与最近反馈。</p>
         </div>
         <div class="workbench-header__actions">
           <el-button link type="primary" @click="loadDashboard" :loading="loading">刷新</el-button>
@@ -218,17 +217,27 @@ onMounted(loadDashboard);
   gap: var(--space-4);
 }
 
+.task-stack .el-button + .el-button {
+  margin-left: 0;
+}
+
 .student-task-card {
   border: none;
   text-align: left;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-4);
   width: 100%;
   padding: var(--space-4);
   border-radius: var(--radius-xl);
   background: var(--color-blue-50);
   cursor: pointer;
+}
+
+.student-task-card > span {
+  justify-content: flex-start;
+  gap: var(--space-4);
 }
 
 .student-task-card__icon {

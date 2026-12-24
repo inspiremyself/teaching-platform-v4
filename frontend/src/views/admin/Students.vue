@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>学生管理</h1>
-            <p>按班级维护学生名册，支持新建、调班、导入与启停。</p>
           </div>
           <div class="workbench-header__actions">
             <el-button :disabled="!selectedClassId" @click="openImportDialog">导入学生</el-button>

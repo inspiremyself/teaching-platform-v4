@@ -422,7 +422,6 @@ const workbench = {
         return true;
       }).length,
       submissions: 0,
-      hint: `当前筛选 ${p.total.value} 条 / 共 ${p.total.value} 条`,
     };
   }),
   actionsOf: (row: TaskRowVM) => taskActionStrategyOf('LAB', row.status, workbenchHandlers).actions,

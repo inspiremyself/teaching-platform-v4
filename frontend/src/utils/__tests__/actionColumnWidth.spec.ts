@@ -3,11 +3,11 @@ import { ACTION_COLUMN_WIDTHS, actionColumnWidth } from '../actionColumnWidth';
 
 describe('actionColumnWidth', () => {
   it.each(Object.entries({
-    surveys: 352,
+    surveys: 328,
     questions: 232,
-    labList: 352,
-    examList: 272,
-    homeworkList: 272,
+    labList: 328,
+    examList: 240,
+    homeworkList: 240,
     labReportBatchGrade: 216,
     labBlankRegradeBatch: 160,
     labSubmissionOverview: 184,
@@ -20,7 +20,7 @@ describe('actionColumnWidth', () => {
     adminSchools: 72,
     platformSubjects: 72,
     platformTextbooks: 72,
-    platformCourses: 232,
+    platformCourses: 208,
     platformCredits: 104,
     studentHomeworkList: 104,
     studentLabList: 104,
@@ -40,10 +40,10 @@ describe('actionColumnWidth', () => {
     expect(actionColumnWidth([['编辑', '删除'], ['重置密码']])).toBe(112);
   });
 
-  it('中英混排与实心按钮按 18/10/6/32px 计宽', () => {
+  it('中英混排按 18/10/6px 计宽', () => {
     expect(actionColumnWidth([['查看 AB']])).toBe(96);
     expect(actionColumnWidth([['A B C D E']])).toBe(104);
-    expect(actionColumnWidth([['发布']])).toBe(96);
+    expect(actionColumnWidth([['发布']])).toBe(72);
     expect(actionColumnWidth([['编辑']])).toBe(72);
   });
 

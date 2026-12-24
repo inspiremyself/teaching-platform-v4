@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>填空重判</h1>
-            <p>维护当前实验填空题的可接受答案，保存后立即回刷分布并触发重评分。</p>
           </div>
           <div class="workbench-header__actions blank-regrade-hero__actions">
             <el-button link type="primary" :disabled="!previousClassLab" @click="goLab(previousClassLab?.id)">上一个班级</el-button>

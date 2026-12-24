@@ -38,7 +38,7 @@ const VARIANTS: Record<TaskActionKey, ActionVariant> = {
   viewResult: 'link-primary',
   edit: 'link-primary',
   copy: 'link-primary',
-  publish: 'solid-primary',
+  publish: 'link-primary',
   close: 'link-danger',
 }
 

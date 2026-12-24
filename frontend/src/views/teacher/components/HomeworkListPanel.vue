@@ -1,7 +1,6 @@
 <template>
   <WorkbenchShell
     title="作业"
-    description="围绕班级、时间窗、发布状态与提交进度维护作业闭环。"
     sticky-header
   >
     <template #actions>
@@ -9,7 +8,6 @@
     </template>
     <template #meta>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.total }}</strong> 任务总数</span>
-      <span class="workbench-meta__item"><strong>{{ workbench.meta.value.filtered }}</strong> 筛选结果</span>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.draft }}</strong> 草稿</span>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.inProgress }}</strong> 进行中</span>
       <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ workbench.meta.value.submissions }}</strong> 累计提交</span>

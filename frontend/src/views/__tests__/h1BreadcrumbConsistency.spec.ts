@@ -129,7 +129,7 @@ describe('H1 ↔ 面包屑末段同源（34 个含 H1 的 SFC）', () => {
   it('WorkbenchShell 仅透传 title，页面 H1 不另起第二份固定文案', () => {
     const shell = source('../teacher/components/workbench/WorkbenchShell.vue')
     expect(h1Contents(shell)).toEqual(['{{ title }}'])
-    expect(shell).toContain('defineProps<{ title: string; description: string; stickyHeader?: boolean }>()')
+    expect(shell).toContain('defineProps<{ title: string; stickyHeader?: boolean }>()')
   })
 
   it('全量枚举覆盖 33 个含 H1 的 SFC', () => {

@@ -5,15 +5,7 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>课程资料</h1>
-            <p>优先查看最新更新、按类别快速筛选，并在同一页面完成资料判断与下载。</p>
           </div>
-        </div>
-
-        <div class="workbench-meta student-materials-meta">
-          <span class="workbench-meta__item"><strong>{{ p.total.value }}</strong> 当前筛出</span>
-          <span class="workbench-meta__item"><strong>{{ p.rows.value.length }}</strong> 当前页资料</span>
-          <span class="workbench-meta__item">{{ activeCategoryLabel }}</span>
-          <span class="workbench-meta__item">公开资料</span>
         </div>
       </section>
 
@@ -36,12 +28,6 @@
         </div>
       </AppToolbarCard>
     </div>
-
-    <section class="student-materials-updates">
-      <span class="student-materials-updates__label">最近更新</span>
-      <strong>{{ highlightedRows.length }} 份</strong>
-      <span class="student-materials-updates__latest">{{ highlightedRows[0]?.title ?? '暂无资料' }}</span>
-    </section>
 
     <section class="student-materials-list" v-loading="loading">
       <!-- D7 / U6：加载失败态与空态、只读态并列可验证；保留 v-loading 与表格空态 -->
@@ -123,9 +109,6 @@ const filterText = (key: string): string => {
 
 const categoryOptions = computed(() => Array.from(new Set(p.rows.value.map(item => item.category).filter(Boolean))));
 
-const highlightedRows = computed(() => p.rows.value.slice(0, 3));
-
-const activeCategoryLabel = computed(() => filterText('category') || '全部类别');
 const visibilityLabel = (visibility: MaterialVisibility) => (visibility === 'ALL' ? '公开可见' : '教师可见');
 
 const fileExtensionLabel = (fileName: string) => {
@@ -311,24 +294,6 @@ onMounted(fetchData);
   background: rgba(255, 255, 255, 0.16);
 }
 
-.student-materials-updates {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-}
-.student-materials-updates__label {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-}
-.student-materials-updates__latest {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
 .material-row-card__icon {
   display: grid;
   place-items: center;
@@ -434,7 +399,6 @@ onMounted(fetchData);
   margin-top: var(--space-2xs);
 }
 
-
 .material-row-card__main {
   min-width: 0;
 }
@@ -526,7 +490,6 @@ onMounted(fetchData);
   .student-materials-summary-grid {
     grid-template-columns: 1fr;
   }
-
 
   .material-row-card__title-line,
   .material-row-card__actions {

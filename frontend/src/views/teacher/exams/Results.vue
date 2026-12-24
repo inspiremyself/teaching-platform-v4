@@ -48,7 +48,6 @@
               <div class="workbench-header__top">
                 <div class="workbench-header__main">
                   <h1>{{ detail.studentName }}</h1>
-                  <p>{{ activeStudentSubline }}</p>
                 </div>
                 <span class="workbench-meta__item">{{ activeStudentOrderLabel }}</span>
               </div>
@@ -267,7 +266,6 @@ import GradingWorkspace from '../components/workbench/GradingWorkspace.vue'
 import SubmissionQueue from '../components/workbench/SubmissionQueue.vue'
 import ExamIntegrityPanel from '../components/ExamIntegrityPanel.vue'
 import { getExamDetail, getExamResults, getExamSubmissionDetail, getExamSubmissionIntegrity, gradeExamSubmission, releaseExamScores } from '@/api/exams'
-import { formatShortDateTime } from '@/utils/format'
 import { resolveStatusOf, resolveStatusPresentation } from '@/components/ui/statusPresentation'
 import AppStatusTag from '@/components/ui/AppStatusTag.vue'
 import ActionButton from '../components/workbench/ActionButton.vue'
@@ -340,12 +338,6 @@ const gradedCount = computed(() => p.rows.value.filter(row => row.status === SUB
 const activeRow = computed(() => p.rows.value.find(row => row.submissionId === activeSubmissionId.value) ?? null)
 const activeStudentLabel = computed(() => activeRow.value?.studentName ?? '尚未选择')
 const examSummary = computed(() => `共 ${p.total.value} 份提交记录，其中 ${pendingCount.value} 份待人工评分、${gradedCount.value} 份已评分。`)
-const activeStudentSubline = computed(() => {
-  if (!activeRow.value) {
-    return '请选择左侧学生答卷进入批改工作流。'
-  }
-  return `${activeRow.value.studentUsername} · ${submissionStatusLabel(activeRow.value.status)} · ${submissionTimeLabel(activeRow.value)}`
-})
 const activeStudentOrderLabel = computed(() => {
   const index = p.rows.value.findIndex(row => row.submissionId === activeSubmissionId.value)
   if (index < 0) {
@@ -529,8 +521,6 @@ const releaseScores = async () => {
 
 const statusOf = (status: string) => resolveStatusPresentation({ module: 'exam', kind: 'examSubmission', scene: 'teacher', status })
 
-const submissionStatusLabel = (status: string) => (status ? statusOf(status).label : '未知')
-
 const questionTypeLabel = (type: string) => {
   const map: Record<string, string> = {
     SINGLE_CHOICE: '单选题',
@@ -632,14 +622,6 @@ const formatDisplayAnswer = (value: string | null): string => {
   } catch {
     return value
   }
-}
-
-const submissionTimeLabel = (row: ExamSubmissionListItem) => {
-  const target = row.submittedAt || row.startedAt
-  if (!target) {
-    return '时间未记录'
-  }
-  return formatShortDateTime(target, { fallback: '时间未记录' })
 }
 
 const getAvatarText = (name: string, fallback: string) => {

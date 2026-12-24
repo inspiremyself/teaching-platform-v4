@@ -123,7 +123,6 @@ export function useWorkbenchList<T>(options: {
       draft: rows.value.filter(row => row.status === ACTIVITY_STATUS.DRAFT).length,
       inProgress: rows.value.filter(row => isActive(row, now)).length,
       submissions: rows.value.reduce((sum, row) => sum + (row.submissionCount ?? 0), 0),
-      hint: `当前筛选 ${filteredRows.value.length} / ${rows.value.length}`,
     }
   })
 

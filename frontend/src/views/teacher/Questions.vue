@@ -5,11 +5,9 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>题库</h1>
-            <p class="question-console__subtitle">统一检索、维护和校验题库资产。</p>
           </div>
           <div class="workbench-header__actions question-console__hero-actions">
             <el-button link type="primary" @click="openPickerDialog">挑选题目配置</el-button>
-            <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
             <el-button link type="primary" @click="importVisible = true">批量导入</el-button>
             <el-button type="primary" @click="openCreateDialog">新增题目</el-button>
           </div>
@@ -23,62 +21,44 @@
       </section>
 
       <AppToolbarCard>
-        <div class="question-console__filter-header">
-          <div>
-            <p class="question-console__section-kicker">高级筛选</p>
-            <h2 class="question-console__section-title">题目资产筛选台</h2>
+        <div class="toolbar-row">
+          <div class="toolbar-search app-search-field">
+            <span class="material-symbols-outlined">search</span>
+            <el-input :model-value="filterText('keyword')" clearable placeholder="按编码、题干、解析内容搜索" @input="onKeywordInput" />
           </div>
-          <div class="question-console__filter-summary">
-            <span class="question-console__summary-text">{{ filterSummaryText }}</span>
-          </div>
+
+          <el-select class="app-filter-field" :model-value="filterText('type')" clearable placeholder="全部题型" @change="onTypeChange">
+            <el-option v-for="item in typeOptions" :key="item" :label="typeLabelMap[item]" :value="item" />
+          </el-select>
+
+          <el-select class="app-filter-field" :model-value="filterText('difficulty')" clearable placeholder="全部难度" @change="onDifficultyChange">
+            <el-option v-for="item in difficultyOptions" :key="item" :label="difficultyLabelMap[item]" :value="item" />
+          </el-select>
+
+          <el-select class="app-filter-field" :model-value="filterText('source')" clearable placeholder="全部来源" @change="onSourceChange">
+            <el-option v-for="item in sourceFilterOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+
+          <el-button link type="primary" @click="resetFilters">清空筛选</el-button>
         </div>
 
-        <div class="question-console__filters-grid">
-          <label class="question-console__field app-search-field">
-            <span class="question-console__field-label">关键词检索</span>
-            <el-input :model-value="filterText('keyword')" clearable placeholder="按编码、题干、解析内容搜索" @input="onKeywordInput" />
-          </label>
-
-          <label class="question-console__field app-filter-field">
-            <span class="question-console__field-label">题型</span>
-            <el-select :model-value="filterText('type')" clearable placeholder="全部题型" @change="onTypeChange">
-              <el-option v-for="item in typeOptions" :key="item" :label="typeLabelMap[item]" :value="item" />
-            </el-select>
-          </label>
-
-          <label class="question-console__field app-filter-field">
-            <span class="question-console__field-label">难度</span>
-            <el-select :model-value="filterText('difficulty')" clearable placeholder="全部难度" @change="onDifficultyChange">
-              <el-option v-for="item in difficultyOptions" :key="item" :label="difficultyLabelMap[item]" :value="item" />
-            </el-select>
-          </label>
-
-          <label class="question-console__field app-filter-field">
-            <span class="question-console__field-label">来源</span>
-            <el-select :model-value="filterText('source')" clearable placeholder="全部来源" @change="onSourceChange">
-              <el-option v-for="item in sourceFilterOptions" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-          </label>
-
-          <div class="question-console__quick-tags">
-            <span class="question-console__field-label">快捷视图</span>
-            <div class="question-console__quick-tag-list">
-              <el-button
-                v-for="view in quickViews"
-                :key="view.key"
-                class="app-custom-button question-console__quick-tag"
-                :class="{ 'is-active': activeQuickView === view.key }"
-                @click="applyQuickView(view.key)"
-              >
-                {{ view.label }}
-              </el-button>
-            </div>
+        <div class="question-console__quick-tags">
+          <div class="question-console__quick-tag-list">
+            <el-button
+              v-for="view in quickViews"
+              :key="view.key"
+              class="app-custom-button question-console__quick-tag"
+              :class="{ 'is-active': activeQuickView === view.key }"
+              @click="applyQuickView(view.key)"
+            >
+              {{ view.label }}
+            </el-button>
           </div>
         </div>
       </AppToolbarCard>
     </div>
 
-    <section class="question-console__config-shell">
+    <section class="question-console__config-shell" v-if="configuredQuestions.length">
       <div class="question-console__config-header">
         <div>
           <p class="question-console__section-kicker">题目配置暂存区</p>
@@ -107,9 +87,6 @@
           <div>
             <p class="question-console__section-kicker">资产目录</p>
             <h2 class="question-console__section-title">题目资产目录</h2>
-          </div>
-          <div class="question-console__table-meta">
-            <span class="question-console__table-count">显示 {{ p.rows.value.length }} / {{ p.total.value }}</span>
           </div>
         </div>
       </template>
@@ -352,38 +329,6 @@ const editorDescription = computed(() =>
     ? '修改仅影响后续新引用，已生成的作业/考试/实验快照不受影响。'
     : '按题型直接维护题干、答案和结构数据，保存时统一组装 API 所需字段。',
 );
-
-const filterSummaryText = computed(() => {
-  const parts: string[] = [];
-  const type = filterText('type');
-  const difficulty = filterText('difficulty');
-  const source = filterText('source');
-  const keyword = filterText('keyword');
-  const quickView = filterText('quickView');
-  if (type) {
-    parts.push(`题型 ${getTypeLabel(type)}`);
-  }
-  if (difficulty) {
-    parts.push(`难度 ${getDifficultyLabel(difficulty)}`);
-  }
-  if (source) {
-    const matchedSource = sourceFilterOptions.find(option => option.value === source);
-    if (matchedSource) {
-      parts.push(`来源 ${matchedSource.label}`);
-    }
-  }
-  if (keyword.trim()) {
-    parts.push(`关键词“${keyword.trim()}”`);
-  }
-  if (quickView && quickView !== 'ALL') {
-    const currentQuickView = quickViews.find(view => view.key === quickView);
-    if (currentQuickView) {
-      parts.push(currentQuickView.label);
-    }
-  }
-
-  return parts.length ? `已应用：${parts.join(' / ')}` : '未启用附加筛选';
-});
 
 const activeQuickView = computed<QuickViewKey>(() => {
   const value = filterText('quickView');
@@ -666,21 +611,12 @@ onMounted(() => {
   text-transform: uppercase;
 }
 
-.question-console__filter-header,
 .question-console__config-header,
 .question-console__table-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: var(--space-5);
-}
-
-.question-console__subtitle {
-  margin: var(--space-2) 0 0;
-  max-width: var(--size-720);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-body);
 }
 
 .question-console__hero-actions {
@@ -719,47 +655,12 @@ onMounted(() => {
   gap: var(--space-2xl);
 }
 
-.question-console__summary-text,
-.question-console__table-count {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-}
-
-.question-console__filters-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-
-.question-console__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
 .question-console__quick-tags {
   display: flex;
-  flex: 1 0 100%;
-  width: 100%;
+  margin-top: var(--space-3);
   flex-direction: row;
   align-items: center;
   gap: var(--space-3);
-}
-
-.question-console__field :deep(.el-select),
-.question-console__field :deep(.el-input) {
-  width: 100%;
-}
-
-.question-console__field-label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
 }
 
 .question-console__quick-tag-list {
@@ -905,14 +806,7 @@ onMounted(() => {
 
 /* D7：校验状态已改由共享 AppStatusTag 渲染，原自绘 dot / text / bar 规则整块移除 */
 
-@media (max-width: 1280px) {
-  .question-console__filters-grid {
-    flex-wrap: wrap;
-  }
-}
-
 @media (max-width: 768px) {
-  .question-console__filter-header,
   .question-console__config-header,
   .question-console__table-header,
   .question-console__hero-actions {
@@ -924,8 +818,5 @@ onMounted(() => {
     justify-content: flex-start;
   }
 
-  .question-console__filters-grid {
-    flex-wrap: wrap;
-  }
 }
 </style>

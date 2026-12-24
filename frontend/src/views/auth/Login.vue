@@ -608,8 +608,13 @@ onMounted(async () => {
   color: var(--color-brand-teacher);
 }
 
+.demo-account > span {
+  justify-content: space-between;
+}
+
 .demo-account__main {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-1);
 }

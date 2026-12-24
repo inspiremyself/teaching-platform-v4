@@ -5,7 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>班级管理</h1>
-            <p>维护班级信息，并为每班指派班主任与学科教师。</p>
           </div>
           <div class="workbench-header__actions">
             <el-button type="primary" @click="openCreateDialog">

@@ -5,10 +5,6 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>{{ wall?.title || '子题答案墙' }}</h1>
-            <p>
-              {{ wall?.labTitle || '' }}
-              <template v-if="wall"> · 第{{ wall.stepNo }}题</template>
-            </p>
           </div>
           <div class="workbench-header__actions">
             <el-select :model-value="p.sortBy.value" placeholder="排序字段" @change="onSortByChange">

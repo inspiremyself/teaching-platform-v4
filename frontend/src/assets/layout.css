@@ -303,6 +303,17 @@
   box-shadow: none;
 }
 
+.el-button.app-custom-button > span {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.demo-list .el-button + .el-button {
+  margin-left: 0;
+}
+
 .el-button.app-custom-button:hover,
 .el-button.app-custom-button:focus-visible {
   background: transparent;

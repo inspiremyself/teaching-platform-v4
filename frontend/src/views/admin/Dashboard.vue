@@ -4,7 +4,6 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>总览</h1>
-          <p>{{ schoolName }} — 本校组织数据摘要</p>
         </div>
         <div class="workbench-header__actions">
           <el-button link type="primary" :loading="loading" @click="loadSummary">刷新</el-button>

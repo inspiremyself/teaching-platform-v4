@@ -1,7 +1,6 @@
 <template>
   <WorkbenchShell
     title="问卷"
-    description="创建、发布并查看问卷统计，题目库入口不在侧栏重复展示。"
     sticky-header
   >
     <template #actions>
@@ -10,7 +9,6 @@
     </template>
     <template #meta>
       <span class="workbench-meta__item"><strong>{{ summary.total }}</strong> 问卷总数</span>
-      <span class="workbench-meta__item"><strong>{{ summary.filtered }}</strong> 筛选结果</span>
       <span class="workbench-meta__item"><strong>{{ summary.inProgress }}</strong> 进行中</span>
       <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ summary.closed }}</strong> 已关闭</span>
     </template>
@@ -70,6 +68,7 @@
               <el-button link type="primary" :loading="copyingId === row.id" @click="copy(row.id)">复制</el-button>
               <el-button
                 v-if="row.status === SURVEY_STATUS.DRAFT"
+                link
                 type="primary"
                 :loading="publishingId === row.id"
                 :disabled="publishingId !== null"

@@ -4,7 +4,6 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>学校信息</h1>
-          <p>维护本校名称等基础信息（编码第一期只读）。</p>
         </div>
       </div>
     </section>

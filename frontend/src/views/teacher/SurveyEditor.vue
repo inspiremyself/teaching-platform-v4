@@ -5,12 +5,11 @@
         <div class="workbench-header__top">
           <div class="workbench-header__main">
             <h1>{{ pageTitle }}</h1>
-            <p>{{ form.title || '未命名问卷' }}</p>
           </div>
           <div class="workbench-header__actions">
             <template v-if="!restricted">
               <el-button type="primary" :loading="saving" @click="save">保存草稿</el-button>
-              <el-button type="primary" :loading="publishing" @click="publish">发布</el-button>
+              <el-button link type="primary" :loading="publishing" @click="publish">发布</el-button>
               <el-button
                 v-if="form.status === SURVEY_STATUS.PUBLISHED"
                 link

@@ -1,7 +1,6 @@
 <template>
   <WorkbenchShell
     title="实验"
-    description="按班级维护实验、题项与发布状态。"
     sticky-header
   >
     <template #actions>
@@ -9,7 +8,6 @@
     </template>
     <template #meta>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.total }}</strong> 任务总数</span>
-      <span class="workbench-meta__item"><strong>{{ workbench.meta.value.filtered }}</strong> 筛选结果</span>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.draft }}</strong> 草稿</span>
       <span class="workbench-meta__item"><strong>{{ workbench.meta.value.inProgress }}</strong> 进行中</span>
       <span class="workbench-meta__item workbench-meta__item--accent"><strong>{{ workbench.meta.value.submissions }}</strong> 累计提交</span>
@@ -116,16 +114,6 @@
       />
     </AppTableCard>
     </WorkbenchShell>
-
-     <section class="labs-guidance-strip">
-       <article class="side-card side-card--visual">
-         <div class="side-card__header">
-           <span class="material-symbols-outlined">account_tree</span>
-           <strong>发布前核对</strong>
-         </div>
-           <p>先核对班级、步骤和状态，再进入后续动作。</p>
-       </article>
-     </section>
 
     <TaskEditorDialog v-model="createDialogVisible" :title="editingId ? '编辑实验' : '新建实验'">
       <el-form label-position="top">
@@ -280,11 +268,6 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   overflow: hidden;
 }
 
-.lab-list__update {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
-
 .lab-row__subcopy {
   color: var(--color-text-placeholder);
 }
@@ -338,7 +321,6 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 
 .labs-header,
 .labs-console,
-.side-card,
 .summary-card {
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
@@ -388,40 +370,8 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
   margin-top: var(--space-2);
 }
 
-.labs-header__meta-item,
-.summary-chip,
-.labs-console__hint {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-22);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-app);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-}
-
-.labs-header__meta-item strong {
-  margin-right: var(--space-1);
-  color: var(--color-text-primary);
-}
-
-.labs-header__meta-item--accent {
-  background: var(--color-brand-teacher-soft);
-  color: var(--color-brand-teacher);
-}
-
 .labs-console__header h2 {
   font-family: 'DM Sans', sans-serif;
-}
-
-.labs-console__header p,
-.side-card p {
-  margin: var(--space-2xs) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-heading);
 }
 
 .labs-summary-grid {
@@ -452,12 +402,6 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .summary-card--primary .summary-card__label,
 .summary-card--primary .summary-card__desc {
   color: rgba(255, 255, 255, 0.82);
-}
-
-.summary-card--light .summary-card__icon,
-.summary-card--accent .summary-chip {
-  background: var(--color-brand-teacher-soft);
-  color: var(--color-brand-teacher);
 }
 
 .summary-card__icon--amber {
@@ -541,10 +485,6 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .labs-console__header h2 {
   margin: 0;
   color: var(--color-text-primary);}
-
-.labs-console__hint {
-  text-align: right;
-}
 
 .labs-table-shell {
   display: flex;
@@ -672,26 +612,6 @@ const toneOf = (status: string): 'neutral' | 'success' | 'info' | 'warning' =>
 .lab-row__toggle-action,
 .lab-row .lab-row__toggle-action {
   min-width: 0;
-}
-
-.labs-guidance-strip {
-  display: grid;
-  grid-template-columns: 1fr;
-}
-
-.side-card {
-  padding: var(--space-2) var(--space-2xl);
-}
-
-.side-card__header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  color: var(--color-text-primary);
-}
-
-.side-card__header .material-symbols-outlined {
-  color: var(--color-brand-teacher);
 }
 
 @media (max-width: 1280px) {

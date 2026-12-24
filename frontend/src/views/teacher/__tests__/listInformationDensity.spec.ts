@@ -187,13 +187,14 @@ describe('教师侧列表/表格单项信息密度收敛（12 个白名单文件
       expect(s).toContain('remove(row.id)');
       // 操作列删除文案统一「删除」；title 保留为门禁识别标签
       expect(s).toContain('title="删除题目" @click="remove(row.id)">删除</el-button>');
-      // 筛选比例与快捷视图横向 chip、摘要去强调框
-      expect(s).toContain('class="question-console__field app-search-field"');
-      expect(count(s, 'class="question-console__field app-filter-field"')).toBe(3);
-      expect(s).toContain('.question-console__quick-tags {\n  display: flex;\n  flex: 1 0 100%;');
+      // 筛选区对齐全站 .toolbar-row + 快捷视图横向 chip
+      expect(s).toContain('<div class="toolbar-row">');
+      expect(s).toContain('class="toolbar-search app-search-field"');
+      expect(count(s, 'class="app-filter-field"')).toBe(3);
+      expect(s).toContain('.question-console__quick-tags {\n  display: flex;\n  margin-top: var(--space-3);');
       expect(s).toContain('.question-console__quick-tag-list {\n  display: flex;\n  flex-wrap: nowrap;');
       expect(s).not.toContain('question-console__summary-chip');
-      expect(s).toContain("'未启用附加筛选'");
+      expect(s).not.toContain('未启用附加筛选');
       // 关键字段保留：题型 / 难度
       expect(s).toContain('getTypeLabel');
       expect(s).toContain('getDifficultyLabel');

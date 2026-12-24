@@ -4,7 +4,6 @@
       <div class="workbench-header__top">
         <div class="workbench-header__main">
           <h1>分析报表</h1>
-          <p>查看当前教学活动在班级、任务类型与趋势维度的真实分析数据。</p>
         </div>
         <div class="workbench-header__actions">
           <el-button link type="primary" @click="loadAnalysis" :loading="loading">刷新</el-button>
